@@ -491,7 +491,7 @@
      "seed": 1,
      "window": [
       1280,
-      801
+      720
      ],
      "level": "gcse",
      "variant": null,
@@ -621,7 +621,7 @@
    }
   },
   "games/its-just-base-60-bruv/index.html": {
-   "need": 716,
+   "need": 698,
    "need_aa": 716,
    "thresholds": [
     [
@@ -693,13 +693,13 @@
     "wrong_answers": 960,
     "tallest": {
      "what": "Next after an answer",
-     "question": 7,
+     "question": 4,
      "seed": 1,
      "window": [
       1280,
       720
      ],
-     "level": "gcse",
+     "level": "ks3",
      "variant": null,
      "start": "B60.ui.start('stage-3')"
     },
@@ -710,7 +710,7 @@
      "wrong_answers": 960,
      "tallest": {
       "what": "Next after an answer",
-      "question": 1,
+      "question": 4,
       "seed": 1,
       "window": [
        1280,
@@ -1090,8 +1090,8 @@
    }
   },
   "games/3-gon-line-up/index.html": {
-   "need": 666,
-   "need_aa": 690,
+   "need": 614,
+   "need_aa": 638,
    "thresholds": [
     [
      "height",
@@ -4752,6 +4752,952 @@
        720
       ],
       "level": "gcse",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/quadratic-factoriser/index.html": {
+   "need": 762,
+   "need_aa": 819,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     500.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "gcse"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 24,
+    "questions": 192,
+    "answers": 192,
+    "wrong_answers": 192,
+    "tallest": {
+     "what": "the answer controls",
+     "question": 1,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "gcse",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 24,
+     "questions": 192,
+     "answers": 192,
+     "wrong_answers": 192,
+     "tallest": {
+      "what": "the answer controls",
+      "question": 1,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "gcse",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/i-dropped-my-ice-cream/index.html": {
+   "need": 671,
+   "need_aa": 735,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     620.0
+    ],
+    [
+     "width",
+     "ge",
+     1024.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "gcse",
+     "level3"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 24,
+    "questions": 192,
+    "answers": 192,
+    "wrong_answers": 192,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 1,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "level3",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 24,
+     "questions": 192,
+     "answers": 192,
+     "wrong_answers": 192,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 1,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "level3",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/word-problem-decoder/index.html": {
+   "need": 625,
+   "need_aa": 737,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the generic driver",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "ks3",
+     "gcse"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 48,
+    "questions": 960,
+    "answers": 648,
+    "wrong_answers": 648,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 2,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "gcse",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 48,
+     "questions": 960,
+     "answers": 648,
+     "wrong_answers": 648,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 13,
+      "seed": 2,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "gcse",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/angle-ace/index.html": {
+   "need": 952,
+   "need_aa": 1006,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "year6",
+     "gcse"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 48,
+    "questions": 960,
+    "answers": 960,
+    "wrong_answers": 960,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 2,
+     "seed": 2,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "year6",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 48,
+     "questions": 960,
+     "answers": 960,
+     "wrong_answers": 960,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 3,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "year6",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/integration-duel/index.html": {
+   "need": 830,
+   "need_aa": 860,
+   "thresholds": [
+    [
+     "height",
+     "ge",
+     890.0
+    ],
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "ge",
+     601.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     500.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the generic driver",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801,
+     890
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "alevel",
+     "level4"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 72,
+    "questions": 1008,
+    "answers": 792,
+    "wrong_answers": 792,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 11,
+     "seed": 1,
+     "window": [
+      1280,
+      890
+     ],
+     "level": "alevel",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 72,
+     "questions": 1008,
+     "answers": 792,
+     "wrong_answers": 792,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 11,
+      "seed": 1,
+      "window": [
+       1280,
+       890
+      ],
+      "level": "alevel",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/terrible-advice/index.html": {
+   "need": 583,
+   "need_aa": 651,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "ks3",
+     "gcse",
+     "core"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 72,
+    "questions": 720,
+    "answers": 720,
+    "wrong_answers": 720,
+    "tallest": {
+     "what": "the answer controls",
+     "question": 1,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "core",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 72,
+     "questions": 720,
+     "answers": 720,
+     "wrong_answers": 720,
+     "tallest": {
+      "what": "the answer controls",
+      "question": 2,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "core",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/linear-equation-solver/index.html": {
+   "need": 792,
+   "need_aa": 837,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "gcse"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 24,
+    "questions": 288,
+    "answers": 288,
+    "wrong_answers": 288,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 1,
+     "seed": 3,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "gcse",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 24,
+     "questions": 288,
+     "answers": 288,
+     "wrong_answers": 288,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 2,
+      "seed": 2,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "gcse",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/maths-court/index.html": {
+   "need": 765,
+   "need_aa": 798,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "ks3",
+     "gcse",
+     "core"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 72,
+    "questions": 1440,
+    "answers": 720,
+    "wrong_answers": 720,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 4,
+     "seed": 2,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "ks3",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 72,
+     "questions": 1440,
+     "answers": 720,
+     "wrong_answers": 720,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 4,
+      "seed": 2,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "ks3",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/distinctly-average/index.html": {
+   "need": 1138,
+   "need_aa": 1401,
+   "thresholds": [
+    [
+     "height",
+     "ge",
+     790.0
+    ],
+    [
+     "height",
+     "ge",
+     930.0
+    ],
+    [
+     "height",
+     "ge",
+     1180.0
+    ],
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "ge",
+     390.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     790,
+     801,
+     930,
+     1180
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "ks3",
+     "gcse"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 120,
+    "questions": 1200,
+    "answers": 1200,
+    "wrong_answers": 1200,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 1,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "ks3",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 120,
+     "questions": 1200,
+     "answers": 1200,
+     "wrong_answers": 1200,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 1,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "ks3",
       "variant": null,
       "start": null
      },
