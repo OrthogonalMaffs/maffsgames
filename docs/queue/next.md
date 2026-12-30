@@ -112,8 +112,46 @@ What: Jon supplied the picture on 30 Dec 2026 (08:22): an exam paper on a school
 - games/rtfq/index.html shows it on the start screen with the shared `start-art.css` and the same img markup as games/bigger-bit/index.html (600 and 1200 px files, width and height set). The alt text is the covers.json one.
 - **It is seen without scrolling.** From 900 px wide it sits to the right of the opening text, inside the same card, the whole picture visible. On a phone it goes under the title only if the first stage button still shows on the first screen; if not, below the stages. (Bigger Bit's picture went below six stages and was off the screen at every size: BIGGER-BIT-LAST, 3.)
 - The roster row's "there is no start picture" goes.
-Limits: no question, wording, score or event changes. `LINES` stays empty (Jon's). The game stays unlisted, so no /updates/ line.
+Limits: no question, wording, score or event changes. The voice is RTFQ-FRIDAY, below. The game stays unlisted, so no /updates/ line.
 Done when: the picture and the first stage button are both on the first screen at 2545x1273, 1366x650 and 1190x1086, in Aa too, and the first stage button is at 390x844.
+
+## RTFQ-FRIDAY: the game's voice, a horse who never reads the question (lane: cloud; tier: Medium; same PR as RTFQ-PICTURE if that has not been pushed, else straight after it; Project Claude, 30 Dec 2026)
+
+What: Jon approved the character and every line below on 30 Dec 2026 (08:31). Use them word for word; they fill the empty `LINES`. He is a horse called Friday, very sure of himself, who always picks the least important thing in the question. Words only: he is never drawn.
+
+**The riddle.** Start screen, one short block: "A man rides into town on Friday. He stays three nights, then leaves on Friday. How?" The results screen of every stage gives the answer: "The horse is called Friday." Until a stage has been finished on this device his lines are in quotation marks with no name; afterwards they are signed Friday. Tell "finished" from the page's own `rtfq_best_` keys and a flag held in the page: store nothing new. His name is nowhere else on the start screen, in the page's description or in the alt text.
+
+**Lines and when each may be used**
+| Where | Line | Only when |
+|---|---|---|
+| Start | I've read the title. How hard can it be? | |
+| Step 1, stages 1, 2, 4 | I think THE is the most important word here. | "the" is a word of this question and not in its trap phrase |
+| same | I've circled AND. Twice. | the same, for "and" |
+| same | OF. It's always OF. | the same, for "of" |
+| same | I've circled the full stop. They did say read the FULL question. | the question has a full stop |
+| same | I've circled the question mark. That's the bit they're asking. | the question has a question mark |
+| Step 1, stage 3 | I've circled the equals sign. It looked lonely. | the working shown has an = |
+| same | I only check the last line. It's nearest the pen. | the first wrong line is not the last line |
+| Any step | Reading between the lines, I think we should multiply both sides by zero. | the question gives an equation to solve |
+| same | Reading between the lines, there's a gap. I've left mine blank to match. | |
+| same | Reading between the lines, I think it's the horse again. | a stage has been finished on this device |
+| Last step, right | You read ALL of it? There were loads of words. | |
+| same | I'd have got that, if I'd read it. | |
+| Last step, wrong | That's what I put. I'd worry about that. | |
+| same | I had my answer before I saw the question. Saves time. | |
+| Results, every question right first time | Every one right. Did you get a different question to me? | |
+| Results, half the marks or more | "Some right, some wrong." I stopped reading after "some right". | |
+| Results, under half | Try reading them again. I'm told it's different the second time. | |
+
+**Rules**
+1. A joke appears only after the step is marked, below the real reason and the working, never before or instead of them. Stage 1 asks which words matter, so an earlier "THE" would read as a hint.
+2. He never names a word in the trap phrase ("the increase" rules out THE). Match whole words, in the question as the student sees it.
+3. One joke a question at most, on step 1 for odd questions and the last step for even ones; no line twice in a run of eight.
+4. He is told apart from the teaching at a glance: smaller, his own style, never in the green or red of a mark.
+5. Next stays on the first screen wherever it is now. If a joke would push it off, that joke is left out. The first stage button stays on the first screen with the riddle and the picture: the riddle matters more than the start line, so drop the start line first.
+
+Limits: no question, answer, mark, score or event changes. The game stays unlisted: no /updates/ line.
+Done when: verify-rtfq-game.py plays all 192 items right and wrong and checks rules 1 to 3 on the visible text, and a planted "THE" on a question whose trap is "the increase" is caught. Roster and help-audit rows say what the start screen now has.
 
 ## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
 
