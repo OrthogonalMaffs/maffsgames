@@ -50,16 +50,16 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 37 | `estimation-engine` | 199 | yes | yes | done | |
 | 38 | `graph-transformer` | 198 | yes | yes | done | |
 | 39 | `prime-factorisation` | 179 | yes | yes | done | |
-| 40 | `integration-duel` | 169 | yes | no | todo |  |
-| 41 | `terrible-advice` | 169 | yes | no | todo |  |
-| 42 | `linear-equation-solver` | 166 | yes | no | todo |  |
+| 40 | `integration-duel` | 169 | yes | yes | done | |
+| 41 | `terrible-advice` | 169 | yes | yes | done | |
+| 42 | `linear-equation-solver` | 166 | yes | yes | done | |
 | 43 | `as-you-can-see` | 157 | no | yes | exception | its charts cap at 340 px by reading the container |
 | 44 | `cast-away` | 157 | yes | held | held | reads the pointer (1 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
-| 45 | `core-maths-paper2b` | 151 | yes | no | todo |  |
-| 46 | `maths-court` | 149 | yes | no | todo |  |
-| 47 | `truth-buster` | 146 | yes | no | todo |  |
-| 48 | `distinctly-average` | 136 | yes | no | todo |  |
-| 49 | `fermi-lab` | 136 | yes | no | todo |  |
+| 45 | `core-maths-paper2b` | 151 | yes | no | width only | the layer is not on: it needs 895 px (1089 in Aa) at 1280x720, so at 1920x955 it is served at zoom 1 and check-calc-dock cannot test the zoomed dock ("the layer has not zoomed the page"); a ruling on that check is its own PR.|
+| 46 | `maths-court` | 149 | yes | yes | done | |
+| 47 | `truth-buster` | 146 | yes | no | width only | the layer is not measured: the driver cannot get past a question or two in a session ("no answer controls found" after a wrong answer; the lock-hint route did not fix it); own PR.|
+| 48 | `distinctly-average` | 136 | yes | yes | done | |
+| 49 | `fermi-lab` | 136 | yes | no | width only | the layer is not measured: each question is a typed chain marked by Calculate Estimate, and the driver finds no answer controls after the first (the lock-hint route did not fix it); own PR.|
 | 50 | `wrong-on-the-internet` | 134 | yes | no | todo |  |
 | 51 | `its-just-base-60-bruv` | 133 | no | yes | todo |  |
 | 52 | `bearing-blitz` | 130 | no | yes | todo |  |
