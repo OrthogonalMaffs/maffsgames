@@ -225,10 +225,10 @@ def read_answers(t, q):
         places = d.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         return [F(sig)], [F(places)]
     if t == "diameter":
-        d = [v for v in n if v != F("3.14")]
+        d = [v for v in n if v != 3]        # "3 as an estimate for π"; a diameter is even
         if len(d) != 1:
             raise ValueError("one diameter expected: " + q)
-        return [F("3.14") * (d[0] / 2) ** 2], [F("3.14") * d[0] ** 2]
+        return [3 * (d[0] / 2) ** 2], [3 * d[0] ** 2]
     if t == "joins-later":
         count, mean, new = n
         return [(count * mean + new) / (count + 1)], [mean]
@@ -333,21 +333,35 @@ def slip_answer(t, q):
             return p * (1 + pc)
         if "reduced" in q:
             return p * (1 - pc)
-        return p * pc
+        if q.startswith("Three friends"):
+            return 3 * p * pc
+        raise ValueError("no rule for " + q)
     if t == "triangle-half":
-        n = nums(q)
+        n = [F(v) for v in re.findall(r"(\d+) (?:cm²|cm|m²|m)(?![A-Za-z²])", q)]
+        money = pounds(q)
         if "two parts" in q:
-            h, a, b = n
-            return F(1, 2) * (a + b) * h
-        if "Turf" in q:
-            base, h, cost = n
-            return cost * F(1, 2) * base * h
+            h, a, b = n[:3]
+            area = F(1, 2) * (a + b) * h
+            if money:
+                return area * money[0]
+            return 2 * area if "Two of these triangles" in q else area
+        if "delivery" in q:
+            base, h = n[:2]
+            return F(1, 2) * base * h * money[0] + money[1]
         if q.startswith("Two triangles"):
-            base, h = n
-            return 2 * F(1, 2) * base * h
+            base, h, cut = n[0], n[1], F(one(r"area (\d+) cm²", q))
+            return 2 * F(1, 2) * base * h - cut
+        raise ValueError("no rule for " + q)
     if t == "mean-count":
-        n = nums(q)
-        return sum(n) / len(n)
+        data = [F(v) for v in re.findall(r"\d+", one(r"mean of (\d+(?:, \d+)* and \d+)", q))]
+        mean = sum(data) / len(data)
+        if q.startswith("Work out how far"):
+            return F(one(r"how far (\d+)", q)) - mean
+        if "then add" in q:
+            return mean + F(one(r"add (\d+)", q))
+        if "take away" in q:
+            return mean - F(one(r"take away (\d+)", q))
+        raise ValueError("no rule for " + q)
     if t == "hours-and-minutes":
         h, m = (int(v) for v in one(r"(\d+) h (\d+) min", q))
         count = F(one(r"(?:shown|are) (\d+)", q))
@@ -373,44 +387,88 @@ def slip_answer(t, q):
     raise ValueError("no rule for slip %s: %s" % (t, q))
 
 
-def line_holds(kind, line, target):
-    """Is this line true of `target`? value: the expression equals it. equation: the equation holds at x = target."""
-    if kind == "value":
-        if not line.startswith("= "):
-            raise ValueError("a value line starts with '= ': " + line)
-        return evaluate(line[2:]) == target
-    left, right = line.split("=")
-    return evaluate(left, target) == evaluate(right, target)
+def line_holds(line, x):
+    """Is this line true? Both sides of each "=" are worth the same, with the question's unknown equal to x. Also read:
+    "30 min = 0.5 h" and "5% = 0.05"."""
+    text = line.replace("°", "")
+    m = re.fullmatch(r"(\d+) min = (\d+(?:\.\d+)?) h", text)
+    if m:
+        return F(int(m.group(1)), 60) == F(m.group(2))
+    m = re.fullmatch(r"(\d+)% = (\d+(?:\.\d+)?)", text)
+    if m:
+        return F(int(m.group(1)), 100) == F(m.group(2))
+    if text.count("=") != 1:
+        raise ValueError("one '=' a line: " + line)
+    left, right = text.split("=")
+    return evaluate(left, x) == evaluate(right, x)
+
+
+def result_of(line):
+    return value_of(line.split("=")[-1].replace("°", "").strip(), "number")
+
+
+def is_mistake(t, q, line, right):
+    """Does this line make the mistake the item is about? Said here for each mistake, from the question, so that the
+    bank's own numbering of the wrong line is checked and not believed. A "setup" mistake is a true sum that was the
+    wrong one to do (24 ÷ 3 for four numbers), so truth alone cannot find it."""
+    left = line.split("=")[0].strip()
+    two = re.fullmatch(r"(\d+(?:\.\d+)?) ([+×÷]) (\d+(?:\.\d+)?)", left)
+    a, op, b = (F(two.group(1)), two.group(2), F(two.group(3))) if two else (None, None, None)
+    if t == "add-before-multiply":
+        return op == "+" and re.search(r"\+ %s ×" % b, q) is not None
+    if t == "mean-count" and op == "÷":
+        return b != len(re.findall(r"\d+", one(r"mean of (\d+(?:, \d+)* and \d+)", q)))
+    if t == "ratio-one-part" and op == "÷":
+        return b != sum(int(v) for v in one(r"ratio (\d+(?: : \d+)+)", q).split(" : "))
+    if t == "triangle-half" and op == "×":
+        n = [F(v) for v in re.findall(r"(\d+) (?:cm|m)(?![A-Za-z²])", q)]
+        base = n[1] + n[2] if "two parts" in q else n[0]
+        height = n[0] if "two parts" in q else n[1]
+        return {a, b} == {base, height}
+    if t == "angles-360":
+        return "360" in line
+    if t == "five-percent" and op == "×":
+        return b == 50 or (b == 5 and a == pounds(q)[0] / 10)
+    return t not in ("add-before-multiply", "mean-count", "ratio-one-part", "triangle-half") and not line_holds(line, right)
 
 
 def check_slip(it, errors):
+    """RTFQ-PAPER rules 1 to 4 and 6: exactly one line is wrong, the rest are true or follow from it, the answer the
+    student wrote is where the lines end, and the same working done properly from the wrong line reaches the right one."""
     where = it["key"]
     right = slip_answer(it["t"], it["q"])
-    lines, w = it["lines"], it["wrong"]
+    lines, w, fixed = it["lines"], it["wrong"], it["right"]
     if value_of(it["answer"], it["kind"]) != right:
         errors.append("%s: the answer is %s, the question gives %s" % (where, it["answer"], right))
-    if len(lines) not in (3, 4):
-        errors.append("%s: %d lines, not 3 or 4" % (where, len(lines)))
-    if not 0 <= w < len(lines):
-        errors.append("%s: no such wrong line" % where)
+    if not 3 <= len(lines) <= 5:
+        errors.append("%s: %d lines, not 3 to 5" % (where, len(lines)))
+    if not 0 <= w < len(lines) - 1:
+        errors.append("%s: the wrong line needs a line of working after it" % where)
         return
-    holds = [line_holds(it["type"], ln, right) for ln in lines]
-    first = holds.index(False) if False in holds else None
-    if first != w:
-        errors.append("%s: the first false line is %s, the bank says %s" % (where, first, w))
+    if any(plain(it["q"]).find(ln) >= 0 for ln in lines) or any(re.search(r"\([^()]*\(", ln) for ln in lines):
+        errors.append("%s: a line repeats the question, or has nested brackets" % where)
+    found = [i for i, ln in enumerate(lines) if is_mistake(it["t"], plain(it["q"]), ln, right)]
+    if found[:1] != [w] or (it["t"] not in ("expand-first-only", "sign-when-moving") and found != [w]):
+        errors.append("%s: the mistake is on line %s, the bank says %s" % (where, found, w))
+    theirs = result_of(lines[-1])
+    if value_of(it["misread"], "number") != theirs or theirs == right:
+        errors.append("%s: the lines end on %s, the answer written is %s" % (where, theirs, it["misread"]))
+    if theirs.denominator not in (1, 2, 4, 5, 7, 10, 20) or right.denominator > 20:
+        errors.append("%s: an answer a student would have stopped at: %s" % (where, theirs))
+    for i, ln in enumerate(lines):
+        if i < w and not line_holds(ln, right):
+            errors.append("%s: two wrong lines: %r is wrong as well" % (where, ln))
+        if i > w and not line_holds(ln, theirs):
+            errors.append("%s: two wrong lines: %r does not follow from the wrong one" % (where, ln))
+    # the wrong line: not what the proper working writes there (a false sum, or a true sum that was the wrong one to do)
+    if not fixed or lines[w] == fixed[0] or it["fix"] != fixed[0]:
+        errors.append("%s: the fix is the wrong line, or is not where the proper working starts" % where)
         return
-    # what the working ends on, and every line after the wrong one following from it
-    last = lines[-1].split("=")[-1].strip()
-    wrong_value = value_of(last, "number")
-    if value_of(it["misread"], "number") != wrong_value or wrong_value == right:
-        errors.append("%s: the working ends on %s, the bank's misread is %s" % (where, last, it["misread"]))
-    for ln in lines[w:]:
-        if not line_holds(it["type"], ln, wrong_value):
-            errors.append("%s: %r does not follow from the wrong line" % (where, ln))
-    if not line_holds(it["type"], it["fix"], right):
-        errors.append("%s: the fix %r is not true" % (where, it["fix"]))
-    if it["fix"] == lines[w]:
-        errors.append("%s: the fix is the wrong line" % where)
+    for ln in fixed:
+        if not line_holds(ln, right):
+            errors.append("%s: the proper working has a false line %r" % (where, ln))
+    if result_of(fixed[-1]) != right:
+        errors.append("%s: the proper working ends on %s, not %s" % (where, result_of(fixed[-1]), right))
 
 
 # ---------- one item, then the bank ----------
@@ -513,6 +571,7 @@ def check(banks, runs=None):
             seen = [it[field] for it in items]
             if len(set(seen)) != len(seen):
                 errors.append("stage %d: a %s is used twice" % (stage, field))
+    check_positions(banks[2], errors)
     one_nums = {(it["t"], tuple(nums(plain(it["q"])))) for it in banks[0]}
     for it in banks[1]:
         if (it["t"], tuple(nums(plain(it["q"])))) in one_nums:
@@ -529,6 +588,16 @@ def check(banks, runs=None):
                 errors.append("stage %d, run %d: a placeholder is left: %s" % (stage, n, left[0]))
                 break
     return errors
+
+
+def check_positions(bank, errors):
+    """The wrong line is not always on the same line: varied within each mistake, and no place holds over half."""
+    for t in sorted({it["t"] for it in bank}):
+        if len({it["wrong"] for it in bank if it["t"] == t}) < 2:
+            errors.append("s3 %s: the wrong line is always in the same place" % t)
+    for w in {it["wrong"] for it in bank}:
+        if sum(it["wrong"] == w for it in bank) > len(bank) / 2:
+            errors.append("s3: line %d is the wrong one in more than half the items" % (w + 1))
 
 
 def plants(banks):
@@ -551,10 +620,14 @@ def plants(banks):
         ("a number changed in the question only", 1, find(1, "perimeter"),
          lambda it: it.update(q=re.sub(r"\d+", "99", it["q"], count=1))),
         ("a false sum in the method", 1, find(1, "each-twice"), lambda it: it["working"].__setitem__(0, "2 × 2 = 5")),
-        ("a second wrong line, earlier", 3, find(3, "negative-square"),
-         lambda it: it["lines"].__setitem__(0, "= (−5)² + 3 × (−4)")),
+        ("a second wrong line, earlier", 3, find(3, "add-before-multiply", 1),
+         lambda it: it["lines"].__setitem__(0, "2 + 4 = 7")),
         ("a later line that does not follow", 3, find(3, "expand-first-only"), lambda it: it["lines"].__setitem__(-1, "x = 7")),
         ("the wrong line numbered wrongly", 3, find(3, "mean-count"), lambda it: it.update(wrong=0)),
+        ("the mistake on the last line", 3, find(3, "negative-subtract"),
+         lambda it: it.update(lines=it["lines"][:2], right=it["right"][:1], misread="4")),
+        ("proper working that does not reach the answer", 3, find(3, "five-percent"),
+         lambda it: it["right"].__setitem__(-1, "240 + 12 = 250")),
         ("x² = bx + c answered with one box", 4, find(4, "both-solutions"), lambda it: it.update(answer=it["answer"][:1])),
         ("a choice from outside the question", 4, find(4, "bound"), lambda it: it["choices"].__setitem__(0, "a phrase")),
         ("a fraction stored as a number's answer", 3, find(3, "hours-and-minutes"),

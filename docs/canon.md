@@ -914,6 +914,9 @@ It is not the ASCII-fallback case the rule was written against, and typesetting 
 symbols through KaTeX buys a student nothing. This exempts `unit-converter`'s 303
 instances from rewrite.
 
+A **student's handwritten working** is not typeset either: RTFQ's answer papers (RTFQ-PAPER, 30 Dec 2026) write it in a
+handwriting face with stacked fractions and real minus signs; the printed question stays KaTeX.
+
 The line is what the character is *doing*, not which character it is. `v² = u² + 2as` is an
 expression and must be KaTeX. The `²` in `45 m²` is a unit and may stay as it is.
 

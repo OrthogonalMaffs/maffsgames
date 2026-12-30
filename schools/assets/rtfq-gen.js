@@ -10,8 +10,8 @@
  *
  * In a question, [[ ]] marks a tappable phrase; item.trap is the one that changes the answer. {N} is the person in the
  * question and {S} the student whose working is marked. Stages 1, 2 and 4: answer, misread, working (the right
- * method), student (the misreader's lines, arithmetic correct). Stage 3: lines, wrong (the first wrong line, 0 based),
- * fix (that line put right), answer, misread (what the working ends on).
+ * method), student (the misreader's lines, arithmetic correct). Stage 3: lines, wrong (the one wrong line, 0 based),
+ * right (that line and the rest done properly), fix (its first), unit, answer, misread (what the student wrote as theirs).
  * kind: 'number' | 'money' | 'fraction' | 'simplest' (form matters) | 'pi' | 'roots' | 'point' (two values).
  */
 (function (root) {
@@ -292,19 +292,20 @@
       says: function (v) { return 'That is 2 decimal places. The question asks for 2 SIGNIFICANT FIGURES.'; },
       why: 'Significant figures are counted from the first digit that is not zero.' },
 
-    { t: 'diameter', trap: 'diameter', kind: 'number',
+    // 3 for π: these two stages have no calculator (RTFQ-PAPER); `id`: the changed questions take new ids
+    { t: 'diameter', id: 'diameter-3', trap: 'diameter', kind: 'number',
       gen: function (r) { return { d: 2 * int(r, 2, 15) }; },
       text: [
-        function (v) { return 'A circle has [[diameter]] [[' + v.d + ' cm]]. Work out its [[area]] in cm². Use [[π = 3.14]].'; },
-        function (v) { return 'A round plate has a [[diameter]] of [[' + v.d + ' cm]]. Find its [[area]] in cm². Use [[π = 3.14]].'; },
-        function (v) { return 'A circular pond has [[diameter]] [[' + v.d + ' m]]. Find the [[area]] of its surface in m². Use [[π = 3.14]].'; },
-        function (v) { return 'A pizza has a [[diameter]] of [[' + v.d + ' inches]]. Work out its [[area]] in square inches. Use [[π = 3.14]].'; },
-        function (v) { return 'A circular rug has [[diameter]] [[' + v.d + ' ft]]. Find its [[area]] in square feet. Use [[π = 3.14]].'; },
-        function (v) { return 'The lid of a tin has a [[diameter]] of [[' + v.d + ' cm]]. Work out its [[area]] in cm². Use [[π = 3.14]].'; }
+        function (v) { return 'A circle has [[diameter]] [[' + v.d + ' cm]]. Work out its [[area]] in cm². Use [[3 as an estimate for π]].'; },
+        function (v) { return 'A round plate has a [[diameter]] of [[' + v.d + ' cm]]. Find its [[area]] in cm². Use [[3 as an estimate for π]].'; },
+        function (v) { return 'A circular pond has [[diameter]] [[' + v.d + ' m]]. Find the [[area]] of its surface in m². Use [[3 as an estimate for π]].'; },
+        function (v) { return 'A pizza has a [[diameter]] of [[' + v.d + ' inches]]. Work out its [[area]] in square inches. Use [[3 as an estimate for π]].'; },
+        function (v) { return 'A circular rug has [[diameter]] [[' + v.d + ' ft]]. Find its [[area]] in square feet. Use [[3 as an estimate for π]].'; },
+        function (v) { return 'The lid of a tin has a [[diameter]] of [[' + v.d + ' cm]]. Work out its [[area]] in cm². Use [[3 as an estimate for π]].'; }
       ],
-      right: function (v) { return dec(3.14 * (v.d / 2) * (v.d / 2)); }, wrong: function (v) { return dec(3.14 * v.d * v.d); },
-      working: function (v) { var rad = v.d / 2; return [v.d + ' ÷ 2 = ' + rad, '3.14 × ' + rad + ' × ' + rad + ' = ' + dec(3.14 * rad * rad)]; },
-      student: function (v) { return ['3.14 × ' + v.d + ' × ' + v.d + ' = ' + dec(3.14 * v.d * v.d)]; },
+      right: function (v) { return dec(3 * (v.d / 2) * (v.d / 2)); }, wrong: function (v) { return dec(3 * v.d * v.d); },
+      working: function (v) { var rad = v.d / 2; return [v.d + ' ÷ 2 = ' + rad, '3 × ' + rad + ' × ' + rad + ' = ' + dec(3 * rad * rad)]; },
+      student: function (v) { return ['3 × ' + v.d + ' × ' + v.d + ' = ' + dec(3 * v.d * v.d)]; },
       says: function (v) { return v.d + ' is the DIAMETER. The area uses the radius, which is half of it.'; },
       why: 'Halve the diameter first, then use π r².' },
 
@@ -469,104 +470,180 @@
   function bx(b) { return b === 1 ? 'x' : b + 'x'; }
   function line(m, c) { return (m === 1 ? 'x' : m + 'x') + plus(c); }
 
-  /* ---------- Stage 3: twelve slips, four items each ----------
-   * type 'value': every line is an expression equal to the question's value until the wrong one.
-   * type 'equation': every line is an equation true of the answer until the wrong one. */
+  /* ---------- Stage 3: twelve slips, four items each (RTFQ-PAPER) ----------
+   * Written as a student writes it: one short sum or equation a line, the final answer apart, on the answer line.
+   * [question, unit, the right answer, the student's lines, the wrong line (0 based), that line and the rest done
+   * properly, the reason on this item's own numbers]. scripts/verify-rtfq.py checks every line. */
   var SLIPS = [
-    { t: 'add-before-multiply', type: 'value', says: 'Multiply before you add.',
-      items: [
-        ['Work out 7 + 3 × 4.', ['= 7 + 3 × 4', '= 10 × 4', '= 40'], 1, '= 7 + 12'],
-        ['Work out 20 − (2 + 4) + 3 × 5.', ['= 20 − 6 + 3 × 5', '= 14 + 3 × 5', '= 17 × 5', '= 85'], 2, '= 14 + 15'],
-        ['Work out 5 + 2 × (9 − 3).', ['= 5 + 2 × 6', '= 7 × 6', '= 42'], 1, '= 5 + 12'],
-        ['Work out 36 ÷ 4 + 6 × 2.', ['= 9 + 6 × 2', '= 15 × 2', '= 30'], 1, '= 9 + 12']
+    { t: 'add-before-multiply', items: [
+        ['Work out 7 + 3 × 4 − 5.', '', '14',
+          ['7 + 3 = 10', '10 × 4 = 40', '40 − 5 = 35'], 0, ['3 × 4 = 12', '7 + 12 = 19', '19 − 5 = 14'],
+          'The 3 × 4 = 12 comes first, not 7 + 3. Multiply before you add.'],
+        ['Work out 20 − (2 + 4) + 3 × 5.', '', '29',
+          ['2 + 4 = 6', '20 − 6 = 14', '14 + 3 = 17', '17 × 5 = 85'], 2, ['3 × 5 = 15', '14 + 15 = 29'],
+          'The 3 × 5 = 15 comes before adding it to 14. Multiply before you add.'],
+        ['Work out 5 + 2 × (9 − 3).', '', '17',
+          ['9 − 3 = 6', '5 + 2 = 7', '7 × 6 = 42'], 1, ['2 × 6 = 12', '5 + 12 = 17'],
+          'The 2 × 6 = 12 comes first, not 5 + 2. Multiply before you add.'],
+        ['Work out 36 ÷ 4 + 6 × 2.', '', '21',
+          ['36 ÷ 4 = 9', '9 + 6 = 15', '15 × 2 = 30'], 1, ['6 × 2 = 12', '9 + 12 = 21'],
+          'The 6 × 2 = 12 comes before adding the 9. Multiply before you add.']
       ] },
-    { t: 'negative-subtract', type: 'value', says: 'Taking away from a negative goes further below zero.',
-      items: [
-        ['Work out 6 × 2 − 15 − 5.', ['= 12 − 15 − 5', '= −3 − 5', '= 2'], 2, '= −8'],
-        ['Work out 4 − 7 − 6.', ['= 4 − 7 − 6', '= −3 − 6', '= 3'], 2, '= −9'],
-        ['Work out 2 × 3 − 10 − 2 × 4.', ['= 6 − 10 − 8', '= −4 − 8', '= 4'], 2, '= −12'],
-        ['Work out 5 − 3 × 4 − 1.', ['= 5 − 12 − 1', '= −7 − 1', '= 6'], 2, '= −8']
+    { t: 'negative-subtract', items: [
+        ['Work out 3 × (6 − 10 − 8).', '', '-36',
+          ['6 − 10 = −4', '−4 − 8 = 4', '3 × 4 = 12'], 1, ['−4 − 8 = −12', '3 × (−12) = −36'],
+          '−4 − 8 = −12, not 4. Taking away from a negative goes further below zero.'],
+        ['Work out 2 × (−3 − 6 + 4).', '', '-10',
+          ['−3 − 6 = 3', '3 + 4 = 7', '2 × 7 = 14'], 0, ['−3 − 6 = −9', '−9 + 4 = −5', '2 × (−5) = −10'],
+          '−3 − 6 = −9, not 3. Taking away from a negative goes further below zero.'],
+        ['Work out 5 − 3 × 4 − 1 + 10.', '', '2',
+          ['3 × 4 = 12', '5 − 12 = −7', '−7 − 1 = 6', '6 + 10 = 16'], 2, ['−7 − 1 = −8', '−8 + 10 = 2'],
+          '−7 − 1 = −8, not 6. Taking away from a negative goes further below zero.'],
+        ['Work out 3 − 9 − 4 + 20.', '', '10',
+          ['3 − 9 = −6', '−6 − 4 = 2', '2 + 20 = 22'], 1, ['−6 − 4 = −10', '−10 + 20 = 10'],
+          '−6 − 4 = −10, not 2. Taking away from a negative goes further below zero.']
       ] },
-    { t: 'negative-square', type: 'value', says: 'A negative number squared is positive.',
-      items: [
-        ['Work out x² + 3x when x = −4.', ['= (−4)² + 3 × (−4)', '= −16 + 3 × (−4)', '= −16 − 12', '= −28'], 1, '= 16 + 3 × (−4)'],
-        ['Work out 2x² when x = −5.', ['= 2 × (−5)²', '= 2 × (−25)', '= −50'], 1, '= 2 × 25'],
-        ['Work out 30 − x² when x = −3.', ['= 30 − (−3)²', '= 30 − (−9)', '= 30 + 9', '= 39'], 1, '= 30 − 9'],
-        ['Work out x² − 5x when x = −2.', ['= (−2)² − 5 × (−2)', '= −4 + 10', '= 6'], 1, '= 4 + 10']
+    { t: 'negative-square', items: [
+        ['Work out x² + 3x when x = −4.', '', '4',
+          ['(−4)² = −16', '3 × (−4) = −12', '−16 − 12 = −28'], 0, ['(−4)² = 16', '3 × (−4) = −12', '16 − 12 = 4'],
+          '(−4)² = 16, not −16. A negative number squared is positive.'],
+        ['Work out 2x² + 1 when x = −5.', '', '51',
+          ['(−5)² = −25', '2 × (−25) = −50', '−50 + 1 = −49'], 0, ['(−5)² = 25', '2 × 25 = 50', '50 + 1 = 51'],
+          '(−5)² = 25, not −25. A negative number squared is positive.'],
+        ['Work out 30 − x² + 4 when x = −3.', '', '25',
+          ['30 + 4 = 34', '(−3)² = −9', '34 − (−9) = 43'], 1, ['(−3)² = 9', '34 − 9 = 25'],
+          '(−3)² = 9, not −9. A negative number squared is positive.'],
+        ['Work out x² − 5x when x = −2.', '', '14',
+          ['(−2)² = −4', '5 × (−2) = −10', '−4 − (−10) = 6'], 0, ['(−2)² = 4', '5 × (−2) = −10', '4 − (−10) = 14'],
+          '(−2)² = 4, not −4. A negative number squared is positive.']
       ] },
-    { t: 'adding-bottoms', type: 'value', says: 'Bottoms are never added: make them the same first.',
-      items: [
-        ['Work out 1/2 × 2/3 + 1/4.', ['= 2/6 + 1/4', '= 1/3 + 1/4', '= 2/7'], 2, '= 7/12'],
-        ['Work out 2 × 1/5 + 1/2.', ['= 2 × 1/5 + 1/2', '= 2/5 + 1/2', '= 3/7'], 2, '= 9/10'],
-        ['Work out 2/3 × 3/5 + 1/2.', ['= 6/15 + 1/2', '= 2/5 + 1/2', '= 3/7'], 2, '= 9/10'],
-        ['Work out 3/4 − 1/2 + 1/3.', ['= 3/4 − 1/2 + 1/3', '= 1/4 + 1/3', '= 2/7'], 2, '= 7/12']
+    { t: 'adding-bottoms', items: [
+        ['Work out 7 × (1/3 + 1/4) − 1.', '', '37/12',
+          ['1/3 + 1/4 = 2/7', '7 × 2/7 = 2', '2 − 1 = 1'], 0, ['1/3 + 1/4 = 7/12', '7 × 7/12 = 49/12', '49/12 − 1 = 37/12'],
+          '1/3 + 1/4 = 7/12, not 2/7. Bottoms are never added: make them the same first.'],
+        ['Work out 14 × (2 × 1/5 + 1/2).', '', '63/5',
+          ['2 × 1/5 = 2/5', '2/5 + 1/2 = 3/7', '14 × 3/7 = 6'], 1, ['2/5 + 1/2 = 9/10', '14 × 9/10 = 63/5'],
+          '2/5 + 1/2 = 9/10, not 3/7. Bottoms are never added: make them the same first.'],
+        ['Work out 7 × (2/3 × 3/5 + 1/2).', '', '63/10',
+          ['2/3 × 3/5 = 2/5', '2/5 + 1/2 = 3/7', '7 × 3/7 = 3'], 1, ['2/5 + 1/2 = 9/10', '7 × 9/10 = 63/10'],
+          '2/5 + 1/2 = 9/10, not 3/7. Bottoms are never added: make them the same first.'],
+        ['Work out 7 × (3/4 − 1/2 + 1/3).', '', '49/12',
+          ['3/4 − 1/2 = 1/4', '1/4 + 1/3 = 2/7', '7 × 2/7 = 2'], 1, ['1/4 + 1/3 = 7/12', '7 × 7/12 = 49/12'],
+          '1/4 + 1/3 = 7/12, not 2/7. Bottoms are never added: make them the same first.']
       ] },
-    { t: 'expand-first-only', type: 'equation', says: 'Multiply every term inside the bracket.',
-      items: [
-        ['Solve 2(x + 6) = 22.', ['2x + 6 = 22', '2x = 16', 'x = 8'], 0, '2x + 12 = 22'],
-        ['Solve 3(x + 4) + 2 = 26.', ['3(x + 4) = 24', '3x + 4 = 24', '3x = 20', 'x = 20/3'], 1, '3x + 12 = 24'],
-        ['Solve 5(x − 2) = 30.', ['5x − 2 = 30', '5x = 32', 'x = 32/5'], 0, '5x − 10 = 30'],
-        ['Solve 4(x + 3) − 5 = 27.', ['4(x + 3) = 32', '4x + 3 = 32', '4x = 29', 'x = 29/4'], 1, '4x + 12 = 32']
+    { t: 'expand-first-only', items: [
+        ['Solve 2(x + 6) = 22.', '', '5',
+          ['2x + 6 = 22', '2x = 16', 'x = 8'], 0, ['2x + 12 = 22', '2x = 10', 'x = 5'],
+          '2(x + 6) is 2x + 12, not 2x + 6. Multiply every term inside the bracket.'],
+        ['Solve 3(x + 6) + 2 = 38.', '', '6',
+          ['3(x + 6) = 36', '3x + 6 = 36', '3x = 30', 'x = 10'], 1, ['3x + 18 = 36', '3x = 18', 'x = 6'],
+          '3(x + 6) is 3x + 18, not 3x + 6. Multiply every term inside the bracket.'],
+        ['Solve 5(x − 10) = 40.', '', '18',
+          ['5x − 10 = 40', '5x = 50', 'x = 10'], 0, ['5x − 50 = 40', '5x = 90', 'x = 18'],
+          '5(x − 10) is 5x − 50, not 5x − 10. Multiply every term inside the bracket.'],
+        ['Solve 2(x + 8) − 5 = 27.', '', '8',
+          ['2(x + 8) = 32', '2x + 8 = 32', '2x = 24', 'x = 12'], 1, ['2x + 16 = 32', '2x = 16', 'x = 8'],
+          '2(x + 8) is 2x + 16, not 2x + 8. Multiply every term inside the bracket.']
       ] },
-    { t: 'sign-when-moving', type: 'equation', says: 'Do the same to both sides: a term changes sign when it moves across.',
-      items: [
-        ['Solve 5x − 10 = 30.', ['5x = 30 − 10', '5x = 20', 'x = 4'], 0, '5x = 30 + 10'],
-        ['Solve 7x − 10 = 2x + 30.', ['5x − 10 = 30', '5x = 30 − 10', '5x = 20', 'x = 4'], 1, '5x = 30 + 10'],
-        ['Solve 3x + 8 = 29.', ['3x = 29 + 8', '3x = 37', 'x = 37/3'], 0, '3x = 29 − 8'],
-        ['Solve 9x + 4 = 5x + 32.', ['4x + 4 = 32', '4x = 32 + 4', '4x = 36', 'x = 9'], 1, '4x = 32 − 4']
+    { t: 'sign-when-moving', items: [
+        ['Solve 5x − 10 = 30.', '', '8',
+          ['5x = 30 − 10', '5x = 20', 'x = 4'], 0, ['5x = 30 + 10', '5x = 40', 'x = 8'],
+          'The −10 crosses over as + 10: 5x = 30 + 10. A term changes sign when it moves across.'],
+        ['Solve 7x − 10 = 2x + 30.', '', '8',
+          ['5x − 10 = 30', '5x = 30 − 10', '5x = 20', 'x = 4'], 1, ['5x = 30 + 10', '5x = 40', 'x = 8'],
+          'The −10 crosses over as + 10: 5x = 30 + 10. A term changes sign when it moves across.'],
+        ['Solve 4x + 8 = 32.', '', '6',
+          ['4x = 32 + 8', '4x = 40', 'x = 10'], 0, ['4x = 32 − 8', '4x = 24', 'x = 6'],
+          'The + 8 crosses over as −8: 4x = 32 − 8. A term changes sign when it moves across.'],
+        ['Solve 9x + 4 = 5x + 32.', '', '7',
+          ['4x + 4 = 32', '4x = 32 + 4', '4x = 36', 'x = 9'], 1, ['4x = 32 − 4', '4x = 28', 'x = 7'],
+          'The + 4 crosses over as −4: 4x = 32 − 4. A term changes sign when it moves across.']
       ] },
-    { t: 'five-percent', type: 'value', says: '5% is 0.05, not 0.5.',
-      items: [
-        ['A £240 bike goes up by 5%. Work out the new price in pounds.', ['= 240 + 5% of 240', '= 240 + 0.5 × 240', '= 240 + 120', '= 360'], 1, '= 240 + 0.05 × 240'],
-        ['Work out 5% of £60 in pounds.', ['= 5% of 60', '= 0.5 × 60', '= 30'], 1, '= 0.05 × 60'],
-        ['A coat costs £80 and is reduced by 5%. Work out the sale price in pounds.', ['= 80 − 5% of 80', '= 80 − 0.5 × 80', '= 80 − 40', '= 40'], 1, '= 80 − 0.05 × 80'],
-        ['A £300 fee has 5% added. Work out the total in pounds.', ['= 300 + 5% of 300', '= 300 + 0.5 × 300', '= 450'], 1, '= 300 + 0.05 × 300']
+    { t: 'five-percent', items: [
+        ['A £240 bike goes up by 5%. Work out the new price in pounds.', '£', '252',
+          ['5% = 0.5', '0.5 × 240 = 120', '240 + 120 = 360'], 0, ['5% = 0.05', '0.05 × 240 = 12', '240 + 12 = 252'],
+          '5% = 0.05, not 0.5. 5% is 5 hundredths.'],
+        ['Three friends each pay 5% of £60. Work out how much that is altogether, in pounds.', '£', '9',
+          ['5% = 0.5', '0.5 × 60 = 30', '3 × 30 = 90'], 0, ['5% = 0.05', '0.05 × 60 = 3', '3 × 3 = 9'],
+          '5% = 0.05, not 0.5. 5% is 5 hundredths.'],
+        ['A coat costs £80 and is reduced by 5%. Work out the sale price in pounds.', '£', '76',
+          ['80 ÷ 100 = 0.8', '0.8 × 50 = 40', '80 − 40 = 40'], 1, ['0.8 × 5 = 4', '80 − 4 = 76'],
+          '1% of £80 is £0.80, so 5% is £0.80 × 5 = £4, not £0.80 × 50. 5% is 5 hundredths.'],
+        ['A £300 fee has 5% added. Work out the total in pounds.', '£', '315',
+          ['300 ÷ 10 = 30', '30 × 5 = 150', '300 + 150 = 450'], 1, ['30 ÷ 2 = 15', '300 + 15 = 315'],
+          '10% of £300 is £30, so 5% is half of that, 30 ÷ 2 = 15, not 30 × 5. 5% is 5 hundredths.']
       ] },
-    { t: 'triangle-half', type: 'value', says: 'A triangle is half of its rectangle: keep the ½.',
-      items: [
-        ['A triangle has height 8 cm. Its base is made of two parts, 3 cm and 6 cm. Work out its area in cm².', ['= ½ × (3 + 6) × 8', '= ½ × 9 × 8', '= 9 × 8', '= 72'], 2, '= 9 × 4'],
-        ['A triangle has height 7 cm. Its base is made of two parts, 6 cm and 4 cm. Work out its area in cm².', ['= (6 + 4) × 7', '= 10 × 7', '= 70'], 0, '= ½ × (6 + 4) × 7'],
-        ['A triangle has base 12 m and height 5 m. Turf costs £3 a square metre. Work out the cost in pounds.', ['= 3 × (½ × 12 × 5)', '= 3 × (12 × 5)', '= 3 × 60', '= 180'], 1, '= 3 × (6 × 5)'],
-        ['Two triangles each have base 6 cm and height 9 cm. Work out their total area in cm².', ['= 2 × (½ × 6 × 9)', '= 2 × (6 × 9)', '= 2 × 54', '= 108'], 1, '= 2 × (3 × 9)']
+    { t: 'triangle-half', items: [
+        ['A triangle has height 8 m. Its base is made of two parts, 3 m and 6 m. Grass seed costs £2 a square metre. Work out the cost in pounds.', '£', '72',
+          ['3 + 6 = 9', '9 × 8 = 72', '72 × 2 = 144'], 1, ['½ × 9 × 8 = 36', '36 × 2 = 72'],
+          'The area is ½ × 9 × 8 = 36, not 9 × 8. A triangle is half of its rectangle.'],
+        ['A triangle has height 7 cm. Its base is made of two parts, 6 cm and 4 cm. Two of these triangles are cut from card. Work out the total area of card in cm².', 'cm²', '70',
+          ['6 + 4 = 10', '10 × 7 = 70', '2 × 70 = 140'], 1, ['½ × 10 × 7 = 35', '2 × 35 = 70'],
+          'One triangle is ½ × 10 × 7 = 35, not 10 × 7. A triangle is half of its rectangle.'],
+        ['A triangle has base 12 m and height 5 m. Turf costs £3 a square metre and delivery is £10. Work out the total cost in pounds.', '£', '100',
+          ['12 × 5 = 60', '60 × 3 = 180', '180 + 10 = 190'], 0, ['½ × 12 × 5 = 30', '30 × 3 = 90', '90 + 10 = 100'],
+          'The area is ½ × 12 × 5 = 30, not 12 × 5. A triangle is half of its rectangle.'],
+        ['Two triangles each have base 6 cm and height 9 cm. A piece of area 10 cm² is cut off them. Work out the area left in cm².', 'cm²', '44',
+          ['6 × 9 = 54', '2 × 54 = 108', '108 − 10 = 98'], 0, ['½ × 6 × 9 = 27', '2 × 27 = 54', '54 − 10 = 44'],
+          'One triangle is ½ × 6 × 9 = 27, not 6 × 9. A triangle is half of its rectangle.']
       ] },
-    { t: 'mean-count', type: 'value', says: 'Divide by how many numbers there are.',
-      items: [
-        ['Find the mean of 4, 7, 9 and 12.', ['= (4 + 7 + 9 + 12) ÷ 4', '= 32 ÷ 3', '= 32/3'], 1, '= 32 ÷ 4'],
-        ['Find the mean of 6, 0, 11, 3 and 10.', ['= (6 + 0 + 11 + 3 + 10) ÷ 4', '= 30 ÷ 4', '= 15/2'], 0, '= (6 + 0 + 11 + 3 + 10) ÷ 5'],
-        ['Find the mean of 15, 21 and 24.', ['= (15 + 21 + 24) ÷ 3', '= 60 ÷ 2', '= 30'], 1, '= 60 ÷ 3'],
-        ['Find the mean of 8, 8, 13, 5, 2 and 6.', ['= (8 + 8 + 13 + 5 + 2 + 6) ÷ 6', '= 42 ÷ 5', '= 42/5'], 1, '= 42 ÷ 6']
+    { t: 'mean-count', items: [
+        ['Work out how far 9 is above the mean of 2, 5, 8 and 9.', '', '3',
+          ['2 + 5 + 8 + 9 = 24', '24 ÷ 3 = 8', '9 − 8 = 1'], 1, ['24 ÷ 4 = 6', '9 − 6 = 3'],
+          'There are 4 numbers, so 24 ÷ 4 = 6, not 24 ÷ 3. Divide by how many numbers there are.'],
+        ['Work out how far 14 is above the mean of 8, 0, 14, 6 and 12.', '', '6',
+          ['8 + 0 + 14 + 6 + 12 = 40', '40 ÷ 4 = 10', '14 − 10 = 4'], 1, ['40 ÷ 5 = 8', '14 − 8 = 6'],
+          'There are 5 numbers (0 is one of them), so 40 ÷ 5 = 8, not 40 ÷ 4. Divide by how many numbers there are.'],
+        ['Find the mean of 15, 21 and 24, then add 5.', '', '25',
+          ['15 + 21 + 24 = 60', '60 ÷ 2 = 30', '30 + 5 = 35'], 1, ['60 ÷ 3 = 20', '20 + 5 = 25'],
+          'There are 3 numbers, so 60 ÷ 3 = 20, not 60 ÷ 2. Divide by how many numbers there are.'],
+        ['Find the mean of 14, 12, 13, 8, 7 and 6, then take away 4.', '', '6',
+          ['14 + 12 + 13 = 39', '39 + 8 + 7 + 6 = 60', '60 ÷ 5 = 12', '12 − 4 = 8'], 2, ['60 ÷ 6 = 10', '10 − 4 = 6'],
+          'There are 6 numbers, so 60 ÷ 6 = 10, not 60 ÷ 5. Divide by how many numbers there are.']
       ] },
-    { t: 'hours-and-minutes', type: 'value', says: '30 minutes is half an hour, 0.5, not 0.3.',
-      items: [
-        ['A film lasts 1 h 30 min and is shown 4 times. How many hours is that?', ['= 4 × 1 h 30 min', '= 4 × 1.3', '= 5.2'], 1, '= 4 × 1.5'],
-        ['A shift lasts 7 h 15 min. How many hours are 4 shifts?', ['= 4 × 7 h 15 min', '= 4 × 7.15', '= 28.6'], 1, '= 4 × 7.25'],
-        ['A match and its break last 1 h 45 min. How many hours are 3 matches?', ['= 3 × 1 h 45 min', '= 3 × 1.45', '= 4.35'], 1, '= 3 × 1.75'],
-        ['A lesson lasts 1 h 12 min. How many hours are 5 lessons?', ['= 5 × 1 h 12 min', '= 5 × 1.12', '= 5.6'], 1, '= 5 × 1.2']
+    { t: 'hours-and-minutes', items: [
+        ['A film lasts 1 h 30 min and is shown 4 times. How many hours is that?', 'hours', '6',
+          ['30 min = 0.3 h', '1 + 0.3 = 1.3', '4 × 1.3 = 5.2'], 0, ['30 min = 0.5 h', '1 + 0.5 = 1.5', '4 × 1.5 = 6'],
+          '30 minutes is half an hour, 0.5, not 0.3. There are 60 minutes in an hour, not 100.'],
+        ['A shift lasts 7 h 15 min. How many hours are 4 shifts?', 'hours', '29',
+          ['4 × 7 = 28', '4 × 15 = 60', '60 min = 0.6 h', '28 + 0.6 = 28.6'], 2, ['60 min = 1 h', '28 + 1 = 29'],
+          '60 minutes is 1 hour, not 0.6. There are 60 minutes in an hour, not 100.'],
+        ['A match and its break last 1 h 45 min. How many hours are 3 matches?', 'hours', '5.25',
+          ['3 × 1 = 3', '45 min = 0.45 h', '3 × 0.45 = 1.35', '3 + 1.35 = 4.35'], 1, ['45 min = 0.75 h', '3 × 0.75 = 2.25', '3 + 2.25 = 5.25'],
+          '45 minutes is three quarters of an hour, 0.75, not 0.45. There are 60 minutes in an hour, not 100.'],
+        ['A lesson lasts 1 h 12 min. How many hours are 5 lessons?', 'hours', '6',
+          ['12 min = 0.12 h', '1 + 0.12 = 1.12', '5 × 1.12 = 5.6'], 0, ['12 min = 0.2 h', '1 + 0.2 = 1.2', '5 × 1.2 = 6'],
+          '12 minutes is 12 ÷ 60 = 0.2 of an hour, not 0.12. There are 60 minutes in an hour, not 100.']
       ] },
-    { t: 'angles-360', type: 'equation', says: 'The angles in a triangle add up to 180°.',
-      items: [
-        ['Two angles of a triangle are 55° and 65°. Find the third angle, x.', ['55 + 65 = 120', 'x = 360 − 120', 'x = 240'], 1, 'x = 180 − 120'],
-        ['A triangle has angles of 90°, 35° and x. Find x.', ['x + 90 + 35 = 360', 'x + 125 = 360', 'x = 235'], 0, 'x + 90 + 35 = 180'],
-        ['A triangle has one angle of 40° and two equal angles, x. Find x.', ['2x + 40 = 360', '2x = 320', 'x = 160'], 0, '2x + 40 = 180'],
-        ['A triangle has angles of x, 2x and 3x. Find x.', ['x + 2x + 3x = 6x', '6x = 360', 'x = 60'], 1, '6x = 180']
+    { t: 'angles-360', items: [
+        ['Two angles of a triangle are 55° and 65°. Find the third angle, x.', '°', '60',
+          ['360 − 55 = 305', '305 − 65 = 240', 'x = 240'], 0, ['180 − 55 = 125', '125 − 65 = 60', 'x = 60'],
+          'Take the angles from 180, not from 360. The angles in a triangle add up to 180°.'],
+        ['A triangle has angles of 90°, 35° and x. Find x.', '°', '55',
+          ['90 + 35 = 125', '360 − 125 = 235', 'x = 235'], 1, ['180 − 125 = 55', 'x = 55'],
+          'Take 125 from 180, not from 360. The angles in a triangle add up to 180°.'],
+        ['A triangle has one angle of 40° and two equal angles, x. Find x.', '°', '70',
+          ['360 − 40 = 320', '320 ÷ 2 = 160', 'x = 160'], 0, ['180 − 40 = 140', '140 ÷ 2 = 70', 'x = 70'],
+          'Take 40 from 180, not from 360. The angles in a triangle add up to 180°.'],
+        ['A triangle has angles of x, 2x and 3x. Find x.', '°', '30',
+          ['x + 2x + 3x = 6x', '6x = 360', 'x = 60'], 1, ['6x = 180', 'x = 30'],
+          '6x = 180, not 360. The angles in a triangle add up to 180°.']
       ] },
-    { t: 'ratio-one-part', type: 'value', says: 'Divide by the total number of parts, not by one side of the ratio.',
-      items: [
-        ['Share £60 in the ratio 2 : 3. Work out the larger share in pounds.', ['= 3 × (60 ÷ (2 + 3))', '= 3 × (60 ÷ 2)', '= 3 × 30', '= 90'], 1, '= 3 × (60 ÷ 5)'],
-        ['Share £84 in the ratio 3 : 4. Work out the smaller share in pounds.', ['= 3 × (84 ÷ 3)', '= 3 × 28', '= 84'], 0, '= 3 × (84 ÷ 7)'],
-        ['Share 72 sweets in the ratio 5 : 4 : 3. How many is the first share?', ['= 5 × (72 ÷ (5 + 4 + 3))', '= 5 × (72 ÷ 3)', '= 5 × 24', '= 120'], 1, '= 5 × (72 ÷ 12)'],
-        ['Share £90 in the ratio 4 : 5. Work out the larger share in pounds.', ['= 5 × (90 ÷ 5)', '= 5 × 18', '= 90'], 0, '= 5 × (90 ÷ 9)']
+    { t: 'ratio-one-part', items: [
+        ['Share £60 in the ratio 2 : 3. Work out the larger share in pounds.', '£', '36',
+          ['2 + 3 = 5', '60 ÷ 2 = 30', '3 × 30 = 90'], 1, ['60 ÷ 5 = 12', '3 × 12 = 36'],
+          'There are 5 parts, so 60 ÷ 5 = 12, not 60 ÷ 2. Divide by the total number of parts.'],
+        ['Share £84 in the ratio 3 : 4. Work out the smaller share in pounds.', '£', '36',
+          ['84 ÷ 3 = 28', '4 × 28 = 112', '3 × 28 = 84'], 0, ['84 ÷ 7 = 12', '4 × 12 = 48', '3 × 12 = 36'],
+          'There are 7 parts, so 84 ÷ 7 = 12, not 84 ÷ 3. Divide by the total number of parts.'],
+        ['Share 72 sweets in the ratio 5 : 4 : 3. How many is the first share?', 'sweets', '30',
+          ['5 + 4 + 3 = 12', '72 ÷ 3 = 24', '5 × 24 = 120'], 1, ['72 ÷ 12 = 6', '5 × 6 = 30'],
+          'There are 12 parts, so 72 ÷ 12 = 6, not 72 ÷ 3. Divide by the total number of parts.'],
+        ['Share £90 in the ratio 4 : 5. Work out the larger share in pounds.', '£', '50',
+          ['90 ÷ 5 = 18', '4 × 18 = 72', '5 × 18 = 90'], 0, ['90 ÷ 9 = 10', '4 × 10 = 40', '5 × 10 = 50'],
+          'There are 9 parts, so 90 ÷ 9 = 10, not 90 ÷ 5. Divide by the total number of parts.']
       ] }
   ];
-  // The value and solution each Stage 3 question has (kept beside its item; the verifier works them out again).
-  var SLIP_ANSWERS = {
-    'add-before-multiply': ['19', '29', '17', '21'], 'negative-subtract': ['-8', '-9', '-12', '-8'],
-    'negative-square': ['4', '50', '21', '14'], 'adding-bottoms': ['7/12', '9/10', '9/10', '7/12'],
-    'expand-first-only': ['5', '4', '8', '5'], 'sign-when-moving': ['8', '8', '7', '7'],
-    'five-percent': ['252', '3', '76', '315'], 'triangle-half': ['36', '35', '90', '54'],
-    'mean-count': ['8', '6', '20', '7'], 'hours-and-minutes': ['6', '29', '5.25', '6'],
-    'angles-360': ['60', '55', '70', '30'], 'ratio-one-part': ['36', '36', '30', '50']
-  };
 
   /* ---------- building ---------- */
   function phrasesOf(q) { var out = [], re = /\[\[(.+?)\]\]/g, m; while ((m = re.exec(q))) out.push(m[1]); return out; }
@@ -586,7 +663,7 @@
   function readItem(spec, rank, i, v, stage) {
     var q = spec.text[i](v);
     var trap = spec.trapFor ? spec.trapFor(i, v) : spec.trap;
-    var item = { key: 's' + stage + '-' + spec.t + '-' + (i % 3 + 1), stage: stage, t: spec.t, rank: rank, q: q, trap: trap,
+    var item = { key: 's' + stage + '-' + (spec.id || spec.t) + '-' + (i % 3 + 1), stage: stage, t: spec.t, rank: rank, q: q, trap: trap,
       phrases: phrasesOf(q), kind: spec.kind, answer: spec.right(v), misread: spec.wrong(v), working: spec.working(v),
       says: spec.says(v, trap), why: spec.why };
     if (stage !== 1) item.student = spec.student(v);
@@ -612,11 +689,11 @@
     } else if (stage === 3) {
       SLIPS.forEach(function (slip, rank) {
         slip.items.forEach(function (d, i) {
-          // d: question, the student's lines, the first wrong line (0 based), that line put right
-          var lines = d[1];
-          out.push({ key: 's3-' + slip.t + '-' + (i + 1), stage: 3, t: slip.t, rank: rank, q: d[0], type: slip.type,
-            lines: lines, wrong: d[2], fix: d[3], kind: SLIP_ANSWERS[slip.t][i].indexOf('/') > 0 ? 'fraction' : 'number',
-            answer: SLIP_ANSWERS[slip.t][i], misread: lines[lines.length - 1].replace(/^(x )?= /, '').replace('−', '-'), says: slip.says });
+          var lines = d[3], last = lines[lines.length - 1];
+          // 's3b': the rewritten items are new questions, so new ids
+          out.push({ key: 's3b-' + slip.t + '-' + (i + 1), stage: 3, t: slip.t, rank: rank, q: d[0], unit: d[1],
+            lines: lines, wrong: d[4], right: d[5], fix: d[5][0], kind: d[2].indexOf('/') > 0 ? 'fraction' : 'number',
+            answer: d[2], misread: last.slice(last.lastIndexOf('=') + 1).replace('°', '').replace('−', '-').trim(), says: d[6] });
         });
       });
     } else if (stage === 4) {

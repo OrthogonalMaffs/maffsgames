@@ -19,7 +19,7 @@ Regenerate everything here with `python scripts/fonts/fetch-fonts.py`, then re-c
 Google families, as each font file's name table (ID 14) states, with the text in `licences/`:
 
 - **SIL OFL 1.1:** Outfit, JetBrains Mono, Nunito, Press Start 2P, Share Tech Mono, Bebas Neue, Playfair Display,
-  Courier Prime.
+  Courier Prime, Patrick Hand.
 - **Apache 2.0:** Special Elite.
 
 Both licences allow these files to be copied and redistributed, with their licence text, which is in `licences/`.
