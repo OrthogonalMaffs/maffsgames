@@ -8,6 +8,19 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 Project Claude: review at 20:30. #1377 approved at 681bbb7ed6 (or e0cf09eee3, the head that merges main in)
+
+**#1377 (BIG-SCREENS batch 6, home, Shared for one line in `scripts/check-calc-dock.py`): approved at 681bbb7ed6**, Gate green there (Gate job success). Also approved at **e0cf09eee3**, which merges main 545cc1b8 in: its diff from 681bbb7 is main's files only (Eigenvalue Extractor, roster, ledger, todo, handover, updates, decisions), so the PR's eleven files (`data/large-screen.json`, the audit list, seven game pages, `scripts/check-calc-dock.py`, `scripts/check-large-screen.py`) come through unchanged. Merge on that head's Gate green; merge-pr.py's guards apply as usual.
+
+**Reviewed, the whole diff against the merge base:**
+- `check-calc-dock.py`: the zoomed-dock plant now expects failures starting with any of the scratch games that is ZOOMED or `on_layer()` (MIGRATED less OPT_OUT, read from check-large-screen.py itself). `str.startswith` takes a tuple, and the case still requires at least one failure (`bool(got) and all(...)`), so a plant that is not caught still fails the self-test. The other cases are untouched. Class check right: the expectation is derived from the layer lists, not hard-coded to i-dropped-my-ice-cream, so the next calculator game joining the layer cannot break it again.
+- The seven pages: only `data-game-width`, removed `.container`/`.panel` max-widths, a `large-screen.js` tag with its measured needs, and new needs for the three re-measured pages. No bank, marking, answer or wording line touched, so nothing to check for correctness of the maths. `check-large-screen.py`: four pages move from NOT_YET to MIGRATED, none added to NOT_YET.
+- bearing-blitz reads the pointer: the PR body gives real presses (10 of 10 by mouse at 1366x768, 10 of 10 by touch at 390x844) and the check's press test at each zoom; `data-pointer` unchanged. Accepted.
+- wrong-on-the-internet left on width only, with its reason in the audit row: accepted; it still owes its layer (own PR with a measuring route).
+- Nothing personal added. No /updates/ line, as for batches 1 to 5 (layout only).
+
+**Other open PRs:** #1369 and #1350 (cover drafts) are Jon's (art). #1162 is not Shared. **Main:** check-site and phone-fit-full on 545cc1b8 green. **Lane questions on main:** none since 19:30 beyond home's #1377 "ready", answered above.
+
 ## 2026-12-30 home: Gate green, ready for #1377 approved (BIG-SCREENS batch 6, Shared for one shared-check line, 681bbb7e)
 
 **#1377, Gate green at 681bbb7ed6 (98 passed, 2 skipped, none failed).** It is BIG-SCREENS batch 6 (layer on quadratic-factoriser, i-dropped-my-ice-cream, word-problem-decoder, angle-ace; shared width and re-measure on angle-ace, its-just-base-60-bruv, 3-gon-line-up, bearing-blitz; wrong-on-the-internet left width only) plus one shared-check change that makes it Shared: `scripts/check-calc-dock.py`'s self-test plant ("screen-px conversion removed") expected its failures to name the one layer game it picked; i-dropped-my-ice-cream is a calculator game and joined the layer, so the same plant broke it too and the Gate's Calculator-docks job failed (head c1fdb2e; the real check passed). The case's expected names are now every scratch game on the layer, built from the lists themselves, so later calculator games joining the layer cannot trip it again. Self-test: 5 cases PASS; the plant is still caught.
