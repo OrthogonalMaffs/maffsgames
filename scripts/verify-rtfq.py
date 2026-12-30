@@ -42,9 +42,32 @@ def load():
         page.add_script_tag(path=GEN)
         banks = page.evaluate("() => [1,2,3,4].map(s => MaffsRTFQ.bank(s))")
         runs = page.evaluate("(seeds) => [1,2,3,4].map(s => seeds.map(n => MaffsRTFQ.session(s, n)))", list(SEEDS))
-        lines = page.evaluate("() => Object.keys(MaffsRTFQ.LINES).length")
+        lines = page.evaluate("() => MaffsRTFQ.LINES")
         browser.close()
     return banks, runs, lines
+
+
+# RTFQ-FRIDAY: the lines Jon approved, word for word (docs/queue/next.md, 30 Dec 2026).
+FRIDAY = {
+    'start': "I've read the title. How hard can it be?",
+    'the': 'I think THE is the most important word here.',
+    'and': "I've circled AND. Twice.",
+    'of': "OF. It's always OF.",
+    'stop': "I've circled the full stop. They did say read the FULL question.",
+    'qmark': "I've circled the question mark. That's the bit they're asking.",
+    'equals': "I've circled the equals sign. It looked lonely.",
+    'lastline': "I only check the last line. It's nearest the pen.",
+    'zero': 'Reading between the lines, I think we should multiply both sides by zero.',
+    'gap': "Reading between the lines, there's a gap. I've left mine blank to match.",
+    'horse': "Reading between the lines, I think it's the horse again.",
+    'right1': 'You read ALL of it? There were loads of words.',
+    'right2': "I'd have got that, if I'd read it.",
+    'wrong1': "That's what I put. I'd worry about that.",
+    'wrong2': 'I had my answer before I saw the question. Saves time.',
+    'resAll': 'Every one right. Did you get a different question to me?',
+    'resHalf': '"Some right, some wrong." I stopped reading after "some right".',
+    'resUnder': "Try reading them again. I'm told it's different the second time.",
+}
 
 
 def plain(q):
@@ -547,8 +570,8 @@ def plants(banks):
 def main():
     banks, runs, lines = load()
     errors = check(banks, runs)
-    if lines:
-        errors.append("LINES is Jon's to write: it must be empty")
+    if lines != FRIDAY:
+        errors.append("LINES is not the eighteen lines Jon approved (RTFQ-FRIDAY), word for word")
     for e in errors[:40]:
         print("  FAIL ", e)
     if errors:

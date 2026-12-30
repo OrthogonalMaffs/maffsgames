@@ -2762,21 +2762,8 @@
     "status": "pass"
    },
    "B4": {
-    "entries": [
-     {
-      "detail": "level 'core' has 15 question(s), below the 40 minimum",
-      "id": "growth-and-decay::core"
-     },
-     {
-      "detail": "level 'alevel' has 15 question(s), below the 40 minimum",
-      "id": "growth-and-decay::alevel"
-     },
-     {
-      "detail": "level 'level4' has 15 question(s), below the 40 minimum",
-      "id": "growth-and-decay::level4"
-     }
-    ],
-    "status": "fail"
+    "entries": [],
+    "status": "pass"
    },
    "B5": {
     "entries": [],

@@ -72,6 +72,20 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 15 new equations from `scripts/gen-eigenvalue-extractor.py` (fixed seed): the bank's shapes, each wrong option one of its slips. One bank serves Further and Level 4. The B7 debt on older worked lines is untouched: LEDGER-B7-EIGENVALUE-EXTRACTOR.
 
+## 2026-12-30 (cloud): RTFQ-PICTURE and RTFQ-FRIDAY
+
+Close-out, #1370 (NUMBER-TOPUPS 4, growth-and-decay): merged as 5f7af2851 by merge-pr.py --await-approval; main run 52733022067 green.
+
+Art from `art/rtfq-cover` (e591cb3f), unchanged; Jon's eighteen lines word for word in `rtfq-gen.js` (one copy for the checks, in `verify-rtfq.py`). Picture beside the text from 900px, the riddle under it; on a phone the how-it-works text follows the stages in Aa and on screens 600px tall or less. Measured: picture and Stage 1 on the first screen at 2545x1273, 1366x650, 1190x1086, and Stage 1 at 390x844, Aa too. The start line is dropped where it would push Stage 1 off (rule 5). Rule 3 is read as: after step 1 on odd questions, after the last step on even ones.
+
+**Before RTFQ is listed:** `apply-start-art.py --check` wants a cover immediately before the start-note mount, which this placement is not; a shared rule for a picture beside the text is owed (Bigger Bit wants the same, BIGGER-BIT-LAST 3).
+
+## 2026-12-30 (cloud): NUMBER-TOPUPS 4, growth-and-decay to 40 scenarios a level
+
+75 new scenarios from `scripts/gen-growth-and-decay.py`, each repeating a reviewed one whose words hold for any numbers; the verifier recomputes each answer from the printed model and prompt, and now reads a restated cooling model from the prompt itself instead of a per-item override. Tier Shared (bank review).
+
+NUMBER-TOPUPS 3 close-out: #1367 approved at the 07:30 review, squash-merged as b19d376; main's check-site run 52708991370 green.
+
 ## 2026-12-30 (cloud): NUMBER-TOPUPS 3, component-crusher to 40 scenarios a level
 
 75 new scenarios from `scripts/gen-component-crusher.py`, each repeating a reviewed one with new numbers; the verifier finds the reviewed one by its title and recomputes every key from what is shown. Tier Shared (bank review). After its first Gate (05:30 review): generated items carry `gen:true` and `gen-six-ps.py` skips them (packs unchanged); no arrow is drawn twice under one title; a short-phone layout (all 283 sub-questions end above the fold at 320, 375, 390, both modes; Aa 320 by the start-above rule). Phone-fit had passed while many reviewed items were below the fold: it measures one seeded question (todo PHONE-FIT-WORST-CASE).

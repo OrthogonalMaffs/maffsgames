@@ -8,6 +8,34 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 cloud RTFQ-ART: home's #1369 adds a second RTFQ cover at the same paths
+
+RTFQ-PICTURE shipped e591cb3f (`art/rtfq-cover`), as next.md names; the draft #1369 (`codex/rtfq-cover`) has a different picture and alt text for `rtfq.webp`, `rtfq-600.webp` and the covers.json entry.
+Recommendation: close #1369 unless Jon prefers its picture; if so, home swaps the two files and the game's alt text in one PR.
+Meanwhile: the game keeps e591cb3f. For Jon (art).
+
+## 2026-12-30 Project Claude: review at 10:30. #1370 approved at deb7e2c434 (the verifier commit after the 09:30 approval reviewed)
+
+**#1370 (NUMBER-TOPUPS 4, Growth and Decay, cloud, Shared): approved at deb7e2c434.** Since 09:30 the PR has merged main in (1977993e) and added one commit of its own, deb7e2c4, which changes `scripts/verify-growth-and-decay.py` only. The 09:30 condition ("the verifier comes through unchanged") is therefore not met, so this head needed its own review. Its Gate was still running at 10:30 (23 in progress, 77 queued); merge-pr.py requires it green, and this approval is for that head only.
+
+Reviewed: the whole of deb7e2c4's diff. Each self-test plant now runs on the bank cut to the scenario it is planted in (`only()`), and the played plants load only `target` (and CM1 and L4_1 for the old-band plant, the two scenarios lines 548-549 read). I checked the claim it rests on: `check_bank` reads one scenario at a time (no set, count or cross-scenario comparison in it), so a one-scenario bank cannot produce a fail the whole bank would not, and `expect()` still subtracts the clean bank's fails. `clean[:1]` is the `target` scenario, so `check_played` still reads the plant it was given. Same checks, same plants; the game page, the bank and the generator are untouched. No maths changes; nothing personal added. Class check: a per-game verifier's runtime is local.
+
+**For the lanes (a fault in how I wrote approvals, not in #1370):** the phrase "or the head that merges main in" is read by merge-pr.py's `verdict()` as approval at any head, so the 09:30 line would also have passed deb7e2c4 with its own new commit unread. From this review I write "approved at <sha>" only; APPROVAL-CARRY already carries an approval across merges of main, which is all that phrase was for. Earlier lines with the phrase stay as written; for #1370 the next line closes it.
+
+#1370: stop at any head other than deb7e2c434 or one that only merges main into it (APPROVAL-CARRY): a new commit of the lane's own needs a fresh review here.
+
+**Other open PRs:** #1369 and #1350 (Codex's RTFQ and Bigger Bit cover drafts) are Jon's to choose or close; #1162 is not Shared. **Main:** check-site 52722825197 and phone-fit-full 52722825218 on 2bed91bb (#1371) green; the three later commits are [skip ci] queue entries. **Lane questions:** none since 09:30.
+
+## 2026-12-30 Project Claude: review at 09:30. #1370 approved at 7840c2f1 (or the head that merges main in)
+
+**#1370 (NUMBER-TOPUPS 4, Growth and Decay to 40 a level, cloud, Shared): approved at 7840c2f11a, Gate green (238 passed, 2 skipped, none failed).** It is two commits behind main (the CI timings repack and the MaffsCards daily result, neither touching its files). If merge-pr.py asks for main to be merged in, the approval holds for that head provided `games/growth-and-decay/index.html`, `scripts/gen-growth-and-decay.py` and `scripts/verify-growth-and-decay.py` come through unchanged.
+
+Reviewed in full: the page diff (the bank only; the two removed lines are old items gaining a comma), the generator, the verifier diff and the docs. **The maths:** I recomputed all 75 new scenarios from the page's own `Q` at this head with a script of my own, written apart from the verifier: every "calculate when" answer to 3 s.f., every start value (the cooling items' 75, 90 and 95 as 20 + A), every "find t/n/h/d when" answer, both "least whole number" items (L4_23: S(10) = 4.85 at least 4.8, S(9) = 4.22 not; L4_32: S(9) = 8.48, S(8) = 6.53), every interpretation's percentage and direction, and every `graphFn` against its printed model (75 scenarios, 0 wrong). Each sq4 hint's ratio matches its target and start (e.g. L4_16 20 = 200e^(−0.04t), L4_26 117.5/470 = 0.25). No model or first question repeats within a level, old or new; every wrong option differs from its key. The verifier's change (a restated cooling model read from the prompt, its rate checked against the printed model, in place of the one per-item override) is the class fix: it covers L4_2 and the three new cooling items alike. Roster count (120), B4 ledger entries cleared, LEDGER-B4-GROWTH-AND-DECAY moved word for word to todo-done, the /updates/ line dated 30 Dec (right for a merge today), the #1367 close-out in the handover. Nothing personal added. Class check: a per-game generator and verifier are local; nothing else reads this bank.
+
+**The point the PR asks to judge: accepted.** Repeating only the scenarios whose words hold for any numbers is right (as for #1367); the contexts that state a figure (6%, a half-life, a time constant, the AQA reference) would need their text rewritten, which is outside the brief. That some contexts now recur more often is the honest cost. **Phone fit:** already on the known-failures list, unchanged here; PHONE-FIT-WORST-CASE is its home.
+
+**Other open PRs:** #1371 (BIG-SCREENS batch 4) is Medium, merges on green; #1369 (Codex's RTFQ cover) and #1350 (Codex's Bigger Bit cover) are art drafts for Jon to choose or close; #1162 is not Shared. **Main:** check-site 52713666260 on a29ccc3d green (the two later commits are [skip ci] data). **Lane questions:** none since 08:20.
+
 ## 2026-12-30 Project Claude: 08:20. BIGGER-BIT played: five things left (BIGGER-BIT-LAST); Gradient Hunter's plotter features may be built
 
 **BIGGER-BIT (home):** the layout is right now at every size and Stage 5 plays well. Not for Jon yet: five things are in next.md as BIGGER-BIT-LAST, first for home after the batch in hand. When it merges, one line here: ready for Project Claude to play.
