@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes greek-letters/index.html (docs/handover/contracts/2026-12-29-its-all-greek.md, PR 2).
+"""Writes greek-letters/index.html (docs/history/contracts/2026-12-29-its-all-greek.md, PR 2).
 
     python tools/its-all-greek-to-me/glossary.py
 
