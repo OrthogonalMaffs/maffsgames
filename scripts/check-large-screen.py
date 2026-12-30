@@ -183,6 +183,11 @@ MIGRATED = [
     "games/estimation-engine/index.html",
     "games/prime-factorisation/index.html",
     "games/graph-transformer/index.html",
+    # Contract BIG-SCREENS, batch 6 (30 Dec 2026).
+    "games/quadratic-factoriser/index.html",
+    "games/i-dropped-my-ice-cream/index.html",
+    "games/word-problem-decoder/index.html",
+    "games/angle-ace/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -192,22 +197,21 @@ OPT_OUT = {}
 # a page leaves it for MIGRATED, measured and tagged, in batches; nothing is ever added. Generated once by contract
 # LARGE-SCREEN-RULE (1 Dec 2026) from the roster's pages that were not MIGRATED, sorted.
 NOT_YET_SLUGS = """
-52dle angle-ace better-value binomial-blaster boolean-blitz cast-away characteristic-quest
+52dle better-value binomial-blaster boolean-blitz cast-away characteristic-quest
 chart-interrogator complex-converter component-crusher constructions-lab
 coordinate-geometry-dash core-maths-paper2a core-maths-paper2b core-maths-paper2c
 curling-friction decimal-detective differentiation-duel dimension-checker distinctly-average eigenvalue-extractor
 eigenvector-engine equation-builder estimation-golf expectation-station expected-damage
 factor-theorem fermi-lab force-resolver four-quadrant-explorer
 given-that glorious-gantt gradient-hunter graph-sketcher growth-and-decay
-how-many-parts i-dropped-my-ice-cream i-found-a-mark integration-duel its-a-sine
+how-many-parts i-found-a-mark integration-duel its-a-sine
 just-pythag-it-bruv linear-equation-solver log-laws maths-court matrix-crunch modular-battle moments-master
 new-shapes normal-navigator partial-fractions-duel possibly-maybe
-prisoners-dilemma probability-paradox probability-pioneer proof-builder proportion-blaster quadratic-factoriser
+prisoners-dilemma probability-paradox probability-pioneer proof-builder proportion-blaster
 scale-factor-scaling screening-room seven-bridges shape-shifter simultaneous-solver
 spot-the-error spot-the-muppet squared-squirrel stat-attack suvat take-a-walk tax-theft
 terrible-advice test-the-claim trig-identity-duel trig-wars trig-worms truth-buster
-truth-will-set-you-free who-ate-all-the-pies whose-side-are-you-on
-word-problem-decoder wrong-on-the-internet
+truth-will-set-you-free who-ate-all-the-pies whose-side-are-you-on wrong-on-the-internet
 """
 NOT_YET = ["games/%s/index.html" % s for s in NOT_YET_SLUGS.split()]
 
