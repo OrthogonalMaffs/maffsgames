@@ -89,15 +89,15 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 76 | `venn-diagrams-again` | 58 | yes | yes | exception | redesign (todo LARGE-SCREEN-ROLLOUT names it) |
 | 77 | `just-pythag-it-bruv` | 57 | yes | held | held | reads the pointer (1 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
 | 78 | `modular-battle` | 53 | yes | no | todo |  |
-| 79 | `scale-factor-scaling` | 47 | yes | no | todo |  |
-| 80 | `probability-paradox` | 45 | yes | no | todo |  |
-| 81 | `matrix-crunch` | 44 | yes | no | todo |  |
-| 82 | `better-value` | 40 | yes | no | todo |  |
+| 79 | `scale-factor-scaling` | 47 | yes | yes | done | |
+| 80 | `probability-paradox` | 45 | yes | yes | done | |
+| 81 | `matrix-crunch` | 44 | yes | yes | done | |
+| 82 | `better-value` | 40 | yes | yes | done | |
 | 83 | `take-a-walk` | 40 | no | no | exception | on its own width (todo GAME-WIDTH-TAKE-A-WALK) |
 | 84 | `complex-converter` | 39 | no | held | width only | reads the pointer (1 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
-| 85 | `coordinate-geometry-dash` | 36 | no | no | todo |  |
+| 85 | `coordinate-geometry-dash` | 36 | yes | yes | done | |
 | 86 | `lend-me-a-fiver` | 36 | no | held | todo |  |
-| 87 | `chart-interrogator` | 35 | no | no | todo |  |
+| 87 | `chart-interrogator` | 35 | yes | yes | done | |
 | 88 | `new-shapes` | 35 | yes | no | todo |  |
 | 89 | `boolean-blitz` | 33 | no | no | todo |  |
 | 90 | `force-resolver` | 33 | yes | no | todo |  |
