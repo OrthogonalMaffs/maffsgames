@@ -125,39 +125,3 @@ GCSE gains cylinders, sectors, spheres and hemispheres, and the whole ice cream 
 
 Close-out: #1354 squash-merged as 7227cf8 on green (Medium); main's check-site run 52576435418 green.
 
-## 2026-12-29 (cloud): TASK RTFQ PR 2, the game (unlisted)
-
-- #1352 (GATE-CHECKOUT-TIMEOUT): merged, squash 8c0f6f1, under "#1352 approved"; main run 52536335371 GREEN.
-- `games/rtfq/`: four stages from PR 1's bank, two steps a question, one question_answered each; `scripts/verify-rtfq-game.py` plays it.
-- Project Claude's two wording fixes from the #1347 review are in the bank (a fall asks for the decrease; a working ends on the answer as stored), each checked and planted; its MERGE-TURN line is deleted.
-- Choices the spec left open: after a wrong step 1 the right words or line are shown and the working waits for step 2 (it gives the answer away); no worked example (the spec asks for none); "in terms of π" has a π key beside the box, so leaving π out stays a mistake that can be made.
-- Merged: #1353 squash 87ec580 under "#1353 approved" (16:30), approval carried to the merge-in head; main run 52569150625. The spec is now `docs/history/contracts/2026-12-29-rtfq.md`.
-- Next: Jon plays it (todo RTFQ-LIST).
-
-## 2026-12-29 (cloud): TASK GATE-CHECKOUT-TIMEOUT; #1349 and RTFQ PR 1 closed
-
-- #1349 (Free Daily Pizza verifier, main red): merged, squash 0c5ce27, under Jon's override of 29 Dec; main run 52509466891 GREEN.
-- RTFQ PR 1: Merged: #1347, squash 63636a6, by merge-pr.py under "#1347 approved". Main run 52517767299: a checkout took 18 minutes and Tiers 1 + 2 shard 4/4 hit its limit; re-run once (NIGHT-FLAKE).
-- GATE-CHECKOUT-TIMEOUT: Shared (Gate files). Waits for "#N approved".
-- Next: RTFQ PR 2 (built, local), then FEEDBACK-TEACHES batch 3.
-
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-29 (cloud): TASK Free Daily Pizza's right-answer plant, main red (run 52494098072)
-
-- Not a flake (re-run once, same failure). `needs_bank()` listed the units that load the bank and left out the "right" plant #1339 added; it passed while another unit in its shard loaded the bank, and failed once a repack dealt it a shard alone. A shard without the static unit now always loads the bank; the list is gone. All three shards pass.
-
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-29 (cloud): TASK RTFQ PR 1 (the bank); SCREEN-READER batch 12 closed
-
-- SCREEN-READER batch 12: Merged: #1345, squash 7ed467a, by merge-pr.py, 29 Dec 2026. Screen-reader work now waits for January (CLOUD ORDER).
-- RTFQ PR 1: `schools/assets/rtfq-gen.js` (192 items) and `scripts/verify-rtfq.py`. Shared: waits for "#N approved" and for MERGE-TURN to clear.
-- GATE-CHECKOUT-TIMEOUT: built and held in the local branch `local/checkout-pr` (bddbc43). #1346 was opened before MERGE-TURN was read, and is closed unmerged; it goes up again once #1343 is in.
-
-## 2026-12-29 (cloud): TASK BOOLEAN-BLITZ-LENGTH closed; SCREEN-READER batch 12
-
-- BOOLEAN-BLITZ-LENGTH: Merged: #1344, squash 714f902, by merge-pr.py, 29 Dec 2026, under "#1344 approved". One checkout stall on the way, re-run by merge-pr.py. Main run on 714f902 pending when this was written.
-- SCREEN-READER batch 12: dimension-checker, coordinate-geometry-dash, bearing-blitz, equatle, the-perfect-prank announce through MaffsSay; 16 pages left on the warn list.
-- Next: GATE-CHECKOUT-TIMEOUT (built in a local branch, goes up when this merges).
-
