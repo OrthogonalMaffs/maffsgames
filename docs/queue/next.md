@@ -103,7 +103,7 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-- NUMBER-TOPUPS 3, component-crusher (30 Dec 2026)
+- NUMBER-TOPUPS 4, growth-and-decay (30 Dec 2026)
 
 
 ## RTFQ-PAPER: the student's working looks like a student's exam answer (lane: cloud; tier: Shared, for the 48 rewritten questions; first for cloud, before RTFQ-PICTURE and RTFQ-FRIDAY; Project Claude, 30 Dec 2026)
