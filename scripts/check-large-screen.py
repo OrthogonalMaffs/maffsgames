@@ -1668,7 +1668,7 @@ def static_plants():
     plants = [
         ("a MIGRATED page without the tag", edit(a, tag_of(a), "", "the tag removed")),
         ("a MIGRATED page carrying the tag twice", edit(b, tag_of(b), tag_of(b) + "\n" + tag_of(b), "the tag doubled")),
-        ("an unlisted page carrying the tag", edit("games/formula-forge/index.html", "</head>", tag_for(700, 700, "none") + "\n</head>", "a hand-linked page")),
+        ("an unlisted page carrying the tag", edit("games/seven-bridges/index.html", "</head>", tag_for(700, 700, "none") + "\n</head>", "a hand-linked page")),
         ("an unlisted opt-out", edit(b, r"<html\b", '<html data-large-screen="off"', "an unlisted opt-out", regex=True)),
         ("a tag whose need is not the data's", edit(c, r'data-need="(\d+)"', lambda m: 'data-need="%d"' % (int(m.group(1)) - 100), "the tag's need lowered", regex=True)),
         ("a tag whose data-need-aa is not the data's", edit(c, r'data-need-aa="(\d+)"', lambda m: 'data-need-aa="%d"' % (int(m.group(1)) - 100), "the tag's need in Aa lowered", regex=True)),
@@ -1686,7 +1686,7 @@ def list_plants():
     src = read(BASE / THIS)
 
     def neither(root):
-        planted = pc.apply_re_plant(src, r"(?<=\s)formula-forge(?=\s)", "", name="formula-forge taken off NOT_YET")
+        planted = pc.apply_re_plant(src, r"(?<=\s)seven-bridges(?=\s)", "", name="seven-bridges taken off NOT_YET")
         got = lists_from_source(planted)
         return {"migrated": got["MIGRATED"], "not_yet": got["NOT_YET"]}
 
@@ -1753,7 +1753,7 @@ def copy_tree(tmp):
     dst = tmp / "tree"
     if dst.exists():
         shutil.rmtree(dst)
-    for rel in MIGRATED + ["games/formula-forge/index.html", LAYER, DATA]:
+    for rel in MIGRATED + ["games/seven-bridges/index.html", LAYER, DATA]:
         (dst / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(BASE / rel, dst / rel)
     shutil.copytree(BASE / "schools" / "assets", dst / "schools" / "assets", dirs_exist_ok=True)
