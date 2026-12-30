@@ -296,6 +296,7 @@ One row per failing rule-and-game group in `data/check-ledger.json` (B6 is one r
 | LEDGER-B4-TERRIBLE-ADVICE | **B4 ledger debt, `terrible-advice`: 1 level below the 40-question minimum** (core 12; ks3 and gcse reached 40 on 28 Dec 2026, TERRIBLE-ADVICE-FOUNDATION and TERRIBLE-ADVICE-GCSE). | cloud lane |
 | LEDGER-B4-TRUTH-WILL-SET-YOU-FREE | **B4 ledger debt, `truth-will-set-you-free`: 1 level below the 40-question minimum** (level4 32). | cloud lane |
 | LEDGER-B4-WRONG-ON-THE-INTERNET | **B4 ledger debt, `wrong-on-the-internet`: 3 levels below the 40-question minimum** (ks3 15, gcse 20, core 10). | cloud lane |
+| UNIT-CONVERTER-WORKING | **Four Unit Converter workings give no worked sum** (8200 m to km and 3500 N to kN show only "÷ 1000"; 2.5 MN and 2 GPa show only the unit fact). SR-36 asks for the working: add the question's own line to each. Found 30 Dec 2026. | cloud lane |
 | LEDGER-B7-CHARACTERISTIC-QUEST | **B7 ledger debt, `characteristic-quest`: 7 rendered strings lose their spaces.** | cloud lane |
 | LEDGER-B7-EIGENVALUE-EXTRACTOR | **B7 ledger debt, `eigenvalue-extractor`: 6 rendered strings lose their spaces.** | cloud lane |
 | LEDGER-B7-EQUATION-BUILDER | **B7 ledger debt, `equation-builder`: 1 rendered string lose their spaces.** | cloud lane |
