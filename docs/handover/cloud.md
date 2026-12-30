@@ -68,6 +68,14 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-30 (cloud): RTFQ-PICTURE and RTFQ-FRIDAY
+
+Close-out, #1370 (NUMBER-TOPUPS 4, growth-and-decay): merged as 5f7af2851 by merge-pr.py --await-approval; main run 52733022067 green.
+
+Art from `art/rtfq-cover` (e591cb3f), unchanged; Jon's eighteen lines word for word in `rtfq-gen.js` (one copy for the checks, in `verify-rtfq.py`). Picture beside the text from 900px, the riddle under it; on a phone the how-it-works text follows the stages in Aa and on screens 600px tall or less. Measured: picture and Stage 1 on the first screen at 2545x1273, 1366x650, 1190x1086, and Stage 1 at 390x844, Aa too. The start line is dropped where it would push Stage 1 off (rule 5). Rule 3 is read as: after step 1 on odd questions, after the last step on even ones.
+
+**Before RTFQ is listed:** `apply-start-art.py --check` wants a cover immediately before the start-note mount, which this placement is not; a shared rule for a picture beside the text is owed (Bigger Bit wants the same, BIGGER-BIT-LAST 3).
+
 ## 2026-12-30 (cloud): NUMBER-TOPUPS 4, growth-and-decay to 40 scenarios a level
 
 75 new scenarios from `scripts/gen-growth-and-decay.py`, each repeating a reviewed one whose words hold for any numbers; the verifier recomputes each answer from the printed model and prompt, and now reads a restated cooling model from the prompt itself instead of a per-item override. Tier Shared (bank review).
