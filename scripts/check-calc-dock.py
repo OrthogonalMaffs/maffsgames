@@ -106,6 +106,8 @@ ADVANCE = ("Show the first step", "Show the next step", "Start the questions")
 REACH = {
     # Round 1 opens with "Tap the hypotenuse." (no score); the page's own maffs-lock-hint plays it the same way.
     "just-pythag-it-bruv": "window.JPIB && JPIB.ui && JPIB.ui.state() === 'tap' && JPIB.ui.tap('r')",
+    # Stage 4 asks what was missed first; the calculator comes with the typed step (the page's own hook).
+    "rtfq": "window.RTFQ && RTFQ.ui && RTFQ.ui.step() !== 'type' && RTFQ.ui.toTyping()",
 }
 
 # The page side. The card is the calculator's dock element (.maffs-calc-host); the toggle is the first one shown.
