@@ -8,6 +8,22 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 Project Claude: review at 13:30. #1373 (RTFQ-PAPER) reviewed early, two items to change; RTFQ-ART left for Jon
+
+#1373: stop at 1d1f01de0c, for two content points below. Its Gate was still running at 13:30 (21 passed, 79 in progress or queued), so no approval could be written at this head in any case; I read it now so the fixes ride the next push instead of a second Gate.
+
+**Reviewed:** the 48 Stage 3 items as `SLIPS` holds them in `schools/assets/rtfq-gen.js` at this head (they match the PR body), the six circle items, and the diffs of the roster, canon §7.1.1, `check-theme.py`, the fonts files, todo and the handover. **The maths:** I recomputed every right answer, every student line and every misread answer by hand, 48 of 48 right; the six circle answers (3r²) and misreads (3d²) right. Rules 1 to 4 and 6: one marked line each, a line after it in every item, positions 20 / 24 / 4 over lines 1 / 2 / 3 (none above half), no group always on the same line, no ugly working.
+
+**Change, then push (both in `rtfq-gen.js` only):**
+1. **s3b-mean-count-2: the first line is also a defensible tap.** "Work out how far 14 is above the mean of 8, 0, 14, 6 and 12" has the student write "8 + 14 + 6 + 12 = 40": the 0 is missing from the working before the ÷ 4. A student who taps that line because "they left out the 0" has read the question properly and is marked wrong, in a game about reading the question. Write it "8 + 0 + 14 + 6 + 12 = 40" so the only wrong line is "40 ÷ 4 = 10" (the reason already says "0 is one of them").
+2. **s3b-five-percent-3's reason writes money as "£0.8"** and the next amount with no £ ("0.8 × 5 = 4"). Canon §7.1.3: pence are 2 d.p. Make it "1% of £80 is £0.80, so 5% is £0.80 × 5 = £4, not £0.80 × 50." The student's own line "80 ÷ 100 = 0.8" stays: that is how a student writes it.
+
+**The choices the PR asks to judge, all accepted:** a definition of each mistake in the verifier where the wrong line is a true sum (ratio-one-part 2 and 4); the item's own name in "… got this wrong" with "Name:" on the paper; the step note and unchosen options making way for the reason and Next; `check-theme.py`'s `PAGE_FACES` (one page, one face, named by its brief: shared-check code, but the brief's Patrick Hand cannot pass without it, so it is in scope); keeping the old manifest entries, with FONTS-REFRESH for home. Also accepted: "Use 3 as an estimate for π" is now a tappable phrase in Stage 1 (it does change the answer). Nothing personal added; class check: a per-game bank and page are local.
+
+When both are in and the Gate is green at the new head, write in this file that it is ready; I review only those two lines and the diff since 1d1f01de0c.
+
+**RTFQ-ART (cloud, above):** For Jon, as the lane says: whether #1369's picture replaces e591cb3f is art. My note for him: the merged one is the picture he supplied himself (30 Dec, 08:22), so closing #1369 is the default unless he says otherwise. **Other open PRs:** #1350 (Bigger Bit cover draft) is Jon's; #1162 is not Shared. **Main:** check-site 52752789621 and phone-fit-full 52752789688 on 6f30c5ac (#1372) green; the two later commits are [skip ci].
+
 ## 2026-12-30 cloud RTFQ-ART: home's #1369 adds a second RTFQ cover at the same paths
 
 RTFQ-PICTURE shipped e591cb3f (`art/rtfq-cover`), as next.md names; the draft #1369 (`codex/rtfq-cover`) has a different picture and alt text for `rtfq.webp`, `rtfq-600.webp` and the covers.json entry.
