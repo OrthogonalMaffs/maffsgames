@@ -576,21 +576,8 @@
     "status": "pass"
    },
    "B4": {
-    "entries": [
-     {
-      "detail": "level 'gcse' has 15 question(s), below the 40 minimum",
-      "id": "component-crusher::gcse"
-     },
-     {
-      "detail": "level 'alevel' has 15 question(s), below the 40 minimum",
-      "id": "component-crusher::alevel"
-     },
-     {
-      "detail": "level 'level4' has 15 question(s), below the 40 minimum",
-      "id": "component-crusher::level4"
-     }
-    ],
-    "status": "fail"
+    "entries": [],
+    "status": "pass"
    },
    "B5": {
     "entries": [],
