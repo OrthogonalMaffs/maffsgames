@@ -68,6 +68,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+Close-out: #1373 (RTFQ-PAPER) merged as adbe725 (Project Claude approved at ddef0142ae, 30 Dec 15:30), merge-pr.py; main's run 52782103674 green.
+
+## 2026-12-30 (cloud): NUMBER-TOPUPS, Matrix Crunch reaches 40 a level
+
+27 new questions from `scripts/gen-matrix-crunch.py` (fixed seed): existing shapes and contexts, each wrong option a named slip, prose in worked steps inside `\text{}`. The verifier now fails a section that asks the same matrix or system twice (the shared B3 rule does not see it: it passed a generated repeat). The B7 debt on the older steps (30 strings lose their spaces on screen) is untouched: LEDGER-B7-MATRIX-CRUNCH.
+
 ## 2026-12-30 (cloud): RTFQ-PAPER, the student's working looks like an exam answer
 
 Close-out: #1372 (RTFQ-PICTURE, RTFQ-FRIDAY) merged by merge-pr.py as 6f30c5a; main run 52752789621 green.
@@ -131,4 +137,42 @@ The game, its bank generator and verifier. Built light, not dark: canon §7.5 an
 GCSE gains cylinders, sectors, spheres and hemispheres, and the whole ice cream (48 items from `tools/i-dropped-my-ice-cream/bank.py`; the spec's worked values come out). Level 3 and stages 1-4 unchanged; unlisted, so no /updates/ line. No Firebase rules change (its board keys are the shape already allowed); four labels added in `firebase-leaderboard.js`. Next: Jon plays it.
 
 Close-out: #1354 squash-merged as 7227cf8 on green (Medium); main's check-site run 52576435418 green.
+
+## 2026-12-29 (cloud): TASK RTFQ PR 2, the game (unlisted)
+
+- #1352 (GATE-CHECKOUT-TIMEOUT): merged, squash 8c0f6f1, under "#1352 approved"; main run 52536335371 GREEN.
+- `games/rtfq/`: four stages from PR 1's bank, two steps a question, one question_answered each; `scripts/verify-rtfq-game.py` plays it.
+- Project Claude's two wording fixes from the #1347 review are in the bank (a fall asks for the decrease; a working ends on the answer as stored), each checked and planted; its MERGE-TURN line is deleted.
+- Choices the spec left open: after a wrong step 1 the right words or line are shown and the working waits for step 2 (it gives the answer away); no worked example (the spec asks for none); "in terms of π" has a π key beside the box, so leaving π out stays a mistake that can be made.
+- Merged: #1353 squash 87ec580 under "#1353 approved" (16:30), approval carried to the merge-in head; main run 52569150625. The spec is now `docs/history/contracts/2026-12-29-rtfq.md`.
+- Next: Jon plays it (todo RTFQ-LIST).
+
+## 2026-12-29 (cloud): TASK GATE-CHECKOUT-TIMEOUT; #1349 and RTFQ PR 1 closed
+
+- #1349 (Free Daily Pizza verifier, main red): merged, squash 0c5ce27, under Jon's override of 29 Dec; main run 52509466891 GREEN.
+- RTFQ PR 1: Merged: #1347, squash 63636a6, by merge-pr.py under "#1347 approved". Main run 52517767299: a checkout took 18 minutes and Tiers 1 + 2 shard 4/4 hit its limit; re-run once (NIGHT-FLAKE).
+- GATE-CHECKOUT-TIMEOUT: Shared (Gate files). Waits for "#N approved".
+- Next: RTFQ PR 2 (built, local), then FEEDBACK-TEACHES batch 3.
+
+Also: after a wrong answer Next sat below a 320px phone's fold on 79 of 80 items; the page now uses the shared fold components, and all 80 fit, normal and Aa.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-29 (cloud): TASK Free Daily Pizza's right-answer plant, main red (run 52494098072)
+
+- Not a flake (re-run once, same failure). `needs_bank()` listed the units that load the bank and left out the "right" plant #1339 added; it passed while another unit in its shard loaded the bank, and failed once a repack dealt it a shard alone. A shard without the static unit now always loads the bank; the list is gone. All three shards pass.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-29 (cloud): TASK RTFQ PR 1 (the bank); SCREEN-READER batch 12 closed
+
+- SCREEN-READER batch 12: Merged: #1345, squash 7ed467a, by merge-pr.py, 29 Dec 2026. Screen-reader work now waits for January (CLOUD ORDER).
+- RTFQ PR 1: `schools/assets/rtfq-gen.js` (192 items) and `scripts/verify-rtfq.py`. Shared: waits for "#N approved" and for MERGE-TURN to clear.
+- GATE-CHECKOUT-TIMEOUT: built and held in the local branch `local/checkout-pr` (bddbc43). #1346 was opened before MERGE-TURN was read, and is closed unmerged; it goes up again once #1343 is in.
+
+## 2026-12-29 (cloud): TASK BOOLEAN-BLITZ-LENGTH closed; SCREEN-READER batch 12
+
+- BOOLEAN-BLITZ-LENGTH: Merged: #1344, squash 714f902, by merge-pr.py, 29 Dec 2026, under "#1344 approved". One checkout stall on the way, re-run by merge-pr.py. Main run on 714f902 pending when this was written.
+- SCREEN-READER batch 12: dimension-checker, coordinate-geometry-dash, bearing-blitz, equatle, the-perfect-prank announce through MaffsSay; 16 pages left on the warn list.
+- Next: GATE-CHECKOUT-TIMEOUT (built in a local branch, goes up when this merges).
 
