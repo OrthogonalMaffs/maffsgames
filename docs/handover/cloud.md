@@ -70,6 +70,8 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 ## 2026-12-30 (cloud): RTFQ-PAPER, the student's working looks like an exam answer
 
+Close-out: #1372 (RTFQ-PICTURE, RTFQ-FRIDAY) merged by merge-pr.py as 6f30c5a; main run 52752789621 green.
+
 Built on RTFQ-PICTURE/FRIDAY (#1372). 48 Stage 3 items rewritten (new ids `s3b-...`); paper layout for Stages 2 to 4; red circle; Stage 4 `scientific`; six circle questions use 3 for pi (`diameter-3`); Patrick Hand vendored; `check-theme.py` allows that face on this page only. Shared tier: the PR prints all 48 and waits for "#N approved".
 Found: `scripts/fonts/fetch-fonts.py` run today drops 12 stylesheets from the manifest (no page asks for them now) but leaves their files, and `test-real-fonts.py` then fails. I kept the old manifest entries and added one; the script needs a todo row.
 
