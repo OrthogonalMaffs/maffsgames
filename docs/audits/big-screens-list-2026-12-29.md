@@ -68,14 +68,14 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 55 | `3-gon-line-up` | 118 | yes | yes | done | |
 | 56 | `angle-ace` | 117 | yes | yes | done | |
 | 57 | `word-problem-decoder` | 111 | yes | yes | done | |
-| 58 | `differentiation-duel` | 108 | yes | no | todo |  |
-| 59 | `shape-shifter` | 101 | no | held | width only | reads the pointer (7 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
-| 60 | `spot-the-muppet` | 99 | yes | no | todo |  |
-| 61 | `how-many-parts` | 97 | yes | no | todo |  |
-| 62 | `proof-builder` | 96 | yes | no | todo |  |
-| 63 | `spot-the-error` | 96 | yes | no | todo |  |
-| 64 | `probability-pioneer` | 92 | yes | no | todo |  |
-| 65 | `expected-damage` | 83 | yes | no | todo |  |
+| 58 | `differentiation-duel` | 108 | yes | yes | done | |
+| 59 | `shape-shifter` | 101 | yes | held | width only | reads the pointer; on the shared width now, real presses land right in all three modes (translation, reflection, rotation: 6 of 6 each) by mouse at 1366x768 and by touch at 390x844; the layer stays held until a measure can press on it.|
+| 60 | `spot-the-muppet` | 99 | yes | yes | done | |
+| 61 | `how-many-parts` | 97 | yes | yes | done | |
+| 62 | `proof-builder` | 96 | yes | yes | done | |
+| 63 | `spot-the-error` | 96 | yes | no | width only | the layer is not measured: the driver cannot start the game (its levels start it directly, the lock-hint route did not fix it); own PR.|
+| 64 | `probability-pioneer` | 92 | yes | no | width only | the layer is not measured: the driver cannot get a second question marked (the scale, choice and true/false stages; the lock-hint route did not fix it); own PR.|
+| 65 | `expected-damage` | 83 | yes | yes | done | |
 | 66 | `its-a-sine` | 75 | yes | yes | done | |
 | 67 | `growth-and-decay` | 69 | yes | yes | done | |
 | 68 | `who-ate-all-the-pies` | 69 | no | no | exception | its charts cap at 340 px by reading the container |
