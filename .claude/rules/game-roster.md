@@ -132,7 +132,7 @@ session, generated"; a game with a fixed bank gives its bank size. A count that 
 | 92 | Matrix Crunch | `matrix-crunch` | Further, L4 | Algebra | 3-stage progression Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
 | 93 | Characteristic Quest | `characteristic-quest` | Further, L4 | Algebra | Eigenvectors trilogy part 1 Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
 | 94 | Eigenvalue Extractor | `eigenvalue-extractor` | Further, L4 | Algebra | Eigenvectors trilogy part 2 Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
-| 95 | Eigenvector Engine | `eigenvector-engine` | Further, L4 | Algebra | Eigenvectors trilogy part 3 Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
+| 95 | Eigenvector Engine | `eigenvector-engine` | Further, L4 | Algebra | Eigenvectors trilogy part 3, 40 questions Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
 
 ## Resit Fluency Strand (14)
 Adult register, as every game now is (canon §7.5, Jon's ruling 2 Oct 2026, which grew from this strand's ruling of 30 Sep 2026); palette from the levels below. Listed on the portal under the levels shown, and on `/op/`.
