@@ -6,7 +6,7 @@
  *   MaffsRTFQ.STAGES                four stages (name, mode)
  *   MaffsRTFQ.bank(stage)           the items of a stage (48 each); names are still {N} and {S}
  *   MaffsRTFQ.session(stage, seed)  8 items for a run: easiest first, no two of one template, no name twice
- *   MaffsRTFQ.LINES                 Jon's lines: empty until written
+ *   MaffsRTFQ.LINES                 the game's voice, Friday's lines, word for word as Jon approved them (RTFQ-FRIDAY)
  *
  * In a question, [[ ]] marks a tappable phrase; item.trap is the one that changes the answer. {N} is the person in the
  * question and {S} the student whose working is marked. Stages 1, 2 and 4: answer, misread, working (the right
@@ -663,5 +663,27 @@
     });
   }
 
-  root.MaffsRTFQ = { STAGES: STAGES, NAMES: NAMES, LINES: {}, bank: bank, session: session };
+  /* RTFQ-FRIDAY: the page decides when each may be said (games/rtfq/index.html). */
+  var LINES = {
+    start: 'I\'ve read the title. How hard can it be?',
+    the: 'I think THE is the most important word here.',
+    and: 'I\'ve circled AND. Twice.',
+    of: 'OF. It\'s always OF.',
+    stop: 'I\'ve circled the full stop. They did say read the FULL question.',
+    qmark: 'I\'ve circled the question mark. That\'s the bit they\'re asking.',
+    equals: 'I\'ve circled the equals sign. It looked lonely.',
+    lastline: 'I only check the last line. It\'s nearest the pen.',
+    zero: 'Reading between the lines, I think we should multiply both sides by zero.',
+    gap: 'Reading between the lines, there\'s a gap. I\'ve left mine blank to match.',
+    horse: 'Reading between the lines, I think it\'s the horse again.',
+    right1: 'You read ALL of it? There were loads of words.',
+    right2: 'I\'d have got that, if I\'d read it.',
+    wrong1: 'That\'s what I put. I\'d worry about that.',
+    wrong2: 'I had my answer before I saw the question. Saves time.',
+    resAll: 'Every one right. Did you get a different question to me?',
+    resHalf: '"Some right, some wrong." I stopped reading after "some right".',
+    resUnder: 'Try reading them again. I\'m told it\'s different the second time.'
+  };
+
+  root.MaffsRTFQ = { STAGES: STAGES, NAMES: NAMES, LINES: LINES, bank: bank, session: session };
 })(typeof window !== 'undefined' ? window : this);
