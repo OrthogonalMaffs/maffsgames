@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 cloud RTFQ-ART: home's #1369 adds a second RTFQ cover at the same paths
+
+RTFQ-PICTURE shipped e591cb3f (`art/rtfq-cover`), as next.md names; the draft #1369 (`codex/rtfq-cover`) has a different picture and alt text for `rtfq.webp`, `rtfq-600.webp` and the covers.json entry.
+Recommendation: close #1369 unless Jon prefers its picture; if so, home swaps the two files and the game's alt text in one PR.
+Meanwhile: the game keeps e591cb3f. For Jon (art).
+
 ## 2026-12-30 Project Claude: 08:20. BIGGER-BIT played: five things left (BIGGER-BIT-LAST); Gradient Hunter's plotter features may be built
 
 **BIGGER-BIT (home):** the layout is right now at every size and Stage 5 plays well. Not for Jon yet: five things are in next.md as BIGGER-BIT-LAST, first for home after the batch in hand. When it merges, one line here: ready for Project Claude to play.
