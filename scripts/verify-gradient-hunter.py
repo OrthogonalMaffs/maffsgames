@@ -167,7 +167,7 @@ INIT = r"""(() => {
 
 PICK = """(want) => { const q = G.questions[G.qIdx];
   if (q.type === 'calculate' && (G.phase === 'clickA' || G.phase === 'clickB')) {
-    G.phase = 'interpret'; stopPulse(); disableCanvas(); onBothPointsClicked(q); }
+    G.phase = 'interpret'; onBothPointsClicked(q); }
   const box = document.getElementById('gradInput');
   if (box && !document.getElementById('gradWorking').textContent) {
     box.value = chordGradient(q).text; document.getElementById('gradCheck').click(); }
@@ -247,6 +247,7 @@ def play(fails, html):
                     else:
                         fails.append('%s: no Next after a wrong answer' % item['id'])
             check_typed(fails, page, bank)
+            check_drawn(fails, page, bank)
             errs = [e for e in errors if 'firebase' not in e.lower() and 'katex' not in e.lower()]
             if errs:
                 fails.append('page errors: %s' % '; '.join(errs[:3]))
@@ -257,7 +258,7 @@ def play(fails, html):
         proc.wait()
 
 
-POINTS = """() => { const q = G.questions[G.qIdx]; G.phase = 'interpret'; stopPulse(); disableCanvas(); onBothPointsClicked(q); }"""
+POINTS = """() => { const q = G.questions[G.qIdx]; G.phase = 'interpret'; onBothPointsClicked(q); }"""
 
 
 def key_text(v, exact_dp):
@@ -275,6 +276,60 @@ def asked(v):
     while d % 5 == 0:
         d //= 5; five += 1
     return (d == 1, max(two, five) if d == 1 else 2)
+
+
+DRAWN = """() => { const q = G.questions[G.qIdx], svg = document.querySelector('#graphMount svg'), p = svg && svg.querySelector('path.maffs-plot-curve[data-curve="curve"]');
+  if (!p) return null;
+  const b = p.dataset.box.split(' ').map(Number), x0 = +p.dataset.x0, x1 = +p.dataset.x1, y0 = +p.dataset.y0, y1 = +p.dataset.y1;
+  const v = (p.getAttribute('d').match(/[ML][-0-9.]+ [-0-9.]+/g) || []).map(t => t.slice(1).split(' ').map(Number))
+    .map(([px, py]) => [x0 + (px - b[0]) / b[2] * (x1 - x0), y1 - (py - b[1]) / b[3] * (y1 - y0)]);
+  const pt = (id) => { const c = svg.querySelector('[data-point="' + id + '"]'); return c && [x0 + (+c.getAttribute('cx') - b[0]) / b[2] * (x1 - x0), y1 - (+c.getAttribute('cy') - b[1]) / b[3] * (y1 - y0)]; };
+  return { v, a: pt('A'), b: pt('B'), win: [x0, x1, y0, y1], canvases: document.querySelectorAll('canvas').length }; }"""
+
+
+def check_drawn(fails, page, bank):
+    """The picture is the bank's: the drawn curve passes through every plotted point of every item (read back from its
+    path), the two named points sit where the item says, and real presses land: right on A then B takes both, a press
+    far from the point asked for takes nothing (PLOT-MIGRATE, 30 Dec 2026)."""
+    for lv in COUNTS:
+        for q in bank[lv]:
+            start(page, lv, [q['id']])
+            d = page.evaluate(DRAWN)
+            if not d:
+                fails.append('gradient-hunter-pl-001 %s: no curve drawn by the plotter' % q['id'])
+                continue
+            if d['canvases']:
+                fails.append('%s: still a canvas on the page' % q['id'])
+            x0, x1, y0, y1 = d['win']
+            tol = 0.012 * max(x1 - x0, y1 - y0)
+            for px, py in q['points']:
+                near = min(((x - px) ** 2 + (y - py) ** 2) ** 0.5 for x, y in d['v'])
+                if near > tol:
+                    fails.append('gradient-hunter-pl-001 %s: the drawn curve misses its point (%s, %s) by %.3g' % (q['id'], px, py, near))
+                    break
+            a, b = (q['pointA'], q['pointB']) if q['type'] == 'calculate' else (q['chordA'], q['chordB'])
+            for tag, want, got in (('A', a, d['a']), ('B', b, d['b'])):
+                if not got or abs(got[0] - want['x']) > 1e-2 * (x1 - x0) or abs(got[1] - want['y']) > 1e-2 * (y1 - y0):
+                    fails.append('gradient-hunter-pl-001 %s: point %s is drawn at %s, not at (%s, %s)' % (q['id'], tag, got, want['x'], want['y']))
+            if q['type'] != 'calculate':
+                continue
+            at = lambda k: page.evaluate("(k) => { _plot.el.scrollIntoView({block: 'center'}); const c = _plot.toClient(G.questions[G.qIdx]['point' + k].x, G.questions[G.qIdx]['point' + k].y); return [c.x, c.y]; }", k)
+            far = at('A')
+            page.mouse.click(far[0] + 45, far[1] + 45)
+            ph = page.evaluate('() => G.phase')
+            if ph != 'clickA':
+                fails.append('gradient-hunter-pl-002 %s: a press 60 px from point A took it (phase %s)' % (q['id'], ph))
+            ax, ay = at('A')
+            page.mouse.click(ax, ay)
+            ph = page.evaluate('() => G.phase')
+            if ph != 'clickB':
+                fails.append('gradient-hunter-pl-002 %s: a press right on point A did not take it (phase %s)' % (q['id'], ph))
+                continue
+            bx, by = at('B')
+            page.mouse.click(bx, by)
+            ph = page.evaluate('() => G.phase')
+            if ph != 'interpret':
+                fails.append('gradient-hunter-pl-002 %s: a press right on point B did not take it (phase %s)' % (q['id'], ph))
 
 
 def check_typed(fails, page, bank):
@@ -349,6 +404,9 @@ PLANTS = [
     ('gradient-hunter-t2-003', 't2-003: a point for clicking the points',
      '  G.maxScore += 2;   // one for the gradient the student types, one for the interpretation\n',
      '  G.maxScore += 2; G.score += 1;\n'),
+    ('gradient-hunter-pl-001', 'pl-001: the curve drawn 10 per cent high',
+     "_plot.through('curve', q.points,", "_plot.through('curve', q.points.map(p => [p[0], p[1] * 1.1]),"),
+    ('gradient-hunter-pl-002', 'pl-002: any press takes the point', 'if (dist <= 20) {', 'if (dist <= 2000) {'),
     ('gradient-hunter-t2-002', 't2-002: "a steeper gradient of 150"',
      'The tangent at t=3 has a gradient of 110, a little less steep than the chord.',
      'The tangent at t=3 has a steeper gradient of 150.'),
