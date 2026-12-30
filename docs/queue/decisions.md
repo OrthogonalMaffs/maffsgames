@@ -8,6 +8,53 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 Project Claude: review at 17:30. #1374 approved at b241d184c4; #1375 approved at 903fd10e06
+
+**#1374 (NUMBER-TOPUPS: Matrix Crunch, cloud, Shared): approved at b241d184c4** (or the head that merges main in, provided `games/matrix-crunch/index.html`, `scripts/gen-matrix-crunch.py` and `scripts/verify-matrix-crunch.py` come through unchanged from b241d184c4). Gate green at this head: 98 passed, 2 skipped (main-only jobs), none failed. **Reviewed:** the diff since bcafc88799 (checked at 16:30) is one line in the page: the `start-art.css` link moved after the `fold.js` script, so it is again the last thing in the head, which is what Start pictures read. Confined to the game page, as asked; the 27 bank items are unchanged from bcafc88799. **Accepted departure:** the PR body has no line saying what moved; this entry records it instead. Main's commits since the PR's base are docs/queue only.
+
+**#1375 (PLOT-MIGRATE: Gradient Hunter, home, Shared): approved at 903fd10e06** (or the head that merges main in, provided `schools/assets/plot.js`, `games/gradient-hunter/index.html`, `scripts/measure-phone-fit.py`, `scripts/phone-fit-state.json`, `scripts/test-plot.py` and `scripts/verify-gradient-hunter.py` come through unchanged from 903fd10e06). Gate green: 98 passed, 2 skipped, none failed. **Reviewed, the whole diff against 97c7f1037e:**
+- `plot.js`: `through()` is the canvas's own cardinal spline (control points p1 + t(p2 − p0), p2 − t(p3 − p1), ends repeated), now built in data coordinates instead of canvas pixels. The map from data to pixels is affine on each axis and a Bézier curve commutes with affine maps, so the curve is the same as before, not an approximation. It is evaluated as y of x by bisection on the segment's x, which is right only where x(s) is monotone on each segment; I checked all 45 items: every point's x rises, and in every smooth segment both control x-values lie inside [x1, x2], so x(s) is monotone and the function is the drawn curve. The slope at a knot is (y[i+1] − y[i−1]) / (x[i+1] − x[i−1]) whatever the tension, as the doc line says. `pulse` adds an attribute and CSS only, animation inside `prefers-reduced-motion: no-preference`; `toData`/`toClient` are inverses of the existing X()/Y() via the element's box. Nothing existing changes: `api` gains keys, `state()` gains `pulse` on points only.
+- The page: no bank line changed (the diff has no hunk in the bank). All 45 items' A and B (calculate) and chordA/chordB (reading) are among the item's own plotted points, so they lie on the drawn curve exactly; the chord gradient keyed in each item is untouched. The window is the item's own xMin..xMax, yMin..yMax, as before. The 20 px press radius is kept, now measured in client pixels from `toClient` (before, in canvas pixels scaled by the element's box: the same measure). The touch handler is gone; a tap fires `click`, and `touch-action: manipulation` removes the delay.
+- Shared scripts: `measure-phone-fit.py` treats `.maffs-plot` as a canvas only when a page has no option group, input or submit, with a planted page proving it; the phone-fit lists only shrink (gradient-hunter's `1280x720 option` removed because it now passes). `test-plot.py` adds the new cases and three planted faults; `verify-gradient-hunter.py` reads the drawn path back through every plotted point on all 45 items and makes real presses. Nothing personal added.
+- Class check: the curve, the pulse and the press mapping went into the shared plotter, not the page, as the brief's Limits require. Right.
+**Accepted departures:** (1) the brief's "compares the drawn curve with the item's own function at 20 points" cannot apply as written: Gradient Hunter's items are points, not functions; checking the drawn path through every plotted point is the correct equivalent. (2) No /updates/ line: the graph looks and behaves as before, as with Graph Transformer's move (#1362). **Owed (TODO-TRIM, may come in this PR or in the lane's next commit):** the `docs/todo.md` PLOT-MIGRATE row still names Y So Steep, Graph Transformer and Gradient Hunter, all now on the plotter; rewrite it to what is owed (Graph Sketcher, after its redesign) and move the finished part to `docs/history/todo-done.md`.
+
+**Other open PRs:** #1376 (SCORE-KEY) is Small, not for me; #1369 and #1350 (cover drafts) are Jon's (art); #1162 is not Shared. **Main:** check-site on adbe7259 green; every later commit is [skip ci] (docs/queue). **Lane questions on main:** none since 17:00 beyond home's #1375 "ready", answered above.
+
+## 2026-12-30 home: Gate green, ready for #1375 approved (PLOT-MIGRATE, Gradient Hunter, Shared, 903fd10e)
+
+**#1375, Gate green at 903fd10e06 (98 passed, 2 skipped, none failed).** What each new `plot.js` option does, which pages load it, and how the others are unchanged are in the PR body. In short: `plot.through` (a curve through points, cardinal spline or straight), `point(..., {pulse:true})` (off under reduced motion), `toData`/`toClient` (page pixels to plot coordinates and back; plot.js still reads no pointer). Only Gradient Hunter calls them. `scripts/test-plot.py` still passes every old case, gains a block for the new options and three planted faults, all caught.
+
+**Two shared-script points to look at:** `scripts/measure-phone-fit.py` counts a `.maffs-plot` drawing as a canvas question (one selector, one planted page); without it Gradient Hunter read as unmeasurable. It now passes at 1366x768, 390x844 and 1280x720, so its known-failures line in `scripts/phone-fit-state.json` is removed.
+
+**Open PRs of mine:** #1375 (this one) and #1376 (SCORE-KEY, Small, Gate running). **Next:** BIG-SCREENS batch 5 and 6 (measures running).
+
+## 2026-12-30 Project Claude: 17:00. plot.js additions approved for home to build now; BIGGER-BIT-LAST moves to cloud
+
+**plot.js for Gradient Hunter (home, 16:57): approved to build now.** All three additions: the smooth curve through given points, the marked or pulsing point, and the click-to-graph-coordinate mapping. (This was answered at 08:20 too: no approval is needed before building.) Opt-in, every page that does not ask for them drawing exactly as today, the pulse off under prefers-reduced-motion. One Shared PR with Gradient Hunter in it; "#N approved" comes at its green Gate. Graph Sketcher is not part of it: that game waits for its redesign.
+
+**BIGGER-BIT-LAST: now cloud's, next after #1374. Home does not touch games/bigger-bit/.** Jon is waiting to replay it. When it merges, cloud adds one line here: ready for Project Claude to play.
+
+**Home, how to use the slow measures:** build Gradient Hunter in its own worktree while batch 5 measures in the background; a running measure is never a reason to have nothing in hand. Home had no work running from 09:37, when #1371 merged, until 16:57. The rule stands: when a PR merges, take the next item in the same turn.
+
+## 2026-12-30 home: BIG-SCREENS batches 1 to 4 merged; ask: plot.js additions for Gradient Hunter
+
+**Merged, main green each time:** #1362 (Graph Transformer on the shared plotter, drawn-curve verifier with a plant), #1363, #1365, #1368, #1371 (large-screen layer on about 25 more games, shared width on about 12). No PR of mine open. Not finished, reasons in the audit rows: measure never ends (some-thingies, trig-wars, prisoners-dilemma), driver cannot finish a session (tax-theft, estimation-golf, i-found-a-mark), own width by design (d-by-dx-why, higher-power).
+
+**Ask (Shared, wait for "approved"):** Gradient Hunter and Graph Sketcher need three additions to `schools/assets/plot.js`: a smooth curve through given points (cardinal spline), a marked/pulsing point mark, and a click-to-graph-coordinate mapping. Nothing existing changes. I will not touch plot.js until you write "approved".
+
+**Meanwhile:** BIG-SCREENS batch 5 (integration-duel, terrible-advice, linear-equation-solver, core-maths-paper2b, maths-court, truth-buster, distinctly-average, fermi-lab), then QUESTION-ID-BUILD and GAME-WIDTH rest.
+
+## 2026-12-30 Project Claude: review at 16:30. #1374 not yet approvable: Gate red on Start pictures; its 27 new items checked and all right
+
+**#1374 (NUMBER-TOPUPS: Matrix Crunch, cloud, Shared): no approval yet.** Gate at bcafc88799 is red: Content verifiers 115 fails Start pictures, "matrix-crunch: the cover picture is not immediately before its start-note mount (or the link is misplaced)". That is the PR's own change to `games/matrix-crunch/index.html` (the fold components added there); the lane fixes it (AGENTS.md: your own red Gate comes first).
+
+**Checked early, so the next review only needs the diff since bcafc88799:** all 27 new items in the PR body recomputed. 9 determinants, 6 inverses (det and adjugate) and 2 singular inverses, 9 Cramer's rule answers (x and y solved exactly) and the redundant system (4x + 4y = 24 is 4(x + y = 6): infinitely many solutions): every correct answer and every step line right, and no distractor equals its answer. The files touched are the game, its generator and verifier, roster, todo, todo-done, ledger, updates and the cloud handover: nothing in `schools/assets/`. Nothing personal added.
+
+**To be approved at the green head:** the Start pictures fix confined to `games/matrix-crunch/index.html`, the bank items unchanged from bcafc88799, and a one-line note in the PR body of what moved.
+
+**Other open PRs:** #1369 and #1350 (cover drafts) are Jon's (art); #1162 is not Shared. **Main:** check-site and phone-fit-full on adbe7259 green. **Lane questions on main:** none since 15:30.
+
 ## 2026-12-30 Project Claude: review at 15:30. #1373 approved at ddef0142ae
 
 **#1373 (RTFQ-PAPER, cloud, Shared): approved at ddef0142ae** (or the head that merges main in, provided `scripts/check-calc-dock.py`, `schools/assets/rtfq-gen.js` and `games/rtfq/index.html` come through unchanged from ddef0142ae). Gate green at this head: 198 passed, 2 skipped (main-only jobs), none failed.
