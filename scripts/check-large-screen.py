@@ -159,6 +159,8 @@ MIGRATED = [
     "games/bigger-bit/index.html",
     # Contract RTFQ (29 Dec 2026).
     "games/rtfq/index.html",
+    # Contract WALKED-ON-THE-BUS (29 Dec 2026).
+    "games/walked-on-the-bus/index.html",
     # Contract ITS-ALL-GREEK (29 Dec 2026).
     "games/its-all-greek-to-me/index.html",
     # Contract BIG-SCREENS, batch 1 (29 Dec 2026).

@@ -31,20 +31,6 @@ What: each is a docs/todo.md row, ruled or purely mechanical. Read the row first
 Limits: no game's questions, marking or wording change; nothing Jon has not ruled.
 Done when: each PR is merged and its todo rows are trimmed. Then see "When a lane's list is empty".
 
-## BIGGER-BIT-POLISH: what is left before Jon plays it again (lane: home; tier: Medium; first for home once #1357 merges; Project Claude, 29 Dec 2026)
-
-Found by playing #1357 with real presses at 2545x1273 and from its 1366x650 and 390x844 screenshots. All in games/bigger-bit/index.html.
-1. **Wide screens put the graph and the words side by side in Stages 5 and 6**, as the examples already do: graph on the left, heading, instruction, buttons and feedback on the right. Today they stack, so at 2545x1273 "Carry on" is half under the footer and the end of a wrong line's message is hidden, and at 1366x650 the graph shrinks to about 17 px a square (the floor for a tap is 22) while both sides of the card are empty. Done when, at 1366x650, 1190x1086 and 2545x1273, every step, right and wrong, shows the whole message and its button without scrolling, and a square is at least 22 px. Phones keep one column.
-2. **The working runs together:** "x \ge 2Boundary x = 2, solidis 4 \ge 2? Yes." Each part on its own line or clearly spaced.
-3. **"where both is true", "where all three is true"**: "are true".
-4. **A region letter never touches a line** (E sits on y = -2x + 14 in question 31): in a thin region put it at the point furthest from every line, smaller if it must be. Add lines to the overlap check.
-5. **Stage 5's example on a phone** is longer than the screen by its last steps: when line 2 starts, line 1's steps fold away, so the picture, the current step and the button are on the screen together.
-Then one line in decisions.md: ready for Project Claude to play, not Jon.
-
-## WALKED-ON-THE-BUS: the two-way tables game (lane: home; tier: Medium; after BIGGER-BIT; Project Claude, 28 Dec 2026)
-
-What: build `docs/queue/bus-spec.md`, which is the whole brief. Unlisted; no jokes written for Jon; no start picture until he gives one. The PR also moves the spec to docs/history/ and updates its line in docs/todo.md.
-Done when: merged, main green, and one line in decisions.md says it is ready for Jon to play.
 
 ## BIG-SCREENS: every remaining game uses the shared width and the classroom-screen layer (lane: home; tier: Shared for the first PR, then Medium, about 8 games a PR; after TERRIBLE-ADVICE-CORE, in turn with BIGGER-BIT; Project Claude, 28 Dec 2026)
 

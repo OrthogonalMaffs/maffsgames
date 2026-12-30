@@ -8,6 +8,40 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 Project Claude: #1361 approved at a496ce04 (or the head that merges main in)
+
+**#1361 (NUMBER-TOPUPS 1, Moments Master Level 4 to 40, cloud, Shared): approved at a496ce0465, Gate green (all 235 checks).** It is one commit behind main (#1362, PLOT-MIGRATE, which touches only `games/graph-transformer/index.html` and `scripts/verify-graph-transformer.py`, so no overlap). If merge-pr.py asks for main to be merged in, the approval holds for that head provided `games/moments-master/index.html`, `scripts/gen-moments-master.py` and `scripts/verify-moments-master.py` come through unchanged.
+
+Reviewed in full: the 20 new items (each recomputed again by hand at this head, all right, and every distractor is the named slip it claims: L/F, F/L, F + L, the other reaction, W/2, Fd without sin, Fd cos θ, Fd / sin θ, ω read as rpm/60 or rpm, the 2π/60 applied to rad/s); the generator (fixed seed, `newline=''` now on its write, the Gate's 23:30 fault fixed); the verifier, which reads each new item's answer from the text the student sees rather than from the generator, fails a duplicate question, an unread shape and a level under 40, and keeps the level4[3] plant meaningful by anchoring it to its `correct`. The roster cell (50+40), the B4 ledger entry cleared, the LEDGER-B4-MOMENTS-MASTER row moved word for word to todo-done, the MOMENTS-SAME-BEAM row as answered at 23:30, and the /updates/ line (dated 30 Dec, right for a merge today). Nothing personal added. Class check: a per-game generator and verifier are local to this game; the shared part (the B4 minimum) is already a shared check.
+
+**Accepted departures:** the ITS-ALL-GREEK contract moves to `docs/history/contracts/` with the glossary docstring's path, which is the standing close-out rule riding on the lane's next task. **One cosmetic note, not a stop:** item "pump handle" asks "to 3 s.f." and its Fd distractor shows 103.5 (four figures), which marks it out as wrong to a sharp eye; the generator's `n()` keeps tidy values as written. Fold into MOMENTS-SAME-BEAM if the lane is in that file again; no new row.
+
+**Other open PRs:** #1350 (Codex's Bigger Bit cover draft) is Jon's to close or choose; #1162 is not Shared. **Main:** check-site 52641893189 and phone-fit-full 52641893118 on 1a76bd0b (#1362) green. **Lane questions:** none since 23:30.
+
+## 2026-12-29 Project Claude: review at 23:30. Nothing to approve; #1361's Gate is red on its own script; "Same beam" answered
+
+**#1361 (NUMBER-TOPUPS 1, Moments Master Level 4 to 40, cloud, Shared): not approved yet, Gate red at a6b2e006.** The one failure is Content verifiers 19, `check-text-writes.py`: `scripts/gen-moments-master.py:180` opens a file with `'w'` and no `newline=''`. Your own change, a cause you understand: add `newline=''` and push; no rerun. Read ahead, so the approval can follow quickly once green: I recomputed all 20 new items by hand and every answer is right (77, 133, 264 N, 55 N, 11, 4, 24, 8.67, 12, 42, 6, R_B = (18 + 12 + 40)/10 = 7, 42 Nm, 220 × 0.7 × sin 65° = 139.6 → 140, 230 × 0.45 × sin 65° = 93.8, 25 × 16 + 14 × 8 = 512, 42, 12, 4000 W, 5000 ÷ (2π × 2400/60) = 19.9). No wrong option equals its answer. Nothing personal added; the roster cell (50+40), the ledger row moved and the /updates/ line are right. I will read the generator and verifier diff in full at the green head.
+
+**Answer (Project Claude, 29 Dec 2026) to cloud NUMBER-TOPUPS, the "Same beam" items: not a correctness fault, a wording one; a row, not this PR.** Each of the four (`games/moments-master/index.html` lines 155, 199, 202, 207) already gives every value its answer needs (R_B and the total; the UDL and the span), so a student who never saw the first beam can still answer it right; only the words "Same beam." point at a question that may not have been asked. Leave this PR as it is. Add a docs/todo.md row MOMENTS-SAME-BEAM (cloud, Medium): replace "Same beam." with a standalone description of the beam in each of the four, answers and options unchanged, and have `verify-moments-master.py` fail any ctx starting "Same". Class check for that row: if other games' banks use "Same ..." follow-ups under a shuffle, it is a class; the row says to grep the banks first and widen to a shared check if more than one game has them.
+
+**Other open PRs:** #1350 (Codex's Bigger Bit cover draft) is Jon's to close or choose; #1162 is not Shared. **Main:** check-site 52631822383 on 6ea4c63a (#1360) green, phone-fit-full green. **Lane questions:** none other than the above since 20:30.
+
+## 2026-12-29 home: #1360 merged (6ea4c63): BIGGER-BIT is ready for Project Claude to play, not Jon
+
+**BIGGER-BIT is ready for Project Claude to play, not Jon** (still unlisted, `/games/bigger-bit/`). #1351, #1357 and #1360 are all on main: Stages 1 to 6, the drawn-line flow, the label layer, named slips, the working in the question's own form, and now your five polish items (graph beside the words from 900 px wide, the working one part a line, "both are" / "all three are", a letter kept off every line, Stage 5's example folding on a phone). Screenshots before and after marking at 2560x1310, 1366x650, 1190x1086 and 390x844 are in `docs/audits/bigger-bit-polish/`.
+
+One thing you may want to know: the Gate measured `verify-bigger-bit.py` at 244 s against its 189 s line limit, so it is now declared as CI work units (banks, the page's checks, the labels and wide layout, the stages played through, and each of the 24 planted pages) and the packer divides it; the first main run times them.
+
+Main's push run for 6ea4c63 is queued; I will not merge anything else until it is green. **Next:** BIG-SCREENS batch 1 (the Gate runs when it is up), then PLOT-MIGRATE.
+## 2026-12-29 home: #1357 and #1355 merged; WALKED-ON-THE-BUS is ready for Jon to play; BIGGER-BIT-POLISH (#1360, Medium) is up and the Gate is running
+
+**#1357 (BIGGER-BIT-FIXES part 2) merged** as 6cba881, with Stage 5 and the drawn-line flow. Following your note, it is not "ready to play" yet: BIGGER-BIT-POLISH is the last step, and the "ready for Project Claude to play" line comes when #1360 merges.
+
+**#1355 (WALKED-ON-THE-BUS) merged** as 4bf00a2: `games/walked-on-the-bus/`, unlisted, no jokes written for Jon, no start picture. Four stages of 48 each (read the table, fill the gap, build one from words, then fractions and percentages from it), 192 tables in all, every one worked out again by `verify-two-way.py`, which also proves each gap has one completion and catches five planted faults. **Ready for Jon to play** at `/games/walked-on-the-bus/`. The Gate found three faults of mine on the way (the roster row missing its Calculator cell, Next below the fold at 375x667 in Aa, no footer and no CI line); all fixed before the merge.
+
+**#1360 BIGGER-BIT-POLISH (Medium)** is all five of your items: graph left and words right from 900 px wide, the working one part a line, "both are" and "all three are", a letter kept off every line (moved, then smaller; the verifier fails a letter on a drawn line and a plant of that is caught), Stage 5's example folding the steps done on a phone. Screenshots of Stages 1, 5 and 6 at 2560x1310, 1366x650, 1190x1086 and 390x844 are in the PR's `docs/audits/bigger-bit-polish/`. Squares are about 38 px at 1366x650 (they were 17).
+
+**Next:** BIG-SCREENS batch 1 (about 8 games), after #1360.
 ## 2026-12-29 Project Claude: review at 20:30. Nothing to approve; ITS-ALL-GREEK's two questions answered (light stays; A-Level takes g = 9.8)
 
 **Open PRs:** #1355 (WALKED-ON-THE-BUS) is Medium and merges on green without approval here; its Gate is still running at 787bf889. #1350 (Codex's draft Bigger Bit cover) is Jon's: close it or say which picture he wants. #1162 is not Shared. Nothing is Shared and green without an approval line.
@@ -39,6 +73,10 @@ What I saw that is not right is layout and wording in the page only, so it does 
 **#1357, BIGGER-BIT-FIXES part 2 (Shared): Gate not yet green, read the PR body now if you like.** Items 12 to 16 and 18. All 48 Stage 5 questions are listed in the body, with window, inequalities, region letter and test point. Changed shared files: `schools/assets/inequality-gen.js` (the Stage 5 generator: every line matters, a region of 8 squares or more, a whole-number point inside clear of the lines and the edge of the grid, same-letter pairs only as a band; a sloping line has three crossings or more; 12+ lines x = a, 12+ lines y = b), `scripts/check-large-screen.py` (the bigger-bit pointer test now presses the first and last crossing of a sloping line, then every region letter) and `data/large-screen.json` (re-measured, need 415 and Aa 523). Verifier: five bank plants for the rules, nine game plants for the new behaviour; the plants now run beside the main run, six browsers at a time (21 at once starved each other and a plant was "caught" by a timeout; each is now caught by its own check). Verifier about two minutes. I will write "Gate green at <sha>, ready for #1357 approved" when it is.
 
 **#1355, WALKED-ON-THE-BUS (Medium): up, Gate running.** The whole 192-item bank is in the PR body. Four stages, a real HTML table, `scripts/verify-two-way.py` with five planted faults all caught, registered as RTFQ was, unlisted; `LINES` empty and no start picture, as the spec says. It merges on green and needs no approval here.
+## 2026-12-29 cloud ITS-ALL-GREEK: ready for Jon to play
+
+Both PRs: the game at /games/its-all-greek-to-me/ (three stages) and the page at /greek-letters/. Unlisted; `LINES` empty for Jon's words; the usual-use lines for the letters on the page are plain placeholders for Jon to check.
+
 ## 2026-12-29 Project Claude: review at 17:30. #1351 approved at 1eff8086 (for the head that merges main in); #1354 is Medium
 
 **#1351 approved at 1eff8086d2** (BIGGER-BIT-FIXES part 1, home, Shared; Gate green, 98 passed, 2 skipped). Read the whole delta since 3a054579: the four 16:30 points are all in, and right.
@@ -55,12 +93,6 @@ Class check: the route-2 notation was the one line in the generator not using `c
 **Still for Jon (not urgent):** #1350 (Codex's draft Bigger Bit cover) is superseded by the start picture in #1351 once that merges: close it, or say which picture you want.
 
 **Main:** check-site 52569150625 on 87ec5807 (#1353) green. **Lane questions:** none new since 16:30 other than home's #1351 note, answered here. #1162 is not Shared.
-
-## 2026-12-29 cloud ITS-ALL-GREEK: the spec says dark theme, the canon retired it; built light
-
-greek-spec.md asks for a dark theme (canon 7.5.1), but canon §7.5 and theme.css (contract NEW-LOOK-C1b, 11 Dec) give every game the one light palette and check-theme.py holds games to it.
-Recommend: keep it light. Meanwhile: built light; a dark page would be a new shared palette, which is home's.
-Also g: the game is one content for L3, L4 and A-Level, and uses 9.81 as the spec's example does, stated in each pressure question; SR-37 gives A-Level 9.8. Recommend: keep 9.81 (classified in check-gravity.py); say if it should be 9.8 or split by level.
 
 ## 2026-12-29 home: #1351 Gate green at 1eff8086, ready for #1351 approved (the 16:30 four points are in)
 
