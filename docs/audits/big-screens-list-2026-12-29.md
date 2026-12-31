@@ -125,10 +125,10 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 112 | `component-crusher` | 2 | no | no | todo |  |
 | 113 | `expectation-station` | 2 | yes | no | todo |  |
 | 114 | `dimension-checker` | 1 | yes | no | todo |  |
-| 115 | `gradient-hunter` | 1 | no | held | width only | reads the pointer (4 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
+| 115 | `gradient-hunter` | 1 | yes | yes | done | pointer page, now drawn by the shared plotter (PLOT-MIGRATE): real presses on points A and B land right on the shared width, A then B taken 8 of 8 by mouse at 1366x768 and 2545x1300 and by touch at 390x844, and a press 60 px off the point refused 8 of 8 each time.|
 | 116 | `characteristic-quest` | 0 | yes | no | todo |  |
 | 117 | `constructions-lab` | 0 | no | held | width only | reads the pointer (6 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
-| 118 | `glorious-gantt` | 0 | no | no | todo |  |
+| 118 | `glorious-gantt` | 0 | no | no | todo | not touched: the layer is not measured (the driver finds nothing to answer with at question 1, a planning game rather than a question bank), so the width waits with it; own PR.|
 | 119 | `graph-sketcher` | 0 | no | held | exception | waits for its redesign (Sept 2027) |
 | 120 | `maffscards` | 0 | no | yes | todo |  |
 | 121 | `moments-master` | 0 | yes | no | todo |  |
