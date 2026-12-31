@@ -242,6 +242,8 @@ MIGRATED = [
     # Contract BIG-SCREENS, driver gaps 2 (31 Dec 2026).
     "games/fermi-lab/index.html",
     "games/factor-theorem/index.html",
+    # Contract BIG-SCREENS, driver gaps 4 (31 Dec 2026).
+    "games/probability-pioneer/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -261,7 +263,7 @@ given-that glorious-gantt graph-sketcher
 i-found-a-mark
 just-pythag-it-bruv modular-battle
 new-shapes possibly-maybe
-prisoners-dilemma probability-pioneer
+prisoners-dilemma
 seven-bridges shape-shifter
 spot-the-error stat-attack suvat take-a-walk tax-theft
 trig-wars
@@ -684,6 +686,12 @@ KIDS = {"hash": "kids"}
 # and min_height, the smallest window it is offered at).
 AA_TOGGLE = "#a11yToggle"
 ROUTES = {
+    # Next refuses for five seconds after each answer (revealStartTime); the page's own lock-hint "each" line clears it, so
+    # the driver does the same and clicks Next (BIG-SCREENS driver gaps, Project Claude 31 Dec 2026). The wait itself is
+    # not changed.
+    "games/probability-pioneer/index.html": {
+        "cont": "revealStartTime = 0; document.querySelector('.next-btn.visible').click();",
+    },
     # Its Aa toggle has its own id (BIG-SCREENS driver gaps, 31 Dec 2026).
     "games/factor-theorem/index.html": {
         "aa": "#a11yBtn",
