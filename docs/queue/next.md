@@ -177,7 +177,13 @@ Page: games/walked-on-the-bus/index.html. All seen live or in the code today.
    - sport: "What if he plays football, but really badly?" / "What if he's only there for the oranges?"
    - trains: "What if it was on time, but yesterday's time?" / "What if the train was on time and I was late?"
    - course: "What if he does the evening course, but in summer, when it's still light?" / "What if he turns 25 halfway through the question?"
-Limits: no question, number or answer changes; no jokes beyond item 10's. What a wrong step does (it ends the question today) waits for Jon; leave it.
+11. **A wrong step costs one mark, not the question** (Jon, 16:25: "they shouldn't lose the entire question for 1 error"). Stages 2, 3 and 4, as rtfq and bigger-bit already do. settle() closes the question and revealAll() fills the whole table on any slip. Instead: the feedback says what went wrong and shows that step's working, only that step's box is filled (outlined, so it is clear which), and Next carries on from there.
+   - Stage 2: the missed box gets its number; the others stay for the student.
+   - Stage 3: a fact put in the wrong box goes in its right one, and the reason says why; a fraction or percentage fact still has its number to work out. A wrong number fills that box alone.
+   - Stage 4: after the wrong total, the student is told the right one and still gives the fraction or percentage.
+   - No mark for a step got wrong, and no second try at it. One question_answered per question, sent at its end, correct only if every step was right first time. "Right first time" counts whole questions, as now.
+   - The table is never filled in by the game beyond the step just marked. The verifier plays each stage with one wrong step first, in the middle and last, and checks the question still reaches its end, with a plant.
+Limits: no question, number or answer changes; no jokes beyond item 10's.
 Done when: merged, and Project Claude has played all four stages by mouse and keyboard and at phone size.
 
 ## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
