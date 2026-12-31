@@ -52,6 +52,7 @@ import json
 import os
 import re
 import subprocess
+import tempfile
 import sys
 import time
 
@@ -729,8 +730,60 @@ def check_stage6(bank):
 
 
 # ---------------------------------------------------------------- sessions
+# Stage 5 is easiest first by its hardest line (BIGGER-BIT-REPLAY 3): read here from each line's own numbers, not the item's bucket.
+RAMP5 = [0, 0, 1, 1, 2, 3, 3, 4]
+RAMP_JS = '''
+require(%s); const G = globalThis.MaffsInequality, out = [];
+for (let s = 0; s < 500; s++) out.push(G.session(5, s, 8).map(i => i.key));
+console.log(JSON.stringify(out));
+'''
+
+
+def level5(it):
+    hard = 0
+    for L in it['lines']:
+        axis = not L['A'] or not L['B']
+        hard = max(hard, 0 if axis else 1 if L['A'] % L['B'] == 0 and L['C'] % L['B'] == 0 else 2)
+    return hard if len(it['lines']) == 2 else hard + 2
+
+
+def ramp_fails(bank, deals):
+    by = {i['key']: i for i in bank}
+    bad = [n for n, ks in enumerate(deals) if [level5(by[k]) for k in ks] != RAMP5 or len(set(ks)) != 8]
+    out = []
+    if bad:
+        out.append('stage 5: %d of %d deals are not the ramp %s (first: seed %d gives %s)' % (len(bad), len(deals), RAMP5, bad[0], [level5(by[k]) for k in deals[bad[0]]]))
+    never = set(by) - {k for ks in deals for k in ks}
+    if never:
+        out.append('stage 5: %d items are never dealt, e.g. %s' % (len(never), sorted(never)[0]))
+    return out
+
+
+def ramp_deals(gen_src=None):
+    path = GEN
+    if gen_src is not None:
+        fd, path = tempfile.mkstemp(suffix='.js')
+        os.write(fd, gen_src.encode('utf-8'))
+        os.close(fd)
+    r = subprocess.run(['node', '-e', RAMP_JS % json.dumps(path)], capture_output=True, text=True, encoding='utf-8')
+    if gen_src is not None:
+        os.unlink(path)
+    if r.returncode:
+        sys.exit('node could not deal Stage 5: ' + r.stderr[:600])
+    return json.loads(r.stdout)
+
+
+def plant_ramp_old_ranking(bank):
+    src = open(GEN, encoding='utf-8').read()
+    a = 'bucket: level5(lines),'
+    assert src.count(a) == 1
+    b = 'if (stage === 5) {'
+    assert src.count(b) == 1
+    return ramp_fails(bank, ramp_deals(src.replace(a, 'bucket: lines.length - 2,').replace(b, 'if (false) {')))
+
+
 def check_sessions(data):
-    fails = []
+    fails = ramp_fails(data['banks']['5'], ramp_deals())
     for s in range(1, 7):
         bank = {i['key']: i for i in data['banks'][str(s)]}
         keys = list(bank)
@@ -741,7 +794,7 @@ def check_sessions(data):
             if len(ks) != 8 or len(set(ks)) != 8 or any(k not in bank for k in ks):
                 fails.append('stage %d seed %d: %d items, repeats or items not in the bank' % (s, sess['seed'], len(ks)))
                 continue
-            order = [(bank[k]['bucket'], bank[k]['d']) for k in ks]
+            order = [bank[k]['bucket'] if s == 5 else (bank[k]['bucket'], bank[k]['d']) for k in ks]    # Stage 5: by its ramp
             if order != sorted(order):
                 fails.append('stage %d seed %d: not easiest first' % (s, sess['seed']))
             if ks != sess['again']:
@@ -997,6 +1050,8 @@ def check_game(page_edit=None, quick=False, deep=(), part='all'):
             elif part != 'play':       # 'checks' and 'all': the page's own checks; 'play': only the stages played through, below
                 fails += check_colin(pg)       # first: its dealt decks have not been drawn from yet
                 fails += check_fraction_box(pg)
+                if 'replay' in deep or not quick:
+                    fails += check_replay(pg)
                 if 'hold' in deep or not quick:
                     fails += check_hold(pg)
                 if 'lines' in deep or not quick:
@@ -1478,7 +1533,8 @@ def check_hover(pg):
 
 DEEP = {'plant_game_right_moves_on': ('hold',), 'plant_game_first_wrong_line_ends': ('lines',), 'plant_game_dash_both_cases': ('lines',),
         'plant_game_test_rearranged': ('tests',), 'plant_game_r_on_letter': ('labels',), 'plant_game_letter_on_line': ('labels',), 'plant_game_wide_stacked': ('labels',), 'plant_game_miss_ends_question': ('misses',), 'plant_game_fb_open_hides_work': ('shown',), 'plant_game_turn_fixed_x': ('turn',), 'plant_game_settle_gone': ('shown',), 'plant_game_no_finished_line': ('shown',),
-        'plant_game_no_carried': ('carried',), 'plant_game_no_step_answer': ('carried',), 'plant_game_s6_no_answer': ('carried',)}
+        'plant_game_no_carried': ('carried',), 'plant_game_no_step_answer': ('carried',), 'plant_game_s6_no_answer': ('carried',),
+        'plant_game_dash_tells': ('replay',), 'plant_game_old_grid': ('replay',), 'plant_game_keeps_saying': ('replay',), 'plant_game_no_pick_hint': ('replay',)}
 MINUS = '\u2212'
 
 
@@ -1729,6 +1785,120 @@ def find_line_item(items, want_kind, second=None):
         if it['lines'][0]['kind'] == want_kind and (second is None or it['lines'][1]['kind'] == second):
             return it
     return None
+
+
+
+
+# A choice of open or filled, solid or dashed, never carries its rule before the step is marked: not in the button, not in the
+# instruction around it (BIGGER-BIT-REPLAY 1). The worked example and the reason afterwards are where the rule is taught.
+RULE_WORDS = re.compile('[<>\u2264\u2265]|included', re.I)
+CHOICE_JS = r'''() => ({
+  buttons: [...document.querySelectorAll('#work button')].filter(b => /open|filled|solid|dashed/i.test(b.textContent + ' ' + (b.getAttribute('aria-label') || '')))
+    .map(b => (b.textContent + ' | ' + (b.getAttribute('aria-label') || '')).trim()),
+  told: [...document.querySelectorAll('#stepNote, #work .ln-how, #work [role=group]')].map(e => e.id === 'stepNote' || e.classList.contains('ln-how') ? e.textContent : e.getAttribute('aria-label') || '')
+    .filter(t => /open|filled|solid|dashed/i.test(t)),
+  asked: (document.getElementById('game').innerText.match(/solid or dashed\?|part of the answer\?/gi) || []).length })'''
+
+
+@timed
+def check_replay(pg):
+    fails = []
+    items = stage5_items(pg)
+
+    def load(stage, key):
+        pg.evaluate('([n, k]) => BB.ui.load(BB.gen.bank(n).find(i => i.key === k))', [stage, key])
+        pg.wait_for_function('BB.ui.state() === "asking"', timeout=5000)
+
+    def how():
+        return pg.evaluate('(document.querySelector("#work .ln-how") || {}).textContent || ""')
+
+    def is_some(L):
+        return bool(L['A'] and L['B'] and (L['A'] % L['B'] or L['C'] % L['B']))
+    some = next(i for i in items if is_some(i['lines'][0]))
+    whole = next(i for i in items if i['lines'][0]['A'] and i['lines'][0]['B'] and not is_some(i['lines'][0]))
+    for it, wants in ((some, True), (whole, False)):
+        load(5, it['key'])
+        if ('makes y a whole number' in how()) != wants:
+            fails.append('replay: %s, first line: the instruction %r %s say how to pick x' % (it['key'], how()[:80], 'does not' if wants else 'should not'))
+    load(5, some['key'])
+    pg.evaluate('() => BB.ui.answer(true)')     # the line drawn: what is said to a screen reader names it
+    said = pg.evaluate('document.getElementById("gLive").textContent')
+    if 'Your line' not in said:
+        fails.append('replay: a drawn line was not said (%r), so the next check proves nothing' % said[:60])
+    six = pg.evaluate('BB.gen.bank(6)[0].key')
+    load(6, six)
+    if pg.evaluate('document.getElementById("gLive").textContent'):
+        fails.append('replay: stage 6 still tells a screen reader %r' % pg.evaluate('document.getElementById("gLive").textContent')[:60])
+    load(5, some['key'])
+    pg.evaluate('() => BB.ui.answer(true)')
+    pg.wait_for_function('BB.ui.state() !== "asking"', timeout=5000)
+    go_on(pg)
+    pg.wait_for_selector('#work .dashpick', timeout=5000)
+    got = pg.evaluate(CHOICE_JS)
+    bad = [t for t in got['buttons'] + got['told'] if RULE_WORDS.search(t)]
+    if len(got['buttons']) != 2 or bad:
+        fails.append('replay: before solid or dashed is marked the page states the rule: %r' % (bad or got['buttons'])[:3])
+    if got['asked'] != 1:
+        fails.append('replay: "solid or dashed?" is asked %d times on screen, not once' % got['asked'])
+    ends = pg.evaluate('BB.gen.bank(6).map(i => i.key)')
+    for key in ends:
+        load(6, key)
+        axes = pg.evaluate(AXES_JS)
+        if axes['bad']:
+            fails.append('replay: stage 6 %s: %s' % (key, axes['bad'][0]))
+            break
+    return fails
+
+
+# The numbers the student can read on the graph: x in 1s or 2s only, two or more on y, a grid line at each root, none on another.
+AXES_JS = r'''() => {
+  const q = BB.ui.question(), root = document.querySelector('#plotHolder .maffs-plot') || document.querySelector('#plotHolder');
+  const seen = axis => [...root.querySelectorAll('.maffs-plot-tick-' + axis)].filter(t => !t.hasAttribute('data-covered') &&
+    getComputedStyle(t).display !== 'none' && getComputedStyle(t).visibility !== 'hidden' && +getComputedStyle(t).opacity > 0);
+  const xt = seen('x'), yt = seen('y'), bad = [], xs = xt.map(t => +t.dataset.v).sort((a, b) => a - b), ys = yt.map(t => +t.dataset.v);
+  const all = [...root.querySelectorAll('[data-tick=x]')].map(l => +l.dataset.v).sort((a, b) => a - b);
+  const step = all.length > 1 ? Math.min(...all.slice(1).map((v, i) => v - all[i])) : 0;
+  if (step !== 1 && step !== 2) bad.push('x-axis ticks every ' + step);
+  if (xs.length < 3 || xs.slice(1).some((v, i) => v - xs[i] > 2 * step)) bad.push('x-axis numbers ' + JSON.stringify(xs));
+  if (ys.length < 2) bad.push('y-axis numbers ' + JSON.stringify(ys));
+  const marks = [...root.querySelectorAll('[data-tick=x]')], X = l => +l.getAttribute('x1');     // grid lines carry no value: place each root by the ticks
+  const grid = [...root.querySelectorAll('[data-grid=x]')].map(X), m0 = marks[0], m1 = marks[marks.length - 1];
+  q.roots.forEach(r => {
+    const at = X(m0) + (r - m0.dataset.v) * (X(m1) - X(m0)) / (m1.dataset.v - m0.dataset.v);
+    if (!grid.some(g => Math.abs(g - at) < 0.5)) bad.push('no grid line at the root ' + r);
+  });
+  const boxes = xt.concat(yt).map(t => [t, t.getBoundingClientRect()]);
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i][1], b = boxes[j][1];
+    if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) bad.push('labels ' + boxes[i][0].dataset.v + ' and ' + boxes[j][0].dataset.v + ' touch');
+  }
+  return { bad: bad, xs: xs, ys: ys };
+}'''
+
+
+
+def plant_game_dash_tells(src):
+    a = "stroke-linecap=\"butt\"' + o[2] + '/></svg><span>' + o[0] + '</span>';"
+    assert src.count(a) == 1, src.count(a)
+    return src.replace(a, "stroke-linecap=\"butt\"' + o[2] + '/></svg><span>' + o[0] + (o[1] ? ': < or >, not included' : ': \\u2264 or \\u2265, included') + '</span>';")
+
+
+def plant_game_old_grid(src):
+    a = "grid: [1, yStep(w)]"
+    assert src.count(a) == 1
+    return src.replace(a, "grid: 1")
+
+
+def plant_game_keeps_saying(src):
+    a = "    live('');    // nothing said about the last question's line may be heard on this one\n"
+    assert src.count(a) == 1
+    return src.replace(a, '')
+
+
+def plant_game_no_pick_hint(src):
+    a = "some ? ' Pick an x that makes y a whole number"
+    assert src.count(a) == 1
+    return src.replace(a, "false ? ' Pick an x that makes y a whole number")
 
 
 @timed
@@ -2367,7 +2537,7 @@ def plant_s5_two_crossings(banks):
 # The planted game pages, played side by side (the pool is started in main, so the list is read before it forks)
 GAME_PLANTS = (plant_game_marks_any_symbol, plant_game_marks_any_number, plant_game_roots_unchecked, plant_game_double_stop, plant_game_slot_stays,
                plant_game_example_not_drawn, plant_game_example_dealt, plant_game_hover_unreadable, plant_game_joke_every_step, plant_game_right_moves_on,
-               plant_game_first_wrong_line_ends, plant_game_dash_both_cases, plant_game_test_rearranged, plant_game_r_on_letter, plant_game_miss_ends_question,
+               plant_game_first_wrong_line_ends, plant_game_dash_both_cases, plant_game_dash_tells, plant_game_old_grid, plant_game_keeps_saying, plant_game_no_pick_hint, plant_game_test_rearranged, plant_game_r_on_letter, plant_game_miss_ends_question,
                plant_game_fb_open_hides_work, plant_game_example_keeps_first,
                plant_game_settle_gone, plant_game_no_finished_line, plant_game_one_column_stays, plant_game_turn_fixed_x,
                plant_game_letter_on_line, plant_game_example_unfolded, plant_game_wide_stacked,
@@ -2396,7 +2566,7 @@ def main():
         with shard.unit('banks'):
             fails += run(banks) + check_sessions(data) + check_shared()
             print('bigger-bit: %s items (%s); every answer, slip, region and quadratic recomputed from the item\'s own numbers; '
-                  '25 seeds of every stage\'s session' % (sum(len(v) for v in banks.values()), ', '.join('%d: %d' % (k, len(v)) for k, v in banks.items())))
+                  '25 seeds of every stage\'s session, 500 deals of Stage 5\'s ramp' % (sum(len(v) for v in banks.values()), ', '.join('%d: %d' % (k, len(v)) for k, v in banks.items())))
             if not args.no_selftest:
                 for plant in PLANTS:
                     b = copy.deepcopy(banks)
@@ -2407,6 +2577,9 @@ def main():
                         hit = [h for h in hit if ret[2] in h]
                     ok = ok and bool(hit)
                     print('  self-test %-46s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+                hit = plant_ramp_old_ranking(banks[5])
+                ok = ok and bool(hit)
+                print('  self-test %-46s %s' % ('stage 5 ranked as before', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
     for part in ('checks', 'labels', 'play'):
         if 'game: ' + part in mine:
             with shard.unit('game: ' + part):

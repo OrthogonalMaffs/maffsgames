@@ -438,7 +438,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     sym: 'Choose the symbol.', list: 'Tap every whole number that fits.', read: 'Type the inequality the line shows.',
     draw: 'Draw it on the line, then press Check.', solve: 'Solve it: choose the symbol and type the number.',
     type: 'Solve it: type the two ends and choose the symbols.', listfinal: 'Tap every whole number that fits.',
-    line: 'Tap two points on the line, then press Check.', dash: 'Is the boundary part of the answer? Choose, and the game draws it.',
+    line: 'Tap two points on the line, then press Check.', dash: 'Is this line solid or dashed?',
     region: 'Tap the part of the graph where every inequality is true, or choose its letter. Then press Confirm.',
     roots: 'Type the two roots, where the curve crosses the x-axis, then press Check. The curve and its roots appear.', parts: 'Tap the part or parts of the x-axis you want (the shading appears), then choose open or filled for each root and press Check.', pick: 'Choose the way of writing the answer.'
   };
@@ -823,7 +823,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       };
       var choose = function (i, word, why) {
         var L = it.lines[i];
-        return { h: ln('<b>Is the boundary part of the answer?</b> ' + esc(why) + ' Choose <b>' + word + '</b> and the game draws it.'),
+        return { h: ln('<b>Is this line solid or dashed?</b> ' + esc(why) + ' Choose <b>' + word + '</b> and the game draws it.'),
           run: function () { ['T0', 'T1', 'U'].forEach(function (id) { P.plot.remove(id); }); drawLine(i); } };
       };
       steps = [tapStep(0, [[1, 0], [1, 3]], 'Every point on x = 1 has an x of 1, so the line goes up and down through 1 on the x-axis.'),
@@ -890,6 +890,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function nextQuestion() {
     if (window.MaffsNext) MaffsNext.clear($('feedback'));
     disposePlot();
+    live('');    // nothing said about the last question's line may be heard on this one
     $('feedback').innerHTML = '';
     $('qcard').classList.remove('fb-open');
     if (qi >= deck.length) { finish(); return; }
@@ -933,11 +934,16 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     return out.slice(0, 2);
   }
   function quadWindow() {
-    var r0 = Q.roots[0], r1 = Q.roots[1], pad = Math.max(2, Math.ceil((r1 - r0) / 2));
+    var r0 = Q.roots[0], r1 = Q.roots[1], pad = 2;    // two units either side of the roots, so no x-span passes 18
     var x0 = Math.min(r0 - pad, -2), x1 = Math.max(r1 + pad, 2), lo = 0, hi = 0, x;      // the y-axis is always inside the picture, so its tick labels never crowd the x-axis's
     for (x = x0; x <= x1; x += 0.5) { var v = quadF(x); lo = Math.min(lo, v); hi = Math.max(hi, v); }
     var padY = Math.max(1, Math.ceil((hi - lo) * 0.08));
     return { x: [x0, x1], y: [Math.floor(lo - padY), Math.ceil(hi + padY)] };
+  }
+  // x is read in 1s (its roots are whole); y steps up until it needs no more squares than x, or 9.
+  function yStep(w) {
+    var most = Math.max(9, w.x[1] - w.x[0]);
+    return [1, 2, 5, 10, 20, 50].filter(function (g) { return (w.y[1] - w.y[0]) / g <= most; })[0] || 50;
   }
   function quadF(x) { return Q.lead * x * x + Q.b * x + Q.c; }
   function buildPlot(hostId) {
@@ -945,7 +951,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (Q.kind !== 'region' && Q.kind !== 'quadratic') return;
     var holder = $(hostId || 'plotHolder'), w = Q.kind === 'region' ? { x: Q.win, y: Q.win } : quadWindow();
     var opts = Q.kind === 'region' ? { x: w.x, y: w.y, square: true, grid: 1, xLabel: 'x', yLabel: 'y', aria: 'Graph: the boundary lines as you draw them, and the regions they make' }
-      : { x: w.x, y: w.y, ticks: 'num', grid: 1, xLabel: 'x', yLabel: 'y', aria: 'Graph of the quadratic and its x-axis' };
+      : { x: w.x, y: w.y, ticks: 'num', grid: [1, yStep(w)], xLabel: 'x', yLabel: 'y', aria: 'Graph of the quadratic and its x-axis' };
     var plot = MaffsPlot.create(holder, opts);
     P = { plot: plot, root: holder.firstChild, tap: null, key: null, drawn: [], win: w, sel: null };
     glInit();
@@ -1380,10 +1386,13 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   // "Line 1 of 2: x <= 4. Its boundary is x = 4." and what to do, on the screen every time
   function lineHead(li, kind) {
     var L = Q.lines[li], d = document.createElement('div'); d.style.width = '100%';
+    // y is whole for only some x when x's coefficient or the number does not divide by y's: say how to choose.
+    var some = L.B !== 0 && (L.A % L.B !== 0 || L.C % L.B !== 0);
     var how = kind === 'line'
-      ? 'Tap two points on the line ' + tex(L.eq) + '.' + (L.kind === 'x' || L.kind === 'y' ? '' : ' Pick an x, work out y, tap that point.')
-      : 'Is the boundary part of the answer? Choose, and the game draws it.';
-    d.innerHTML = '<div class="ln-head"><b>Line ' + (li + 1) + ' of ' + Q.lines.length + ':</b> ' + tex(L.tex) + '. Its boundary is ' + tex(L.eq) + '.</div><div class="ln-how">' + how + '</div>';
+      ? 'Tap two points on the line ' + tex(L.eq) + '.' + (L.kind === 'x' || L.kind === 'y' ? ''
+          : some ? ' Pick an x that makes y a whole number, then tap that point. Not every x will.' : ' Pick an x, work out y, tap that point.')
+      : '';    // solid or dashed: the step line asks it, once
+    d.innerHTML = '<div class="ln-head"><b>Line ' + (li + 1) + ' of ' + Q.lines.length + ':</b> ' + tex(L.tex) + '. Its boundary is ' + tex(L.eq) + '.</div>' + (how ? '<div class="ln-how">' + how + '</div>' : '');
     return d;
   }
   var LS = null;      // the line step on screen: { li, pts: [[x, y], ...], marked, tried, done }
@@ -1486,9 +1495,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   }
   function dashControl(mount) {
     var d = document.createElement('div'); d.className = 'symbols'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Solid or dashed');
-    [['Solid', false, '\u2264 or \u2265, included', ''], ['Dashed', true, '< or >, not included', ' stroke-dasharray="6 5"']].forEach(function (o) {
+    // The drawn line and its name, nothing else: the rule is what the step tests (the worked example and the reason say it).
+    [['Solid', false, ''], ['Dashed', true, ' stroke-dasharray="6 5"']].forEach(function (o) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'sym dashpick'; b.dataset.dashed = o[1];
-      b.innerHTML = '<svg viewBox="0 0 54 20" aria-hidden="true"><line x1="3" y1="16" x2="51" y2="4" stroke="currentColor" stroke-width="3" stroke-linecap="butt"' + o[3] + '/></svg><span>' + o[0] + ': ' + o[2] + '</span>';
+      b.innerHTML = '<svg viewBox="0 0 54 20" aria-hidden="true"><line x1="3" y1="16" x2="51" y2="4" stroke="currentColor" stroke-width="3" stroke-linecap="butt"' + o[2] + '/></svg><span>' + o[0] + '</span>';
       b.addEventListener('click', function () { submit({ dashed: o[1] }); });
       d.appendChild(b);
     });
