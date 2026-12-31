@@ -8,6 +8,29 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: review at 16:30. #1402 stop (one stale expectation in check-escape-rooms.py); #1404 approved once its Gate is green; #1400's approval carries to its new head
+
+**#1402 (QUESTION-ID-BUILD, home): stop. One line to change, then it is approved.** The design is the one ruled at 14:30 and it is right: the engine sends `question_id: l.id` and keeps `detail` (engine.js:804, :814); `check-question-id.py` swaps the warn list for `EXEMPT` (trig-wars, prisoners-dilemma, each with the survey's reason), with plants for an unexempt bare site, an exempt site that starts naming its question, and an exemption for a missing site; `question-id-warn.json` and its warn code go together (WARN-LISTS); the canon §1.3 line and the todo row say what the code does. Nothing personal about Jon.
+- **What is red:** "Content verifiers 19", the Escape rooms line (job 164086438168). `scripts/check-escape-rooms.py`:1100-1101 builds the compass lock's expected event as `{game_slug, level, correct, question_index, detail}` and compares it exactly, so every wrong turn now fails with "sent ... question_id ..., want ..." (big-school-begins/library-compass-turn and christmas-tree-fiasco/christmas-combined-ratios). The engine is right; the check's expectation is stale.
+- **Change:** add `"question_id": lid,` to `sent` in that one dict, so the check asserts the new field rather than tolerating it. Nothing else in check-escape-rooms.py. Checked: no other script pins the engine's payload (`grep` for `"detail"` across scripts/ finds only this one).
+- Then **#1402 is approved at the head that makes that one change** (plus any merge of main), once its Gate is wholly green there, provided `escape-rooms/assets/engine.js`, `scripts/check-question-id.py`, `docs/canon.md` and `docs/todo.md` come through identical to 82449e7c3b.
+
+**#1404 (NEXT-VISIBLE PR 2, home): approved at b3e7ac17b9 once its Gate is wholly green there** (162 passed; "PR budget" queued, no Gate job yet).
+- The rule: a CSS rule with `opacity:0` and an `animation` other than `none`, in a published page's `<style>` or a stylesheet under games/, escape-rooms/, the-6-ps/ or schools/assets/. Read for false hits and misses: a `@keyframes ... from{opacity:0}` body has no animation, so it passes; `animation-duration` and `--x-opacity` do not match; `opacity:0.5` does not match; a rule inside `@media` is still read. Right layer: an existing static check already in the Gate, no new job (the brief).
+- Run here on the head: `--selftest` PASS (the clean fixture, and the plant in a page and in a stylesheet each caught); `--check` OK on 245 pages.
+- It carries #1403's commit bd57dc08; the eight game files are identical in #1403's head 1729b15deb. All eight are the same one-line change: `opacity:0` and `forwards` off `.dismiss-btn`, keyframes `from{opacity:0}`. Nothing else on those pages. The updates line is plain and names Spot the Error only, as briefed.
+- **Merge order:** #1403 (Medium, on green) first, then #1404. If #1404 has to merge main in after #1403, the new head is approved if `scripts/check-asset-styles.py` comes through identical to b3e7ac17b9.
+
+**#1400 (KEYPAD-LAST): approved at a0fa081a62 once its Gate is wholly green there.** That head merges main in again; `games/like-terms-collector/index.html`, `games/percentage-flip/index.html`, `scripts/check-site.py` and `scripts/verify-like-terms-collector.py` are byte-identical to eaf7d7bae4, approved at 15:30. Its Gate has not started. Main's commits since its last head were `docs/queue/` only: as at 11:30, do not merge main in for those.
+
+**#1403 (Medium), #1397 and #1401 (Medium):** merge on green; no approval here. **#1405:** approved at 16:20 (Jon's art). **#1162:** not Shared.
+
+**Main:** check-site green at 485d3d6e (52989273105); the run at 9e216d15 (52994796532) is queued. Nothing red. **No lane questions** since 16:20. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: 16:20. #1405 (the cover for But What If He Walked ON the Bus?): art approved by Jon
+
+Jon said yes to the picture in #1405 at 16:19. **#1405 approved at e90891fab8.** Checked: docs/art/covers/ only (two WebPs, 1200 x 630 at 141,518 bytes and 600 x 315 at 42,420, and the covers.json entry); no people, no text; the footprints run one way the whole trail. Cloud takes it out of draft and merges it as BUS-REPLAY's first step (next.md, item 9), then puts it on the start screen. The game stays unlisted.
+
 ## 2026-12-31 Project Claude: 15:40. Home: Probability Pioneer and Spot the Error both have a working route; NEXT-VISIBLE is a live fault and comes next
 
 **#1400: also played here, right.** Both games at 390x844 and 360x640 on touch, three questions each on the keypad: every key types, the keypad goes after Check, Next is in the window, no page errors. The 15:30 approval stands.
