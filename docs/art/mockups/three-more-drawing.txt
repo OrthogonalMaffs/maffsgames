@@ -1,0 +1,73 @@
+import sys,asyncio,importlib.util
+sys.path[:0]=['scripts']
+sp=importlib.util.spec_from_file_location('cl','scripts/check-large-screen.py');cl=importlib.util.module_from_spec(sp);sp.loader.exec_module(cl)
+from pathlib import Path
+from playwright.async_api import async_playwright
+from PIL import Image
+bc=cl.mpf().bc
+class Done(Exception):pass
+COM='html,body{background:none!important}#sc{position:fixed;left:0;right:0;z-index:-1;overflow:hidden}'
+CSS={'seven-bridges':'''.maffs-site-logo{display:none!important}.game-area{max-width:760px!important}
+.svg-wrap{background:none!important;border:none!important;border-radius:0!important;overflow:visible!important}.svg-wrap svg{overflow:visible}
+.edge-progress,.controls{background:#fffdf6;border:3px solid #5b4a33;border-radius:10px;padding:8px 14px;box-shadow:0 5px 12px #0005}.controls{margin-top:10px!important}
+.edge-line,.edge-line.traversed{stroke:transparent!important;stroke-width:26px!important;filter:none!important}
+.vertex-circle{fill:#fffdf6!important;stroke:#5b4a33!important;stroke-width:3px!important;r:17px}.vertex-circle.current{fill:#ffd34d!important;stroke:#8a4b00!important;r:20px}
+@media(min-width:900px){.game-area{max-width:700px!important}.svg-wrap{margin:0 auto!important;max-width:470px}}''',
+'screening-room':'''#gameScreen{background:#fffdf6;border:10px solid #16131c;box-shadow:0 0 0 3px #b48a3c,0 0 70px 14px #fff2c455;border-radius:6px;padding:14px 18px!important}
+.header{position:relative;z-index:2;background:#fffdfa!important}''',
+'bracket-factor':'''.hud{border:3px solid #0f0a1d!important}.qcard{border:3px solid #0f0a1d!important;box-shadow:0 12px 30px #0008;overflow:visible!important}
+.judges{padding:.7rem 1rem!important;gap:1rem!important}.judges .judge{max-width:11rem!important;height:46px!important;font-size:1rem!important;color:#d9cff2!important;border-color:#8f7cc0!important}
+@media(max-width:600px){.judges .judge{height:36px!important;font-size:.85rem!important}.judges{gap:.4rem!important;padding:.4rem!important}}'''}
+KON='''()=>{const V=[['A',300,55],['B',300,345],['C',170,200],['D',455,200]].map(v=>({id:v[0],x:v[1],y:v[2]}));
+const E=[['A','C'],['A','C'],['B','C'],['B','C'],['C','D'],['A','D'],['B','D']];
+S.session[S.puzzleIdx]={id:'mock',vertices:V,edges:E,hasEulerianPath:false,hasEulerianCircuit:false,oddVertices:['A','B','C','D'],sampleSolution:null,difficulty:1};loadPuzzle();clickVertex('A');clickEdge(0);clickEdge(2);clickEdge(6)}'''
+CR='''()=>{S.session[S.puzzleIdx]=JSON.parse(JSON.stringify(KS3_PUZZLES[2]));loadPuzzle();clickVertex('A');clickEdge(0);clickEdge(1)}'''
+BR='''()=>{const svg=document.querySelector('#svgWrap svg'),N='http://www.w3.org/2000/svg',g=document.createElementNS(N,'g');let o='';
+const L=[...svg.querySelectorAll('.edge-line')];const D=e=>e.tagName=='path'?e.getAttribute('d'):`M${e.getAttribute('x1')},${e.getAttribute('y1')} L${e.getAttribute('x2')},${e.getAttribute('y2')}`;
+for(const e of L){const d=D(e),t=e.classList.contains('traversed');
+ o+=`<path d="${d}" transform="translate(3 6)" stroke="#0b2f3f" stroke-opacity=".35" stroke-width="26"/><path d="${d}" stroke="#4a3b28" stroke-width="25"/><path d="${d}" stroke="${t?'#f2b632':'#e6d6b3'}" stroke-width="20"/><path d="${d}" stroke="${t?'#c27f0c':'#bfa878'}" stroke-width="20" stroke-dasharray="1.6 9"/><path d="${d}" stroke="${t?'#f2b632':'#e6d6b3'}" stroke-width="11"/>`+(t?`<path d="${d}" stroke="#5a2d00" stroke-width="5" stroke-dasharray="1 13" stroke-linecap="round"/>`:'')}
+const h=(x,y,c,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})" stroke="#4a2c1c" stroke-width="1.6"><path d="M-9 0v-11h18v11z" fill="#f3e2c0"/><path d="M-12 -10l12 -11l12 11z" fill="${c}"/><path d="M-2 0v-6h4v6z" fill="#6b4025"/></g>`,tr=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#5d8f45" stroke="#38602a" stroke-width="1.6"/>`;
+const C=[...svg.querySelectorAll('.vertex-circle')];
+for(const c of C){const x=+c.getAttribute('cx'),y=+c.getAttribute('cy');
+ o+=`<g stroke="none"><ellipse cx="${x+2}" cy="${y+6}" rx="55" ry="45" fill="#0b2f3f" opacity=".3"/></g><g stroke-width="3"><ellipse cx="${x}" cy="${y}" rx="54" ry="43" fill="#d9c48a" stroke="#6d5a34"/><ellipse cx="${x}" cy="${y-1}" rx="46" ry="35" fill="#93b466" stroke="none"/></g>`+h(x-31,y+6,'#c4532f')+h(x+31,y+6,'#a63d2c')+h(x-14,y+31,'#c4532f',.9)+h(x+14,y+31,'#b84a30',.9)+tr(x-22,y-20)+tr(x+23,y-20)+tr(x,y-27)}
+g.setAttribute('fill','none');g.innerHTML=o;svg.insertBefore(g,svg.querySelector('.edge-line'));}'''
+SC='''(g)=>{const f=document.querySelector('.site-footer').getBoundingClientRect(),b=Math.min(innerHeight,f.top),h=document.querySelector('.header');const T=h&&h.getBoundingClientRect().width>innerWidth*.9&&g!='bracket-factor'?h.getBoundingClientRect().bottom:0,W=innerWidth,H=b-T,P=W<600;
+const R=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');const d=document.createElement('div');d.id='sc';d.style.top=T+'px';d.style.height=H+'px';document.body.append(d);let s='';
+if(g=='seven-bridges'){const hs=(x,y,c)=>`<g transform="translate(${x} ${y}) scale(1.5)" stroke="#4a2c1c" stroke-width="1.6"><path d="M-9 0v-11h18v11z" fill="#f3e2c0"/><path d="M-12 -10l12 -11l12 11z" fill="${c}"/><path d="M-2 0v-6h4v6z" fill="#6b4025"/></g>`,tr=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#5d8f45" stroke="#38602a" stroke-width="2"/>`;
+ s=`<rect width="${W}" height="${H}" fill="#3a8aa3"/>`+R(P?22:44,i=>`<path d="M${(i*197)%W} ${(i*89+30)%H}q9 -8 18 0q9 8 18 0" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/>`);
+ if(!P){const bank=(m)=>`<g transform="${m?`translate(${W} 0) scale(-1 1)`:''}"><path d="M0 0H190q34 90 -8 190q-34 110 14 230q24 100 -30 ${H-420}H0z" fill="#d9c48a" stroke="#6d5a34" stroke-width="5"/><path d="M0 0H172q32 90 -8 190q-34 110 14 230q22 100 -30 ${H-420}H0z" fill="#93b466"/></g>`;s+=bank(0)+bank(1);
+ const p=[[40,90],[95,70],[140,130],[50,190],[110,230],[60,330],[120,360],[40,440],[110,480],[60,570],[125,600]];p.forEach(([x,y],i)=>{const c=i%2?'#a63d2c':'#c4532f';s+=hs(x,y,c)+hs(W-x,y+14,c)+tr(x+34,y+22)+tr(W-x-32,y+34)})}}
+if(g=='screening-room'){const cur=(x,w)=>R(5,i=>`<path d="M${x+i*w/5} 0h${w/5}v${H-150}q${-w/10} 14 ${-w/5} 0z" fill="${i%2?'#8e1b2b':'#b3263a'}"/>`);
+ s=`<rect width="${W}" height="${H}" fill="#241c28"/><rect y="${H-190}" width="${W}" height="190" fill="#17111a"/>`+(P?'':cur(0,125)+cur(W-125,125));
+ const seat=(x,y,z)=>`<path d="M${x} ${y+130}v-86q0 -40 ${z*.22} -40h${z*.56}q${z*.22} 0 ${z*.22} 40v86z" fill="#a32135" stroke="#4d0c17" stroke-width="4"/><path d="M${x+z*.18} ${y+130}v-82q0 -22 ${z*.12} -22h${z*.4}q${z*.12} 0 ${z*.12} 22v82z" fill="#c23a4e"/>`;
+ const z=P?84:112;s+=R(Math.ceil(W/z)+1,i=>seat(i*z-z/2,H-112,z-8))+R(Math.ceil(W/z)+1,i=>seat(i*z,H-54,z-6))}
+if(g=='bracket-factor'){const cur=(m)=>{const w=P?26:128;return `<g transform="${m?`translate(${W} 0) scale(-1 1)`:''}">`+R(5,i=>`<path d="M${i*w/5} 0h${w/5}l${-i*3} ${H-70}h${-w/5}z" fill="${i%2?'#6e1230':'#9b1c3f'}"/>`)+(P?'':`<rect x="0" y="${H*.55}" width="${w-12}" height="16" rx="8" fill="#ffd36b" stroke="#8a6200" stroke-width="3"/>`)+'</g>'};
+ const q=document.getElementById('qcard').getBoundingClientRect().bottom;
+ s=`<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe8a3" stop-opacity=".5"/><stop offset="1" stop-color="#ffe8a3" stop-opacity=".12"/></linearGradient></defs><rect width="${W}" height="${H}" fill="#1d1433"/><path d="M0 ${H-90}h${W}v90H0z" fill="#3a2a5c"/><path d="M0 ${H-90}h${W}" stroke="#0f0a1d" stroke-width="5"/>`+[.3,.7].map((k,i)=>`<path d="M${W*k-14} 0h28L${W*(i?.42:.58)+W*.17} ${H-40}h${-W*.34}z" fill="url(#b)"/><ellipse cx="${W*(i?.42:.58)}" cy="${H-40}" rx="${W*.17}" ry="20" fill="#ffe8a3" opacity=".45"/>`).join('')
+ +`<g transform="translate(${W/2} ${H-42})" stroke="#0f0a1d" stroke-width="4"><path d="M0 0v-130" stroke="#c9c3d6" stroke-width="7"/><ellipse rx="34" ry="9" fill="#8a849c"/><rect x="-13" y="-172" width="26" height="46" rx="13" fill="#d9d5e4"/><path d="M-13 -148h26" /></g>`+cur(0)+cur(1)}
+d.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`;return [document.documentElement.scrollWidth,document.documentElement.scrollHeight,H]}'''
+async def one(b,base,g,w,h):
+  R=f'games/{g}/index.html';ctx,pg=await cl.open_page(b,base,R,(w,h),1,layer=False)
+  async def on(k,x,i):
+    if k=='question':raise Done()
+  try:await asyncio.wait_for(cl.walk(pg,Path('.').resolve(),R,on),60)
+  except Done:pass
+  await pg.add_style_tag(content=COM+CSS[g])
+  if g=='seven-bridges':
+    await pg.evaluate(KON if w>600 else CR);await pg.evaluate(BR)
+  await pg.wait_for_timeout(300);await pg.evaluate('window.scrollTo(0,0)')
+  print(g,w,await pg.evaluate(SC,g));await pg.wait_for_timeout(300);await pg.screenshot(path=f'/tmp/n3/{g}-{w}.png');await ctx.close()
+async def main():
+  proc,base=bc.start_stub_server()
+  try:
+    async with async_playwright() as pw:
+      b=await pw.chromium.launch(executable_path='/opt/pw-browsers/chromium-1243/chrome-linux64/chrome',args=['--no-sandbox'])
+      for g in CSS:
+        for w,h in((1366,768),(390,844)):await one(b,base,g,w,h)
+      await b.close()
+  finally:proc.terminate()
+  o=Image.new('RGB',(1776,864*3-20),'white')
+  for i,g in enumerate(CSS):
+    o.paste(Image.open(f'/tmp/n3/{g}-1366.png'),(0,i*864));o.paste(Image.open(f'/tmp/n3/{g}-390.png'),(1386,i*864))
+  o.save('/tmp/n3/three-more-mockup.png')
+asyncio.run(main())
