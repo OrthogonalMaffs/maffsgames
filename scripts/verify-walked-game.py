@@ -8,6 +8,7 @@
 import os
 import re
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bank_common as bc  # noqa: E402
@@ -38,13 +39,12 @@ class Caught(Exception):
     pass
 
 
-def play(page, fails, name, first_only):
-    def bad(msg):
-        fails.append('%s: %s' % (name, msg))
-        if first_only:       # a plant needs one catch, not the rest of the game
-            raise Caught()
+def cell_input(page):
+    return page.evaluate("""() => { const i = document.querySelectorAll('.tw input'); if (i.length !== 1) return null;
+      return { key: i[0].closest('td').dataset.key, value: i[0].value, name: i[0].getAttribute('aria-label'), focus: document.activeElement === i[0] }; }""")
 
-    touch = name == 'phone'
+
+def answering(page, bad, touch):
     n = page.evaluate('() => WB.gen.bank(1).length')
     for i in range(n):
         page.evaluate(LOAD, [1, i])
@@ -66,6 +66,8 @@ def play(page, fails, name, first_only):
     if focused == touch:
         bad('stage 4: the typed answer %s focused' % ('is' if focused else 'is not'))
 
+
+def boxes(page, bad, touch):
     # Stage 2: the tapped box is the answer box
     page.evaluate(LOAD, [2, 0])
     before = page.evaluate(WIDTHS)
@@ -80,12 +82,8 @@ def play(page, fails, name, first_only):
         else:
             page.keyboard.type(digits)
 
-    def cell_input():
-        return page.evaluate("""() => { const i = document.querySelectorAll('.tw input'); if (i.length !== 1) return null;
-          return { key: i[0].closest('td').dataset.key, value: i[0].value, name: i[0].getAttribute('aria-label'), focus: document.activeElement === i[0] }; }""")
-
     press(page.locator('.tw .cellbtn[data-key="%s"]' % keys[0]))
-    got = cell_input()
+    got = cell_input(page)
     if not got or got['key'] != keys[0]:
         return bad('stage 2: tapping a box does not put the answer box in it (%s)' % got)
     if not got['name'] or ('total' not in got['name'] and ',' not in got['name']):
@@ -95,20 +93,20 @@ def play(page, fails, name, first_only):
     if page.locator('#work .entry').count():
         bad('stage 2: a second answer box is still under the table')
     type_in('123')
-    if (cell_input() or {}).get('value') != '123':
-        bad('stage 2: typing does not go into the tapped box (%s)' % cell_input())
+    if (cell_input(page) or {}).get('value') != '123':
+        bad('stage 2: typing does not go into the tapped box (%s)' % cell_input(page))
     after = page.evaluate(WIDTHS)
     if after['cols'] != before['cols']:
         bad('stage 2: the columns move when a box is opened and filled (%s then %s)' % (before['cols'], after['cols']))
     if len(keys) > 1:
         press(page.locator('.tw .cellbtn[data-key="%s"]' % keys[1]))
-        got = cell_input()
+        got = cell_input(page)
         if not got or got['key'] != keys[1] or got['value'] != '':
             bad('stage 2: moving to another box keeps the number or the old box (%s)' % got)
     # a right answer typed in its box, marked by Enter or Check
     target = page.evaluate("""() => { const q = WB.ui.question(), k = WB.ui.known();
       const g = q.gaps.find(x => !k[x] && WB.gen.fillable(q, k, x)); return [g, String(WB.gen.valueOf(q.table, g))]; }""")
-    if (cell_input() or {}).get('key') != target[0]:
+    if (cell_input(page) or {}).get('key') != target[0]:
         press(page.locator('.tw .cellbtn[data-key="%s"]' % target[0]))
     type_in(target[1])
     if touch:
@@ -118,6 +116,8 @@ def play(page, fails, name, first_only):
     if page.evaluate('() => WB.ui.marks()') != 1:
         bad('stage 2: the right number typed in its box is not marked right')
 
+
+def wrong_number(page, bad, touch):
     # Stage 3: a fact given as a fraction or percentage: the box to fill is the open input, and a wrong number
     # says what to do, then the sum, never the same line twice
     found = page.evaluate("""() => { const b = WB.gen.bank(3); for (let i = 0; i < b.length; i++) { const s = b[i].sentences.find(x => x.form !== 'number'); if (s) return [i, s.key]; } return null; }""")
@@ -127,7 +127,7 @@ def play(page, fails, name, first_only):
             break
         page.evaluate('() => WB.ui.answer(true)')
         page.wait_for_function('() => WB.ui.state() === "asking"')
-    got = cell_input()
+    got = cell_input(page)
     if page.evaluate('() => WB.ui.step()') != 'work' or not got:
         bad('stage 3: the box the fraction goes in is not the open input (%s)' % got)
     else:
@@ -136,6 +136,8 @@ def play(page, fails, name, first_only):
         if len(lines) < 2 or lines[1] in lines[0]:
             bad('stage 3: the wrong-number feedback repeats the sum (%s)' % lines)
 
+
+def fractions(page, bad, touch):
     # Stage 4: no fraction written twice in one message, right or wrong, at either step, on every item
     seen = []
     for i in range(page.evaluate('() => WB.gen.bank(4).length')):
@@ -152,6 +154,8 @@ def play(page, fails, name, first_only):
     if seen:
         bad('%s (%d messages)' % (seen[0], len(seen)))
 
+
+def wrong_steps(page, bad, touch):
     # a wrong step costs one mark, not the question: first, middle or last, the question still reaches its end,
     # the game fills no box but that step's, and one question_answered says it was not right first time
     page.evaluate('() => { window.__ev = []; window.mfg = (n, p) => window.__ev.push([n, p]); }')
@@ -194,6 +198,8 @@ def play(page, fails, name, first_only):
                 if page.evaluate('() => WB.ui.marks()') != steps - 1:
                     bad('stage %d item %d: %s marks for %d steps with one wrong' % (s, item, page.evaluate('() => WB.ui.marks()'), steps))
 
+
+def whatifs(page, bad, touch):
     # the what-ifs: only the question's own context, never repeated in a round, Ramadan never without its reply
     for s in (1, 2):
         page.evaluate('(s) => WB.ui.start(s)', s)
@@ -217,6 +223,8 @@ def play(page, fails, name, first_only):
         if not said and not touch:
             bad('stage %d: a whole round showed no what-if' % s)
 
+
+def widths(page, bad, touch):
     # widths: one for every number column, one height for every row, in all four stages
     for s in (1, 2, 3, 4):
         count = page.evaluate('(s) => WB.gen.bank(s).length', s)
@@ -236,7 +244,23 @@ def play(page, fails, name, first_only):
                 break
 
 
-def run(browser, base, size, name, page_text=None):
+SECTIONS = [answering, boxes, wrong_number, fractions, wrong_steps, whatifs, widths]
+ON_PHONE = [answering, boxes, widths]        # the rest is the page's logic, the same at every size
+
+
+def play(page, fails, name, first_only, sections):
+    def bad(msg):
+        fails.append('%s: %s' % (name, msg))
+        if first_only:       # a plant needs one catch, not the rest of the game
+            raise Caught()
+    for section in sections:
+        t = time.time()
+        section(page, bad, name == 'phone')
+        if not first_only:
+            print('  %s %s: %.0f s' % (name, section.__name__, time.time() - t), flush=True)
+
+
+def run(browser, base, size, name, sections, page_text=None):
     ctx = browser.new_context(**size)
     ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
     if page_text is not None:
@@ -250,7 +274,7 @@ def run(browser, base, size, name, page_text=None):
     # the 300 ms guard against a stray second click is check-answer-lock's business, and the pause on a right answer is cut short
     page.evaluate('() => { MaffsLock.FRESH_MS = 0; const t = MaffsLock.timer; MaffsLock.timer = (fn, ms) => t(fn, 30); }')
     try:
-        play(page, fails, name, page_text is not None)
+        play(page, fails, name, page_text is not None, sections)
     except Caught:
         pass
     except Exception as e:  # a plant can leave the page unplayable: that is a catch, and is reported
@@ -261,13 +285,13 @@ def run(browser, base, size, name, page_text=None):
 
 
 PLANTS = [
-    ('a box outlined while answering', "R.hl = null; R.fresh = null;", "R.hl = 'g'; R.fresh = null;"),
-    ('a separate answer box again', "var inp = document.createElement('input'), wrap = null;", "var inp = document.createElement('input'), wrap = null; o.cell = false;"),
-    ('no cursor waiting', 'if (box) box.focus({ preventScroll: true });', ''),
-    ('a wrong step ends the question', "      if (r.last) closeQuestion(false);\n", "      r.last = true; closeQuestion(false);\n"),
-    ('a fraction written twice', "return right ? [countLine()] : [countLine(), 'So the fraction is ' + frac + '.'];", "return [frac + ' is ' + frac + '.'];"),
-    ('a what-if from anywhere', "var pool = (LINES[Q.ctx] || []).slice();", "var pool = [].concat(LINES.travel, LINES.pets);"),
-    ('unequal columns', "tab.classList.add('even'); tab.style.width = total + 'px';", 'cg.remove();'),
+    ('a box outlined while answering', answering, "R.hl = null; R.fresh = null;", "R.hl = 'g'; R.fresh = null;"),
+    ('a separate answer box again', boxes, "var inp = document.createElement('input'), wrap = null;", "var inp = document.createElement('input'), wrap = null; o.cell = false;"),
+    ('no cursor waiting', answering, 'if (box) box.focus({ preventScroll: true });', ''),
+    ('a wrong step ends the question', wrong_steps, "      if (r.last) closeQuestion(false);\n", "      r.last = true; closeQuestion(false);\n"),
+    ('a fraction written twice', fractions, "return right ? [countLine()] : [countLine(), 'So the fraction is ' + frac + '.'];", "return [frac + ' is ' + frac + '.'];"),
+    ('a what-if from anywhere', whatifs, "var pool = (LINES[Q.ctx] || []).slice();", "var pool = [].concat(LINES.travel, LINES.pets);"),
+    ('unequal columns', widths, "tab.classList.add('even'); tab.style.width = total + 'px';", 'cg.remove();'),
 ]
 
 
@@ -277,11 +301,11 @@ def main():
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
-            fails = run(browser, base, COMPUTER, 'computer') + run(browser, base, PHONE, 'phone')
+            fails = run(browser, base, COMPUTER, 'computer', SECTIONS) + run(browser, base, PHONE, 'phone', ON_PHONE)
             missed = []
-            for what, a, b in PLANTS:
+            for what, section, a, b in PLANTS:
                 assert text.count(a) == 1, 'the plant "%s" no longer finds its line' % what
-                hit = run(browser, base, COMPUTER, 'computer', text.replace(a, b))
+                hit = run(browser, base, COMPUTER, 'computer', [section], text.replace(a, b))
                 print('  self-test %-36s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
                 if not hit:
                     missed.append(what)
