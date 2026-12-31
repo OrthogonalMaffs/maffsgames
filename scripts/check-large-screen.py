@@ -236,6 +236,9 @@ MIGRATED = [
     "games/core-maths-paper2a/index.html",
     "games/core-maths-paper2b/index.html",
     "games/core-maths-paper2c/index.html",
+    # Contract BIG-SCREENS, driver gaps (31 Dec 2026): a ROUTES entry lets the driver play the page to the end.
+    "games/truth-buster/index.html",
+    "games/wrong-on-the-internet/index.html",
     # Contract BIG-SCREENS, driver gaps 2 (31 Dec 2026).
     "games/fermi-lab/index.html",
     "games/factor-theorem/index.html",
@@ -261,8 +264,8 @@ new-shapes possibly-maybe
 prisoners-dilemma probability-pioneer
 seven-bridges shape-shifter
 spot-the-error stat-attack suvat take-a-walk tax-theft
-trig-wars truth-buster
-truth-will-set-you-free who-ate-all-the-pies whose-side-are-you-on wrong-on-the-internet scale-factor-scaling chart-interrogator
+trig-wars
+truth-will-set-you-free who-ate-all-the-pies whose-side-are-you-on scale-factor-scaling chart-interrogator
 """
 NOT_YET = ["games/%s/index.html" % s for s in NOT_YET_SLUGS.split()]
 
@@ -693,6 +696,23 @@ ROUTES = {
         "next": "#nextBtn",
         "cont": "return (async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const on = id => document.getElementById(id).classList.contains('active'); document.getElementById('nextBtn').click(); await w(900); if (on('followScreen')) { document.querySelector('#fuDirBtns .fu-btn').click(); await w(900); document.getElementById('fuContBtn').click(); await w(900); document.querySelector('#fuExpBtns .fu-btn').click(); await w(900); document.getElementById('fuNextBtn').click(); await w(300); } })();",
         "done": "document.getElementById('endScreen').classList.contains('active')",
+    },
+    # Two stages per post, each retried until right: a wrong attempt waits on Try again (MaffsNext), a right one in stage 1
+    # moves on by itself, a right one in stage 2 shows the explanation and its Next. The measurement answers wrong then
+    # right, turn about, so every Try again, the stage change and the explanation's Next are read (BIG-SCREENS driver
+    # gaps, 31 Dec 2026).
+    "games/wrong-on-the-internet/index.html": {
+        "answer": "window.__lsN = (window.__lsN || 0) + 1; i = window.__lsN % 2; const q = S.session[S.qIdx], bs = [...document.querySelectorAll('#optionsGrid .option-btn')].filter(b => !b.disabled); if (!bs.length) return; const right = S.stage === 1 ? (t => t === q.stage1CorrectAnswer) : (t => !!(q.stage2Options.find(o => o.text === t) || {}).correct); ((i === 0 ? bs.find(b => right(b.textContent)) : bs.find(b => !right(b.textContent))) || bs[0]).click();",
+        "controls": "#optionsGrid .option-btn:not([disabled])",   # one option can be all that is left after a wrong try
+        "marked": "!!document.querySelector('#bannerArea .banner')",
+    },
+    # Next shows three seconds after an answer (a timer), so the answer is marked once it has (BIG-SCREENS driver gaps,
+    # 31 Dec 2026); nextQuestion() is the page's own move on.
+    "games/truth-buster/index.html": {
+        "controls": "#btnTrue, #btnFalse",
+        "marked": "document.getElementById('nextBtn').classList.contains('visible')",
+        "next": "#nextBtn.visible",
+        "cont": "nextQuestion()",
     },
     # Six stages at most per level (Reception 6, Year 1 6, Year 2 5): nth(k) starts the k-th stage of the level in the URL.
     # A question is the bead rows and a tick, then numerals or odd/even buttons, so the controls are named (contract LEND-ME-A-FIVER).
