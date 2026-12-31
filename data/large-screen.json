@@ -9167,6 +9167,212 @@
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
+  },
+  "games/truth-buster/index.html": {
+   "need": 680,
+   "need_aa": 873,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "ks3",
+     "gcse",
+     "alevel"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 72,
+    "questions": 720,
+    "answers": 720,
+    "wrong_answers": 0,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 1,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "alevel",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 72,
+     "questions": 720,
+     "answers": 720,
+     "wrong_answers": 0,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 3,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "ks3",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/wrong-on-the-internet/index.html": {
+   "need": 1148,
+   "need_aa": 1181,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "ROUTES in check-large-screen.py",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "ks3",
+     "gcse",
+     "core"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 72,
+    "questions": 2520,
+    "answers": 1800,
+    "wrong_answers": 0,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 12,
+     "seed": 2,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "gcse",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 72,
+     "questions": 2520,
+     "answers": 1800,
+     "wrong_answers": 0,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 12,
+      "seed": 2,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "ks3",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
   }
  }
 }
