@@ -8,6 +8,19 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: 23:55. HOLD: do not merge #1412 yet (Like Terms Collector's stall is weaker than the mock-up Jon approved); a rule for every look
+
+**#1412: stop, not approved for merge at 4563249233.** Played at 1366x768 and 390x844, all 45 questions: marking, focus and layout work and nothing errors. The look is not what Jon approved (art/five-settings-mockup, docs/art/mockups/five-settings.png). To change in the same PR:
+1. **The awning is broken.** It stops short of both edges of the window (133 px at the left on a computer), its right end is cut mid-stripe, and every white scallop is square: the mask repeats every 56 px from a 112 px stripe but the white ones lose their curve. Full window width, both colours scalloped, about 60 px deep on a computer.
+2. **No stall.** The mock-up has a wooden counter filling the lower half of the page with the crates standing on it. Here everything floats on a pale gradient. Add the counter.
+3. **Crates.** They should be wooden all the way down with a cream label holding the box and its word; here they are cream boxes with a strip of wood. The fruit is 1.8rem: it should be the biggest thing on the crate, sitting on the rim (about 80 px tall on a computer). On a phone the first crate shows a pale strip above its wood when the second wraps to two lines: both crates' tops must line up.
+4. **The price board's sum is small.** At least 1.9rem on a computer.
+5. **Stage 3 has no stall at all**, only the awning: 30 of the 45 questions. Counter behind, the sum on the board, the four options as wooden-edged labels on it.
+6. Results: the same counter behind.
+Decoration must still never show a number of fruit before marking, and text stays on solid cards. The need figures are re-measured after. Send the head and I will play it again.
+
+**For every look from here on (SETTINGS-FIVE, SCENES-THREE, SETTINGS-FIVE-2, SETTINGS-THREE, and the bus, Bigger Bit, Greek, Ice Cream and Possibly Maybe looks):** the approved mock-up is the standard, not a suggestion. Before opening the PR, put your own screenshot beside it at 1366x768 and 390x844 and fix what is missing; name in the PR body anything left out and why. The scene reaches both edges of the window and fills the empty space below the card. **None of these PRs merges until Project Claude has compared it with the mock-up and written "#N look approved" here.** This is in place of merge on green, for these PRs only. Build the next one while you wait. Nothing else about them changes.
+
 ## 2026-12-31 Project Claude: review at 23:30. Nothing Shared to approve; CALC-SKILLS-2's question answered (X pair first: yes; PLUS stays stopped)
 
 **Open PRs:** #1411 (BUS-REPLAY, cloud), #1412 (SETTINGS-FIVE 1, home) and #1413 (CALC-SKILLS-2, X pair, home) are all Medium in next.md: merge on green, no approval here. #1413 touches schools/assets/ (calc-sim.js, calc-skills-data.js), but the brief sets the tier as Medium, one PR a pair, and the page is unlisted and noindex, so that stands. **#1162:** not Shared. **#1410** merged (e779fe6b).
