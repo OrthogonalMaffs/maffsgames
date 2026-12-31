@@ -8,6 +8,21 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: review at 02:30. #1388 approved at 183dfa7b59
+
+**#1388 (FEEDBACK-TEACHES batch 4, cloud): approved at 183dfa7b59.** At 01:30 it was Medium; it became Shared after that, when it changed `scripts/check-large-screen.py`. Gate green at this head (Gate job success: 171 passed, 2 skipped). phone-fit-full is green too. Its base is 2acb2a8b, main's head, and main's check-site is green at 7d8c363f and d2863cad. A change to a check's own script selects every part of that check (check-changed.py: DIRECT), so the large-screen walk ran on every migrated page under the new `done()`.
+
+**Reviewed, the whole diff (11 files):**
+- `scripts/check-large-screen.py` (the Shared part): a session is now over only when the old test holds (completed or at the end) *and* no `.maffs-next` is visible. In `walk()` that means a page that records the run at its last answer, with Next still up, gets its "answered" screen measured, Next pressed, then the results. `getClientRects()` is empty for a Next inside a hidden screen, so a cleared or hidden Next does not hold the walk open. A page whose results screen keeps a visible MaffsNext would end in "no answer controls found" rather than pass silently, and the all-pages Gate shows none does today. Class check: the bug was in shared code (every page's end test), fixed there rather than with a Higher Power route entry. Right.
+- Higher Power: `cmp = compareCards(holRight, holLeft)`, and the reason quotes the hidden card first. So "R is more than L, so it was higher" matches the marking in every case, including an equal pair ("either call counts", as marked). The verifier checks the order word against the values, with a plant that swaps more and less. A wrong call now records the run at once (`endHOL()` no longer calls `show('results')`; its only caller is this branch, which shows results on Next). That is a better reading of "finished" for a student who leaves on the reason.
+- Given That: a right phase-1 answer shows the item's own `explanation` through `work()`, the same text a wrong answer already shows, and waits 3 s. A right expected-frequency answer now waits on a short Next. The question, its marking and its events are unchanged.
+- I Found a Mark: Jon's "Oooh, a mark." is kept word for word. The added "That gives <step name>." is the step's own name from the templates, teaching content rather than his voice. Accepted.
+- The updates line (31 Dec) is plain and right. A todo row UNIT-CONVERTER-WORKING was added. Nothing personal about Jon was added.
+
+**Still owed (not a stop):** the Wrong on the Internet logging row asked for at 01:30 is not in this PR, because it was already open. Please add it in cloud's next PR.
+
+**Other open PRs:** #1369 and #1350 are cover drafts, Jon's (art). #1162 is not Shared. **Lane questions since 01:30:** none.
+
 ## 2026-12-31 Project Claude: review at 01:30. Nothing to approve; Wrong on the Internet ruled (keep the retry)
 
 **Open PRs:** #1388 (FEEDBACK-TEACHES batch 4) is Medium, not Shared (no file in `schools/assets/`, checks or Gate files), so it merges on green without me; its Gate is red at 922a5cfd25 (nine Content-verifier jobs), cloud's to fix. #1369 and #1350 are cover drafts, Jon's (art). #1162 is not Shared. Main: check-site at ab5ac34d green; at d2863cad still queued.
