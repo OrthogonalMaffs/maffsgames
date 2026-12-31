@@ -149,6 +149,32 @@ body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:
 body.accessible p,body.accessible .question-text,body.accessible .feedback-detail,body.accessible .reveal-text{line-height:2.0;max-width:65ch}
 .a11y-toggle{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--indigo);color:var(--on-indigo);border-color:var(--indigo)}
+/* MARKET-STALL (SETTINGS-FIVE 1, Jon, 31 Dec 2026): the game plays at a fruit stall. Decoration only: every control, heading and
+   word is the page's own, all text sits on a solid cream card (never straight on the picture), nothing moves, and Aa
+   (body.accessible) gets the plain page as before. The fruit on a crate is generated content with an empty alternative, so a
+   screen reader never reads it; before the answer a crate shows ONE fruit only, so no drawing can be counted or mislead. */
+.stall-sign{display:none}
+body:not(.accessible){background:linear-gradient(#cde8f4 0,#e9f5ee 280px,#f3ead6 100%) fixed}
+body:not(.accessible) .screen::before{content:"";display:block;height:36px;margin:-32px -20px 12px;background:repeating-linear-gradient(90deg,#2f8f5b 0 56px,#fff 56px 112px);-webkit-mask:radial-gradient(circle at 28px 19px,#000 28px,transparent 29px) 0 0/56px 36px,linear-gradient(#000 0 19px,transparent 19px);mask:radial-gradient(circle at 28px 19px,#000 28px,transparent 29px) 0 0/56px 36px,linear-gradient(#000 0 19px,transparent 19px)}
+body:not(.accessible) .stall-sign{display:block;background:#2a3a33;color:#fdfbf3;border:7px solid #8b5a2b;border-radius:8px;width:fit-content;max-width:100%;margin:0 auto 8px;padding:6px 22px;font-size:1.2rem;font-weight:600;line-height:1.35;text-align:center}
+body:not(.accessible) .stall-sign[hidden]{display:none}
+body:not(.accessible) .start-title,body:not(.accessible) .results-title{background:#2a3a33;color:#fdfbf3;border:7px solid #8b5a2b;border-radius:8px;width:fit-content;max-width:100%;margin:0 auto 14px;padding:8px 24px}
+body:not(.accessible) .question-card{background:#fffdf6;border:3px solid #8b5a2b;box-shadow:0 4px 0 #0002;padding:14px 28px;margin:10px 0;min-height:72px}
+body:not(.accessible) .question-card .question-text{color:#221c18}
+body:not(.accessible) .input-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch;margin:12px 0}
+body:not(.accessible) .input-group{flex-wrap:wrap;justify-content:center;gap:6px;background:#fffdf6;border:5px solid #8b5a2b;border-radius:8px;padding:0 10px 8px;box-shadow:0 6px 10px #0003;overflow:hidden}
+body:not(.accessible) .input-group::before{content:var(--crate,"");flex:0 0 calc(100% + 20px);margin:0 -10px 6px;height:3.1rem;overflow:hidden;overflow-wrap:anywhere;text-align:center;font-size:1.8rem;line-height:2.8rem;background:repeating-linear-gradient(#c98f4c 0 20px,#8b5a2b 20px 24px)}
+body:not(.accessible) .input-group[data-crate=filled]::before{font-size:1.1rem;line-height:1.25;padding:.25rem .4rem 0}
+body:not(.accessible) .input-group[data-crate=letter]::before{font-weight:800;font-family:var(--font-num);color:#fdfbf3}
+body:not(.accessible) .input-group .input-label,body:not(.accessible) .input-group .input-op{color:#3b3226}
+@media(max-width:480px){
+body:not(.accessible) .screen::before{height:32px;margin:-32px -20px 12px;-webkit-mask:radial-gradient(circle at 20px 17px,#000 20px,transparent 21px) 0 0/40px 32px,linear-gradient(#000 0 17px,transparent 17px);mask:radial-gradient(circle at 20px 17px,#000 20px,transparent 21px) 0 0/40px 32px,linear-gradient(#000 0 17px,transparent 17px);background:repeating-linear-gradient(90deg,#2f8f5b 0 40px,#fff 40px 80px)}
+body:not(.accessible) .stall-sign{font-size:1rem;padding:6px 12px;border-width:5px;margin-bottom:8px}
+body:not(.accessible) .start-title,body:not(.accessible) .results-title{font-size:24px;padding:6px 14px;border-width:5px}
+body:not(.accessible) .input-row{gap:10px}
+body:not(.accessible) .input-group{padding:0 6px 10px}
+body:not(.accessible) .input-group::before{flex-basis:calc(100% + 12px);margin:0 -6px 4px;height:3rem;font-size:1.7rem;line-height:2.7rem}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -178,7 +204,7 @@ body.accessible p,body.accessible .question-text,body.accessible .feedback-detai
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Like Terms Collector"></script>
 <script src="../../schools/assets/stage-exit.js" data-game="#gameScreen" data-leave="exitGame" data-confirm="second-tap" data-label="← Exit game"></script>
-<script src="/schools/assets/large-screen.js" data-need="607" data-need-aa="637" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="686" data-need-aa="749" data-pointer="none"></script>
 </head>
 <body>
 
@@ -236,6 +262,7 @@ body.accessible p,body.accessible .question-text,body.accessible .feedback-detai
 
 <!-- GAME SCREEN -->
 <div class="screen" id="gameScreen">
+  <div class="stall-sign" id="stallSign">Sort the stall. How many of each?</div>
   <div class="question-card" id="questionCard">
     <div class="question-text" id="questionText"></div>
   </div>
@@ -416,16 +443,23 @@ function loadQuestion(){
   else loadMCQ(STAGE3[currentQ]);
 }
 
+// Generated content for a crate's top, with an empty alternative so a screen reader skips it (MARKET-STALL).
+function crateContent(t){return t?JSON.stringify(t)+' / ""':'""'}
+
 function loadInputQuestion(q){
   document.getElementById('mcqGrid').style.display='none';
+  document.getElementById('stallSign').hidden=false;
   document.getElementById('inputArea').style.display='block';
   document.getElementById('questionText').innerHTML=q.prompt;
   document.getElementById('checkBtn').disabled=false;
 
   const row=document.getElementById('inputRow');
   row.innerHTML='';
+  // MARKET-STALL: Stage 1's crate shows one of its fruit (the prompt's emoji, in label order); Stage 2's carries its letter.
+  const crateFruit=currentStage===0?[...new Set(q.prompt.match(/\p{Extended_Pictographic}/gu)||[])]:[];
   q.labels.forEach((label,i)=>{
-    const g=document.createElement('div');g.className='input-group';
+    const g=document.createElement('div');g.className='input-group';if(currentStage>0)g.dataset.crate='letter';
+    g.style.setProperty('--crate',crateContent(currentStage===0?crateFruit[i]:label));
     // Terms side by side would read as a product (9a 7b): every term after the first starts with "+" (LIKE-TERMS-PLUS).
     if(i>0){const op=document.createElement('span');op.className='input-op';op.textContent='+';g.appendChild(op);}
     const inp=document.createElement('input');inp.type='text';inp.setAttribute('inputmode','decimal');inp.id='ans'+i;inp.setAttribute('aria-label',label);inp.autocomplete='off';
@@ -446,6 +480,7 @@ function loadInputQuestion(q){
 
 function loadMCQ(q){
   document.getElementById('inputArea').style.display='none';
+  document.getElementById('stallSign').hidden=true;
   document.getElementById('mcqGrid').style.display='grid';
   document.getElementById('questionText').textContent=q.expr;
 
@@ -484,6 +519,9 @@ function checkInputAnswer(){
   const correct=res[0]==='correct'&&res[1]==='correct';
   inputs[0].classList.add(res[0]==='correct'?'correct-input':'incorrect-input');
   inputs[1].classList.add(res[1]==='correct'?'correct-input':'incorrect-input');
+  // MARKET-STALL: a crate whose answer is right fills with its true number of fruit (Stage 1); after the mark, never before.
+  if(currentStage===0){const fr=[...new Set(q.prompt.match(/\p{Extended_Pictographic}/gu)||[])];
+    inputs.forEach((inp,k)=>{if(res[k]==='correct'&&fr[k]){const g=inp.closest('.input-group');g.dataset.crate='filled';g.style.setProperty('--crate',crateContent(fr[k].repeat(q.answers[k])));}});}
   const decimals=inputs.map(i=>i.value.trim()).filter(v=>!Number.isInteger(MaffsAnswer.parse(v)));
 
   if(correct){
