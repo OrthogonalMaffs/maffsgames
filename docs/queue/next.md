@@ -186,6 +186,32 @@ Page: games/walked-on-the-bus/index.html. All seen live or in the code today.
 Limits: no question, number or answer changes; no jokes beyond item 10's.
 Done when: merged, and Project Claude has played all four stages by mouse and keyboard and at phone size.
 
+## GREEK-LINES: the puns, and four faults, in It's All Greek to Me (lane: cloud; tier: Medium; straight after BUS-REPLAY; one PR; re-read before the final push, as Jon has not played it yet; Project Claude, 31 Dec 2026)
+
+Page: games/its-all-greek-to-me/index.html; bank from tools/its-all-greek-to-me/bank.py. Jon, 31 Dec, 16:44 to 16:46: puns on the Greek letters are the plan; he approved these.
+1. **`LINES`, verbatim, keyed by formula** (several rest on what the letter means there, so never by letter alone). At most one a question, after it is marked, right or wrong, apart from the maths feedback and shown as RTFQ shows Friday's; on a phone it steps aside before Next does (SR-35). No repeat in a round. A formula not listed has no line.
+   - arc, sector: "Theta? Oh, I think I saw Les Mis there."
+   - angf: "According to my friend Mr Thagoras… you know… first name Pie."
+   - tang, centa, angacc: "Omega-sh, is that the time?"
+   - stress, young: "What the sigma? Force over area." (never the words "sigma male")
+   - expand: "Thinks he's an alpha. Just swells up when he's heated." or "You play the hand you're delta."
+   - trans: "That's good, but you could do beta."
+   - shear: "My gamma makes a lovely roast. My gampa just watches."
+   - capac: "I had an epsilon of toast. It was a very small piece."
+   - effic: "Who had the last biscuit? I eta it."
+   - wave: "Mary had a little lambda. Its fleece was a wavelength."
+   - frict: "What did the Greek cow say? Exactly."
+   - density, pressure: "Rho, rho, rho your boat, gently down the density."
+   - torque: "Tau many cooks spoil the torque."
+   - flux: "Phi, fo, fum. I smell the flux of an Englishman."
+   The tagline stays: "When normal letters are not cool enough for your equation" is Jon's (21 Dec).
+2. **Stage 3's working never shows the numbers.** On all 48 it goes from the rearranged formula straight to the answer (f = v/λ, then f = 800 Hz); `sub` is null for the stage. Add the substituted line, as Stage 1 has: f = 2400 ÷ 3. Written by bank.py, recomputed by the verifier, with a plant.
+3. **"Easiest first" ignores unit changes.** `HARD` ranks by formula alone, so a transistor question needing μA to mA can open Stage 1. A question with a `convert` counts one harder; the first two of a run never need a conversion, wherever the deck has two without.
+4. **The worked example shows an empty dashed box** at the top (`#formula` is emptied, not hidden). Hide it when empty.
+5. **The start screen at 1366 x 768 hides Stage 3 and half of Stage 2** below the alphabet. Keep the whole alphabet grid; all three stage buttons show without scrolling at that size (the letters eight across, or the stages in one row). Phones unchanged.
+Limits: no question, value or answer changes; no start picture (Jon, 21 Dec: the alphabet is enough). The cursor in the answer box is TYPE-READY's.
+Done when: merged, and Project Claude has played all three stages.
+
 ## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
 
 Priority: Jon wants the bigger jobs done before 4 Jan 2027 (28 Dec 2026, 18:34).
