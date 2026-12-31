@@ -13,7 +13,7 @@
  *   line.get()      draw mode: the inequality drawn, in the same shape, or null while it is incomplete (an end placed and
  *                   no arrow or second end chosen yet; or nothing placed)
  *   line.state()    {mode, ends: [{v, strict}], dir: 'left' | 'right' | 'two' | null, selected, complete} (for a verifier)
- *   line.set(ineq)  line.clear()  line.disable(true | false)  line.destroy()
+ *   line.set(ineq)  line.clear()  line.disable(true | false)  line.sweep()  line.destroy()
  *   MaffsInequalityLine.matches(drawn, target)   true when drawn is the same inequality as target, every end placed
  *                   through MaffsNumberLine.placementCorrect (number-line.js, snapped): there is no second marking rule
  *                   here, and no tolerance. The circle (open or filled) and the arrow's direction must match too.
@@ -290,6 +290,15 @@
       btn.clear.disabled = !any || state.disabled;
     }
 
+    function sweep() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var bar = layer.querySelector('[data-part=bar]');
+      if (!bar || !bar.animate) return;
+      var from = +bar.getAttribute('x1'), to = +bar.getAttribute('x2'), arrow = layer.querySelector('[data-part=arrow]'), how = { duration: 900, easing: 'linear' };
+      bar.style.transformOrigin = from + 'px ' + AXIS + 'px';
+      bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], how);
+      if (arrow) arrow.animate([{ transform: 'translateX(' + (from - to) + 'px)' }, { transform: 'translateX(0px)' }], how);
+    }
     if (opts.ineq) setIneq(opts.ineq); else render();
     return {
       el: root, svg: s,
@@ -298,6 +307,9 @@
       // set(ineq, { endsOnly: true }) shows a one-ended inequality's circle alone, with no bar or arrow yet (a worked example's step)
       set: function (q, o) { setIneq(q); if (o && o.endsOnly && state.ends.length === 1) { state.dir = null; render(); } }, clear: clear,
       disable: function (on) { state.disabled = !!on; render(); },
+      // A worked example: the bar (and arrow) draw out from the first end, as a finger would drag them. Nothing moves under
+      // reduced motion, and the finished drawing is there either way.
+      sweep: sweep,
       destroy: function () { if (root.parentNode) root.parentNode.removeChild(root); }
     };
   }
