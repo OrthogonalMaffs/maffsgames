@@ -68,13 +68,19 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
-## 2026-12-30 (cloud): KEYPAD-LAST, first pair: like-terms-collector and percentage-flip
+## 2026-12-31 (cloud): KEYPAD-LAST, first pair: like-terms-collector and percentage-flip
 
 Both take MaffsKeypad for their typed answers on touch screens; marking is unchanged (MaffsAnswer). Both now load scroll.js, which the keypad needs to keep itself on screen. `check-site.py`'s typing helper now types into the keypad's read-only boxes (shared check: without it the lock check cannot reach an answer by touch on any keypad game that has no hint). Left on row 3.21: 52dle, chart-interrogator, factor-theorem, fermi-lab, given-that, screening-room, estimation-golf, tax-theft, glorious-gantt.
+- #1396 close-out: approval carried to its head; merged as 3c866515a on 31 Dec by merge-pr.py; main's run 52981655948. #1395 close-out, addendum: main's runs at 82ee6c6 (52945786532, 52946461223) passed.
 
 ## 2026-12-31 (cloud): CI matrix cap (in #1395)
 
 Ruling of 08:30, 31 Dec: the pack had drifted to 284 jobs, past GitHub's 256, so today's full run (52932524037) failed on the Gate with every real job green. Cause: `pack()` starts from the previous pack and only opens groups, never merges. Now a pack over 240 jobs is dealt afresh, at higher targets if needed (never past 80%); `--check` fails past 256; plants in the selftest. Repacked: 237 jobs at the 70% target. Added to #1395 (the lane's one pushable branch). Because main's newest full run is red, merge-pr.py refuses every merge: this one needs the owner's `--override`.
+- #1395 close-out: approved at 24710addd0; merged as 82ee6c6 on 31 Dec by merge-pr.py with the owner's --override (main's red full run was the cap it fixes); full run 52946461223 dispatched on main.
+
+## 2026-12-30 (cloud): NUMBER-TOPUPS, characteristic-quest to 40
+
+14 new matrices from `scripts/gen-characteristic-quest.py` (seed 20261230, `gen:true`), one bank for both levels; the verifier requires 40. LEDGER-B4 closed. Also fixed: after a wrong answer Next sat below a 320px phone's fold on 29 items (mostly original ones); all 40 now fit, normal and Aa. Shared tier: the PR prints the 14 and waits for "#N approved".
 
 ## 2026-12-30 (cloud): NUMBER-TOPUPS Eigenvector Engine
 
@@ -147,4 +153,3 @@ Close-out: #1372 (RTFQ-PICTURE, RTFQ-FRIDAY) merged by merge-pr.py as 6f30c5a; m
 
 Built on RTFQ-PICTURE/FRIDAY (#1372). 48 Stage 3 items rewritten (new ids `s3b-...`); paper layout for Stages 2 to 4; red circle; Stage 4 `scientific`; six circle questions use 3 for pi (`diameter-3`); Patrick Hand vendored; `check-theme.py` allows that face on this page only. Shared tier: the PR prints all 48 and waits for "#N approved".
 Found: `scripts/fonts/fetch-fonts.py` run today drops 12 stylesheets from the manifest (no page asks for them now) but leaves their files, and `test-real-fonts.py` then fails. I kept the old manifest entries and added one; the script needs a todo row.
-
