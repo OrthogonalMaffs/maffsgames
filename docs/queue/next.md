@@ -183,6 +183,14 @@ Page: games/walked-on-the-bus/index.html. All seen live or in the code today.
    - Stage 4: after the wrong total, the student is told the right one and still gives the fraction or percentage.
    - No mark for a step got wrong, and no second try at it. One question_answered per question, sent at its end, correct only if every step was right first time. "Right first time" counts whole questions, as now.
    - The table is never filled in by the game beyond the step just marked. The verifier plays each stage with one wrong step first, in the middle and last, and checks the question still reaches its end, with a plant.
+12. **The game is played in a station** (Jon approved the mock-up, 31 Dec, 18:10: "this simple change actually makes the game individual"). The mock-up: branch art/bus-station-mockup, docs/art/mockups/bus-station.png and .html (?k=1, 2, 3); reference only, never merged. Its CSS may be reused.
+   - The wall is station tiles with a green band; the platform edge runs along the bottom, on Stage 2 with the words MIND THE GAPS.
+   - The table is a departures board hung from the ceiling: near-black, split-flap numbers, totals in yellow, its topic at the top left (TRAINS, LUNCH, PETS). It is still the real HTML table of item 2 with its headers. An empty box is a dashed yellow outline; the open one is white with dark figures. The clock in the mock-up's corner is decoration and could be read as data: leave it out.
+   - The question, the answer box, Check, the feedback and Next are on a train ticket under the board. The what-if is a speech bubble; the lad is never drawn.
+   - A number just filled in flips over once, under half a second; none under reduced motion, and the number is there without it (NEXT-VISIBLE).
+   - Stage 3's facts sit beside the board where there is room and under it on a phone, as tickets to tap; Stage 4's totals are tickets too. Same look on the start and results screens, Jon's picture kept. If Stage 3 cannot keep the board and its facts in reach of each other on a phone, stop and write decisions.md with a screenshot.
+   - Aa: no wall, flaps or ticket shapes, a plain table on a plain page. Text contrast at least 4.5 to 1 everywhere. The site bar, the top bar and Next's place do not move; phone-fit as now.
+   - CSS in the page only: no new image, font or shared file. When a second game gets a setting, the shared parts are taken out then, by home.
 Limits: no question, number or answer changes; no jokes beyond item 10's.
 Done when: merged, and Project Claude has played all four stages by mouse and keyboard and at phone size.
 
@@ -240,6 +248,12 @@ Why: Jon, 31 Dec, 17:56: "we can definitely make the 0 probability questions a b
 6. **Draw it.** A question about a dice, spinner, coin, bag or cards shows one in every stage, with alt text; a question about a bus or the weather need not.
 Limits: his other lines unchanged; a new look for the game waits for Jon; unlisted.
 Done when: merged, and Project Claude has played all five stages.
+
+## SETTINGS: every new game is played somewhere (lane: home; tier: Small; docs only; any gap; Project Claude, 31 Dec 2026)
+
+Why: Jon, 31 Dec, 17:52: the recent games are "all very samey looking"; 18:10: "we need to do something like this for the recent games which all look very generic." Sixteen games built since October, put side by side, share one cream page, white card and beige buttons; most have a start picture with a setting that disappears when play starts.
+Change: canon §7.5 gains a rule: a game's brief names its setting (where it is played, normally its start picture's), the play screen carries it, and Jon approves a mock-up before the look is built. What never changes between games: the site bar, the top bar, the answer box, Check, Next and their places; Aa is plain; contrast 4.5 to 1. A todo row SETTINGS lists the games still to do; each waits for Jon's yes to its own mock-up from Project Claude. No lane designs a setting itself.
+Games: bigger-bit, i-dropped-my-ice-cream, its-all-greek-to-me, possibly-maybe, 3-gon-line-up, bracket-factor, who-ate-all-the-pies, its-on-sale, y-so-steep, maffs-it-then-plot-it-bruv, as-you-can-see, its-just-base-60-bruv, venn-diagrams-again, i-found-a-mark, cast-away, its-a-sine, d-by-dx-why, whose-side-are-you-on; rtfq Stage 1.
 
 ## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
 
