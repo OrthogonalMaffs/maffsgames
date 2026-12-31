@@ -9563,6 +9563,113 @@
      "how": "the page's own Aa toggle (#a11yBtn) pressed once, after load or as soon as the page shows it"
     }
    }
+  },
+  "games/probability-pioneer/index.html": {
+   "need": 634,
+   "need_aa": 761,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     374.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "year6",
+     "ks3"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 48,
+    "questions": 2160,
+    "answers": 2160,
+    "wrong_answers": 1408,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 12,
+     "seed": 2,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "year6",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 48,
+     "questions": 2160,
+     "answers": 2160,
+     "wrong_answers": 1408,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 20,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "year6",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
   }
  }
 }
