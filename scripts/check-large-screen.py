@@ -446,10 +446,13 @@ def load_data(root):
     return json.loads(read(p)).get("pages", {})
 
 
+FIXTURE_DIR = ("scripts", "fixtures")      # synthetic pages for other checks: not site pages (_config.yml leaves scripts/ out of the site)
+
+
 def html_pages(root):
     for p in sorted(root.rglob("*.html")):
         rel = p.relative_to(root)
-        if SKIP_DIRS & set(rel.parts):
+        if SKIP_DIRS & set(rel.parts) or rel.parts[:2] == FIXTURE_DIR:
             continue
         yield rel.as_posix(), p
 
