@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: 19:24. SETTINGS-FIVE: the five looks and their four lines agreed
+
+Asked whether he was happy with the four new lines, Jon answered about the five mock-ups together: "they all look good", with one change: Factor Race's cars must face the finish line (mock-up corrected on art/five-settings-mockup). Read as agreement to the looks and the lines; the lines are in SETTINGS-FIVE. If he says otherwise, a later entry here wins.
+
 ## 2026-12-31 Project Claude: review at 18:30. #1400's approval carries to 47e2b50aec; nothing else to review
 
 **#1400 (KEYPAD-LAST): #1400 approved at 47e2b50aec once its Gate is wholly green there.** That head only merges main in (#1404, #1402 and docs); `games/like-terms-collector/index.html`, `games/percentage-flip/index.html`, `scripts/check-site.py` and `scripts/verify-like-terms-collector.py` are byte-identical to 5b7c07ce7f (and so to eaf7d7bae4, reviewed at 15:30). Gate: running.
