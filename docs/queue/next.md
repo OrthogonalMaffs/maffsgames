@@ -15,14 +15,6 @@ First (Jon, 29 Dec 2026): if a cloud session is already working, the run stops a
 
 ## In progress (home)
 
-## PRIME-HINT: Prime or Composite's hint gives the answer (lane: home, by exception; tier: Medium; NEXT, a live correctness fault, before anything not already open; Project Claude, 31 Dec 2026)
-
-Fault, seen live today: `#number-hint` shows from the moment the number appears (index.html:399), and its wording sorts the numbers. Primes get "Two digits", "Three digits", "Smallest prime"; composites get "Divisible by 3?", "Think: 7²", "7 × 13 = ?", and 6 says "2 × 3: it breaks apart". A student can score full marks by reading the hint. All 66 bank numbers and the generated Foundation ones (:337) do it. The game has 2,446 answers since 1 September.
-Fix: before the answer, one line, the same for every number at both levels: "Try dividing by 2, 3, 5, 7, 11..." After the answer, right or wrong, the reason for that number: a factor pair for a composite ("91 = 7 × 13"), and for a prime which primes were enough to try ("None of 2, 3, 5 or 7 goes into 97, and 11 × 11 is already more than 97"). No em dashes. The page's own explanation may already say it; then the hints simply go and nothing is said twice.
-Check: scripts/verify-prime-or-composite.py fails if anything on screen before the answer, other than the number and the counters, differs between two numbers; a plant.
-Limits: numbers, answers, timer, scoring and boards unchanged. An /updates/ line, plain and honest.
-Done when: merged.
-
 ## TYPE-READY: when it is time to type, the cursor is already in the box (lane: home; tier: Shared for PR 1, Medium for PR 2; before CALC-SKILLS-2; Project Claude, 31 Dec 2026)
 
 Why: Jon, playing RTFQ (listed), 31 Dec, 16:20: "having to click into the answer box for part 2 of a question is not required. this should automatically happen"; the same in But What If He Walked ON the Bus? at 16:04. On a computer, a typed step appears and nothing is focused, so the student has to click before typing.
@@ -47,7 +39,7 @@ Done when: both are merged, the checklists are in docs/queue/decisions.md, and t
 Why: Jon, 31 Dec, 19:20: "alot of the stuff that is played by the core audience needs a feel of its own please ... lets build it please". Mock-ups: branch art/five-settings-mockup, docs/art/mockups/five-settings.png and .html (?k=1 to 5); reference only. BUS-REPLAY item 12's rules hold for each: real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next in place, CSS and inline SVG in the page, start and results screens carry it too.
 In this order:
 1. **like-terms-collector: a market stall** (?k=1). Green awning, chalk sign, the sum on a price board, a crate for each kind with its answer box on the label. Before the answer a crate shows one fruit only, so nobody can count or be misled by a drawing; after a right answer it may fill with the true number. In the later stages the crates carry the letters.
-2. **prime-or-composite: the door of a members' club** (?k=2), after PRIME-HINT has merged. A neon sign, an arched door, the number on it, a red rope, two big buttons that still say PRIME and COMPOSITE. No alcohol, no people, nothing about age.
+2. **prime-or-composite: the door of a members' club** (?k=2). A neon sign, an arched door, the number on it, a red rope, two big buttons that still say PRIME and COMPOSITE. No alcohol, no people, nothing about age. Also one line of wording left by #1408: with one prime tried (5 and 7) it reads "none of 2 goes into 7"; make it "2 does not go into 7, and 3 × 3 is already more than 7".
 3. **factor-race: a race track** (?k=3). Two lanes, two cars of the same size and shape carrying the numbers, start and finish, both cars facing the finish line (Jon, 31 Dec, 19:24); the timer is a row of start lights that go out, with its text alternative kept. After the answer the right car crosses the line, under a second. Before it, nothing about the cars differs but colour and number.
 4. **some-thingies: the picnic** (?k=4). Grass, a tartan rug, plates; the real thingies, not the mock-up's. Plates never wrap under each other's edges at phone size; Stages 2 to 4 sit on the same rug. The kid look (#kids) keeps its own colours and gets the same rug.
 5. **whose-side-are-you-on: a skate park wall** (?k=5). Brick, a pale painted panel, the triangle in thick spray-paint strokes with the same colours and the same solid, dashed and dotted lines, a skateboard below. No drips or extra marks on the triangle.
