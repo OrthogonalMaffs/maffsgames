@@ -868,6 +868,11 @@ async def play(browser, base, slug, level, page_html, engine='chromium'):
         if len(TYPE_READY.get(slug, [])) < 4:    # TYPE-READY: a step waiting for typing has the cursor in a box
             await page.wait_for_timeout(250)
             tr = await d.ev(TYPE_READY_JS)
+            for _ in range(15):                  # the page may put the cursor there a moment after the box appears
+                if not tr or tr['ok']:
+                    break
+                await page.wait_for_timeout(100)
+                tr = await d.ev(TYPE_READY_JS)
             if tr:
                 TYPE_READY.setdefault(slug, []).append(tr)
         if hint.get('each'):
@@ -936,7 +941,7 @@ async def play(browser, base, slug, level, page_html, engine='chromium'):
         again = await d.snap()
         if again['answered'] != end['answered']:
             faults.append('dblclick on Play again: its second click answered the first question')
-    faults += type_ready_faults(slug, TYPE_READY.get(slug, []), TYPE_READY_NOT_YET)
+    faults += type_ready_faults(slug, TYPE_READY.get(slug, []), set() if os.environ.get('TYPE_READY_ALL') else TYPE_READY_NOT_YET)   # TYPE_READY_ALL=1: judge every game, to seed or shrink the list
     faults += ['page error: %s' % e for e in errs[:2]]
     LOGS[slug] = {'desktop': await event_log(d)}
     await ctx.close()
@@ -1023,8 +1028,7 @@ SCREEN_REPORTED = {}   # slug -> the not-fresh fault, for a game on SCREEN_NOT_Y
 # enabled text box is waiting. TYPE_READY_NOT_YET (may only shrink; a listed game that passes fails, so the list cannot go
 # stale): games not yet doing it, each fixed in TYPE-READY PR 2 and then taken off.
 TYPE_READY_NOT_YET = set('''
-estimation-golf 52dle simultaneous-solver stat-attack growth-and-decay fermi-lab factor-theorem graph-sketcher
-walked-on-the-bus
+simultaneous-solver stat-attack growth-and-decay fermi-lab factor-theorem graph-sketcher walked-on-the-bus
 '''.split())
 TYPE_READY = {}        # slug -> [{'ok': bool, 'n': boxes waiting, 'ids': their ids}], from the desktop tap-through
 TYPE_READY_JS = '''() => {
@@ -1035,7 +1039,8 @@ TYPE_READY_JS = '''() => {
     .filter(e => vis(e) && !e.disabled && !e.readOnly && e.value === '')
     .filter(e => !/name|nick|player|initial|leaderboard|\\blb|search|email|password|code/i.test([e.id, e.name, e.className, e.placeholder, e.getAttribute('aria-label')].join(' ')));
   if (!boxes.length) return null;
-  return {ok: boxes.includes(document.activeElement), n: boxes.length, ids: boxes.slice(0, 3).map(e => e.id || e.name || e.className)};
+  return {ok: boxes.includes(document.activeElement), n: boxes.length, ids: boxes.slice(0, 3).map(e => e.id || e.name || e.className),
+          active: document.activeElement ? document.activeElement.tagName + '#' + document.activeElement.id : ''};
 }'''
 
 
@@ -1043,11 +1048,15 @@ def type_ready_faults(slug, seen, listed):
     """[fault] from what the desktop tap-through saw: seen is the list of probes made while a step was waiting for typing."""
     if not seen:
         return []
-    bad = [x for x in seen if not x['ok']]
+    # The first look follows this driver's own double-click on Start and its clicks on the first question (a click
+    # elsewhere takes the cursor out of a box), so it is not judged when there are later ones: a page that puts the cursor
+    # in only its first question fails on the second.
+    judged = seen[1:] or seen
+    bad = [x for x in judged if not x['ok']]
     if bad and slug not in listed:
         return ['type-ready: a question waits for typing and the cursor is not in a box (%d of %d looks; boxes %s): '
                 'MaffsKeypad.mount puts it there with a mouse, or the page does it itself (TYPE-READY)'
-                % (len(bad), len(seen), ', '.join(map(str, bad[0]['ids'])))]
+                % (len(bad), len(judged), ', '.join(map(str, bad[0]['ids'])) + '; the cursor is in ' + bad[0].get('active', '?') + '; looks ' + ' '.join('ok' if x['ok'] else 'NOT' for x in seen))]
     if not bad and slug in listed:
         return ['type-ready: passes, but the game is on TYPE_READY_NOT_YET: take it off (the list only shrinks)']
     return []
@@ -1217,6 +1226,8 @@ def selftest(games, plays=True):
         errs.append('read_hint() misreads a declaration')
     for what, got, want in (
             ('a question waiting for typing with the cursor elsewhere', type_ready_faults('g', [{'ok': True, 'n': 1, 'ids': ['a']}, {'ok': False, 'n': 1, 'ids': ['a']}], set()), True),
+            ('only the first look wrong (the driver clicked first)', type_ready_faults('g', [{'ok': False, 'n': 1, 'ids': ['a']}, {'ok': True, 'n': 1, 'ids': ['a']}], set()), False),
+            ('a page that puts the cursor in its first question only', type_ready_faults('g', [{'ok': True, 'n': 1, 'ids': ['a']}, {'ok': False, 'n': 1, 'ids': ['a']}], set()), True),
             ('every look with the cursor in a box', type_ready_faults('g', [{'ok': True, 'n': 1, 'ids': ['a']}], set()), False),
             ('a listed game that now passes', type_ready_faults('g', [{'ok': True, 'n': 1, 'ids': ['a']}], {'g'}), True),
             ('a listed game that still fails', type_ready_faults('g', [{'ok': False, 'n': 1, 'ids': ['a']}], {'g'}), False),
