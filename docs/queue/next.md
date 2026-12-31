@@ -145,6 +145,19 @@ games/bigger-bit/index.html, and for 3 the shared inequality-gen.js, whose only 
    Leaderboard: Stage 6 now has 32 marks, not 24. The game is unlisted and has no public board yet: check, and say so in the PR.
 Limits: no question changes. Stage 5 changes its order and Stage 6 gains a step (and its mark); nothing else about marks, scores or events moves.
 
+## BUS-REPLAY: what Jon found playing But What If He Walked ON the Bus? (lane: cloud; tier: Medium; after BIGGER-BIT-REPLAY items 1 to 5 go up, before its item 6; one PR; re-read this entry before the final push, as he is still playing; Project Claude, 31 Dec 2026)
+
+Page: games/walked-on-the-bus/index.html. All seen live or in the code today.
+1. **Stage 1 gives the answer away (Jon, 16:03: "why are we highlighting the answer ?").** nextQuestion() sets `R.hl` to the answer's box before anything is typed (:343), so all 48 questions outline it. Nothing is outlined while the student is answering. Outline the box only once the answer is marked, right or wrong, where it helps. The game's verifier fails if any box carries `hl` while state is 'asking', with a plant.
+2. **Type in the table box itself (Jon, 16:04: "clicking the box you want to type in should automatically accept the answer, you should not then have to click into the answer text box so type").** Stages 2 and 3: the tapped box becomes the input, focused, so the next key typed goes in it; Enter or Check marks it. The separate answer box under the table goes. On a phone the shared keypad types into the tapped box. Tapping another empty box moves there; the number typed in the first is cleared, not marked. Its accessible name says the row and column, as the button's does now. A two- or three-digit number must fit without the column moving.
+3. **Stages 1 and 4: the cursor is already in the answer box** when the question appears, with a mouse and keyboard; on touch the keypad's first box is already active, so leave that alone.
+4. **Stage 3, a fact given as a fraction or percentage:** after it is placed, the table does not show which box is being filled ("Work out the number for the box you chose", and nothing is marked). With item 2 that box is the open input.
+5. **Stage 3 says the same sum twice** when that number is wrong ("Work out the fraction of the number: A third of 75 = 75 ÷ 3 = 25." then "A third of 75 = 75 ÷ 3 = 25."). doWork(): the first line says what to do ("A third means divide by 3."; for a percentage, "25% means 25 out of every 100."), the second shows the sum.
+6. **Stage 4 quotes words the question does not say.** The probability questions read "One of the students is picked at random", but the feedback is: The question says "one is picked at random from everyone asked". Quote the question's own words exactly, then the reason ("so it could be anyone: out of everyone, 67."). The verifier checks that every `says` is in its own question, ignoring capitals, with a plant.
+7. **The table is small on a computer:** the headings are about 12 px. Where there is room, headings at least 16 px and numbers at least 20 px, the table growing to suit; phones unchanged.
+Limits: no question, number or answer changes; no jokes (Jon's). What a wrong step does (it ends the question today) waits for Jon; leave it.
+Done when: merged, and Project Claude has played all four stages by mouse and keyboard and at phone size.
+
 ## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
 
 Priority: Jon wants the bigger jobs done before 4 Jan 2027 (28 Dec 2026, 18:34).
