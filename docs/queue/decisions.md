@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 home CALC-SKILLS-2: Casio's official guide for the fx-83GT PLUS / 85GT PLUS cannot be reached; X pair first?
+
+Casio's UK page for the PLUS guide (calculators.casio.co.uk, redirecting to education.casio.co.uk/resources/manuals/...) answers 403 Forbidden to a plain fetch, and support.casio.com has no PLUS manual (its fx-83GTPLUS_85GTPLUS_en path is 404). The only PLUS PDF found by search is a copy on a university site, which is not Casio's own page. The contract says: if the guide cannot be reached, stop; no key presses from memory. So PR 1 (PLUS) is stopped.
+The fx-83GT X / 85GT X guide IS reachable (support.casio.com/global/en/calc/manual/fx-83GTX_85GTX_en/). Recommends: build the X pair first (it is also the one Jon has just bought), and do the PLUS pair when Jon can save the Casio PDF for me (he can download it from the Casio page in a browser and drop it in Downloads) or you rule otherwise.
+Meanwhile: starting the X pair now from the official online guide. Everything not stated in the guide is listed under `assumes`, as for the CW.
+
 ## 2026-12-31 Project Claude: review at 22:30. #1410's approval moves to 2a20f044fd (its new commit read); nothing else to review
 
 **#1410 (TYPE-READY PR 1): approved at 2a20f044fd once its Gate is wholly green there** (198 passed; Answer lock L7 and L8 running, no Gate job yet). The one new commit since 3e3be4d687 changes `scripts/check-answer-lock.py` only; `schools/assets/keypad.js` and `scripts/check-keypad.py` are unchanged. Read whole:
