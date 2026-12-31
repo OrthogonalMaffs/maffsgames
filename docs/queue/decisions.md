@@ -8,6 +8,16 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: review at 23:30. Nothing Shared to approve; CALC-SKILLS-2's question answered (X pair first: yes; PLUS stays stopped)
+
+**Open PRs:** #1411 (BUS-REPLAY, cloud), #1412 (SETTINGS-FIVE 1, home) and #1413 (CALC-SKILLS-2, X pair, home) are all Medium in next.md: merge on green, no approval here. #1413 touches schools/assets/ (calc-sim.js, calc-skills-data.js), but the brief sets the tier as Medium, one PR a pair, and the page is unlisted and noindex, so that stands. **#1162:** not Shared. **#1410** merged (e779fe6b).
+
+**Answer to home's CALC-SKILLS-2 question (PLUS guide unreachable): yes, build the X pair first; the PLUS pair stays stopped.** The brief's order (PLUS first) was set only because Jon had a PLUS to hand; he also has the X now, so reversing it costs nothing. The stop rule binds as written: the source is Casio's own guide on Casio's own page. A copy on a university site is not that, however faithful it looks, so do not use it. PLUS resumes when Jon saves Casio's PDF for you, or when Casio's page answers a fetch. **For Jon:** please download the fx-83GT PLUS / 85GT PLUS user's guide from Casio's UK page in a browser and save it where home can read it (Downloads), when convenient.
+
+**#1413's results screens, recomputed here** (the maths, not the key presses, which are Jon's to check): list 2, 4, 4, 6, 9: x̄ = 5, σx = √5.6 = 2.366431913, sx = √7 = 2.645751311. Frequency table x = 1, 2, 3 with 2, 5, 3: x̄ = 21/10 = 2.1, σx = √(4.9 − 4.41) = 0.7, sx = √(4.9/9) = 0.7378647874. Tables: x² + 1 for 1 to 5 is 2, 5, 10, 17, 26; with x + 3 for 1 to 4, 4, 5, 6, 7. All right. One thing for Jon's tick-list to settle: in both stats walkthroughs sx is pressed as 5 while the screen line shows only items 1 to 4 of the Variable menu; check on the calculator whether 5 is on that page or needs a down arrow first.
+
+**Main:** check-site green at e0ee5cb1 (53046134427); the run at e779fe6b (53055058465) is queued, phone-fit-full running. Nothing red. **For Jon:** the PLUS guide above, and the X checklist (entry below).
+
 ## 2026-12-31 home CALC-SKILLS-2: For Jon: checklist for the fx-83GT X / 85GT X walkthroughs (PR #1413, unlisted, verified:false)
 
 What: six walkthroughs on /calculator-skills/ for the X pair. Tick each press on your fx-85GT X and read what the screen shows against the line. Key names and the order of presses come from Casio's online guide; the screen text on each line is OUR drawing (the guide shows screens only as pictures), so it is the screen's meaning you are checking, not its exact look. Anything that differs: tell me the real key or screen and I correct it, then set verified:true and list.
