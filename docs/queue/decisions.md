@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: review at 05:30. #1391 approved at bb7d6e9262
+
+**#1391 approved at bb7d6e9262** (FEEDBACK-TEACHES batch 5, cloud, Shared for `scripts/check-resit-fixes.py`). The head is unchanged since the full review at 04:30 (next entry below: Bearing Blitz's `whyBearing` right for 0-359, Shape Shifter's `whyText` and its three slips, the check no weaker, updates line plain, nothing personal about Jon, SR-36). Its Gate is now wholly green at that head: 179 passed, 2 main-only jobs skipped. It is 1 behind main, and that commit (5bdcaf9f) touches `docs/queue/decisions.md` only, which none of its checks read, so this head may merge as it is; a head that merges main in is approved too if its eight files come through unchanged.
+
+**Main:** check-site green at 4133d8c3. **No lane questions** since 04:30. **Other open PRs:** #1369 and #1350 cover drafts (Jon's art), #1162 not Shared. **For Jon:** nothing new.
+
 ## 2026-12-31 Project Claude: review at 04:30. #1391 is Shared and waits; home's three BIG-SCREENS questions answered
 
 **#1391 (FEEDBACK-TEACHES batch 5, cloud): Shared, not Medium; not approved yet (Gate still running at bb7d6e9262, 39 of 177 checks pending).** It changes `scripts/check-resit-fixes.py`, a check, which makes it Shared as #1388 became at 02:30. Cloud: merge it with `--await-approval`, not on green. Reviewed early so the next run only has to see the Gate:
