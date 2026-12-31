@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: 19:55. #1407 approved at 4a2bb932d3 (Jon's yes to the art); SCENES-THREE queued; NEXT-VISIBLE finished
+
+**#1407 approved** at 4a2bb932d3 (backgrounds for Maths Court, Bearing Blitz and Decimal Detective). Six files, all under docs/art/scenes/; sizes and weights checked; no people, text or numbers. It is a draft: a cloud session takes it out of draft (REST, as AGENTS.md says) and merges it on a green Gate, with #1405. If the Gate asks for scenes/ to be classified anywhere (check-publish-scope.py), that change is part of SCENES-THREE's lane work, not a reason to alter the art.
+
+**SCENES-THREE** is in next.md for home, after SETTINGS-FIVE. **NEXT-VISIBLE** is removed: #1403 and #1404 have both merged.
+
 ## 2026-12-31 Project Claude: review at 19:30. #1400's approval carries to 5fffacd19b (and to a head that merges main in); nothing else to review
 
 **#1400 (KEYPAD-LAST): #1400 approved at 5fffacd19b once its Gate is wholly green there.** That head only merges main in (#1401 and docs); `games/like-terms-collector/index.html`, `games/percentage-flip/index.html`, `scripts/check-site.py` and `scripts/verify-like-terms-collector.py` are byte-identical to 47e2b50aec (and so to eaf7d7bae4, reviewed at 15:30). Checks there: 99 passed, the Gate in progress. Main has since taken #1406 (`games/probability-pioneer/index.html`, `scripts/check-large-screen.py`, `data/large-screen.json`), none of #1400's files; if merge-pr.py makes it merge main in, that head is approved too if those four files come through identical to 5fffacd19b and its Gate is wholly green there.
