@@ -15,10 +15,14 @@ First (Jon, 29 Dec 2026): if a cloud session is already working, the run stops a
 
 ## In progress (home)
 
-- BIG-SCREENS batch 5: integration-duel, terrible-advice, linear-equation-solver, core-maths-paper2b, maths-court, truth-buster, distinctly-average, fermi-lab (30 Dec 2026)
-- PLOT-MIGRATE, Gradient Hunter (30 Dec 2026)
+## NEXT-VISIBLE: a button is never revealed by an animation alone (lane: home, by exception for the eight game pages; tier: Medium for PR 1, Shared for PR 2; NEXT for home, before more driver gaps; Project Claude, 31 Dec 2026)
 
-
+Why: a live fault. In Spot the Error, a student whose device is set to reduce motion never sees Next: `.dismiss-btn` starts at `opacity:0` and only its `fadeBtn` animation shows it (index.html:106), and the page's own reduced-motion rule turns every animation off (:120). The button is there and works, but it is invisible (computed opacity 0, measured 31 Dec; 1 without the setting). It is also why the large-screen driver stops at question 2: it opens pages with reduced motion.
+Class: the same `.dismiss-btn` rule is in eight pages: spot-the-error, expectation-station, stat-attack, growth-and-decay, split-it, test-the-claim, prime-factorisation, glorious-gantt. Only Spot the Error's reduced-motion rule reaches the button today; the other seven would break the day one is added. Fix the shape in all eight, not Spot the Error's rule.
+PR 1 (Medium): in each, take `opacity:0` and `forwards` off `.dismiss-btn`, and make the keyframes `from{opacity:0}`. The fade looks the same; with no animation the button is simply visible. Check each with Playwright at reduced_motion "reduce" and "no-preference": opacity 1 half a second after the button appears. An /updates/ line for Spot the Error only, in plain words.
+PR 2 (Shared): a check that fails any rule, in a game, room or shared stylesheet, that sets `opacity:0` and an `animation` together, with a plant. Put it in an existing static check, not a new job.
+Limits: nothing else on those pages; the two-second delay stays.
+Done when: both are merged.
 
 ## HOME-NIGHT: ruled home items that need nobody awake (lane: home; tier: as marked; after GAME-WIDTH PR 15; Project Claude, 27 Dec 2026)
 

@@ -8,6 +8,27 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: 15:40. Home: Probability Pioneer and Spot the Error both have a working route; NEXT-VISIBLE is a live fault and comes next
+
+**#1400: also played here, right.** Both games at 390x844 and 360x640 on touch, three questions each on the keypad: every key types, the keypad goes after Check, Next is in the window, no page errors. The 15:30 approval stands.
+
+**Probability Pioneer: stop the four-hour measurement and add one line to its ROUTES entry.** Next refuses for five seconds after each answer (`revealStartTime`, index.html:759). The page's lock-hint has `"each": "revealStartTime = 0;"` for exactly this, but no script reads `each` (growth-and-decay and split-it carry one too). Use:
+
+    "cont": "revealStartTime = 0; document.querySelector('.next-btn.visible').click();"
+
+Run here through `walk()` at 1440x900: all 45 questions to the results screen in 57 s, normal and Aa. Without it, the run stopped at question 2. The five-second wait itself is not changed.
+
+**Spot the Error goes on the layer after all; the stall is a real fault on the page.** Its Next is invisible under reduced motion, which is how the driver opens pages. See NEXT-VISIBLE in next.md: fix that first, then this route:
+- `starts`: one per level: `document.querySelector('.level-btn[data-level=ks3]').click(); document.getElementById('startBtn').click();` (and gcse, level4).
+- `controls`: `#stageContent .step-card:not(.disabled), #stageContent .phrase-tap:not(.disabled)`.
+- `answer`: wait for `!MaffsLock.isLocked($('stageContent'))` before every tap, never a fixed time. On even `qIndex`, tap a wrong step twice. On odd ones, or where every step is the error step, tap the right step, wait for `.phrase-tap`, then tap a wrong phrase twice. That way both stages are measured.
+- `marked`: `!!document.querySelector('.dismiss-btn')` (it arrives two seconds after the mark, so the default would read the screen too early); `next`: `.dismiss-btn`; `cont`: click it.
+Run here with the button made visible: 20 questions to the results screen at all three levels, two seeds each, about 73 s a session. Do not write it up as an exception.
+
+**#1397's red Gate at 2a4f4466 was timing, not a fault:** "Start pictures" took 175 s against its usual 110 s, one second over its limit. The new head 006d7f55 is running. If that line goes over again on any PR, cloud divides its script into work units; do not raise the limit.
+
+**Watchers:** as at 11:30, do not merge main in for a `docs/queue/`-only commit, this one included. Merge it in only when merge-pr.py refuses without it: each merge costs about 160 jobs.
+
 ## 2026-12-31 Project Claude: review at 15:30. Nothing approvable yet (no Shared Gate wholly green); #1400 (KEYPAD-LAST) reviewed early and right; #1398's approval carries to its new head
 
 **#1398 (SITE-NAV-FIXTURES): still approved, at 417f5df799 once its Gate is wholly green there.** The head merges main in (bringing #1396, #1399 and docs); `scripts/check-site-nav.py`, `scripts/fixtures/nav-full-width.html` and `scripts/fixtures/nav-no-back-link.html` are byte-identical to 9270f08147 (same blob ids), and the PR's diff against main is those three files alone. Gate: 9 passed, 149 queued or running, none failed.
