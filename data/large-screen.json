@@ -2847,8 +2847,8 @@
    }
   },
   "games/walked-on-the-bus/index.html": {
-   "need": 482,
-   "need_aa": 590,
+   "need": 562,
+   "need_aa": 662,
    "thresholds": [
     [
      "height",
@@ -2859,6 +2859,11 @@
      "height",
      "le",
      620.0
+    ],
+    [
+     "width",
+     "ge",
+     760.0
     ],
     [
      "width",
@@ -2886,8 +2891,8 @@
     "widths": [
      1280,
      1366,
-     1920,
-     2560
+     1476,
+     1600
     ],
     "heights": [
      720
@@ -2917,7 +2922,7 @@
       1280,
       720
      ],
-     "level": "ks3",
+     "level": "gcse",
      "variant": null,
      "start": null
     },
@@ -2929,7 +2934,7 @@
      "tallest": {
       "what": "Next after an answer",
       "question": 2,
-      "seed": 3,
+      "seed": 1,
       "window": [
        1280,
        720

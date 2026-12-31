@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+# ci-line: Two-way tables game (BUS-REPLAY: no box outlined while answering, the chosen box is the answer box by mouse, keyboard and keypad, the cursor waiting in Stages 1 and 4, one column width at computer size; planted faults caught) |
+# ci-deps: games/walked-on-the-bus/index.html schools/assets/two-way-gen.js schools/assets/keypad.js schools/assets/large-screen.js schools/assets/answer.js
+"""Plays games/walked-on-the-bus/index.html (next.md, BUS-REPLAY, 31 Dec 2026). The bank is checked by verify-two-way.py.
+
+    python -X utf8 scripts/verify-walked-game.py            # the page, then the planted faults
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bank_common as bc  # noqa: E402
+from playwright.sync_api import sync_playwright  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+URL = '/games/walked-on-the-bus/index.html'
+PAGE = os.path.join(ROOT, 'games', 'walked-on-the-bus', 'index.html')
+
+COMPUTER = {'viewport': {'width': 1366, 'height': 650}}
+PHONE = {'viewport': {'width': 390, 'height': 844}, 'has_touch': True, 'is_mobile': True}
+
+WIDTHS = """() => {
+  const t = document.querySelector('table.tw');
+  return { cols: [...t.querySelectorAll('thead th')].map(h => Math.round(h.getBoundingClientRect().width)),
+           rows: [...t.querySelectorAll('tbody tr')].map(r => Math.round(r.getBoundingClientRect().height)),
+           head: parseFloat(getComputedStyle(t.querySelector('thead th')).fontSize),
+           num: parseFloat(getComputedStyle(t.querySelector('tbody td')).fontSize),
+           over: t.getBoundingClientRect().right > innerWidth + 1 }; }"""
+LOAD = "([s, i]) => { const u = WB.ui; u.load(WB.gen.bank(s)[i]); }"
+
+
+def same(values, slack=1):
+    return max(values) - min(values) <= slack
+
+
+def play(page, fails, name):
+    def bad(msg):
+        fails.append('%s: %s' % (name, msg))
+
+    touch = name == 'phone'
+    n = page.evaluate('() => WB.gen.bank(1).length')
+    for i in range(n):
+        page.evaluate(LOAD, [1, i])
+        if page.locator('.tw td.hl').count():
+            bad('stage 1: a box is outlined before the answer (item %d)' % i)
+            break
+    # Stages 1 and 4: the cursor is waiting (computer only); the answer outlines its box once marked
+    page.evaluate(LOAD, [1, 0])
+    focused = page.evaluate('() => document.activeElement.matches("#work input")')
+    if focused == touch:
+        bad('stage 1: the answer box %s focused when the question appears' % ('is' if focused else 'is not'))
+    page.evaluate('() => WB.ui.answer(true)')
+    if page.locator('.tw td.hl').count() != 1:
+        bad('stage 1: the marked answer outlines %d boxes, 1 wanted' % page.locator('.tw td.hl').count())
+    page.evaluate(LOAD, [4, 0])
+    page.evaluate('() => WB.ui.answer(true)')
+    page.wait_for_function('() => WB.ui.step() === "typed" && WB.ui.state() === "asking"')
+    focused = page.evaluate('() => document.activeElement.matches("#work input")')
+    if focused == touch:
+        bad('stage 4: the typed answer %s focused' % ('is' if focused else 'is not'))
+
+    # Stage 2: the tapped box is the answer box
+    page.evaluate(LOAD, [2, 0])
+    before = page.evaluate(WIDTHS)
+    boxes = page.locator('.tw .cellbtn')
+    keys = [boxes.nth(k).get_attribute('data-key') for k in range(boxes.count())]
+    press = (lambda loc: loc.tap()) if touch else (lambda loc: loc.click())
+
+    def type_in(digits):
+        if touch:
+            for d in digits:
+                page.locator('#work .maffs-keypad-key[data-val="%s"]' % d).tap()
+        else:
+            page.keyboard.type(digits)
+
+    def cell_input():
+        return page.evaluate("""() => { const i = document.querySelectorAll('.tw input'); if (i.length !== 1) return null;
+          return { key: i[0].closest('td').dataset.key, value: i[0].value, name: i[0].getAttribute('aria-label'), focus: document.activeElement === i[0] }; }""")
+
+    press(page.locator('.tw .cellbtn[data-key="%s"]' % keys[0]))
+    got = cell_input()
+    if not got or got['key'] != keys[0]:
+        return bad('stage 2: tapping a box does not put the answer box in it (%s)' % got)
+    if not got['name'] or ('total' not in got['name'] and ',' not in got['name']):
+        bad('stage 2: the box is not named by its row and column (%r)' % got['name'])
+    if not touch and not got['focus']:
+        bad('stage 2: the box in the table is not focused')
+    if page.locator('#work .entry').count():
+        bad('stage 2: a second answer box is still under the table')
+    type_in('123')
+    if (cell_input() or {}).get('value') != '123':
+        bad('stage 2: typing does not go into the tapped box (%s)' % cell_input())
+    after = page.evaluate(WIDTHS)
+    if after['cols'] != before['cols']:
+        bad('stage 2: the columns move when a box is opened and filled (%s then %s)' % (before['cols'], after['cols']))
+    if len(keys) > 1:
+        press(page.locator('.tw .cellbtn[data-key="%s"]' % keys[1]))
+        got = cell_input()
+        if not got or got['key'] != keys[1] or got['value'] != '':
+            bad('stage 2: moving to another box keeps the number or the old box (%s)' % got)
+    # a right answer typed in its box, marked by Enter or Check
+    target = page.evaluate("""() => { const q = WB.ui.question(), k = WB.ui.known();
+      const g = q.gaps.find(x => !k[x] && WB.gen.fillable(q, k, x)); return [g, String(WB.gen.valueOf(q.table, g))]; }""")
+    if (cell_input() or {}).get('key') != target[0]:
+        press(page.locator('.tw .cellbtn[data-key="%s"]' % target[0]))
+    type_in(target[1])
+    if touch:
+        page.locator('#work #checkBtn').tap()
+    else:
+        page.keyboard.press('Enter')
+    if page.evaluate('() => WB.ui.marks()') != 1:
+        bad('stage 2: the right number typed in its box is not marked right')
+
+    # Stage 3: a fact given as a fraction or percentage: the box to fill is the open input, and a wrong number
+    # says what to do, then the sum, never the same line twice
+    found = page.evaluate("""() => { const b = WB.gen.bank(3); for (let i = 0; i < b.length; i++) { const s = b[i].sentences.find(x => x.form !== 'number'); if (s) return [i, s.key]; } return null; }""")
+    page.evaluate(LOAD, [3, found[0]])
+    for _ in range(12):
+        if page.evaluate('() => WB.ui.step()') == 'work':
+            break
+        page.evaluate('() => WB.ui.answer(true)')
+        page.wait_for_function('() => WB.ui.state() === "asking"')
+    got = cell_input()
+    if page.evaluate('() => WB.ui.step()') != 'work' or not got:
+        bad('stage 3: the box the fraction goes in is not the open input (%s)' % got)
+    else:
+        page.evaluate('() => WB.ui.answer(false)')
+        lines = page.locator('.fb.wrong .slip, .fb.wrong .fb-work .w').all_inner_texts()
+        if len(lines) < 2 or lines[1] in lines[0]:
+            bad('stage 3: the wrong-number feedback repeats the sum (%s)' % lines)
+
+    # widths: one for every number column, one height for every row, in all four stages
+    for s in (1, 2, 3, 4):
+        count = page.evaluate('(s) => WB.gen.bank(s).length', s)
+        for i in range(0, count, 6):
+            page.evaluate(LOAD, [s, i])
+            w = page.evaluate(WIDTHS)
+            if w['over'] and not touch:
+                bad('stage %d item %d: the table runs off the side' % (s, i))
+            if not same(w['rows'], 2):
+                bad('stage %d item %d: rows of different heights %s' % (s, i, w['rows']))
+                break
+            if not touch and not same(w['cols']):
+                bad('stage %d item %d: columns of different widths %s' % (s, i, w['cols']))
+                break
+            if not touch and (w['head'] < 16 or w['num'] < 20):
+                bad('stage %d item %d: headings %spx and numbers %spx (16 and 20 wanted)' % (s, i, w['head'], w['num']))
+                break
+
+
+def run(browser, base, size, name, page_text=None):
+    ctx = browser.new_context(**size)
+    ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
+    if page_text is not None:
+        ctx.route(base + URL, lambda r: r.fulfill(body=page_text, content_type='text/html; charset=utf-8'))
+    page = ctx.new_page()
+    page.set_default_timeout(10000)
+    fails, errs = [], []
+    page.on('pageerror', lambda e: errs.append(str(e)))
+    page.goto(base + URL)
+    page.wait_for_function('() => window.WB')
+    page.evaluate('() => { MaffsLock.FRESH_MS = 0; }')   # the 300 ms guard against a stray second click is check-answer-lock's business
+    try:
+        play(page, fails, name)
+    except Exception as e:  # a plant can leave the page unplayable: that is a catch, and is reported
+        fails.append('%s: %s' % (name, str(e).split('\n')[0]))
+    fails += ['%s: page error %s' % (name, e) for e in errs]
+    ctx.close()
+    return fails
+
+
+PLANTS = [
+    ('a box outlined while answering', "    hud();\n    renderStep();", "    if (Q.stage === 1) R.hl = 'g';\n    hud();\n    renderStep();"),
+    ('a separate answer box again', "var inp = document.createElement('input'), wrap = null;", "var inp = document.createElement('input'), wrap = null; o.cell = false;"),
+    ('no cursor waiting', 'if (box) box.focus({ preventScroll: true });', ''),
+    ('unequal columns', "tab.classList.add('even'); tab.style.width = total + 'px';", 'cg.remove();'),
+]
+
+
+def main():
+    text = open(PAGE, encoding='utf-8').read()
+    proc, base = bc.start_stub_server()
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            fails = run(browser, base, COMPUTER, 'computer') + run(browser, base, PHONE, 'phone')
+            missed = []
+            for what, a, b in PLANTS:
+                assert text.count(a) == 1, 'the plant "%s" no longer finds its line' % what
+                hit = run(browser, base, COMPUTER, 'computer', text.replace(a, b))
+                print('  self-test %-36s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+                if not hit:
+                    missed.append(what)
+            browser.close()
+    finally:
+        proc.terminate()
+    for f in fails:
+        print('FAIL  ' + f)
+    if missed:
+        print('FAIL  self-test: not caught: %s' % ', '.join(missed))
+    print('FAILED' if fails or missed else 'PASS')
+    return 1 if fails or missed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
