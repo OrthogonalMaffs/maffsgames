@@ -8467,13 +8467,18 @@
    }
   },
   "games/characteristic-quest/index.html": {
-   "need": 619,
-   "need_aa": 641,
+   "need": 590,
+   "need_aa": 611,
    "thresholds": [
     [
      "height",
      "le",
      600.0
+    ],
+    [
+     "height",
+     "le",
+     680.0
     ],
     [
      "height",
@@ -8506,8 +8511,8 @@
     "widths": [
      1280,
      1366,
-     1920,
-     2560
+     1600,
+     1669
     ],
     "heights": [
      720,
@@ -8532,13 +8537,13 @@
     "wrong_answers": 720,
     "tallest": {
      "what": "Next after an answer",
-     "question": 5,
+     "question": 1,
      "seed": 2,
      "window": [
       1280,
       720
      ],
-     "level": "further",
+     "level": "level4",
      "variant": null,
      "start": null
     },
@@ -8549,8 +8554,8 @@
      "wrong_answers": 720,
      "tallest": {
       "what": "Next after an answer",
-      "question": 5,
-      "seed": 2,
+      "question": 1,
+      "seed": 1,
       "window": [
        1280,
        720
