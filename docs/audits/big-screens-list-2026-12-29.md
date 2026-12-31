@@ -120,22 +120,22 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 107 | `truth-will-set-you-free` | 9 | yes | no | width only | the layer is not measured: the driver cannot get its second answer marked; own PR.|
 | 108 | `trig-worms` | 7 | yes | yes | done | |
 | 109 | `core-maths-paper2c` | 4 | yes | no | width only | not measured: a calculator game like core-maths-paper2a/2b, which need more height than 1920x955 zooms to, so check-calc-dock cannot test the zoomed dock; a ruling on that check is its own PR.|
-| 110 | `eigenvalue-extractor` | 3 | yes | no | todo |  |
-| 111 | `test-the-claim` | 3 | yes | no | todo |  |
-| 112 | `component-crusher` | 2 | no | no | todo |  |
-| 113 | `expectation-station` | 2 | yes | no | todo |  |
-| 114 | `dimension-checker` | 1 | yes | no | todo |  |
+| 110 | `eigenvalue-extractor` | 3 | yes | yes | done | |
+| 111 | `test-the-claim` | 3 | yes | yes | done | |
+| 112 | `component-crusher` | 2 | no | no | todo | not touched: the layer is not measured (the driver cannot get its fifth answer marked), so the width waits with it; own PR.|
+| 113 | `expectation-station` | 2 | yes | no | width only | the layer is not measured: the driver does not finish a session (a measure ran over an hour, with answers not marked); own PR.|
+| 114 | `dimension-checker` | 1 | yes | yes | done | |
 | 115 | `gradient-hunter` | 1 | yes | yes | done | pointer page, now drawn by the shared plotter (PLOT-MIGRATE): real presses on points A and B land right on the shared width, A then B taken 8 of 8 by mouse at 1366x768 and 2545x1300 and by touch at 390x844, and a press 60 px off the point refused 8 of 8 each time.|
-| 116 | `characteristic-quest` | 0 | yes | no | todo |  |
+| 116 | `characteristic-quest` | 0 | yes | yes | done | |
 | 117 | `constructions-lab` | 0 | no | held | width only | reads the pointer (6 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
 | 118 | `glorious-gantt` | 0 | no | no | todo | not touched: the layer is not measured (the driver finds nothing to answer with at question 1, a planning game rather than a question bank), so the width waits with it; own PR.|
 | 119 | `graph-sketcher` | 0 | no | held | exception | waits for its redesign (Sept 2027) |
 | 120 | `maffscards` | 0 | no | yes | todo |  |
-| 121 | `moments-master` | 0 | yes | no | todo |  |
-| 122 | `partial-fractions-duel` | 0 | yes | no | todo |  |
+| 121 | `moments-master` | 0 | yes | yes | done | |
+| 122 | `partial-fractions-duel` | 0 | yes | yes | done | |
 | 123 | `regression-rumble` | 0 | yes | no | out | withdrawn 30 Sep 2026 |
 | 124 | `rtfq` | 0 | yes | yes | done |  |
-| 125 | `stat-attack` | 0 | yes | no | todo |  |
+| 125 | `stat-attack` | 0 | yes | no | width only | the layer is not measured: the driver finds no answer controls at question 7 of level 4; own PR.|
 
 ## The batches
 
