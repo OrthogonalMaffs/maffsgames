@@ -8,6 +8,18 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: 20:59. SETTINGS-THREE approved by Jon: Seven Bridges, Screening Room, The Bracket Factor
+
+Jon approved the three mock-ups on art/three-more-mockup, and for Seven Bridges: Euler's own puzzle added as the last of every run, and bridges in place of edges while playing. Queued for home after SETTINGS-FIVE-2.
+
+## 2026-12-31 Project Claude: review at 20:30. #1407 and #1405 approvals carry to their new heads; nothing else to review
+
+**#1407 (art, three scenes): approved at 2537d943fc once its Gate is wholly green there.** That head only merges main in; the six files under `docs/art/scenes/` are identical to 4a2bb932d3, approved at 19:55. Gate: running. **#1405 (the bus cover): approved at 739778e17e once its Gate is wholly green there.** It only merges main in; the three files under `docs/art/covers/` are identical to e90891fab8, approved at 16:20. Gate: running. Both are out of draft. If either has to merge main in again, the new head is approved if its `docs/art/` files come through identical.
+
+**#1408 (PRIME-HINT, home): Medium** (next.md), merge on green; no approval here. **#1400** merged (af4d49d6). **#1162:** not Shared.
+
+**Main:** check-site green at 5709a987 (53024517547); the run at af4d49d6 (53030884590) is queued. Nothing red. **No lane questions** since 20:03. **For Jon:** nothing new.
+
 ## 2026-12-31 Project Claude: 20:03. SETTINGS-FIVE-2: five more looks approved by Jon
 
 Jon approved the mock-ups on art/next-five-mockup for Four Quadrant Explorer, 3-gon Line-up, It's on Sale!, It's Just Base 60, Bruv and Maffs It, Then Plot It, Bruv. Queued for home after SCENES-THREE. No more settings are drawn until the first one built has been seen by Jon.
