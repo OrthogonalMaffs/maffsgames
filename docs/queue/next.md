@@ -118,6 +118,14 @@ games/bigger-bit/index.html, and for 3 the shared inequality-gen.js, whose only 
    - `quadWindow()`: two units either side of the roots in place of half the gap between them, so no x-span passes 18 (a wider one would fall back to 5s).
    Tried on a copy, at 1681x768 and 390x844: every x-axis is then numbered in 1s up to a span of 9 and in 2s above it, and the labels fit on the phone.
    The verifier reads the visible numbers of all 48: x in 1s or 2s only, at least two numbers on the y-axis, a grid line at each root, no label touching another. Plant: today's `grid: 1`. Re-measure the page for the large-screen layer if its need moves.
+6. **Stage 6, step 2 is done on the graph, not with seven buttons** (Jon, 31 Dec, 08:03: "this is not a good way to find the region. why cant we have the click option ?"). `partsControl` already takes a tap on the graph (`P.tap`), but the row of buttons hides that, and a tap on a root picks a part instead of changing its circle.
+   - **The three part buttons and four open/filled buttons go.** Under the graph: Check and Clear.
+   - **Tap the graph** anywhere left of, between or right of the roots to choose that part; tap again to take it off. A chosen part hatches its stretch of the x-axis, as now, and its piece of the curve goes thicker in the same tone, so the student sees that "≥ 0" is where the curve is above the axis. Nothing is shaded between the curve and the axis: the answer is values of x, not a region of the plane.
+   - **Tap a root** to set its circle: first tap open, then filled, then open. Until it is tapped it is a small upright tick with "?", neither open nor filled: today the roots sit there as filled dots while the question is being asked. A root's target is 44 px high on the axis, as wide as fits up to 44 px, and wins over the part beside it; above and below it the part is tapped as usual.
+   - The step line: "Tap the parts of the graph where x² + 5x + 4 ≥ 0. Then tap each root: open or filled?" (the question's own inequality). One sentence more if Check is pressed early: "Choose open or filled at both roots."
+   - Keyboard and screen reader: the same five targets are real, focusable buttons laid over the graph with a visible focus ring, named "x less than −4", "x between −4 and −1", "x greater than −1", "root −4: not set / open / filled".
+   - The stage's worked example shows the taps the same way. Marking, slips and the finished graph (BIGGER-BIT-LAST 2) do not change.
+   The game's verifier sets all 48 by tapping the graph only, at 390x844 and 1366x650, right and with each named slip; no target is narrower than 24 px.
 Limits: the 48 questions, marks, scores and events do not change; the order in Stage 5 does.
 
 ## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
