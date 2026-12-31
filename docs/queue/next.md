@@ -23,15 +23,6 @@ Check: scripts/verify-prime-or-composite.py fails if anything on screen before t
 Limits: numbers, answers, timer, scoring and boards unchanged. An /updates/ line, plain and honest.
 Done when: merged.
 
-## NEXT-VISIBLE: a button is never revealed by an animation alone (lane: home, by exception for the eight game pages; tier: Medium for PR 1, Shared for PR 2; NEXT for home, before more driver gaps; Project Claude, 31 Dec 2026)
-
-Why: a live fault. In Spot the Error, a student whose device is set to reduce motion never sees Next: `.dismiss-btn` starts at `opacity:0` and only its `fadeBtn` animation shows it (index.html:106), and the page's own reduced-motion rule turns every animation off (:120). The button is there and works, but it is invisible (computed opacity 0, measured 31 Dec; 1 without the setting). It is also why the large-screen driver stops at question 2: it opens pages with reduced motion.
-Class: the same `.dismiss-btn` rule is in eight pages: spot-the-error, expectation-station, stat-attack, growth-and-decay, split-it, test-the-claim, prime-factorisation, glorious-gantt. Only Spot the Error's reduced-motion rule reaches the button today; the other seven would break the day one is added. Fix the shape in all eight, not Spot the Error's rule.
-PR 1 (Medium): in each, take `opacity:0` and `forwards` off `.dismiss-btn`, and make the keyframes `from{opacity:0}`. The fade looks the same; with no animation the button is simply visible. Check each with Playwright at reduced_motion "reduce" and "no-preference": opacity 1 half a second after the button appears. An /updates/ line for Spot the Error only, in plain words.
-PR 2 (Shared): a check that fails any rule, in a game, room or shared stylesheet, that sets `opacity:0` and an `animation` together, with a plant. Put it in an existing static check, not a new job.
-Limits: nothing else on those pages; the two-second delay stays.
-Done when: both are merged.
-
 ## TYPE-READY: when it is time to type, the cursor is already in the box (lane: home; tier: Shared for PR 1, Medium for PR 2; before CALC-SKILLS-2; Project Claude, 31 Dec 2026)
 
 Why: Jon, playing RTFQ (listed), 31 Dec, 16:20: "having to click into the answer box for part 2 of a question is not required. this should automatically happen"; the same in But What If He Walked ON the Bus? at 16:04. On a computer, a typed step appears and nothing is focused, so the student has to click before typing.
@@ -42,7 +33,7 @@ Check (in PR 1): the answer-lock driver already plays every game; where a step i
 Limits: no marking, wording or layout changes. A box that is optional, or a table where the student chooses the box, is not focused for them.
 Done when: both are merged and the warn list is gone; an /updates/ line for the listed games.
 
-## CALC-SKILLS-2: Calculator Skills for the fx-83GT PLUS / 85GT PLUS and the fx-83GT X / 85GT X (lane: home; tier: Medium, one PR a pair; straight after NEXT-VISIBLE, before more driver gaps; Project Claude, 31 Dec 2026)
+## CALC-SKILLS-2: Calculator Skills for the fx-83GT PLUS / 85GT PLUS and the fx-83GT X / 85GT X (lane: home; tier: Medium, one PR a pair; after TYPE-READY, before more driver gaps; Project Claude, 31 Dec 2026)
 
 Why: a big build Jon asked for (20 Dec 2026) and phase 2 of docs/todo.md's CALC-SKILLS row. /calculator-skills/ is live but unlisted, and has only the CW pair, whose calculator is at college until term starts. Jon has the fx-85GT PLUS at home and has bought an fx-85GT X, so these are the ones he can check now.
 What: PR 1 the PLUS pair, PR 2 the X pair. Each gets its own entry in MODELS (schools/assets/calc-skills-data.js), its own drawn key layout in calc-sim.js (make LAYOUT per model, one simulator, never a second copy), and the same six walkthroughs as the CW: set-up check, clearing a previous user's settings, a table for f(x), f(x) with g(x), a list, a frequency table. If a model has no such feature, leave that walkthrough out and say so in the PR; never invent keys. The practice questions are shared, not copied.
@@ -57,11 +48,37 @@ Why: Jon, 31 Dec, 19:20: "alot of the stuff that is played by the core audience 
 In this order:
 1. **like-terms-collector: a market stall** (?k=1). Green awning, chalk sign, the sum on a price board, a crate for each kind with its answer box on the label. Before the answer a crate shows one fruit only, so nobody can count or be misled by a drawing; after a right answer it may fill with the true number. In the later stages the crates carry the letters.
 2. **prime-or-composite: the door of a members' club** (?k=2), after PRIME-HINT has merged. A neon sign, an arched door, the number on it, a red rope, two big buttons that still say PRIME and COMPOSITE. No alcohol, no people, nothing about age.
-3. **factor-race: a race track** (?k=3). Two lanes, two cars of the same size and shape carrying the numbers, start and finish; the timer is a row of start lights that go out, with its text alternative kept. After the answer the right car crosses the line, under a second. Before it, nothing about the cars differs but colour and number.
+3. **factor-race: a race track** (?k=3). Two lanes, two cars of the same size and shape carrying the numbers, start and finish, both cars facing the finish line (Jon, 31 Dec, 19:24); the timer is a row of start lights that go out, with its text alternative kept. After the answer the right car crosses the line, under a second. Before it, nothing about the cars differs but colour and number.
 4. **some-thingies: the picnic** (?k=4). Grass, a tartan rug, plates; the real thingies, not the mock-up's. Plates never wrap under each other's edges at phone size; Stages 2 to 4 sit on the same rug. The kid look (#kids) keeps its own colours and gets the same rug.
 5. **whose-side-are-you-on: a skate park wall** (?k=5). Brick, a pale painted panel, the triangle in thick spray-paint strokes with the same colours and the same solid, dashed and dotted lines, a skateboard below. No drips or extra marks on the triangle.
-New words on screen are Jon's to settle ("Sort the stall. How many of each?", "PRIMES ONLY", "On the list. Let it in.", "Not tonight."): build the look, and use them only when decisions.md says he has agreed; otherwise the page's present words.
+New words on screen, agreed by Jon (31 Dec, 19:24; decisions.md), verbatim: "Sort the stall. How many of each?" (Like Terms), "PRIMES ONLY" (the neon sign), "On the list. Let it in." (the prime button's second line), "Not tonight." (the composite button's). Any other new line goes to him first.
 Limits: no question, answer, scoring, timing or board changes.
+Done when: all five are merged and Project Claude has played each at a computer's and a phone's size.
+
+## SCENES-THREE: three games are played inside a painted scene (lane: home, by exception; tier: Medium; after SETTINGS-FIVE and once #1407 has merged; one PR; Project Claude, 31 Dec 2026)
+
+Why: Jon, 31 Dec, 19:55, approved the scenes and the mock-up of all three on the real pages: branch art/painted-scenes-mockup, docs/art/mockups/painted-scenes.png (reference only, never merge). The rules of BUS-REPLAY item 12 hold (real controls and headings kept, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next do not move, start and results screens carry it too), with one difference: the scene is a picture file, /docs/art/scenes/<slug>.webp (1600 x 900), and <slug>-phone.webp (800 x 1400) on a narrow, tall screen.
+The scene, one shared rule for all three (start-art.css's pattern: one small stylesheet in schools/assets/, the slug from the page), so a fourth game costs a line:
+- It fills the space between the top bar and the footer, fixed behind the page; the page scrolls over it. Only the file for that shape of screen is fetched. It is decoration: nothing for a screen reader, no wait for it before play, and a plain colour of the scene's middle behind it if it does not load.
+- No words sit straight on the picture: everything a student reads is on a solid card, feedback, reasons and a greyed button included (a see-through button on wood cannot be read).
+- Aa: no picture, the page as it is today.
+The games:
+1. **maths-court:** the dispute and the three arguments are cream papers with a dark wood edge on the judge's bench. Also a live fault to fix here: in play "← Exit game" is #5e5347 on the navy bar, 1.54 to 1 (stage-exit.css's muted colour). Local, not shared: all 112 pages that load stage-exit were measured on 31 Dec and this is the only one under 4.5, being the only dark bar. Set it to the bar's own light text colour, for hover too.
+2. **bearing-blitz:** a solid pale face behind the compass, with a brass rim outside its marks; the marks, needle and tap area are unchanged. The Fire button stays where it is.
+3. **decimal-detective:** the question and the suspects are papers held by a red pin; the pin is drawn, never part of the tap or drag area, and never touches a decimal point. All three question types and "Smallest to Largest" sit on paper.
+Limits: no question, answer, wording, scoring or board changes. The two scene files a game uses add at most 150 KB to a visit.
+Done when: merged, and Project Claude has played all three at a computer's and a phone's size.
+
+## SETTINGS-FIVE-2: five more games get a place of their own (lane: home, by exception; tier: Medium, one game a PR; after SCENES-THREE; Project Claude, 31 Dec 2026)
+
+Why: Jon approved the mock-ups, 31 Dec, 20:03: branch art/next-five-mockup, docs/art/mockups/next-five.png, with the drawing code and CSS used beside it (next-five-scenes.txt, next-five-css.txt); reference only, never merge. They were drawn over the real pages, so sizes are close, not exact. BUS-REPLAY item 12's rules hold for each: real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next in place, CSS and inline SVG in the page, start and results screens carry it too. No words sit straight on the scene; the scene is hidden from screen readers and never takes a tap. No new words on any screen.
+In this order:
+1. **four-quadrant-explorer: a treasure map at sea.** Parchment grid in a double border, sea with islands, a ship and a compass rose. Nothing is ever drawn on or touching the grid, where it could look like a point to tap; the canvas's own lines and labels keep their contrast on parchment.
+2. **3-gon-line-up: a police line-up.** Grey banded wall, spotlights, each triangle on its own card, the question and feedback on a clipboard. No height marks or numbers on the wall. The triangles' drawings do not change, nor does any stage's "not drawn accurately" note.
+3. **its-on-sale: Mr Dealz's shop front.** Awning, brick, green window frame; the four answers are price tags (the hole on the right, clear of the number); unsold stock on a shelf below with no prices or words. Stage 3's percentages sit on the same tags. The Non-calculator badge goes on the stage label's row, clear of the awning and the question.
+4. **its-just-base-60-bruv: a clockmaker's wall.** The question in a wooden frame. Every clock on the wall is stopped at ten past ten, in every question, so none can hint at an answer; if a question's own answer is 10:10 or 22:10 the wall clocks have no hands for it. The cuckoo clock and what it does are unchanged.
+5. **maffs-it-then-plot-it-bruv: the conspiracy corkboard.** Table and question on lined paper, graph on plain paper, red pins, red string from the table to the graph. String and pins never cross the words, the table, the axes or the plotting area, and never move with the pointer. On a phone, one paper with two pins.
+Limits: no question, answer, wording, scoring or board changes.
 Done when: all five are merged and Project Claude has played each at a computer's and a phone's size.
 
 ## HOME-NIGHT: ruled home items that need nobody awake (lane: home; tier: as marked; after GAME-WIDTH PR 15; Project Claude, 27 Dec 2026)
