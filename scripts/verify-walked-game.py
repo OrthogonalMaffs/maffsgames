@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Two-way tables game (BUS-REPLAY: no box outlined while answering, the chosen box is the answer box by mouse, keyboard and keypad, the cursor waiting in Stages 1 and 4, a wrong step costing one mark, no Stage 4 fraction written twice, the what-ifs from their own context, one column width at computer size; planted faults caught) | | 3
+# ci-shards: Two-way tables game (BUS-REPLAY: no box outlined while answering, the chosen box is the answer box by mouse, keyboard and keypad, the cursor waiting in Stages 1 and 4, a wrong step costing one mark, no Stage 4 fraction written twice, the what-ifs from their own context, one column width at computer size; planted faults caught) | | 4
 # ci-deps: games/walked-on-the-bus/index.html schools/assets/two-way-gen.js schools/assets/keypad.js schools/assets/large-screen.js schools/assets/answer.js
 """Plays games/walked-on-the-bus/index.html (next.md, BUS-REPLAY, 31 Dec 2026). The bank is checked by verify-two-way.py.
 
@@ -300,8 +300,10 @@ def main():
     ap = argparse.ArgumentParser()
     bc.shard_args(ap)
     args = ap.parse_args()
-    # The units: the page on a computer and on a phone, then each planted page (CI parts, contract SHARD).
-    units = ['computer', 'phone'] + ['plant: ' + p[0] for p in PLANTS]
+    # The units (CI parts, contract SHARD): each section of the page's check on a computer and on a phone, each section on
+    # a fresh page, then each planted page. One size in one unit was 198 s, over the per-line limit.
+    sizes = (('computer', COMPUTER, SECTIONS), ('phone', PHONE, ON_PHONE))
+    units = ['%s: %s' % (n, f.__name__) for n, _, fs in sizes for f in fs] + ['plant: ' + p[0] for p in PLANTS]
     shard = bc.Shard(__file__, args)
     mine = shard.pick(units)
     text = open(PAGE, encoding='utf-8').read()
@@ -312,10 +314,12 @@ def main():
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
-            for name, size, sections in (('computer', COMPUTER, SECTIONS), ('phone', PHONE, ON_PHONE)):
-                if name in mine:
-                    with shard.unit(name):
-                        fails += run(browser, base, size, name, sections)
+            for name, size, sections in sizes:
+                for section in sections:
+                    unit = '%s: %s' % (name, section.__name__)
+                    if unit in mine:
+                        with shard.unit(unit):
+                            fails += run(browser, base, size, name, [section])
             for what, section, a, b in PLANTS:
                 if 'plant: ' + what not in mine:
                     continue
