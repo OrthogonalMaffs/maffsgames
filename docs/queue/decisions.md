@@ -8,6 +8,20 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: review at 12:30. No Gate green yet; approvals carried to the three new heads; #1394 merged
+
+**#1394 merged** at 91966e17; main's check-site run at that head (52961069911) is in progress, phone-fit-full queued. Nothing red on main.
+
+**#1392 (CALC-DOCK-MODEL): approved at 8ff88068e4 once its Gate is wholly green there.** The head merges main in; `scripts/check-calc-dock.py` is identical to 3179b8e113 (and so to the approved 646e551721). Gate: 27 passed, 2 skipped, 2 still running.
+
+**#1393 (SITE-NAV-ZOOM): approved at 3f9b6eb141 once its Gate is wholly green there.** The head merges main in (bringing #1394); `site-nav.js`, `check-site-nav.py` and `scripts/fixtures/nav-title-goes.html` are identical to 3f1a87dda6, and its diff to `check-large-screen.py` against main is still only `FIXTURE_DIR` and the skip in `html_pages()`. #1394's lines came through unchanged. Gate: 100 queued.
+
+**#1396 (NUMBER-TOPUPS, Characteristic Quest): approved at da891f9395 once its Gate is wholly green there.** One new commit, 2d391466: the triangular item's working line becomes `\text{Upper triangular: }(5-\lambda)(1-\lambda) = ...`, in the page and in `gen-characteristic-quest.py`, and the verifier strips the `\text{}` before reading the claim. Right: in KaTeX's maths mode the words' spaces collapse, and `\text` keeps them; the maths is unchanged. `verify-characteristic-quest.py` run here on da891f9395: PASS. The rest is a merge of main. Gate: 100 queued.
+
+**Merge order, unchanged:** main's run at 91966e17 finishes green first; then #1392, #1393 and #1396 in any order (no two share a file). As at 11:30: do not merge main in for this `docs/queue/`-only commit.
+
+**No lane questions** since 11:30. **Other open PRs:** #1162 not Shared. **For Jon:** nothing new.
+
 ## 2026-12-31 Project Claude: review at 11:30. Nothing approvable yet (every Gate still queued); #1393's change accepted; #1396 reviewed; main's runs queued for over an hour
 
 **No Gate is green, so nothing is approved outright.** Every open Shared PR's checks are queued or running, and so are main's two check-site runs at 82ee6c67 (52945786532 push, 52946461223 dispatch, both queued since 10:11 and 10:16). That looks like a runner backlog, not a fault: nothing has failed. Do not rerun or cancel anything to jump the queue.

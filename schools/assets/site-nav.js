@@ -175,6 +175,14 @@
     return false;
   }
 
+  // A box read from the window (getBoundingClientRect, getClientRects) is in screen px; the logo's and the label's lengths
+  // (LOGO, NAME) are the page's own px. On a page the large-screen layer zooms the two differ by the zoom, so every box is
+  // converted with MaffsLargeScreen.toPage before it is compared (CALC-DOCK-ZOOM's shape; 31 Dec 2026).
+  function toPage(px) { return window.MaffsLargeScreen ? window.MaffsLargeScreen.toPage(px) : px; }
+  function pg(r) {
+    return { left: toPage(r.left), top: toPage(r.top), right: toPage(r.right), bottom: toPage(r.bottom), width: toPage(r.width), height: toPage(r.height) };
+  }
+
   // Does anything the page paints come within the logo's clear space? A fixed box is judged where it is on screen; a
   // box in the page's flow is judged by its left edge alone, at any height, since scrolling can bring it under the logo.
   function conflict() {
@@ -190,7 +198,7 @@
       var cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
       if (painted(el, cs)) {
-        var r = el.getBoundingClientRect();
+        var r = pg(el.getBoundingClientRect());
         if (r.left < right && hits(r, fixedish(el))) return el;
       }
     }
@@ -202,7 +210,7 @@
       if (!cp || cp.visibility === 'hidden' || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(p.tagName)) continue;
       range.selectNodeContents(t);
       var rs = range.getClientRects();
-      for (var j = 0; j < rs.length; j++) if (hits(rs[j], fixedish(p))) return p;
+      for (var j = 0; j < rs.length; j++) if (hits(pg(rs[j]), fixedish(p))) return p;
     }
     return null;
   }
@@ -238,7 +246,7 @@
   // own measure (a fixed box only where it is on screen, within the label's tallest band; anything in the flow at any
   // height), less the label's left edge and the logo's clear space.
   function freeWidth(left) {
-    var bandBottom = LOGO.top + NAME.lines * NAME.size * NAME.line + LOGO.clear, nearest = window.innerWidth;
+    var bandBottom = LOGO.top + NAME.lines * NAME.size * NAME.line + LOGO.clear, nearest = toPage(window.innerWidth);
     function see(r, fixed) {
       if (r.width <= 0 || r.height <= 0 || r.right <= 0) return;
       if (fixed && !(r.top < bandBottom && r.bottom > 0)) return;
@@ -250,7 +258,7 @@
       if (el === label || el === logo || (logo && logo.contains(el))) continue;
       var cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
-      if (painted(el, cs)) see(el.getBoundingClientRect(), fixedish(el));
+      if (painted(el, cs)) see(pg(el.getBoundingClientRect()), fixedish(el));
     }
     var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
     var range = document.createRange(), t;
@@ -260,7 +268,7 @@
       if (!cp || cp.visibility === 'hidden' || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(p.tagName)) continue;
       range.selectNodeContents(t);
       var rs = range.getClientRects(), fx = fixedish(p);
-      for (var j = 0; j < rs.length; j++) see(rs[j], fx);
+      for (var j = 0; j < rs.length; j++) see(pg(rs[j]), fx);
     }
     return Math.floor(nearest - left - LOGO.clear);
   }
@@ -283,7 +291,7 @@
         label.style.maxWidth = free + 'px';
         label.style.visibility = 'hidden';
         label.style.display = 'block';
-        var lines = Math.round(label.getBoundingClientRect().height / (NAME.size * NAME.line));
+        var lines = Math.round(pg(label.getBoundingClientRect()).height / (NAME.size * NAME.line));
         if (lines > NAME.lines || label.scrollWidth > label.clientWidth + 1) {
           label.style.display = 'none';
           why = 'no room (' + free + ' px free: the name needs more than ' + NAME.lines + ' lines)';
