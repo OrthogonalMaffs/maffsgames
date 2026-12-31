@@ -70,6 +70,14 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Close-out: #1373 (RTFQ-PAPER) merged as adbe725 (Project Claude approved at ddef0142ae, 30 Dec 15:30), merge-pr.py; main's run 52782103674 green.
 
+## 2026-12-31 (cloud): FEEDBACK-TEACHES batch 5, part: shape-shifter and bearing-blitz
+
+FEEDBACK-TEACHES claim 2026-12-31 01:30: shape-shifter, bearing-blitz
+
+SR-36. Every answer, right or wrong, shows a reason and waits on Next, which works at once after a right one: Shape Shifter gives the move's rule and one worked vertex (and names the slip on a wrong rotation option); Bearing Blitz gives the bearing as a turn clockwise from the compass point before it. Both verifiers check this, with plants.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-30 (cloud): RTFQ-LIST: RTFQ: Read The Full Question listed (Shared, waits for "approved")
 
 - Portal card (KS3 and GCSE, New), /essentials/ card under Exam technique, sitemap, leaderboard hub, spec map, roster (#123, `by stage`, as the page already declared), updates line, todo.
