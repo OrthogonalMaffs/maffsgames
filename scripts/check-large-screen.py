@@ -300,6 +300,7 @@ RANGE_B = re.compile(r"([\d.]+)(px|r?em)\s*(<=|>=|<|>)\s*(?:device-)?(width|heig
 FEATURE = re.compile(r"(?:^|[^a-z-])((?:min-|max-)?(?:device-)?(?:width|height))\b")
 KIND = {">=": "ge", "<=": "le", ">": "gt", "<": "lt"}
 FLIP = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}
+AA_CLASSES = ("accessible", "accessible-mode")      # the classes a page's Aa toggle may put on <body>
 SKIP_DIRS = {".git", "node_modules", "_site", "vendor"}
 
 
@@ -449,10 +450,13 @@ def load_data(root):
     return json.loads(read(p)).get("pages", {})
 
 
+FIXTURE_DIR = ("scripts", "fixtures")      # synthetic pages for other checks: not site pages (_config.yml leaves scripts/ out of the site)
+
+
 def html_pages(root):
     for p in sorted(root.rglob("*.html")):
         rel = p.relative_to(root)
-        if SKIP_DIRS & set(rel.parts):
+        if SKIP_DIRS & set(rel.parts) or rel.parts[:2] == FIXTURE_DIR:
             continue
         yield rel.as_posix(), p
 
@@ -580,6 +584,12 @@ def check_static(root, migrated=None, not_yet=None, base=None, roster=None):
     fails = list_faults(root, migrated, not_yet, base, roster)
     if not (root / LAYER).is_file():
         return fails + ["%s does not exist" % LAYER]
+    # Aa is on when <body> carries "accessible" or "accessible-mode" (boolean-blitz and truth-will-set-you-free use the
+    # second, which opendyslexic.css honours): the layer's aaOn() must read both, or those pages are zoomed on the wrong need.
+    m_aa = re.search(r"function aaOn\(\)\s*\{(.*?)\}", read(root / LAYER), re.S)
+    for cls in AA_CLASSES:
+        if not m_aa or "'%s'" % cls not in m_aa.group(1):
+            fails.append('%s: aaOn() does not read class "%s" on <body>, so a page whose Aa toggle sets it is zoomed on the wrong need' % (LAYER, cls))
     data = load_data(root)
     pages = dict(html_pages(root))
     for rel in migrated:
@@ -897,7 +907,7 @@ SCREEN_JS = r"""(sel) => {
                 sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
                 zoom: ls ? ls.zoom : null, by: ls ? ls.by : null, units: ls ? ls.units : null,
                 style: document.documentElement.style.zoom || '', bottom: null, n: 0,
-                aa: !!document.body && document.body.classList.contains('accessible') };
+                aa: !!document.body && (document.body.classList.contains('accessible') || document.body.classList.contains('accessible-mode')) };
   if (sel) {
     const els = [...document.querySelectorAll(sel)].filter(vis);
     out.n = els.length;
@@ -966,8 +976,8 @@ async def press_aa(page, rel, on=True, wait=True):
         await page.click(sel, timeout=5000)
     except Exception as e:  # noqa: BLE001
         raise RuntimeError("Aa: the page's toggle %s could not be pressed (%s)" % (sel, str(e).split("\n")[0][:80]))
-    if bool(await page.evaluate("document.body.classList.contains('accessible')")) != on:
-        raise RuntimeError('Aa: pressing %s left <body> %s class "accessible"' % (sel, "without" if on else "with"))
+    if bool(await page.evaluate("document.body.classList.contains('accessible') || document.body.classList.contains('accessible-mode')")) != on:
+        raise RuntimeError('Aa: pressing %s left <body> %s class "accessible" or "accessible-mode"' % (sel, "without" if on else "with"))
     try:
         await asyncio.wait_for(page.evaluate("document.fonts.ready.then(() => 1)"), timeout=8)
     except Exception:
@@ -1363,7 +1373,7 @@ class Judge:
             self.refused = r["by"]
         want, by = (self.want, self.by) if r.get("aa") == self.aa else self.normal if not r.get("aa") else (None, "Aa is on in a session not played in Aa")
         if self.aa and not r.get("aa") and kind in ("question", "answered"):
-            self.fails.append("%s: the session is not in Aa (<body> has no class \"accessible\")" % where)
+            self.fails.append("%s: the session is not in Aa (<body> has neither class \"accessible\" nor \"accessible-mode\")" % where)
         if not near(r["zoom"], want, 0.001) and not (refused and r["zoom"] == 1):
             self.fails.append("%s: zoom %s (%s), this script's reading of the rule gives %s (%s)" % (where, r["zoom"], r["by"], want, by))
         if self.zoom is None or (self.aa and r.get("aa")):
@@ -1745,6 +1755,7 @@ def static_plants():
         ("a MIGRATED page carrying the tag twice", edit(b, tag_of(b), tag_of(b) + "\n" + tag_of(b), "the tag doubled")),
         ("an unlisted page carrying the tag", edit("games/seven-bridges/index.html", "</head>", tag_for(700, 700, "none") + "\n</head>", "a hand-linked page")),
         ("an unlisted opt-out", edit(b, r"<html\b", '<html data-large-screen="off"', "an unlisted opt-out", regex=True)),
+        ("the layer's aaOn() not reading accessible-mode", edit(LAYER, "doc.body.classList.contains('accessible-mode')", "false", "accessible-mode dropped")),
         ("a tag whose need is not the data's", edit(c, r'data-need="(\d+)"', lambda m: 'data-need="%d"' % (int(m.group(1)) - 100), "the tag's need lowered", regex=True)),
         ("a tag whose data-need-aa is not the data's", edit(c, r'data-need-aa="(\d+)"', lambda m: 'data-need-aa="%d"' % (int(m.group(1)) - 100), "the tag's need in Aa lowered", regex=True)),
         ("a stale entry (a breakpoint added to the page)", edit(c, "</style>", "@media (min-height: 901px) { body { margin: 0; } }\n</style>", "a new breakpoint")),

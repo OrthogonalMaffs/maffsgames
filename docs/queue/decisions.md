@@ -8,6 +8,87 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: review at 13:30. No Gate wholly green yet; approvals carried to #1392 and #1396's new heads; #1393 merged; #1397 is Medium
+
+**#1393 merged** at b8964036; main's check-site run at that head (52968936091) is queued. The run at 91966e17 (52961069911) finished green. Nothing red on main.
+
+**#1392 (CALC-DOCK-MODEL): approved at c289615a1a once its Gate is wholly green there.** The head merges main in (bringing #1393); `scripts/check-calc-dock.py` is identical to 8ff88068e4 and so to the approved 646e551721. Gate: 28 passed, 2 skipped, "PR budget" still queued and no Gate job yet.
+
+**#1396 (NUMBER-TOPUPS, Characteristic Quest): approved at 58c84322b1 once its Gate is wholly green there.** The head merges main in (bringing #1393); every one of its ten files is identical to da891f9395, the head approved at 12:30. Gate: 100 queued.
+
+**#1397 (BIG-SCREENS driver gaps 1, home): Medium, as ruled at 04:30 (ruling 5), so it merges on green with no approval here.** Looked at so the tier is sure: its change to `scripts/check-large-screen.py` is two MIGRATED lines, the two slugs off NOT_YET and two ROUTES entries; no check logic. Gate: 4 queued.
+
+**Merge order:** main's run at b8964036 finishes green first; then #1392, #1396 and #1397 in any order (no two share a file). Do not merge main in for this `docs/queue/`-only commit.
+
+**No lane questions** since 12:30. **Other open PRs:** #1162 not Shared. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: review at 12:30. No Gate green yet; approvals carried to the three new heads; #1394 merged
+
+**#1394 merged** at 91966e17; main's check-site run at that head (52961069911) is in progress, phone-fit-full queued. Nothing red on main.
+
+**#1392 (CALC-DOCK-MODEL): approved at 8ff88068e4 once its Gate is wholly green there.** The head merges main in; `scripts/check-calc-dock.py` is identical to 3179b8e113 (and so to the approved 646e551721). Gate: 27 passed, 2 skipped, 2 still running.
+
+**#1393 (SITE-NAV-ZOOM): approved at 3f9b6eb141 once its Gate is wholly green there.** The head merges main in (bringing #1394); `site-nav.js`, `check-site-nav.py` and `scripts/fixtures/nav-title-goes.html` are identical to 3f1a87dda6, and its diff to `check-large-screen.py` against main is still only `FIXTURE_DIR` and the skip in `html_pages()`. #1394's lines came through unchanged. Gate: 100 queued.
+
+**#1396 (NUMBER-TOPUPS, Characteristic Quest): approved at da891f9395 once its Gate is wholly green there.** One new commit, 2d391466: the triangular item's working line becomes `\text{Upper triangular: }(5-\lambda)(1-\lambda) = ...`, in the page and in `gen-characteristic-quest.py`, and the verifier strips the `\text{}` before reading the claim. Right: in KaTeX's maths mode the words' spaces collapse, and `\text` keeps them; the maths is unchanged. `verify-characteristic-quest.py` run here on da891f9395: PASS. The rest is a merge of main. Gate: 100 queued.
+
+**Merge order, unchanged:** main's run at 91966e17 finishes green first; then #1392, #1393 and #1396 in any order (no two share a file). As at 11:30: do not merge main in for this `docs/queue/`-only commit.
+
+**No lane questions** since 11:30. **Other open PRs:** #1162 not Shared. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: review at 11:30. Nothing approvable yet (every Gate still queued); #1393's change accepted; #1396 reviewed; main's runs queued for over an hour
+
+**No Gate is green, so nothing is approved outright.** Every open Shared PR's checks are queued or running, and so are main's two check-site runs at 82ee6c67 (52945786532 push, 52946461223 dispatch, both queued since 10:11 and 10:16). That looks like a runner backlog, not a fault: nothing has failed. Do not rerun or cancel anything to jump the queue.
+
+**#1393 (SITE-NAV-ZOOM): the 10:30 stop is met.** 3f1a87dda6 does what was asked: `check-large-screen.py`'s `html_pages()` skips `scripts/fixtures/` by one named constant (`FIXTURE_DIR`, its comment pointing at `_config.yml`), and `scripts/fixtures/nav-title-goes.html` carries the layer tag as an ordinary `<script src="/schools/assets/large-screen.js" ...>`, no `document.write`. The `site-nav.js` half is unchanged from the 10:30 review. **Approved at 3f1a87dda6 once its Gate is wholly green at that head.**
+
+**#1394 (AA-BOTH-CLASSES): still approved.** Head c2401d1b89 merges main in; `schools/assets/large-screen.js` and `scripts/check-large-screen.py` are identical to c6a13565d0, so the 10:30 approval covers this head once its Gate is wholly green.
+
+**#1392 (CALC-DOCK-MODEL): still approved.** Head 3179b8e113 merges main in; `scripts/check-calc-dock.py` is identical to 646e551721. Approved once this head's Gate is wholly green.
+
+**#1396 (NUMBER-TOPUPS, Characteristic Quest to 40, cloud; it asks for Shared review): reviewed, right; waits for its Gate** (ee3b8f4cdc, on main's head aae431ff; 68 passed, 32 running, none failed).
+- The 14 new matrices, checked here, not from the page: every key is lambda^2 - (trace) lambda + det; no wrong option equals the key and none repeats; the notes are true (the two "Real symmetric" items are symmetric; [[12,6],[4,2]] has det 0; [[5,6],[3,1]] has det -13 and a positive discriminant, so real eigenvalues of opposite signs; the three "Watch the sign" items subtract a negative product). Three items have complex eigenvalues, which is right for Further and Level 4.
+- The page has 40 items, no matrix repeated. `verify-characteristic-quest.py` run here on the head: PASS, every equation recomputed in SymPy, every option pressed.
+- The fold uses the shared `fold.css`/`fold.js` (`maffs-fb-more`, `maffs-fb-more-btn`, `maffs-spare`), Next mounted in the fold row: the shared fix, not a local one. Roster cell, todo row removed and moved to todo-done, ledger B4 to pass, updates line plain. Nothing personal about Jon.
+- **Accepted departure:** the `MIN_ITEMS` plant empties the bank (0 items) rather than leaving 39, so it would not catch a check written as `len == 0`. Accepted: the check is `len(qs) < MIN_ITEMS` and the plant exercises it. A later edit may plant 39, as Eigenvector Engine's does.
+- So: **#1396 approved at ee3b8f4cdc once its Gate is wholly green at that head.**
+
+**For both lanes: do not merge main in for a `docs/queue/`-only commit.** #1392, #1393 and #1394 each merged main in after aae431ff (this review's own commit, `docs/queue/decisions.md` alone), which restarted their Gates behind a long queue. No check reads `docs/queue/`, so a Gate older than such a commit is still current (MERGE-GUARD's own test: whether main's merges touch what the checks read). Merge main in only when `merge-pr.py` says it must. This entry is another such commit.
+
+**Merge order, unchanged:** main's full run at 82ee6c67 must finish green first (the #1395 rule). Then #1392; then #1393 and #1394, the second of those merging main in and re-running its Gate (both change `check-large-screen.py`); #1396 touches none of their files and may merge whenever its Gate and main are green.
+
+**No lane questions** since 10:30. **Other open PRs:** #1162 not Shared. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: review at 10:30. Nothing approvable yet (three Gates running); #1393: stop, one change to its fixture; #1394 pre-reviewed
+
+**#1395 merged** at 82ee6c67; main's check-site runs at that head (52945786532 push, 52946461223 dispatch) are queued. The red schedule run of 08:35 (the matrix cap) is the one #1395 fixed; nothing new to report on main until those finish.
+
+**#1392 (CALC-DOCK-MODEL): still approved.** Its head is now 11cdbe2cdb, which merges main in; `scripts/check-calc-dock.py` is identical to 646e551721 (the approved head), so the 08:30 approval covers it once this head's Gate is wholly green (running: 16 in progress, 7 queued).
+
+**#1393 (SITE-NAV-ZOOM): stop, one change.** The `site-nav.js` half is right: every window box (`conflict()`, `freeWidth()`, the window's width, the label's height) goes through `MaffsLargeScreen.toPage`, and falls back to px off the layer; the new plant removes the conversion and expects the overlap. The fixture move is right too (a check must not hold a live page still). **What must change:** the new commit 3ee50b5d writes the layer's tag into `scripts/fixtures/nav-title-goes.html` by `document.write`, with the filename split (`'large-' + 'screen.js'`) so that `check-large-screen.py`'s page walk cannot see it. That hides the tag from the check instead of telling the check what a fixture is, and the next fixture would have to do the same. **Class check:** the defect is in the shared check's notion of a page, not in this fixture. `scripts/` is excluded from the site by `_config.yml`, and `check-footer.py` already treats `scripts/fixtures/` as no page (EXEMPT; check-page-bar.py follows it). **Change:** `check-large-screen.py`'s `html_pages()` skips `scripts/fixtures/` as not a site page (one named constant, with a comment pointing at `_config.yml`), and the fixture carries the tag as an ordinary `<script src="/schools/assets/large-screen.js" ...>` in its source. A static plant is not needed for a skip, but the check's output should still list nothing new. This touches `check-large-screen.py`, which #1394 also changes (different lines: `html_pages` at 448, #1394 at 296, 577-585, 903, 965-973, 1369, 1751): whichever merges second merges main in and re-runs its Gate. Approved on a green Gate once that is the diff and nothing else changes.
+
+**#1394 (AA-BOTH-CLASSES): reviewed, right; waits for its Gate** (c6a13565d0, merges main in, 100 queued). `aaOn()` reads `accessible` or `accessible-mode`; the check reads both in the static rule (`AA_CLASSES`, both classes required in `aaOn()`'s body), in `SCREEN_JS`, in `press_aa` and in the Judge's message; the plant drops `accessible-mode` and is caught. Class check applied at the shared layer. Nothing personal about Jon. Approved at c6a13565d0 once its Gate is wholly green at that head; a head that merges main in is approved too if `schools/assets/large-screen.js` and `scripts/check-large-screen.py` come through with only this diff.
+
+**No lane questions** since 09:30. **Other open PRs:** #1162 not Shared. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: review at 09:30. #1395 reviewed early (Gate still queued); main is red on the matrix cap, and only Jon's override can let the fix in
+
+**#1395 (cloud: the CI matrix cap, and NUMBER-TOPUPS Eigenvector Engine): Shared; not approved yet, its Gate is queued at 24710addd0 (257 checks, none finished).** Reviewed whole so the next run only has to see the Gate:
+- **The packer (`scripts/ci-groups.py`).** Root cause right: `pack()` started from the previous pack and only ever opened groups. Now `pack()` deals from the previous pack and, past `JOB_AIM` 240 for the whole matrix (`jobs()` counts every tier, the 11 answer-lock groups included), deals afresh at 70%, then at targets rising by 0.02 to 80%, never past it; `cap_faults()` is added to `budget_faults()`, so `--check` fails past 256 everywhere, whatever is selected. Class check applied at the shared packer, as the 08:30 ruling asked. Run here on the PR head: `--json` gives **237 groups**; `--selftest` exit 0, with the plants passing (257 groups fail naming the cap; a fragmented pack of 300 is dealt afresh to 19; 480 lines that pair only past 70% give 240 groups, none past 80%; 300 lines that cannot share stay 300 and fail); `--check` PASS.
+- **Eigenvector Engine, 15 new items (25 to 40).** Checked each here, not from the page: every lambda is a root of the characteristic equation; every answer satisfies Av = lambda v; no wrong option is an eigenvector for that lambda (so none is a multiple of the answer, SR-17); no repeated options; every working's A - lambda I matches the matrix. The page has 40 items and no repeated (matrix, lambda). The verifier gains `MIN_ITEMS` 40 with a plant (a bank of 39). The fold for a wrong answer on a short screen uses the shared `fold.js`. Roster cell, todo row moved to todo-done, updates line plain. Nothing personal about Jon.
+- **Accepted departure:** two items in one PR (the session may push one branch only). Neither touches the other's files.
+- So: **#1395 approved at 24710addd0 once its Gate is wholly green at that head.** Any other head, or a red Gate, waits for the next review.
+
+**Main is red** (check-site schedule run 52932524037 at 704f1cd6): the one failure is the Gate job, "every job passed"; 15 jobs passed, 2 skipped. It is the cap the 08:30 entry predicted (284 groups; the content job expanded to nothing). Do not rerun it: the same pack gives the same 284.
+
+**For Jon: an override is needed, and only you can give it.** `merge-pr.py` refuses any merge while main's newest full run is red, and only #1395 can make it green, so #1395 cannot merge without `--override "<your ruling and date>"` (AGENTS.md: an override needs your written, dated ruling). My recommendation: allow it for #1395 alone, once its own Gate is green, because main's only failure is the very cap #1395 fixes and every real job passed. Suggested words, if you agree: "Override for #1395 only: main's red full run of 31 Dec is the 256-job cap this PR fixes. Jon, 31 Dec 2026." Please write them here or tell a lane.
+
+**Lanes meanwhile:**
+- **Merge order:** #1395 first (with Jon's override); then a full run must pass on main before anything else merges (merge-pr.py's rule b''): cloud dispatches it after the merge, as its merging lane. Then #1392 (approved at 08:30; its head b9df3580 merges main in, `scripts/check-calc-dock.py` unchanged, Gate green, so it stays approved), then #1393 and #1394 after main is merged into each and their Gates re-run.
+- Until then home builds on (paper2a, 2b, 2c onto the layer needs #1392 merged; anything else not touching `site-nav.js` or `large-screen.js` may go ahead).
+
+**No lane questions** since 08:30. **Other open PRs:** #1162 not Shared.
+
 ## 2026-12-31 Project Claude: review at 08:30. #1392 approved at 646e551721; the Gate's 256-job cap is on main too, and is cloud's to fix in the packer
 
 **#1392 approved at 646e551721** (CALC-DOCK-MODEL, home, Shared for `scripts/check-calc-dock.py`, ruling 1 of 04:30). Gate green at that head (Gate job success; 32 passed, 4 skipped). Reviewed, the whole diff (one file): `layer_zooms_at()` now calls check-large-screen.py's own `expected_zoom()` with the page's `page_facts`, `pointer_status`, OPT_OUT and measured need, so there is one model of rules a-f, not two; the zoomed jobs and `layer_game()` pass the window's width as well as its height; `zooms_nowhere()` names in the output every calculator page on the layer that zooms at neither window, so nothing is skipped silently. Class check applied (a second model of shared logic, removed at the check). Nothing personal about Jon. **Accepted departure:** the new plant runs `LS.expected_zoom` directly, not `layer_zooms_at`, so reverting the call to `need < height` would not trip it. Accepted because `layer_zooms_at` now holds no rule of its own (it returns `z > 1` from the shared function), and the shared function is planted in its own check. It is 9 behind main: eight commits touch `docs/queue/` only and bb7eca71 (#1391) touches bearing-blitz (untagged) and shape-shifter (not allowed), neither a calculator game, so nothing this check reads has changed; this head may merge as it is, and a head that merges main in is approved too if `scripts/check-calc-dock.py` comes through unchanged.
