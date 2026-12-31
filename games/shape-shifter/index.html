@@ -69,6 +69,8 @@ canvas{display:block;width:100%;border-radius:12px;background:var(--surface);box
 .feedback-bar{text-align:center;min-height:36px;font-size:14px;font-weight:600;margin-bottom:12px;line-height:36px;border-radius:8px;transition:opacity 0.2s}
 .feedback-bar.correct{background:var(--green-dim);color:var(--green)}
 .feedback-bar.incorrect{background:var(--red-dim);color:var(--red)}
+.why-line{font-size:14px;line-height:1.45;color:var(--text);text-align:center;margin:0 0 10px}
+.why-line:empty{display:none}
 .feedback-bar.info{background:var(--accent-dim);color:var(--accent)}
 
 .btn-row{display:flex;gap:12px;justify-content:center;margin-bottom:16px}
@@ -232,6 +234,7 @@ body.accessible .instruction-bar,body.accessible .reveal-text,body.accessible .s
     <canvas id="gridCanvas" width="560" height="560"></canvas>
   </div>
   <div class="feedback-bar" id="feedbackBar" aria-live="polite"></div>
+  <div class="why-line" id="whyLine" data-help="reason" aria-live="polite"></div>
   <div class="btn-row" id="btnRow">
     <button class="game-btn secondary" id="undoBtn" onclick="undoVertex()" style="display:none">Undo</button>
   </div>
@@ -564,8 +567,7 @@ let totalAnswered = 0;
 let totalCorrect = 0;
 let questionIndex = 0; // 1-based across entire session
 const gameEl = document.getElementById('gameScreen');   // MaffsLock's container (canon 7.6.0)
-const nextMount = document.getElementById('btnRow');    // where MaffsNext puts Next after a wrong answer: the row the old button sat in
-const RIGHT_ADVANCE_MS = 1000;                          // a right answer moves on by itself (canon 7.6)
+const nextMount = document.getElementById('btnRow');    // where MaffsNext puts Next after an answer: the row the old button sat in
 let rotationOptions = []; // [{shape, label, correct}]
 let hoveredOption = -1;
 let selectedOption = -1;
@@ -706,6 +708,7 @@ function loadQuestion() {
 
   document.getElementById('feedbackBar').textContent = '';
   document.getElementById('feedbackBar').className = 'feedback-bar';
+  document.getElementById('whyLine').textContent = '';
   document.getElementById('undoBtn').style.display = (mode === 'rotation') ? 'none' : 'inline-block';
 
   const instrBar = document.getElementById('instructionBar');
@@ -736,6 +739,10 @@ function buildRotationOptions() {
   for (const w of currentQ.wrongs) {
     opts.push({ shape: w, correct: false });
   }
+  // The three wrong options are built in this order (generateWrongRotations), so each can name its own slip.
+  opts.forEach((o, k) => { if (k) o.slip = [
+    currentQ.angle === 180 ? 'That is a quarter turn, not a half turn.' : 'That turned the other way.',
+    'That is a reflection, not a turn.', 'That turned about a different centre.'][k - 1]; });
   shuffle(opts);
   const labels = ['A','B','C','D'];
   rotationOptions = opts.map((o, i) => ({ ...o, label: labels[i] }));
@@ -1137,7 +1144,7 @@ function selectRotationOption(i) {
   }
 
   document.getElementById('scoreNum').textContent = totalCorrect;
-  moveOn(correct);
+  moveOn(correct, rotationOptions[i].slip);
 
   mfg('question_answered', {
     game_slug: 'shape-shifter', level: resolvedLevel,
@@ -1147,12 +1154,33 @@ function selectRotationOption(i) {
   drawGrid();
 }
 
+// SR-36: every marked answer says the rule of the move, and one vertex worked from this question.
+function whyText() {
+  const q = currentQ, v = q.shape[0], pt = p => '(' + p[0] + ', ' + p[1] + ')';
+  const eg = image => pt(v) + ' goes to ' + pt(image) + '.';
+  if (mode === 'translation') {
+    const across = q.dx ? Math.abs(q.dx) + (q.dx > 0 ? ' right' : ' left') : '';
+    const upDown = q.dy ? Math.abs(q.dy) + (q.dy > 0 ? ' up' : ' down') : '';
+    return 'Every vertex moves ' + [across, upDown].filter(Boolean).join(' and ') + ': ' + eg([v[0] + q.dx, v[1] + q.dy]);
+  }
+  if (mode === 'reflection') {
+    const line = q.axis === 'x' ? 'the x-axis' : q.axis === 'y' ? 'the y-axis' : 'the line ' + q.axis.replace('=', ' = ');
+    return 'Every vertex lands the same distance the other side of ' + line + ': ' + eg(reflectShape([v], q.axis)[0]);
+  }
+  if (mode === 'enlargement') {
+    const times = q.sfd === 1 ? q.sfn + ' times as far' : 'half as far';
+    return 'Every vertex ends up ' + times + ' from (' + q.cx + ', ' + q.cy + '): ' + eg(enlargeShape([v], q.cx, q.cy, q.sfn, q.sfd)[0]);
+  }
+  const turn = q.angle === 180 ? '180\u00b0' : q.angle === 90 ? '90\u00b0 anticlockwise' : '90\u00b0 clockwise';
+  return 'Every vertex turns ' + turn + ' about (' + q.cx + ', ' + q.cy + '), staying the same distance from it: ' + eg(rotateShape([v], q.cx, q.cy, q.angle)[0]);
+}
+
 // ── NEXT QUESTION ──
-// Canon 7.6: a right answer moves on after a moment; a wrong one shows the correct shape and waits
-// for the student on MaffsNext.
-function moveOn(correct) {
-  if (correct) MaffsLock.timer(nextQuestion, RIGHT_ADVANCE_MS);
-  else MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion });
+// Canon 7.6 and SR-36: every answer says why and waits for the student on MaffsNext; after a right one Next
+// works at once (Jon, 29 Dec 2026).
+function moveOn(correct, slip) {
+  document.getElementById('whyLine').textContent = (slip ? slip + ' ' : '') + whyText();
+  MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion, floorMs: correct ? 0 : undefined });
 }
 
 function nextQuestion() {
