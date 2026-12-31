@@ -69,6 +69,18 @@ The games:
 Limits: no question, answer, wording, scoring or board changes. The two scene files a game uses add at most 150 KB to a visit.
 Done when: merged, and Project Claude has played all three at a computer's and a phone's size.
 
+## SETTINGS-FIVE-2: five more games get a place of their own (lane: home, by exception; tier: Medium, one game a PR; after SCENES-THREE; Project Claude, 31 Dec 2026)
+
+Why: Jon approved the mock-ups, 31 Dec, 20:03: branch art/next-five-mockup, docs/art/mockups/next-five.png, with the drawing code and CSS used beside it (next-five-scenes.txt, next-five-css.txt); reference only, never merge. They were drawn over the real pages, so sizes are close, not exact. BUS-REPLAY item 12's rules hold for each: real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next in place, CSS and inline SVG in the page, start and results screens carry it too. No words sit straight on the scene; the scene is hidden from screen readers and never takes a tap. No new words on any screen.
+In this order:
+1. **four-quadrant-explorer: a treasure map at sea.** Parchment grid in a double border, sea with islands, a ship and a compass rose. Nothing is ever drawn on or touching the grid, where it could look like a point to tap; the canvas's own lines and labels keep their contrast on parchment.
+2. **3-gon-line-up: a police line-up.** Grey banded wall, spotlights, each triangle on its own card, the question and feedback on a clipboard. No height marks or numbers on the wall. The triangles' drawings do not change, nor does any stage's "not drawn accurately" note.
+3. **its-on-sale: Mr Dealz's shop front.** Awning, brick, green window frame; the four answers are price tags (the hole on the right, clear of the number); unsold stock on a shelf below with no prices or words. Stage 3's percentages sit on the same tags. The Non-calculator badge goes on the stage label's row, clear of the awning and the question.
+4. **its-just-base-60-bruv: a clockmaker's wall.** The question in a wooden frame. Every clock on the wall is stopped at ten past ten, in every question, so none can hint at an answer; if a question's own answer is 10:10 or 22:10 the wall clocks have no hands for it. The cuckoo clock and what it does are unchanged.
+5. **maffs-it-then-plot-it-bruv: the conspiracy corkboard.** Table and question on lined paper, graph on plain paper, red pins, red string from the table to the graph. String and pins never cross the words, the table, the axes or the plotting area, and never move with the pointer. On a phone, one paper with two pins.
+Limits: no question, answer, wording, scoring or board changes.
+Done when: all five are merged and Project Claude has played each at a computer's and a phone's size.
+
 ## HOME-NIGHT: ruled home items that need nobody awake (lane: home; tier: as marked; after GAME-WIDTH PR 15; Project Claude, 27 Dec 2026)
 
 What: each is a docs/todo.md row, ruled or purely mechanical. Read the row first and check it is still true today; if it is already done, trim the row and move on. One PR per line, in this order, never two that touch the same file:

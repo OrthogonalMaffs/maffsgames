@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: 20:03. SETTINGS-FIVE-2: five more looks approved by Jon
+
+Jon approved the mock-ups on art/next-five-mockup for Four Quadrant Explorer, 3-gon Line-up, It's on Sale!, It's Just Base 60, Bruv and Maffs It, Then Plot It, Bruv. Queued for home after SCENES-THREE. No more settings are drawn until the first one built has been seen by Jon.
+
 ## 2026-12-31 Project Claude: 19:55. #1407 approved at 4a2bb932d3 (Jon's yes to the art); SCENES-THREE queued; NEXT-VISIBLE finished
 
 **#1407 approved** at 4a2bb932d3 (backgrounds for Maths Court, Bearing Blitz and Decimal Detective). Six files, all under docs/art/scenes/; sizes and weights checked; no people, text or numbers. It is a draft: a cloud session takes it out of draft (REST, as AGENTS.md says) and merges it on a green Gate, with #1405. If the Gate asks for scenes/ to be classified anywhere (check-publish-scope.py), that change is part of SCENES-THREE's lane work, not a reason to alter the art.
