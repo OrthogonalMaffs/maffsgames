@@ -117,7 +117,6 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-- NUMBER-TOPUPS 5, matrix-crunch, #1374 (30 Dec 2026)
 
 
 ## BIGGER-BIT-REPLAY: what Jon finds on his replay (lane: cloud; tier: Medium; next for cloud, after the branches already waiting to go up; one PR; re-read this entry before the final push, as he is still playing; Project Claude, 31 Dec 2026)
@@ -190,11 +189,11 @@ Page: games/walked-on-the-bus/index.html. All seen live or in the code today.
    - A number just filled in flips over once, under half a second; none under reduced motion, and the number is there without it (NEXT-VISIBLE).
    - Stage 3's facts sit beside the board where there is room and under it on a phone, as tickets to tap; Stage 4's totals are tickets too. Same look on the start and results screens, Jon's picture kept. If Stage 3 cannot keep the board and its facts in reach of each other on a phone, stop and write decisions.md with a screenshot.
    - Aa: no wall, flaps or ticket shapes, a plain table on a plain page. Text contrast at least 4.5 to 1 everywhere. The site bar, the top bar and Next's place do not move; phone-fit as now.
-   - CSS in the page only: no new image, font or shared file. When a second game gets a setting, the shared parts are taken out then, by home.
+   - CSS in the page only: no new image, font or shared file. Four more games get settings alongside it, each in its own page; home takes out what they share once all five are merged.
 Limits: no question, number or answer changes; no jokes beyond item 10's.
 Done when: merged, and Project Claude has played all four stages by mouse and keyboard and at phone size.
 
-## GREEK-LINES: the puns, and four faults, in It's All Greek to Me (lane: cloud; tier: Medium; straight after BUS-REPLAY; one PR; re-read before the final push, as Jon has not played it yet; Project Claude, 31 Dec 2026)
+## GREEK-LINES: the puns, and four faults, and the temple look, in It's All Greek to Me (lane: home, by exception; tier: Medium; after CALC-SKILLS-2's first PR; one PR; re-read before the final push, as Jon has not played it yet; Project Claude, 31 Dec 2026)
 
 Page: games/its-all-greek-to-me/index.html; bank from tools/its-all-greek-to-me/bank.py. Jon, 31 Dec, 16:44 to 16:46: puns on the Greek letters are the plan; he approved these.
 1. **`LINES`, verbatim, keyed by formula** (several rest on what the letter means there, so never by letter alone). At most one a question, after it is marked, right or wrong, apart from the maths feedback and shown as RTFQ shows Friday's; on a phone it steps aside before Next does (SR-35). No repeat in a round. A formula not listed has no line.
@@ -217,10 +216,29 @@ Page: games/its-all-greek-to-me/index.html; bank from tools/its-all-greek-to-me/
 3. **"Easiest first" ignores unit changes.** `HARD` ranks by formula alone, so a transistor question needing μA to mA can open Stage 1. A question with a `convert` counts one harder; the first two of a run never need a conversion, wherever the deck has two without.
 4. **The worked example shows an empty dashed box** at the top (`#formula` is emptied, not hidden). Hide it when empty.
 5. **The start screen at 1366 x 768 hides Stage 3 and half of Stage 2** below the alphabet. Keep the whole alphabet grid; all three stage buttons show without scrolling at that size (the letters eight across, or the stages in one row). Phones unchanged.
+6. **The game is played in a temple** (Jon approved the mock-up, 31 Dec, 19:14): the rules of BUS-REPLAY item 12 hold (real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next do not move, CSS and inline SVG in the page only, start and results screens carry it too). Mock-up: branch art/four-settings-mockup, docs/art/mockups/four-settings.png and .html (?k=3). The formula is carved on a stone tablet between two columns, under a pediment and a Greek key border, sky and sand behind; the question, the answer box, the feedback and Next are on the tablet, the pun under the working. The formula stays KaTeX, in stone colours, never a picture of one. The alphabet on the start screen is tiles of the same stone. The calculator opens where it does now.
 Limits: no question, value or answer changes; no start picture (Jon, 21 Dec: the alphabet is enough). The cursor in the answer box is TYPE-READY's.
 Done when: merged, and Project Claude has played all three stages.
 
-## POSSIBLY-DAFT: sillier questions, and more of them, in Possibly, Maybe (lane: cloud; tier: Medium; after GREEK-LINES; one PR; Project Claude, 31 Dec 2026)
+## BIGGER-BIT-LOOK: But They've Got a Bigger Bit! is played at the party table (lane: cloud; tier: Medium; after BIGGER-BIT-REPLAY has merged, item 6 included; one PR; Project Claude, 31 Dec 2026)
+
+Jon approved the mock-up, 31 Dec, 19:14: the rules of BUS-REPLAY item 12 hold (real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next do not move, CSS and inline SVG in the page only, start and results screens carry it too). Mock-up: branch art/four-settings-mockup, docs/art/mockups/four-settings.png and .html (?k=1).
+- A pale gingham cloth, bunting under the top bar, the question and working on a napkin.
+- In Stages 2 to 4 the number line the student uses is a cake: ticks in chocolate on the icing, the numbers on a plain white board under it, a filled cherry for "included", an empty ring of icing for "not included" (different in shape, not only colour), a jam arrow. This is a skin on MaffsInequalityLine: its dragging, tapping, keyboard, names and marking are unchanged. If the skin needs a hook in the shared file, that hook is its own Shared PR.
+- After every cake line is marked, right or wrong, the same answer is drawn as the plain exam number line beside or under it, with filled and open circles, so students know it in the exam.
+- Stages 5 and 6 keep the ordinary graph and x-axis, on the napkin.
+Limits: no question, answer or wording changes; Colin's lines and the picture kept.
+Done when: merged, and Project Claude has played all six stages.
+
+## ICE-CREAM-LOOK: I Dropped My Ice Cream is played in the parlour (lane: home, by exception; tier: Medium; after GREEK-LINES; one PR; Project Claude, 31 Dec 2026)
+
+Jon approved the mock-up, 31 Dec, 19:14: the rules of BUS-REPLAY item 12 hold (real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next do not move, CSS and inline SVG in the page only, start and results screens carry it too). Mock-up: branch art/four-settings-mockup, docs/art/mockups/four-settings.png and .html (?k=2).
+- A striped awning under the top bar, pale parlour stripes, a counter along the bottom; the question, diagram, formulas, answer box and feedback are on one chalkboard in a wooden frame, the formulas set out like a menu in KaTeX.
+- Every diagram redrawn in chalk colours from the same values and to the same true ratios. A cone that is an ice cream has its scoop and wafer; a pipe, tin or lampshade does not. Labels stay clear of the lines.
+Limits: no question, value, answer or wording changes; Jon's picture and lines kept. Which formulas show at which stage is unchanged.
+Done when: merged, and Project Claude has played every stage at both levels.
+
+## POSSIBLY-DAFT: sillier questions, and more of them, in Possibly, Maybe (lane: cloud; tier: Medium; after BIGGER-BIT-LOOK; one PR; Project Claude, 31 Dec 2026)
 
 Why: Jon, 31 Dec, 17:56: "we can definitely make the 0 probability questions a bit more fun"; he approved the questions and lines below at 17:59. Page games/possibly-maybe/, bank schools/assets/probability-generator.js. Unlisted.
 1. **Thirteen new Stage 1 questions, verbatim.** Two or three in every round of ten, never all with the answer 0: at least one of each round's is not 0. Typed, matched by value, so 0, 0/8 and 0% all count as 0.
@@ -246,7 +264,8 @@ Why: Jon, 31 Dec, 17:56: "we can definitely make the 0 probability questions a b
 4. **More questions.** The bank has 12 a stage and a round takes 10, so a second round is nearly the first again. At least 40 a stage from the generators that are there, every answer recomputed by scripts/verify-possibly-maybe.py.
 5. **The feedback teaches the question, not the stage.** After a slip with no named line, all of a stage's questions show the same general sentences (Stage 3: "List every outcome, counting 2 then 3 and 3 then 2 separately..." under "6 x 3 = 18"). Say the right answer first, then that question's own reason; the general sentences go.
 6. **Draw it.** A question about a dice, spinner, coin, bag or cards shows one in every stage, with alt text; a question about a bus or the weather need not.
-Limits: his other lines unchanged; a new look for the game waits for Jon; unlisted.
+7. **The game is played in Pythagoras's cage** (Jon approved the mock-up, 31 Dec, 19:14): the rules of BUS-REPLAY item 12 hold (real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next do not move, CSS and inline SVG in the page only, start and results screens carry it too). Mock-up: branch art/four-settings-mockup, docs/art/mockups/four-settings.png and .html (?k=4). Bars behind, sawdust along the bottom, a name plate, the question on a card pegged to the bars. Every spinner in the game is drawn as his exercise wheel, the pointer always inside a section, never on a line. He is never drawn. The Newcastle, Cardiff, Leeds and Tuesday question begins "Pythagoras's wheel has 4 equal sections:" in place of "A spinner has 4 equal sections:"; every other question keeps its words.
+Limits: his other lines unchanged; unlisted.
 Done when: merged, and Project Claude has played all five stages.
 
 ## SETTINGS: every new game is played somewhere (lane: home; tier: Small; docs only; any gap; Project Claude, 31 Dec 2026)
