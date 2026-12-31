@@ -5455,7 +5455,9 @@ Done 29 Dec 2026 (cloud): every workflow checkout has a step limit (2 minutes; 1
 - **RTFQ (Read The Full Question)**: the exam's "what did the student do wrong?" questions, Foundation and possibly Higher: spot the mistake in a student's working, then answer correctly (Jon, 21 Dec 2026; first noted 15 Nov as misread questions). Its own game, for Essentials, KS3 and GCSE; the name is always written out in full alongside RTFQ.
 | ICE-CREAM-GCSE | **I Dropped My Ice Cream gets GCSE-only stages before it is listed** (Jon, 26 Nov 2026): cylinder; arcs and sectors; sphere and hemisphere; the whole ice cream (a cone plus a hemisphere). Level 3 unchanged. Holey Moley folds in here (no separate circles game). | Project Claude (spec and bank), then a lane |
 
-3.21 (part, 30 Dec 2026): of the 11 games the row listed ("`52dle`, `chart-interrogator`, `estimation-golf`, `factor-theorem`, `fermi-lab`, `given-that`, `glorious-gantt`, `like-terms-collector`, `percentage-flip`, `screening-room`, `tax-theft`"), `like-terms-collector` and `percentage-flip` are on the keypad (KEYPAD-LAST, first pair).
+3.21 (part, 30 Dec 2026): `like-terms-collector` and `percentage-flip` are on the keypad (KEYPAD-LAST, first pair). The row as it stood before, word for word:
+
+| 3.21 | **The MaffsKeypad rollout to the typed-answer games, one game per contract, each game's phone fit measured with the keypad.** **Jon ruled (b), 4 Oct 2026:** the shared keypad, which fixes the cause once, in one place (`MaffsKeypad`, `schools/assets/keypad.js`, canon §4.4; MaffsCalc's answer mode composes it). **Still to move onto the keypad (11 of the 22 in the 4 Oct 2026 survey; recounted 28 Nov 2026):** `52dle`, `chart-interrogator`, `estimation-golf`, `factor-theorem`, `fermi-lab`, `given-that`, `glorious-gantt`, `like-terms-collector`, `percentage-flip`, `screening-room`, `tax-theft`. history in `docs/history/todo-done.md` under 3.21. | Code Claude |
 ## Moved by NUMBER-TOPUPS (eigenvector-engine), 30 Dec 2026
 
 | LEDGER-B4-EIGENVECTOR-ENGINE | **B4 ledger debt, `eigenvector-engine`: 2 levels below the 40-question minimum** (further 25, level4 25). | cloud lane |
