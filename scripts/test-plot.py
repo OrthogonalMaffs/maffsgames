@@ -120,6 +120,9 @@ PLANTS = [
     ("a point drawn 1 unit off", "cx: num(X(m.x)), cy: num(Y(m.y)), r: 6", "cx: num(X(m.x)), cy: num(Y(m.y + 1)), r: 6"),
     ("a segment's label missing", "markLabel(m, 'segment', o.label, tone);", ""),
     ("the scale for each axis ignored", "var scaled = Array.isArray(o.grid) &&", "var scaled = false &&"),
+    ("a curve through points misses its last point", "return bz((lo + hi) / 2, p1[1], c1y, c2y, p2[1]);", "return bz((lo + hi) / 2, p1[1], c1y, c2y, p2[1]) + 1;"),
+    ("a pulsing point does not say so", "if (o.pulse) m.el.setAttribute('data-pulse', '');", ""),
+    ("a press placed 10 per cent off along x", "x: win.x0 + (px - BOX.l) / BOX.w * (win.x1 - win.x0),", "x: win.x0 + (px - BOX.l) / BOX.w * (win.x1 - win.x0) * 1.1,"),
 ]
 
 
@@ -351,6 +354,7 @@ async def cases(browser, plot_js, check):
 
     await square_cases(page_for, check)
     await marks_cases(page_for, check)
+    await through_cases(page_for, check)
 
     # ---- without KaTeX: the bare text
     ctx, page, errors = await page_for(katex=False)
@@ -483,6 +487,44 @@ async def marks_cases(page_for, check):
     ok = gx == 15 and gy == 13 and tx == [-6, -4, -2, 0, 2, 4, 6] and ty == [-6, -4, -2, 0, 2, 4, 6]
     check("grid: a line at every whole number, ticks at one step on both axes", ok, "%d x lines, %d y lines, ticks x %s y %s" % (gx, gy, tx, ty))
     check("no page error (marks)", not errors, "; ".join(errors)[:160])
+    await ctx.close()
+
+
+async def through_cases(page_for, check):
+    """plot.through (a curve through given points), a pulsing point, and toData / toClient (PLOT-MIGRATE, Gradient Hunter, 30 Dec 2026).
+    All opt-in: a page that asks for none of them draws as before."""
+    ctx, page, errors = await page_for(width=400)
+    pts = [[0, 1], [1, 3], [2, 2], [4, 6], [5, 5]]
+    got = await page.evaluate("""(pts) => {
+      make({x: [0, 5], y: [0, 7]});
+      const f = MaffsPlot.through(pts, {smooth: true}), g = MaffsPlot.through(pts, {smooth: false});
+      const out = {knots: pts.map(p => Math.abs(f(p[0]) - p[1])), lin: g(3) - 4, outside: [f(-0.1), f(5.1)].map(Number.isNaN)};
+      const h = 1e-4, i = 2; out.slope = (f(pts[i][0] + h) - f(pts[i][0] - h)) / (2 * h) - (pts[i + 1][1] - pts[i - 1][1]) / (pts[i + 1][0] - pts[i - 1][0]);
+      plot.through('c', pts, {tone: 1, smooth: true});
+      const r = read(); out.paths = r.paths.length; out.d = r.paths[0].d.length; out.curves = plot.state().curves.length;
+      return out; }""", pts)
+    check("through: a smooth curve passes through every point", max(got["knots"]) < 1e-6, "off by %.3g" % max(got["knots"]))
+    check("through: its slope at a point is the neighbours' chord slope", abs(got["slope"]) < 1e-3, "off by %.3g" % got["slope"])
+    check("through: smooth false is straight between the points", abs(got["lin"]) < 1e-9, "")
+    check("through: nothing past the first and last point", all(got["outside"]), "")
+    check("through: drawn as one ordinary curve in state()", got["paths"] == 1 and got["curves"] == 1 and got["d"] > 100, str(got))
+    for reduced in (False, True):
+        ctx2, page2, errors2 = await page_for(width=400, reduced=reduced)
+        r = await page2.evaluate("""() => { make({x: [0, 5], y: [0, 7]}); plot.point('a', 1, 3, {tone: 3, pulse: true}); plot.point('b', 2, 2, {tone: 3});
+          const a = document.querySelector('[data-point="a"]'), b = document.querySelector('[data-point="b"]');
+          return {a: a.hasAttribute('data-pulse'), b: b.hasAttribute('data-pulse'), an: getComputedStyle(a).animationName, bn: getComputedStyle(b).animationName,
+                  state: plot.state().marks.map(m => m.pulse)}; }""")
+        check("pulse (%s): only the asked point has data-pulse, in state()" % ("reduced motion" if reduced else "motion"),
+              r["a"] and not r["b"] and r["state"] == [True, False], str(r))
+        check("pulse (%s): it %s" % ("reduced motion" if reduced else "motion", "stays still" if reduced else "animates; the other point does not"),
+              (r["an"] == "none") if reduced else (r["an"] == "maffs-plot-pulse" and r["bn"] == "none"), r["an"])
+        await ctx2.close()
+    r = await page.evaluate("""() => { make({x: [0, 10], y: [0, 100]}); const c = plot.toClient(4, 25), d = plot.toData(c.x, c.y), e = plot.toData(-5, -5);
+      const box = document.querySelector('.maffs-plot-svg').getBoundingClientRect();
+      return {d, e, c, box: [box.left, box.top, box.width, box.height]}; }""")
+    check("toData reads back the point toClient gave", abs(r["d"]["x"] - 4) < 1e-6 and abs(r["d"]["y"] - 25) < 1e-6 and r["d"]["inside"], str(r["d"]))
+    check("toData: a press off the page is not inside the box", r["e"] is not None and not r["e"]["inside"], str(r["e"]))
+    check("through: no page error", not errors, "; ".join(errors[:1]))
     await ctx.close()
 
 

@@ -106,6 +106,8 @@ ADVANCE = ("Show the first step", "Show the next step", "Start the questions")
 REACH = {
     # Round 1 opens with "Tap the hypotenuse." (no score); the page's own maffs-lock-hint plays it the same way.
     "just-pythag-it-bruv": "window.JPIB && JPIB.ui && JPIB.ui.state() === 'tap' && JPIB.ui.tap('r')",
+    # Stage 4 asks what was missed first; the calculator comes with the typed step (the page's own hook).
+    "rtfq": "window.RTFQ && RTFQ.ui && RTFQ.ui.step() !== 'type' && RTFQ.ui.toTyping()",
 }
 
 # The page side. The card is the calculator's dock element (.maffs-calc-host); the toggle is the first one shown.
@@ -300,7 +302,10 @@ def selftest():
         # contract CALC-DOCK-ZOOM: screen px written as page px again, so the zoomed panel lands off the window
         ("MaffsCalc's screen-px conversion removed (%s)" % ZOOMED,
          lambda d: edit(d / "schools" / "assets" / "calculator.js", TO_PAGE, "function toPage(px) { return px; }"),
-         ZOOMED + " "),
+         # The plant breaks every scratch game that is on the layer (it is the zoomed panel that goes wrong), so as the
+         # layer reaches the other three (BIG-SCREENS, 30 Dec 2026: i-dropped-my-ice-cream first) they fail too: the
+         # plant is caught when all its failures are layer games, whichever those are today.
+         tuple(g + " " for g in (ZOOMED, WIDE, NARROW, OUTSIDE) if g == ZOOMED or on_layer(g))),
         ("a dock element removed (%s)" % NARROW,
          lambda d: edit(d / "games" / NARROW / "index.html", "{dock:document.getElementById('qcard')}", "{}"),
          NARROW + " "),

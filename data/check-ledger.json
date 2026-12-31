@@ -1343,17 +1343,8 @@
     "status": "pass"
    },
    "B4": {
-    "entries": [
-     {
-      "detail": "level 'further' has 25 question(s), below the 40 minimum",
-      "id": "eigenvalue-extractor::further"
-     },
-     {
-      "detail": "level 'level4' has 25 question(s), below the 40 minimum",
-      "id": "eigenvalue-extractor::level4"
-     }
-    ],
-    "status": "fail"
+    "entries": [],
+    "status": "pass"
    },
    "B5": {
     "entries": [],
@@ -1433,17 +1424,8 @@
     "status": "pass"
    },
    "B4": {
-    "entries": [
-     {
-      "detail": "level 'further' has 25 question(s), below the 40 minimum",
-      "id": "eigenvector-engine::further"
-     },
-     {
-      "detail": "level 'level4' has 25 question(s), below the 40 minimum",
-      "id": "eigenvector-engine::level4"
-     }
-    ],
-    "status": "fail"
+    "entries": [],
+    "status": "pass"
    },
    "B5": {
     "entries": [],
@@ -3241,17 +3223,8 @@
     "status": "pass"
    },
    "B4": {
-    "entries": [
-     {
-      "detail": "level 'further' has 35 question(s), below the 40 minimum",
-      "id": "matrix-crunch::further"
-     },
-     {
-      "detail": "level 'level4' has 18 question(s), below the 40 minimum",
-      "id": "matrix-crunch::level4"
-     }
-    ],
-    "status": "fail"
+    "entries": [],
+    "status": "pass"
    },
    "B5": {
     "entries": [],

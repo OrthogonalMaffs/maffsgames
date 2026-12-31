@@ -72,62 +72,79 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Both take MaffsKeypad for their typed answers on touch screens; marking is unchanged (MaffsAnswer). Both now load scroll.js, which the keypad needs to keep itself on screen. `check-site.py`'s typing helper now types into the keypad's read-only boxes (shared check: without it the lock check cannot reach an answer by touch on any keypad game that has no hint). Left on row 3.21: 52dle, chart-interrogator, factor-theorem, fermi-lab, given-that, screening-room, estimation-golf, tax-theft, glorious-gantt.
 
+## 2026-12-31 (cloud): CI matrix cap (in #1395)
+
+Ruling of 08:30, 31 Dec: the pack had drifted to 284 jobs, past GitHub's 256, so today's full run (52932524037) failed on the Gate with every real job green. Cause: `pack()` starts from the previous pack and only opens groups, never merges. Now a pack over 240 jobs is dealt afresh, at higher targets if needed (never past 80%); `--check` fails past 256; plants in the selftest. Repacked: 237 jobs at the 70% target. Added to #1395 (the lane's one pushable branch). Because main's newest full run is red, merge-pr.py refuses every merge: this one needs the owner's `--override`.
+
+## 2026-12-30 (cloud): NUMBER-TOPUPS Eigenvector Engine
+
+- #1391 (FEEDBACK batch 5) close-out: approved at bb7d6e9262; merged as bb7eca7 on 31 Dec, merge-pr.py route, on the owner's go-ahead after auto mode blocked the first attempt; main's check-site run 52926941597.
+
+15 generated items (`scripts/gen-eigenvector-engine.py`, seed 20261230) take the bank to 40; the verifier requires 40; LEDGER-B4 closed. Also fixed: after a wrong answer Next sat below a 320px phone's fold on every item; the page now adopts the shared fold components, and all 40 fit, normal and Aa. Shared tier: the PR prints the new items and waits for approval.
+
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-30 (cloud): RTFQ-PICTURE and RTFQ-FRIDAY
 
-Close-out, #1370 (NUMBER-TOPUPS 4, growth-and-decay): merged as 5f7af2851 by merge-pr.py --await-approval; main run 52733022067 green.
+## 2026-12-30 (cloud): FEEDBACK-TEACHES batch 4, part: given-that and higher-power
 
-Art from `art/rtfq-cover` (e591cb3f), unchanged; Jon's eighteen lines word for word in `rtfq-gen.js` (one copy for the checks, in `verify-rtfq.py`). Picture beside the text from 900px, the riddle under it; on a phone the how-it-works text follows the stages in Aa and on screens 600px tall or less. Measured: picture and Stage 1 on the first screen at 2545x1273, 1366x650, 1190x1086, and Stage 1 at 390x844, Aa too. The start line is dropped where it would push Stage 1 off (rule 5). Rule 3 is read as: after step 1 on odd questions, after the last step on even ones.
+- #1385 (RTFQ-LIST) close-out: "#1385 approved" at 00:45 on 31 Dec; merged as ab5ac34, merge-pr.py route; RTFQ is listed.
 
-**Before RTFQ is listed:** `apply-start-art.py --check` wants a cover immediately before the start-note mount, which this placement is not; a shared rule for a picture beside the text is owed (Bigger Bit wants the same, BIGGER-BIT-LAST 3).
+SR-36. Given That: a right Phase 1 answer shows the item's own verified working (the step moves on after 3 s, was 1.2 s); the expected-frequency round waits on Next after a right answer. Higher Power (Higher or Lower): every call gives the two values and which way they compare, then waits on Next; the run is recorded at the wrong call, so leaving before "See results" still counts it. Both verifiers check this, with plants. I Found a Mark is in too: a right tap says what the step gives, with a verifier check and plant.
+Wrong on the Internet needs a ruling first: it gives a wrong try nothing but "try again", and showing the answer there would end the retry and change its scoring.
+Still to do from rank order: wrong-on-the-internet (and the ones set aside for their own PRs: tax-theft, trig-wars, standard-form-blitz, quadratic-factoriser, its-just-base-60-bruv). Pairs mode in Higher Power is unchanged.
 
-## 2026-12-30 (cloud): NUMBER-TOPUPS 4, growth-and-decay to 40 scenarios a level
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
-75 new scenarios from `scripts/gen-growth-and-decay.py`, each repeating a reviewed one whose words hold for any numbers; the verifier recomputes each answer from the printed model and prompt, and now reads a restated cooling model from the prompt itself instead of a per-item override. Tier Shared (bank review).
+Close-out: #1373 (RTFQ-PAPER) merged as adbe725 (Project Claude approved at ddef0142ae, 30 Dec 15:30), merge-pr.py; main's run 52782103674 green.
 
-NUMBER-TOPUPS 3 close-out: #1367 approved at the 07:30 review, squash-merged as b19d376; main's check-site run 52708991370 green.
+## 2026-12-31 (cloud): FEEDBACK-TEACHES batch 5, part: shape-shifter and bearing-blitz
 
-## 2026-12-30 (cloud): NUMBER-TOPUPS 3, component-crusher to 40 scenarios a level
+- #1388 (batch 4) close-out: "#1388 approved" at 02:30 on 31 Dec; merged as df3d4f6, merge-pr.py route; main's check-site run 52887194290.
+- Added todo row WOTI-ONE-EVENT (asked for in that review).
 
-75 new scenarios from `scripts/gen-component-crusher.py`, each repeating a reviewed one with new numbers; the verifier finds the reviewed one by its title and recomputes every key from what is shown. Tier Shared (bank review). After its first Gate (05:30 review): generated items carry `gen:true` and `gen-six-ps.py` skips them (packs unchanged); no arrow is drawn twice under one title; a short-phone layout (all 283 sub-questions end above the fold at 320, 375, 390, both modes; Aa 320 by the start-above rule). Phone-fit had passed while many reviewed items were below the fold: it measures one seeded question (todo PHONE-FIT-WORST-CASE).
+FEEDBACK-TEACHES claim 2026-12-31 01:30: shape-shifter, bearing-blitz
 
-FEEDBACK-TEACHES batch 3 close-out: #1366 squash-merged as a978642; main's check-site run 52681084676 green.
+SR-36. Every answer, right or wrong, shows a reason and waits on Next, which works at once after a right one: Shape Shifter gives the move's rule and one worked vertex (and names the slip on a wrong rotation option); Bearing Blitz gives the bearing as a turn clockwise from the compass point before it. Both verifiers check this, with plants.
 
-## 2026-12-30 (cloud): TASK FEEDBACK-TEACHES batch 3 (eight games)
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
-- SR-36 in Unit Converter, Surd Simplifier, Formula Forge, Distinctly Average, How Many Parts, Percentage Flip and Seven Bridges: a right answer shows why and waits on Next. Each verifier checks it on every item, with a plant.
-- Decimal Detective too: every case, right or wrong, says why and waits on Next Case.
-- The survey file now lists the games that move on by themselves after a right answer (38 confirmed, 22 the probe could not settle).
-- Skipped, for their own PRs: It's Just Base 60 (a timed right-answer screen fitted round the cuckoo), Standard Form Blitz (no working at all at A-Level: content), tax-theft, trig-wars, quadratic-factoriser (several flows).
+## 2026-12-30 (cloud): RTFQ-LIST: RTFQ: Read The Full Question listed (Shared, waits for "approved")
 
-NUMBER-TOPUPS 2 close-out: #1364 squash-merged as 87b8c03 after "#1364 approved"; main's check-site run 52668490550 green.
+- Portal card (KS3 and GCSE, New), /essentials/ card under Exam technique, sitemap, leaderboard hub, spec map, roster (#123, `by stage`, as the page already declared), updates line, todo.
+- Spec map, from the bank's own item types: N2, N12, N13, N14-N16, R6, R9, A4, A17, A18, A19, G16, S1-S4, P6/P9, AO3. For Project Claude to check.
+- `apply-start-art.py` gained `LAID_OUT` (a page that places its one cover itself; rtfq only) with two plants, so the layout Jon played is unchanged.
+- #1382 (BIGGER-BIT-LAST) close-out: merged as 83f0d60, merge-pr.py route, refused twice for main moving.
 
-## 2026-12-30 (cloud): NUMBER-TOPUPS 2, force-resolver Level 4 to 40
+## 2026-12-30 (cloud): BIGGER-BIT-LAST: five fixes before Jon plays it (Medium, `games/bigger-bit/index.html`)
 
-NUMBER-TOPUPS 1 close-out: #1361 squash-merged as 110dc77 after "#1361 approved"; main's check-site run 52652044508 green.
+- A wrong step now says its right answer (and a solving step shows its working); the next step's heading says what the student has, after a right step too.
+- Stage 6 shows its finished inequality, with the parts and ends still marked (a right parts step now draws them itself).
+- Start screen: picture beside the text from 900px; under the title on a phone tall enough (660px) to keep Stage 1 visible; otherwise below, with Colin's line under it.
+- A formula stays whole with its comma or full stop; Carry on and Next are scrolled into view.
+- `verify-bigger-bit.py`: `check_carried` walks every item of Stages 3 to 6, wrong and right, with three plants.
+- #1379 (RTFQ-SUMS) close-out: merged as 779d3030, merge-pr.py route.
 
-20 new items from `scripts/gen-force-resolver.py`; the verifier recomputes each key and wrong option from the item's text and requires 40 a level. Tier Shared (bank review).
+## 2026-12-30 (cloud): RTFQ-SUMS, no hard sums in the non-calculator stages
 
-## 2026-12-29 (cloud): NUMBER-TOPUPS 1, moments-master Level 4 to 40
+The eight items in the brief's table have new numbers and new keys (a `b` suffix); `verify-rtfq.py` now refuses a hard multiplication or division on any line of Stages 1 to 3, with a plant. It caught nothing outside the table.
+Close-out: #1378 (NUMBER-TOPUPS: Eigenvalue Extractor) merged as 545cc1b (approved for the merge-in head, 30 Dec 19:30); main run 52829345585 green after merge-pr's one re-run of Content verifiers 11 (died saving timings; a flake).
 
-ITS-ALL-GREEK close-out: PR 2 #1359 squash-merged as 5659206 on green (Medium); main's check-site run 52626424958 green. Contract moved to docs/history/contracts/.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
-Twenty new items from `scripts/gen-moments-master.py`, recomputed from their text by the verifier. Shared tier for the bank review: needs "#N approved". Noted, not changed: some older items begin "Same beam" and the game shuffles, so one can appear before the beam it refers to.
+## 2026-12-30 (cloud): NUMBER-TOPUPS, Eigenvalue Extractor reaches 40 a level
 
-## 2026-12-29 (cloud): ITS-ALL-GREEK PR 2, the /greek-letters/ page
+15 new questions from `scripts/gen-eigenvalue-extractor.py` (fixed seed). After a wrong answer Next sat below a 320px phone's fold on many items; the page now adopts the shared fold components (fold.css, fold.js), and all fit, normal and Aa.
+Close-out: #1374 (Matrix Crunch) merged as 50b4b64 (approved at b241d184c4), main run 52815159741 green. #1373 (RTFQ-PAPER) merged as adbe725 (approved at ddef0142ae), main run 52782103674 green.
 
-PR 1 close-out: #1356 squash-merged as de42257 on green (Medium); main's check-site run 52601395207 green.
+## 2026-12-30 (cloud): NUMBER-TOPUPS, Matrix Crunch reaches 40 a level
 
-Acted on Project Claude's 20:30 answers: light theme kept; A-Level's pressure questions now worked at g = 9.8 (SR-37), held in their own block of the page. `greek-letters` added to ci-deps KNOWN_TOP (the first Gate failed on it). Static page from `tools/its-all-greek-to-me/glossary.py`, 54 formulas held to the verifier's own list, linked both ways; classified as a site section in check-publish-scope.py; not in the sitemap or menus. When merged: move the contract to docs/history/contracts/ and remove the ITS-ALL-GREEK section of next.md.
+27 new questions from `scripts/gen-matrix-crunch.py` (fixed seed): existing shapes and contexts, each wrong option a named slip, prose in worked steps inside `\text{}`. The verifier now fails a section that asks the same matrix or system twice (the shared B3 rule does not see it: it passed a generated repeat). The B7 debt on the older steps (30 strings lose their spaces on screen) is untouched: LEDGER-B7-MATRIX-CRUNCH.
 
-## 2026-12-29 (cloud): ITS-ALL-GREEK PR 1, It's All Greek to Me, unlisted
+## 2026-12-30 (cloud): RTFQ-PAPER, the student's working looks like an exam answer
 
-The game, its bank generator and verifier. Built light, not dark: canon §7.5 and theme.css retired the dark palette (11 Dec 2026), so the spec's "Dark theme" line was not followed (noted in decisions.md). Next: PR 2, the /greek-letters/ page and the links from the letter panels, then the ready line in decisions.md.
+Close-out: #1372 (RTFQ-PICTURE, RTFQ-FRIDAY) merged by merge-pr.py as 6f30c5a; main run 52752789621 green.
 
-## 2026-12-29 (cloud): TASK ICE-CREAM-GCSE: I Dropped My Ice Cream stages 5-8
-
-GCSE gains cylinders, sectors, spheres and hemispheres, and the whole ice cream (48 items from `tools/i-dropped-my-ice-cream/bank.py`; the spec's worked values come out). Level 3 and stages 1-4 unchanged; unlisted, so no /updates/ line. No Firebase rules change (its board keys are the shape already allowed); four labels added in `firebase-leaderboard.js`. Next: Jon plays it.
-
-Close-out: #1354 squash-merged as 7227cf8 on green (Medium); main's check-site run 52576435418 green.
+Built on RTFQ-PICTURE/FRIDAY (#1372). 48 Stage 3 items rewritten (new ids `s3b-...`); paper layout for Stages 2 to 4; red circle; Stage 4 `scientific`; six circle questions use 3 for pi (`diameter-3`); Patrick Hand vendored; `check-theme.py` allows that face on this page only. Shared tier: the PR prints all 48 and waits for "#N approved".
+Found: `scripts/fonts/fetch-fonts.py` run today drops 12 stylesheets from the manifest (no page asks for them now) but leaves their files, and `test-real-fonts.py` then fails. I kept the old manifest entries and added one; the script needs a todo row.
 

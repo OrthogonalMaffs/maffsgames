@@ -212,7 +212,13 @@ async def check_shape_shifter(browser, root, patches, orders=6):
                 errs.append("%s: two option letters are drawn %.2f grid units apart (one over the other)" % (where, close))
                 break
             for i, (x, y, _, _) in enumerate(got):
-                await page.evaluate("() => { MaffsLock.fresh(gameEl); selectedOption = -1; }")
+                # Every answer mounts Next, which scrolls itself into view: put the page back and read the letter's
+                # place now, so a point read before an earlier tap's scroll is never clicked.
+                x, y = await page.evaluate("""(i) => { MaffsNext.clear(nextMount); MaffsLock.fresh(gameEl); selectedOption = -1;
+                  document.getElementById('whyLine').textContent = ''; canvas.scrollIntoView({block: 'center'});
+                  const o = rotationOptions[i], [cx, cy] = o.at || shapeCentroid(o.shape), [px, py] = gridToPixel(cx, cy),
+                    r = canvas.getBoundingClientRect();
+                  return [r.left + px, r.top + py]; }""", i)
                 await page.mouse.click(x, y)
                 sel = await page.evaluate("selectedOption")
                 if sel != i:

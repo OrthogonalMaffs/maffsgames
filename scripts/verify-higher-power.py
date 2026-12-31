@@ -346,11 +346,12 @@ REVEAL_JS = r"""async (motion) => {
     }
   };
   const out = {bad: [], n: 0};
-  let n = 0;
+  let n = 0, prev = null;
   for (const [lv, c] of cards) {
+    const left = prev || c; prev = c;
     const say = (what) => out.bad.push([c.id, what]);
     const want = {expr: katexText(c.display), val: katexText(c.valueDisplay)};
-    currentLevel = lv; holLeft = c; holRight = c; renderHOLCards();
+    currentLevel = lv; holLeft = left; holRight = c; renderHOLCards();
     await settled();
     for (const f of faces) if (getComputedStyle(f).backfaceVisibility !== 'hidden') say('a face does not hide its back');
     const rest = facing();
@@ -374,6 +375,17 @@ REVEAL_JS = r"""async (motion) => {
     if (expr !== want.expr) say('the face shown after the turn does not show the expression (' + (expr || 'nothing') + ')');
     if (!want.val || val !== want.val) say('the face shown after the turn does not show the value ' + want.val + ' (it shows ' + (face.textContent.trim() || 'nothing') + ')');
     if (face.textContent.includes('???')) say('the face shown after the turn still shows "???"');
+    // SR-36: the reason names this card's value, then the left card's, with the word their order gives; then Next.
+    const line = document.getElementById('holReason');
+    const tex = [...line.querySelectorAll('annotation')].map(a => a.textContent);
+    const words = line.textContent;
+    const same = words.startsWith('Both cards are worth');
+    if (tex[0] !== c.valueDisplay || (!same && tex[1] !== left.valueDisplay)) say('the reason does not quote the two values (' + tex.join(' | ') + ')');
+    if (Number.isFinite(c.value) && Number.isFinite(left.value) && c.magnitude === undefined && left.magnitude === undefined) {
+      const need = c.value > left.value ? ' is more than ' : c.value < left.value ? ' is less than ' : 'Both cards are worth';
+      if (!words.includes(need)) say('the reason should say "' + need.trim() + '": ' + words.slice(0, 80));
+    }
+    if (!document.querySelector('#holNext button')) say('answered, and no Next: the reason does not wait to be read');
   }
   return out;
 }"""
@@ -727,6 +739,8 @@ PLANTS = [
     (FIT_TAG, 'the phone rule without the card\'s height (the collapse)',
      '.hol-card{flex:none;max-width:100%;min-height:0;height:148px;width:100%}',
      '.hol-card{max-width:100%;min-height:200px;width:100%}'),
+    (REVEAL_TAG, 'SR-36: the reason says more for less',
+     "(cmp>0?'more':'less')+' than '", "(cmp>0?'less':'more')+' than '"),
     (REVEAL_TAG, 'the value on the face that turns away (main)',
      "const expr=document.getElementById('revealExpr'),val=document.getElementById('revealVal');",
      "const expr=document.getElementById('rightExpr'),val=document.getElementById('rightVal');"),

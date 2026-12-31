@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,7 +27,7 @@
   --primary:#c2410c;--accent:#0e7490;--on-primary:#fff;--on-accent:#fff;--grid:#d9ccaa;--point:#92400e;--curve-a:#1d4ed8;--curve-b:#0e7490;--curve-c:#c2410c;
 }
 body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
-.container{max-width:760px;width:100%;padding:1rem}
+.container{width:100%;padding:1rem}
 a.back-link{display:inline-block;margin:.8rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:1.2rem 0 .6rem}
 .header h1{font-size:1.9rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
@@ -105,6 +105,7 @@ body.accessible{--aa-lh:1.7}   /* blocks without a rule of their own: 1.7 (1.8 f
 <script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
+<script src="/schools/assets/large-screen.js" data-need="1266" data-need-aa="1276" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">
