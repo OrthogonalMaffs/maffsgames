@@ -2596,7 +2596,7 @@
    }
   },
   "games/bigger-bit/index.html": {
-   "need": 415,
+   "need": 426,
    "need_aa": 523,
    "thresholds": [
     [
@@ -2613,6 +2613,11 @@
      "height",
      "ge",
      660.0
+    ],
+    [
+     "height",
+     "ge",
+     761.0
     ],
     [
      "height",
@@ -2675,6 +2680,7 @@
     ],
     "heights": [
      720,
+     761,
      801
     ],
     "seeds": [
@@ -2689,27 +2695,27 @@
      null
     ],
     "variants": [],
-    "sessions": 24,
-    "questions": 192,
-    "answers": 192,
-    "wrong_answers": 192,
+    "sessions": 36,
+    "questions": 288,
+    "answers": 288,
+    "wrong_answers": 288,
     "tallest": {
      "what": "Next after an answer",
      "question": 5,
-     "seed": 3,
+     "seed": 1,
      "window": [
       1280,
-      720
+      761
      ],
      "level": "gcse",
      "variant": null,
      "start": null
     },
     "aa": {
-     "sessions": 24,
-     "questions": 192,
-     "answers": 192,
-     "wrong_answers": 192,
+     "sessions": 36,
+     "questions": 288,
+     "answers": 288,
+     "wrong_answers": 288,
      "tallest": {
       "what": "Next after an answer",
       "question": 3,
