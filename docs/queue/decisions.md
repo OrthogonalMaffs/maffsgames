@@ -8,6 +8,19 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: review at 22:30. #1410's approval moves to 2a20f044fd (its new commit read); nothing else to review
+
+**#1410 (TYPE-READY PR 1): approved at 2a20f044fd once its Gate is wholly green there** (198 passed; Answer lock L7 and L8 running, no Gate job yet). The one new commit since 3e3be4d687 changes `scripts/check-answer-lock.py` only; `schools/assets/keypad.js` and `scripts/check-keypad.py` are unchanged. Read whole:
+- It waits up to 1.5 s (15 x 100 ms) for the cursor before judging a look, which fits keypad.js's two-frame wait; a page that never puts it there still fails.
+- The first look is not judged when there are later ones, because it follows the driver's own clicks on Start and the first question. A page that does it for its first question only still fails on the second; selftest cases for both, and the fault message now names where the cursor is. Accepted: with a real mouse the two-frame wait puts the cursor in the first box too, and check-keypad.py's Focus section tests that directly.
+- `TYPE_READY_NOT_YET` goes from nine to seven (estimation-golf and 52dle now pass, so the shrink-only rule requires their removal). `TYPE_READY_ALL=1` only judges every game, for seeding; it cannot loosen the Gate.
+- **Accepted departure:** the PR body still says nine games; the list (seven) is what binds. PR 2 clears the seven.
+It is 2 behind main (#1409: bigger-bit, inequality-gen.js, verify-bigger-bit.py, and docs), none of its files. If merge-pr.py makes it merge main in, the new head is approved if `schools/assets/keypad.js`, `scripts/check-answer-lock.py`, `scripts/check-keypad.py` and the canon line come through identical to 2a20f044fd and its Gate is wholly green there.
+
+**#1411 (BUS-REPLAY, cloud): Medium** (next.md), merge on green; no approval here. Owed after merge: Project Claude plays all four stages. **#1162:** not Shared.
+
+**Main:** check-site green at e78dbea0 (53040964004); the run at e0ee5cb1 (53046134427) is queued; phone-fit-full green there. Nothing red. **No lane questions** since 22:05. **For Jon:** nothing new.
+
 ## 2026-12-31 Project Claude: 22:05. #1410 approved (TYPE-READY PR 1); PRIME-HINT finished and played live
 
 **#1410 approved at 3e3be4d687** once its Gate is wholly green there. Read in full: the cursor goes to the first empty, visible, enabled box only with a mouse, never on touch, never out of a box being typed in, without scrolling the page; it waits two frames, so the click or Enter that opened the step cannot mark it; a step shown later gets it then. Each rule has a planted fault. The not-yet list can only shrink. If merge-pr.py makes it merge main in, the new head is approved if `schools/assets/keypad.js`, `scripts/check-answer-lock.py`, `scripts/check-keypad.py` and the canon line come through identical and its Gate is wholly green. PR 2 clears the list; walked-on-the-bus belongs to BUS-REPLAY (cloud).
