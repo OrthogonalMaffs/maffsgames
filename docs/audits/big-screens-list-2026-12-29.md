@@ -55,7 +55,7 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 42 | `linear-equation-solver` | 166 | yes | yes | done | |
 | 43 | `as-you-can-see` | 157 | no | yes | exception | its charts cap at 340 px by reading the container |
 | 44 | `cast-away` | 157 | yes | held | held | reads the pointer (1 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
-| 45 | `core-maths-paper2b` | 151 | yes | no | width only | the layer is not on: it needs 895 px (1089 in Aa) at 1280x720, so at 1920x955 it is served at zoom 1 and check-calc-dock cannot test the zoomed dock ("the layer has not zoomed the page"); a ruling on that check is its own PR.|
+| 45 | `core-maths-paper2b` | 151 | yes | yes | done | on the layer. It needs 895 px (1089 in Aa): zoom 1 at 1920x955 (955/895 is under 1.1), zoomed at 2560x1310, where check-calc-dock tests the dock.|
 | 46 | `maths-court` | 149 | yes | yes | done | |
 | 47 | `truth-buster` | 146 | yes | no | width only | the layer is not measured: the driver cannot get past a question or two in a session ("no answer controls found" after a wrong answer; the lock-hint route did not fix it); own PR.|
 | 48 | `distinctly-average` | 136 | yes | yes | done | |
@@ -79,7 +79,7 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 66 | `its-a-sine` | 75 | yes | yes | done | |
 | 67 | `growth-and-decay` | 69 | yes | yes | done | |
 | 68 | `who-ate-all-the-pies` | 69 | no | no | exception | its charts cap at 340 px by reading the container |
-| 69 | `core-maths-paper2a` | 67 | yes | no | width only | the layer is not on: it needs 1231 px (1408 in Aa) at 1280x720, so at 1920x955 it is served at zoom 1 and check-calc-dock cannot test the zoomed dock (the same as core-maths-paper2b); a ruling on that check is its own PR.|
+| 69 | `core-maths-paper2a` | 67 | yes | yes | done | on the layer (BIG-SCREENS ruling, 31 Dec 2026: check-calc-dock now reads the layer's own zoom rule). It needs 1231 px (1408 in Aa) at 1280x720, so it is served at zoom 1 at 1920x955 and 2560x1310 and the layer changes nothing there; it zooms from a taller window.|
 | 70 | `squared-squirrel` | 63 | yes | yes | done | |
 | 71 | `eigenvector-engine` | 62 | yes | yes | done | |
 | 72 | `y-so-steep` | 61 | no | yes | exception | redesign (todo LARGE-SCREEN-ROLLOUT names it) |
@@ -119,7 +119,7 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 106 | `screening-room` | 9 | yes | yes | done | |
 | 107 | `truth-will-set-you-free` | 9 | yes | no | width only | the layer is not measured: the driver cannot get its second answer marked; own PR.|
 | 108 | `trig-worms` | 7 | yes | yes | done | |
-| 109 | `core-maths-paper2c` | 4 | yes | no | width only | not measured: a calculator game like core-maths-paper2a/2b, which need more height than 1920x955 zooms to, so check-calc-dock cannot test the zoomed dock; a ruling on that check is its own PR.|
+| 109 | `core-maths-paper2c` | 4 | yes | yes | done | on the layer, measured now. It needs 889 px (1025 in Aa): zoom 1 at 1920x955, zoomed at 2560x1310, where check-calc-dock tests the dock.|
 | 110 | `eigenvalue-extractor` | 3 | yes | yes | done | |
 | 111 | `test-the-claim` | 3 | yes | yes | done | |
 | 112 | `component-crusher` | 2 | no | no | todo | not touched: the layer is not measured (the driver cannot get its fifth answer marked), so the width waits with it; own PR.|
