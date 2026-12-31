@@ -236,6 +236,14 @@ MIGRATED = [
     "games/core-maths-paper2a/index.html",
     "games/core-maths-paper2b/index.html",
     "games/core-maths-paper2c/index.html",
+    # Contract BIG-SCREENS, driver gaps (31 Dec 2026): a ROUTES entry lets the driver play the page to the end.
+    "games/truth-buster/index.html",
+    "games/wrong-on-the-internet/index.html",
+    # Contract BIG-SCREENS, driver gaps 2 (31 Dec 2026).
+    "games/fermi-lab/index.html",
+    "games/factor-theorem/index.html",
+    # Contract BIG-SCREENS, driver gaps 4 (31 Dec 2026).
+    "games/probability-pioneer/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -250,16 +258,16 @@ complex-converter component-crusher constructions-lab
 
 curling-friction decimal-detective
 estimation-golf expectation-station
-factor-theorem fermi-lab four-quadrant-explorer
+four-quadrant-explorer
 given-that glorious-gantt graph-sketcher
 i-found-a-mark
 just-pythag-it-bruv modular-battle
 new-shapes possibly-maybe
-prisoners-dilemma probability-pioneer
+prisoners-dilemma
 seven-bridges shape-shifter
 spot-the-error stat-attack suvat take-a-walk tax-theft
-trig-wars truth-buster
-truth-will-set-you-free who-ate-all-the-pies whose-side-are-you-on wrong-on-the-internet scale-factor-scaling chart-interrogator
+trig-wars
+truth-will-set-you-free who-ate-all-the-pies whose-side-are-you-on scale-factor-scaling chart-interrogator
 """
 NOT_YET = ["games/%s/index.html" % s for s in NOT_YET_SLUGS.split()]
 
@@ -678,6 +686,42 @@ KIDS = {"hash": "kids"}
 # and min_height, the smallest window it is offered at).
 AA_TOGGLE = "#a11yToggle"
 ROUTES = {
+    # Next refuses for five seconds after each answer (revealStartTime); the page's own lock-hint "each" line clears it, so
+    # the driver does the same and clicks Next (BIG-SCREENS driver gaps, Project Claude 31 Dec 2026). The wait itself is
+    # not changed.
+    "games/probability-pioneer/index.html": {
+        "cont": "revealStartTime = 0; document.querySelector('.next-btn.visible').click();",
+    },
+    # Its Aa toggle has its own id (BIG-SCREENS driver gaps, 31 Dec 2026).
+    "games/factor-theorem/index.html": {
+        "aa": "#a11yBtn",
+    },
+    # A chain is typed and marked on the results screen; its Next goes to the follow-up (a direction, Continue, an
+    # explanation, Next) on the questions that have one, then the next question or the end screen (BIG-SCREENS driver gaps,
+    # 31 Dec 2026). The follow-up is pressed through whole so its screens are read as part of the session.
+    "games/fermi-lab/index.html": {
+        "marked": "document.getElementById('resultsScreen').classList.contains('active')",
+        "next": "#nextBtn",
+        "cont": "return (async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const on = id => document.getElementById(id).classList.contains('active'); document.getElementById('nextBtn').click(); await w(900); if (on('followScreen')) { document.querySelector('#fuDirBtns .fu-btn').click(); await w(900); document.getElementById('fuContBtn').click(); await w(900); document.querySelector('#fuExpBtns .fu-btn').click(); await w(900); document.getElementById('fuNextBtn').click(); await w(300); } })();",
+        "done": "document.getElementById('endScreen').classList.contains('active')",
+    },
+    # Two stages per post, each retried until right: a wrong attempt waits on Try again (MaffsNext), a right one in stage 1
+    # moves on by itself, a right one in stage 2 shows the explanation and its Next. The measurement answers wrong then
+    # right, turn about, so every Try again, the stage change and the explanation's Next are read (BIG-SCREENS driver
+    # gaps, 31 Dec 2026).
+    "games/wrong-on-the-internet/index.html": {
+        "answer": "window.__lsN = (window.__lsN || 0) + 1; i = window.__lsN % 2; const q = S.session[S.qIdx], bs = [...document.querySelectorAll('#optionsGrid .option-btn')].filter(b => !b.disabled); if (!bs.length) return; const right = S.stage === 1 ? (t => t === q.stage1CorrectAnswer) : (t => !!(q.stage2Options.find(o => o.text === t) || {}).correct); ((i === 0 ? bs.find(b => right(b.textContent)) : bs.find(b => !right(b.textContent))) || bs[0]).click();",
+        "controls": "#optionsGrid .option-btn:not([disabled])",   # one option can be all that is left after a wrong try
+        "marked": "!!document.querySelector('#bannerArea .banner')",
+    },
+    # Next shows three seconds after an answer (a timer), so the answer is marked once it has (BIG-SCREENS driver gaps,
+    # 31 Dec 2026); nextQuestion() is the page's own move on.
+    "games/truth-buster/index.html": {
+        "controls": "#btnTrue, #btnFalse",
+        "marked": "document.getElementById('nextBtn').classList.contains('visible')",
+        "next": "#nextBtn.visible",
+        "cont": "nextQuestion()",
+    },
     # Six stages at most per level (Reception 6, Year 1 6, Year 2 5): nth(k) starts the k-th stage of the level in the URL.
     # A question is the bead rows and a tick, then numerals or odd/even buttons, so the controls are named (contract LEND-ME-A-FIVER).
     "games/lend-me-a-fiver/index.html": {
@@ -976,7 +1020,16 @@ async def press_aa(page, rel, on=True, wait=True):
         await page.click(sel, timeout=5000)
     except Exception as e:  # noqa: BLE001
         raise RuntimeError("Aa: the page's toggle %s could not be pressed (%s)" % (sel, str(e).split("\n")[0][:80]))
-    if bool(await page.evaluate("document.body.classList.contains('accessible') || document.body.classList.contains('accessible-mode')")) != on:
+    aa_now = "document.body.classList.contains('accessible') || document.body.classList.contains('accessible-mode')"
+    if bool(await page.evaluate(aa_now)) != on:
+        # A page that attaches its toggle's listener late (factor-theorem, once its content has loaded) can miss the
+        # first press on a slow runner: wait, and if nothing changed press once more (a press that did nothing leaves
+        # nothing to undo).
+        await page.wait_for_timeout(1500)
+        if bool(await page.evaluate(aa_now)) != on:
+            await page.click(sel, timeout=5000)
+            await page.wait_for_timeout(300)
+    if bool(await page.evaluate(aa_now)) != on:
         raise RuntimeError('Aa: pressing %s left <body> %s class "accessible" or "accessible-mode"' % (sel, "without" if on else "with"))
     try:
         await asyncio.wait_for(page.evaluate("document.fonts.ready.then(() => 1)"), timeout=8)
