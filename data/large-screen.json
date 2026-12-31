@@ -6028,6 +6028,11 @@
     [
      "height",
      "le",
+     680.0
+    ],
+    [
+     "height",
+     "le",
      800.0
     ],
     [
@@ -6056,8 +6061,8 @@
     "widths": [
      1280,
      1366,
-     1920,
-     2560
+     1600,
+     1669
     ],
     "heights": [
      720,
@@ -6078,12 +6083,12 @@
     "variants": [],
     "sessions": 48,
     "questions": 720,
-    "answers": 624,
-    "wrong_answers": 624,
+    "answers": 512,
+    "wrong_answers": 512,
     "tallest": {
      "what": "Next after an answer",
-     "question": 2,
-     "seed": 2,
+     "question": 1,
+     "seed": 1,
      "window": [
       1280,
       720
@@ -6095,11 +6100,11 @@
     "aa": {
      "sessions": 48,
      "questions": 720,
-     "answers": 624,
-     "wrong_answers": 624,
+     "answers": 512,
+     "wrong_answers": 512,
      "tallest": {
       "what": "Next after an answer",
-      "question": 10,
+      "question": 1,
       "seed": 1,
       "window": [
        1280,
