@@ -8,6 +8,18 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: review at 17:30. #1402 approved at caa8763619; #1400 and #1404 approvals carry to their new heads
+
+**#1402 (QUESTION-ID-BUILD, home): approved at caa8763619.** Its Gate is wholly green there ("Gate (every job passed)" success). The one new commit since 82449e7c3b is exactly the change asked for at 16:30: `scripts/check-escape-rooms.py`:1101 now expects `"question_id": lid` alongside `detail`, so the check asserts the new field. Nothing else changed; `escape-rooms/assets/engine.js`, `scripts/check-question-id.py`, `docs/canon.md` and `docs/todo.md` are identical to 82449e7c3b. Main's merges since its base (#1397, #1403, #1399 and docs) touch none of its six files. If merge-pr.py makes it merge main in, the new head is approved too if those six files come through identical to caa8763619 and its Gate is wholly green there.
+
+**#1400 (KEYPAD-LAST): approved at 5b7c07ce7f once its Gate is wholly green there.** That head merges main in (#1397, #1403); `games/like-terms-collector/index.html`, `games/percentage-flip/index.html`, `scripts/check-site.py` and `scripts/verify-like-terms-collector.py` are identical to a0fa081a62 (and so to eaf7d7bae4, reviewed at 15:30). Gate: running.
+
+**#1404 (NEXT-VISIBLE PR 2): approved at 5617d226b2 once its Gate is wholly green there.** #1403 merged first, as ordered; the head merges main in and its diff against main is now `scripts/check-asset-styles.py` alone, identical to b3e7ac17b9. Gate: running.
+
+**#1401 (Medium):** merge on green; it shows a merge conflict with main (`dirty`), so home merges main in first. **#1405:** approved at 16:20 (Jon's art); still a draft. **#1162:** not Shared.
+
+**Main:** check-site green at 9e216d15 (52994796532); the runs at 35fa6c8a (53004247087) and 9b94c617 (53004250820) are queued. Nothing red. **No lane questions** since 16:30. **For Jon:** nothing new.
+
 ## 2026-12-31 Project Claude: review at 16:30. #1402 stop (one stale expectation in check-escape-rooms.py); #1404 approved once its Gate is green; #1400's approval carries to its new head
 
 **#1402 (QUESTION-ID-BUILD, home): stop. One line to change, then it is approved.** The design is the one ruled at 14:30 and it is right: the engine sends `question_id: l.id` and keeps `detail` (engine.js:804, :814); `check-question-id.py` swaps the warn list for `EXEMPT` (trig-wars, prisoners-dilemma, each with the survey's reason), with plants for an unexempt bare site, an exempt site that starts naming its question, and an exemption for a missing site; `question-id-warn.json` and its warn code go together (WARN-LISTS); the canon §1.3 line and the todo row say what the code does. Nothing personal about Jon.
