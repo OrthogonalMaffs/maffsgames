@@ -30,7 +30,7 @@ A game whose picture would push its first control below the fold on a phone is i
 
 --check fails: a listed game with neither its own art, a cover picture nor a PARKED entry; a cover picture whose file
 does not exist; a page with its own art and a cover picture too; a second cover picture; a cover picture that is not
-immediately before the container's mount (whitespace and comments between allowed), or a cover page with no mount or two; a cover page without the stylesheet link. The write is idempotent.
+immediately before the container's mount (whitespace and comments between allowed; a page in LAID_OUT places its own), or a cover page with no mount or two; a cover page without the stylesheet link. The write is idempotent.
 """
 import argparse
 import importlib.util
@@ -44,6 +44,11 @@ COVERS = "docs/art/covers"
 COVERS_JSON = COVERS + "/covers.json"
 CSS_HREF = "/schools/assets/start-art.css"
 CSS_LINK = '<link rel="stylesheet" href="%s">' % CSS_HREF
+# Pages that lay their cover out themselves, beside their opening text (slug -> why). The one cover, its file and the stylesheet
+# are still required; only its place in the container is the page's own. A page joins only with a layout Jon has played.
+LAID_OUT = {
+    "rtfq": "the cover sits beside the intro and the answer paper (RTFQ-PAPER; Jon approved listing it so, 30 Dec 2026)",
+}
 IDS = ("menu", "startScreen", "menuScreen", "start-screen")
 
 # Pages whose start container is not one of IDS (or is not the first screen shown): slug -> "#id" or ".class".
@@ -218,6 +223,8 @@ def render(slug, html, exists):
         return strip_cover(html), None   # a parked page carries no cover picture
     if own_art(slug, html):
         return strip_cover(html), None   # own art: no cover picture
+    if slug in LAID_OUT and cover_count(html) == 1 and CSS_HREF in html:
+        return html, None                # the page places its one cover itself
     if not exists(cover_file(slug)) or not exists(cover_file(slug, 1200)):
         return html, "%s has no cover file" % cover_file(slug)
     base = strip_cover(html)
@@ -297,7 +304,7 @@ def selftest():
     """Plants on real pages as the writer leaves them; each must be caught, and the clean pages must pass."""
     exists, listed = file_exists(BASE), load_listed(BASE)
     fails = []
-    ours = [s for s in listed if s not in PARKED and not own_art(s, page(s).read_text(encoding="utf-8"))]
+    ours = [s for s in listed if s not in PARKED and s not in LAID_OUT and not own_art(s, page(s).read_text(encoding="utf-8"))]
     owns = [s for s in listed if own_art(s, page(s).read_text(encoding="utf-8"))]
     if not ours or not owns:
         print("FAIL: need a cover page and an own-art page in the tree")
@@ -341,6 +348,18 @@ def selftest():
             print("  caught  %s" % label)
         else:
             fails.append("plant not caught: %s (got %s)" % (label, got[:2]))
+    # A laid-out page is excused its cover's place, nothing else: taking the cover away or doubling it is still caught.
+    for s in LAID_OUT:
+        h = page(s).read_text(encoding="utf-8")
+        if check_page(s, h, exists):
+            fails.append("a laid-out page does not pass: %s" % check_page(s, h, exists)[0])
+        for label, html, want in (("a laid-out page with its cover removed", strip_cover(h), "not immediately before"),
+                                  ("a laid-out page with two covers", h.replace("</body>", expected_img(s) + "</body>", 1), "(duplicated)")):
+            got = check_page(s, html, exists)
+            if any(want in e or "no start picture" in e for e in got):
+                print("  caught  %s" % label)
+            else:
+                fails.append("plant not caught: %s (got %s)" % (label, got[:2]))
     # The start-picture selector (START-LAPTOP-2): every real page matches its own, and the two faults are caught.
     for s in listed:
         h = page(s).read_text(encoding="utf-8")
