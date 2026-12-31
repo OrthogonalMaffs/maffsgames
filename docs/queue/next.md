@@ -42,7 +42,7 @@ For Jon, with each PR: a short plain checklist, one line per press and what the 
 Limits: unlisted; no Casio logo, photo or casing; no fx-991 models; the CW walkthroughs unchanged.
 Done when: both are merged, the checklists are in docs/queue/decisions.md, and the todo row says what is left (Jon's checks, then listing).
 
-## SETTINGS-FIVE: the five most-played plain games get a place of their own (lane: home, by exception; tier: Medium, one game a PR; after CALC-SKILLS-2's first PR and before GREEK-LINES; Project Claude, 31 Dec 2026)
+## SETTINGS-FIVE: the five most-played plain games get a place of their own (lane: home, by exception; tier: Medium, one game a PR; its first game, like-terms-collector, straight after TYPE-READY so Jon can judge a finished one; the other four after CALC-SKILLS-2's first PR and before GREEK-LINES; the driver-gap batches fill gaps and never go ahead of any of these; Project Claude, 31 Dec 2026)
 
 Why: Jon, 31 Dec, 19:20: "alot of the stuff that is played by the core audience needs a feel of its own please ... lets build it please". Mock-ups: branch art/five-settings-mockup, docs/art/mockups/five-settings.png and .html (?k=1 to 5); reference only. BUS-REPLAY item 12's rules hold for each: real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next in place, CSS and inline SVG in the page, start and results screens carry it too.
 In this order:
