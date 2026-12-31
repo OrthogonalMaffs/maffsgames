@@ -232,6 +232,10 @@ MIGRATED = [
     "games/partial-fractions-duel/index.html",
     # Contract BIG-SCREENS, batch 13 (31 Dec 2026).
     "games/gradient-hunter/index.html",
+    # Contract BIG-SCREENS, batch 14 (31 Dec 2026): the three calculator papers, once check-calc-dock reads the layer's own rule.
+    "games/core-maths-paper2a/index.html",
+    "games/core-maths-paper2b/index.html",
+    "games/core-maths-paper2c/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -243,7 +247,7 @@ OPT_OUT = {}
 NOT_YET_SLUGS = """
 boolean-blitz cast-away
 complex-converter component-crusher constructions-lab
-core-maths-paper2a core-maths-paper2b core-maths-paper2c
+
 curling-friction decimal-detective
 estimation-golf expectation-station
 factor-theorem fermi-lab four-quadrant-explorer
