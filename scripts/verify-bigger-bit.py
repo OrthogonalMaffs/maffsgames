@@ -1492,8 +1492,11 @@ def check_examples(pg):
         elif n == 6:
             pl = ex['plot'] or {}
             roots = sorted(m['x'] for m in pl.get('marks', []) if m['kind'] == 'point')
-            if len(pl.get('curves', [])) != 1 or roots != sorted(it['roots']) or not pl.get('shades'):
-                fails.append('example 6: the graph shows %d curves, roots %s (wanted %s) and %d shaded parts' % (len(pl.get('curves', [])), roots, sorted(it['roots']), len(pl.get('shades', []))))
+            curves = [c.get('id') for c in pl.get('curves', [])]
+            bars = sorted(m['id'] for m in pl.get('marks', []) if m['id'].startswith('B'))
+            want = ['B1'] if it['between'] else ['B0', 'B2']
+            if curves.count('f') != 1 or roots != sorted(it['roots']) or bars != want:
+                fails.append('example 6: the graph shows curves %s, roots %s (wanted %s) and bars %s (wanted %s)' % (curves, roots, sorted(it['roots']), bars, want))
         if n == 5:
             fails += example5_phone(pg)
         pg.evaluate('document.getElementById("exBack").click()')
@@ -2197,7 +2200,7 @@ CARRIED_JS = r"""async (wrong) => {
           const w = [...document.querySelectorAll('#feedback .fb-work .w annotation')].filter(e => e.textContent === item.answer.tex);
           if (!w.length || !seen(w[0].closest('.w'))) bad.push(tag + ': the finished inequality is not shown');
           const marked = JSON.stringify(BB.ui.graph().state);
-          if (!/"P[012]"/.test(marked) || !/"Z0"/.test(marked)) bad.push(tag + ': the chosen part of the x-axis and its ends are no longer on the graph');
+          if (!/"B[012]"/.test(marked) || !/"Z0"/.test(marked)) bad.push(tag + ': the chosen part of the x-axis and its ends are no longer on the graph');
         }
       }
       if (bad.length > 6) break;

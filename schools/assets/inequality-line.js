@@ -195,6 +195,8 @@
     }
     function nudge(d) {
       if (state.disabled || !state.ends.length) return;
+      // after "Second end" the first step left or right puts that end beside the first, so it can be drawn without tapping
+      if (state.awaitingSecond && state.ends.length === 1) { var w = state.ends[0].v + d * step; if (w >= min && w <= max) place(w); return; }
       var e = state.ends[state.selected], v = Math.max(min, Math.min(max, e.v + d * step)), other = state.ends[1 - state.selected];
       if (other && other.v === v) return;
       e.v = v; changed();

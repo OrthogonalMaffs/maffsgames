@@ -1657,7 +1657,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     function rootAt(clientX) {
       var px = lay.pxPerUnit(), x = lay.xAt(clientX), d0 = Math.abs(x - r0) * px, d1 = Math.abs(x - r1) * px;
       var i = d0 <= d1 ? 0 : 1;
-      return Math.min(d0, d1) <= 22 ? i : null;
+      // between roots that are close, a root's reach shrinks so the stretch between them can still be tapped
+      var reach22 = x > r0 && x < r1 ? Math.min(22, (r1 - r0) * px * 0.3) : 22;
+      return Math.min(d0, d1) <= reach22 ? i : null;
     }
     lay.el.addEventListener('pointerdown', function (e) {
       if (drag || e.button > 0) return;
