@@ -19,6 +19,9 @@
  *                   here, and no tolerance. The circle (open or filled) and the arrow's direction must match too.
  *
  * DRAWING (draw mode, nothing is marked until the page asks)
+ *   0. Or drag: press on a number and drag the way the inequality goes. The circle lands on the number pressed and the bar
+ *      follows; let go at or past the last number and it is an arrow, let go on another number and that is the second end. A drag
+ *      shorter than half a step is a tap. No step needs a drag: everything below does the same.
  *   1. Tap the line to place an end: it snaps to the nearest step (a whole number, or a half with step 0.5). Tap it again to move the end there.
  *   2. Tap the circle, or press "Open / filled", to change it. Open (hollow) is for < and >, filled for ≤ and ≥.
  *   3. Choose "Arrow left", "Arrow right" or "Second end". A second end is placed by tapping again, and a bar joins them.
@@ -54,6 +57,7 @@
     st.textContent =
       '.maffs-ineqline{width:100%;max-width:560px;margin:0 auto;}' +
       '.maffs-ineqline-svg{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer;}' +
+      '.maffs-ineqline-svg[data-draw]{touch-action:none;}' +      // a sideways drag draws; the page still scrolls from anywhere else
       '.maffs-ineqline-svg:focus-visible{outline:3px solid var(--maffs-ineq-focus,currentColor);outline-offset:2px;}' +
       '.maffs-ineqline-axis{stroke:var(--maffs-ineq-ink,currentColor);stroke-width:2;}' +
       '.maffs-ineqline-tick{stroke:var(--maffs-ineq-ink,currentColor);stroke-width:1.4;}' +
@@ -103,7 +107,7 @@
     var id = 'maffs-ineqline-' + (++uid);
     var root = el('div', 'maffs-ineqline', null, mount);
     var s = svg('svg', { 'class': 'maffs-ineqline-svg', viewBox: '0 0 ' + VW + ' ' + VH, role: 'img', 'aria-label': opts.aria || 'A number line' }, root);
-    if (mode === 'draw') { s.setAttribute('tabindex', '0'); s.setAttribute('aria-roledescription', 'number line you can draw on'); }
+    if (mode === 'draw') { s.setAttribute('tabindex', '0'); s.setAttribute('aria-roledescription', 'number line you can draw on'); s.setAttribute('data-draw', ''); }
     var W = VW - 2 * PAD;
     function X(v) { return PAD + (v - min) / (max - min) * W; }
     function nearest(clientX) {
@@ -217,6 +221,44 @@
     }
 
     if (mode === 'draw') {
+      // Drag to draw. The pointer is captured only once it has moved half a step, so a tap (on the line or on a circle) is as it was.
+      var drag = null, dragged = false;
+      function steps(clientX) {       // where the pointer is, in the line's own numbers, not snapped
+        var r = s.getBoundingClientRect();
+        return min + ((clientX - r.left) / r.width * VW - PAD) / W * (max - min);
+      }
+      function snapshot() { return { ends: state.ends.map(function (e) { return { v: e.v, strict: e.strict }; }), dir: state.dir, selected: state.selected, awaitingSecond: state.awaitingSecond }; }
+      function restore(was) { state.ends = was.ends; state.dir = was.dir; state.selected = was.selected; state.awaitingSecond = was.awaitingSecond; }
+      s.addEventListener('pointerdown', function (ev) {
+        dragged = false;
+        if (state.disabled || ev.button > 0 || ev.isPrimary === false) return;
+        drag = { id: ev.pointerId, from: nearest(ev.clientX), x: steps(ev.clientX), was: snapshot() };
+      });
+      s.addEventListener('pointermove', function (ev) {
+        if (!drag || ev.pointerId !== drag.id || state.disabled) return;
+        if (!dragged) {
+          if (Math.abs(steps(ev.clientX) - drag.x) < step / 2) return;
+          dragged = true;
+          try { s.setPointerCapture(drag.id); } catch (e) { /* a pointer the browser no longer holds: the drag goes on without capture */ }
+        }
+        var from = drag.from, to = nearest(ev.clientX);
+        var had = drag.was.ends.filter(function (e) { return e.v === from; })[0], strict = had ? had.strict : true;
+        state.ends = [{ v: from, strict: strict }]; state.selected = 0; state.awaitingSecond = false; state.dir = null;
+        if (to !== from) {
+          if (to === max && to > from) state.dir = 'right';
+          else if (to === min && to < from) state.dir = 'left';
+          else { state.ends.push({ v: to, strict: strict }); state.selected = 1; state.dir = 'two'; }
+        }
+        changed();
+      });
+      s.addEventListener('pointerup', function (ev) { if (drag && ev.pointerId === drag.id) drag = null; });
+      s.addEventListener('pointercancel', function (ev) {
+        if (!drag || ev.pointerId !== drag.id) return;
+        if (dragged) { restore(drag.was); changed(); }
+        drag = null;
+      });
+      // the click that ends a drag places nothing and toggles nothing: caught on the way down, before a circle can hear it
+      s.addEventListener('click', function (ev) { if (dragged) { dragged = false; ev.stopImmediatePropagation(); } }, true);
       s.addEventListener('click', function (ev) { if (!state.disabled) place(nearest(ev.clientX)); });
       s.addEventListener('keydown', function (ev) {
         if (ev.key === 'ArrowLeft') { nudge(-1); ev.preventDefault(); }
