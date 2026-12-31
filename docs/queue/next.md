@@ -97,28 +97,40 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 - NUMBER-TOPUPS 5, matrix-crunch, #1374 (30 Dec 2026)
 
 
-## RTFQ-LIST: list RTFQ: Read The Full Question (lane: cloud; tier: Shared; first for cloud, before BIGGER-BIT-LAST; Project Claude, 30 Dec 2026)
+## BIGGER-BIT-REPLAY: what Jon finds on his replay (lane: cloud; tier: Medium; next for cloud, after the branches already waiting to go up; one PR; re-read this entry before the final push, as he is still playing; Project Claude, 31 Dec 2026)
 
-Jon played it (30 Dec, 17:03: "RTFQ is MUCH better") and approved listing at 21:38: "yes in the listing please", to the question "list it under KS3 and GCSE, and on the Essentials page". RTFQ-SUMS (#1379) is live, so nothing waits.
-
-What: the same files as PLOT-IT-LIST (#1299, 7319368a), so nothing is missed: portal card (KS3 and GCSE, New badge), /essentials/ card, sitemap, leaderboard hub (stage-1 to stage-4, out of NOT_ON_HUB), spec map, the roster row moved from Unlisted to the Resit Fluency Strand with "Look signed off by Jon, 2026-12-30." and the counts, the UNLISTED comment and the scripts' unlisted lists, todo, and an /updates/ line dated the UK date of the merge.
-- **Cover:** the one the game already shows (docs/art/covers/rtfq.webp). #1369 is not used.
-- **Card line:** "The sum is easy. The marks go on not reading the question." Keywords in a teacher's words: read the question, exam technique, misread question, common mistakes, spot the mistake, check your working.
-- **Friday's name and the riddle's answer appear nowhere in the listing**, keywords and description included: the student finds out by finishing a stage.
-- **Calculator:** `by stage`, shown on the cards as the other by-stage games are.
-- **Spec map:** only what the 192 items truly practise, from the bank's own groups; name the rows in the PR body for Project Claude to check. It also practises AO3 (interpreting the question), said in words if the page has a place for that.
-Limits: no change to the game's questions, lines, scores or events.
-Done when: the listing checks pass, both cards open the game, and its four boards show on the leaderboards page.
-
-## BIGGER-BIT-LAST: five things before Jon plays it (lane: cloud, moved from home 30 Dec, 17:00, because Jon is waiting on it; tier: Medium; next for cloud, after RTFQ-LIST; Project Claude, 30 Dec 2026)
-
-Found by playing all six stages, right and wrong, at 2545x1273, 1190x1086, 1366x650 and 390x844 (136 steps at each size: no errors, no dead ends, squares of 22 px or more). All in games/bigger-bit/index.html.
-1. **A wrong step always gives the right answer.** Stage 3's wrong first step names the slip ("An equals sign was typed") and then asks the student to draw an answer they have never been told: x \le 2 appears nowhere. Class: check every step of every stage. After a wrong step the feedback shows the slip, the working and the answer, and the next step's heading carries it ("You have x \le 2. Now draw it."), also after a right step.
-2. **Stage 6 never shows its finished answer.** The last step, right, says only "That is the region written as inequalities." Show the inequality itself (x \le -4 or x \ge -3, as chosen), and keep the chosen part of the x-axis marked on the graph with its open or filled ends.
-3. **The start picture is off the screen at every size**, below six stages, while Colin says "Look at the picture". From 900 px wide put the picture and Colin's line to the right of the opening text (that half of the card is empty), the whole picture visible, both slices and the sign. On a phone put a short version under the title if the first stage still shows on the first screen; if it does not fit, leave it below and move Colin's line to sit directly under the picture.
-4. **Formulas never break across lines** in the question: "y \le -2x +" / "14." and a full stop alone on a line, in Stage 5 at 1366x650 and 390x844. Each inequality stays whole, its comma or full stop with it.
-5. **Carry on stays on the screen** after a wrong drawing in Stage 4 at 1366x650 (28 px under the footer: the student's line and the right line are both there, with the spent buttons between them; hide the buttons), and after a right step in Stages 5 and 6 at 390x844 (4 to 34 px).
-verify-bigger-bit.py checks 1 and 2 on what is visible, for every item.
+games/bigger-bit/index.html, and for 3 the shared inequality-gen.js, whose only page is this game (check that first).
+1. **Stage 5, solid or dashed: the buttons give the answer** (Jon, 31 Dec, 07:57: "you're telling them the answer here"). They read "Solid: ≤ or ≥, included" and "Dashed: < or >, not included", so the step is matching symbols. The buttons become the drawn line with "Solid" or "Dashed" and nothing else, their accessible names too. The question becomes "Is this line solid or dashed?", said once: today the same sentence shows twice, in the step line and under "Line 1 of 2". The rule stays where it teaches: in the stage's worked example and in the reason after the answer, right or wrong.
+   Class check, done by reading every step of all six stages: no other control or instruction states the rule it is testing. verify-bigger-bit.py keeps it so: before a step is marked, no button or instruction for the open or filled, solid or dashed choices contains a symbol beside the choice, "included" or "not included" (plant: today's two labels).
+2. **Stage 6 still tells a screen reader about Stage 5's line** ("Your line: y = 1, right."). That hidden text is emptied whenever a question or stage starts.
+3. **Stage 5 is not easiest first** (Jon, 31 Dec, 07:59, given x ≥ 4 and 2x + 3y < 24 as question 2: "that's a tough one for Q2"). Root cause: in inequality-gen.js the item's difficulty is `lines.length + (originIn ? 0 : 0.5)`, so x ≥ 2 with y > 1 ranks the same as a line of gradient −2/3, and `session()` shuffles inside the two buckets. Over 2,000 deals, 56% put a line whose y is a fraction for most x in the first two questions. Give each item a level from its hardest line, and deal every session as this ramp, in this order:
+   | Questions | Items | In the bank |
+   |---|---|---|
+   | 1 and 2 | two lines, both x = a or y = b | 8 |
+   | 3 and 4 | two lines, the hardest y = mx + c or x + y = c (y whole for every whole x) | 7 |
+   | 5 | two lines, one or both ax + by = c with y whole only for some x | 9 |
+   | 6 and 7 | three lines, the sloping one as in 3 and 4 | 13 |
+   | 8 | three lines, the sloping one as in 5 | 11 |
+   The 48 items do not change. dealDeck's swap for the worked example keeps to the same level. verify-inequality (or the game's verifier) checks the ramp over 500 seeds, that every item but the example can be dealt, and a plant of today's ranking.
+4. **Say how to pick the points when not every x works.** For a line where y is whole only for some x (2x + 3y = 24: x = 3, 6, 9), "Pick an x, work out y, tap that point." becomes "Pick an x that makes y a whole number, then tap that point. Not every x will." Other sloping lines keep today's words.
+5. **Stage 6's x-axis is hardly numbered** (Jon, 31 Dec, 08:02: "what is going on with the x axis here ?"): x² + 5x + 4 ≥ 0 shows one number, −5, from −6 to 2. Most of the 48 graphs have one or two, and [−12, 12] has none. Root cause: `buildPlot` passes `grid: 1` for a graph whose y runs over 25 to 95 and x over 8 to 24. plot.js then uses one tick step for both axes, sized for y. The plotter is right and does not change: it already takes `grid: [gx, gy]` (Maffs It, Then Plot It uses it).
+   - `grid: [1, gy]`, gy the smallest of 1, 2, 5, 10, 20, 50 that gives y at most max(9, the x-span) squares.
+   - `quadWindow()`: two units either side of the roots in place of half the gap between them, so no x-span passes 18 (a wider one would fall back to 5s).
+   Tried on a copy, at 1681x768 and 390x844: every x-axis is then numbered in 1s up to a span of 9 and in 2s above it, and the labels fit on the phone.
+   The verifier reads the visible numbers of all 48: x in 1s or 2s only, at least two numbers on the y-axis, a grid line at each root, no label touching another. Plant: today's `grid: 1`. Re-measure the page for the large-screen layer if its need moves.
+6. **Draw the answer by dragging, in Stage 6 and on every number line** (off hold; replaces the earlier item 6). Jon, 31 Dec, 08:06, on Stage 6 step 2: "took me too long to figure this out, students won't figure it out at all"; 08:23: "why not click the point and drag, like they're doing an arrow? it's embedding the skills they need to draw on a number line". So the same move works in Stages 2, 3, 4 and 6. It may be its own PR after 1 to 5 (Shared, as it changes inequality-line.js; this game is that file's only page).
+   **a. The number line (MaffsInequalityLine, draw mode).** Press on a number and drag. The circle lands on the number pressed; the bar follows the finger; let go at or past the last number and it is an arrow; let go on another number and that is the second end. Tapping, the buttons and the arrow keys all stay. A drag shorter than half a step is a tap. Stage instructions say it first: "Press on the number and drag the arrow the way it goes."
+   **b. Stage 6 has one question a step, four steps** (roots; where; ends; write it), a mark each:
+   - Step 2: "Where is x² + 5x + 4 ≥ 0? Press on a root and drag along the x-axis." Under it: "The curve is above the axis where it is positive, below where it is negative." Dragging from a root draws a thick bar along the axis, live, and the curve above or below that stretch thickens with it. Outwards past the root it becomes an arrow to the edge of the graph; inwards it joins the other root; dragged on past the other root it carries on as an arrow, because a student may think that. "Outside the roots" is two drags. Tapping a bar takes it off; Clear takes off all. The bars map onto today's `parts` [0, 1, 2], so the marking and its slips do not change.
+   - Step 3: "Are −4 and −1 part of the answer? Tap each circle: open or filled." Each root is a dashed circle with "?" until tapped: nothing is filled before the student chooses. This is today's `ends`, marked on its own.
+   - Step 4: "Which one says that?", today's four options, the finished drawing still on the graph.
+   - The seven buttons go. During step 2 the roots are small plain dots with a 44 px target.
+   **c. Everyone can do it.** No step needs a drag (WCAG 2.5.7): tap a root, then tap the side, does the same. Keyboard: Tab to a root, left or right arrow draws or takes off that way, Enter or Space changes the circle in step 3. Names: "root −4", then "arrow left from −4" and so on in the live line. Only the strip along the axis stops a phone from scrolling; the rest of the graph scrolls the page as usual.
+   **d. The worked examples of Stages 2, 3, 4 and 6 show the drag happening,** still (no movement) under reduced motion.
+   Look: branch-free mock-up seen by Jon for steps 2 to 4 (bar and curve in one purple, "?" circles); numbers on the x-axis as in 5, moved off the curve where they would sit on it.
+   Verifier: all 48 Stage 6 items and every drawn item of Stages 2 to 4 answered by real pointer drags at 390x844 and 1366x650, by tap alone, and by keyboard alone, right and with each named slip. Plants: a drag that starts one number out; an arrow stored as a second end.
+   Leaderboard: Stage 6 now has 32 marks, not 24. The game is unlisted and has no public board yet: check, and say so in the PR.
+Limits: no question changes. Stage 5 changes its order and Stage 6 gains a step (and its mark); nothing else about marks, scores or events moves.
 
 ## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
 
