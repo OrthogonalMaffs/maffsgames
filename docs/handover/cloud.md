@@ -68,6 +68,10 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-31 (cloud): CI matrix cap (in #1395)
+
+Ruling of 08:30, 31 Dec: the pack had drifted to 284 jobs, past GitHub's 256, so today's full run (52932524037) failed on the Gate with every real job green. Cause: `pack()` starts from the previous pack and only opens groups, never merges. Now a pack over 240 jobs is dealt afresh, at higher targets if needed (never past 80%); `--check` fails past 256; plants in the selftest. Repacked: 237 jobs at the 70% target. Added to #1395 (the lane's one pushable branch). Because main's newest full run is red, merge-pr.py refuses every merge: this one needs the owner's `--override`.
+
 ## 2026-12-30 (cloud): NUMBER-TOPUPS Eigenvector Engine
 
 - #1391 (FEEDBACK batch 5) close-out: approved at bb7d6e9262; merged as bb7eca7 on 31 Dec, merge-pr.py route, on the owner's go-ahead after auto mode blocked the first attempt; main's check-site run 52926941597.
