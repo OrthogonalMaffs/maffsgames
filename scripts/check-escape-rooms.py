@@ -1098,7 +1098,7 @@ def compass_browser(engine_js=None):
                     if got["flash"] != "−%d seconds" % room["penalty"]:
                         faults.append("%s cost %r, not the room's penalty" % (tag, got["flash"]))
                     sent = {"game_slug": room["slug"], "level": room["level"], "correct": False,
-                            "question_index": idx + 1, "detail": lid}
+                            "question_index": idx + 1, "question_id": lid, "detail": lid}
                     want = [["question_answered", {k: x for k, x in sent.items() if x is not None}]]
                     if got["sent"] != want:
                         faults.append("%s sent %s, want %s" % (tag, json.dumps(got["sent"]), json.dumps(want)))

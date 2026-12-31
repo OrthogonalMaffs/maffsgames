@@ -172,6 +172,8 @@ body.accessible p,body.accessible .question-text,body.accessible .feedback-detai
 -->
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/answer.js"></script>
+<script src="../../schools/assets/scroll.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Like Terms Collector"></script>
@@ -241,6 +243,7 @@ body.accessible p,body.accessible .question-text,body.accessible .feedback-detai
   <div id="inputArea" style="display:none">
     <div class="input-row" id="inputRow"></div>
     <button class="check-btn" id="checkBtn" onclick="checkInputAnswer()">Check</button>
+    <div id="kpHolder"></div>
   </div>
   <!-- Stage 3 MCQ -->
   <div class="mcq-grid" id="mcqGrid" style="display:none"></div>
@@ -431,6 +434,10 @@ function loadInputQuestion(q){
     row.appendChild(g);
     if(i===0) MaffsLock.timer(()=>inp.focus(),50);
   });
+  // The phone keypad (canon §4.4), mounted afresh for this question's boxes; nothing is drawn with a mouse.
+  const holder=document.getElementById('kpHolder'),k=document.createElement('div');
+  holder.innerHTML='';holder.appendChild(k);
+  if(window.MaffsKeypad) MaffsKeypad.mount(k,{targets:[...row.querySelectorAll('input')],maxLength:5,keepInView:row});
   // Enter key support
   row.querySelectorAll('input').forEach(inp=>{
     inp.addEventListener('keydown',e=>{if(e.key==='Enter') checkInputAnswer()});
@@ -471,6 +478,7 @@ function checkInputAnswer(){
   if(!MaffsLock.lock(gameEl)) return;
   questionIndex++;
   document.getElementById('checkBtn').disabled=true;
+  document.getElementById('kpHolder').innerHTML='';
   inputs.forEach(i=>i.disabled=true);
 
   const correct=res[0]==='correct'&&res[1]==='correct';

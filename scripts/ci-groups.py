@@ -166,6 +166,9 @@ TIER_ORDER = ["content", "lock"]
 PULL_ALLOWANCE = 10
 TARGET, FAIL = 0.70, 0.80          # of a group's budget: pack to TARGET; --check fails past FAIL
 HARD = 1.00                        # of a group's budget: past it a group fails everywhere, main included (MAIN-WARN)
+# GitHub refuses a matrix of more than 256 jobs: the content job then runs nothing and the Gate reads it as failed
+# (31 Dec 2026, 273 content + 11 answer-lock groups). pack() keeps the whole matrix at JOB_AIM or under; --check fails past JOB_CAP.
+JOB_CAP, JOB_AIM = 256, 240
 SETUP = 25                         # seconds before a group's first line, when the timings do not record it
 HISTORY = 5                        # main runs kept in ci-timings.json; the estimates are their medians
 REGION_KEEP = 10                   # times kept per line per region in ci-timings-regions.json (REGION-HISTORY, 15 Oct 2026)
@@ -373,17 +376,37 @@ def gid_key(gid):
     return (m.group(1), int(m.group(2))) if m else (gid, 0)
 
 
+def jobs(packed):
+    """The matrix's size: every tier's groups."""
+    return sum(len(g) for g in packed.values())
+
+
 def pack(lines=None, timings=None, prev=None, est=None):
-    """{tier: {group id: [labels]}}: each tier's lines dealt into groups estimated at most TARGET of the budget.
+    """deal()'s pack from the previous one, unless that makes more than JOB_AIM jobs. A dealt pack only ever opens groups,
+    never merges two, so it drifts upwards: it is then dealt afresh (from no previous pack) at TARGET, and if that is still
+    over, at higher targets up to FAIL, the fullest a group may be. Past JOB_CAP after that, --check fails (cap_faults)."""
+    lines = all_lines() if lines is None else lines
+    timings = read_json(TIMINGS) if timings is None else timings
+    prev = read_json(PACK) if prev is None else prev
+    out = deal(lines, timings, prev, est, TARGET)
+    target = TARGET
+    while jobs(out) > JOB_AIM:
+        fresh = deal(lines, timings, {}, est, target)
+        out = fresh if jobs(fresh) < jobs(out) else out
+        if target >= FAIL:
+            break
+        target = min(FAIL, round(target + 0.02, 2))
+    return out
+
+
+def deal(lines, timings, prev, est, aim):
+    """{tier: {group id: [labels]}}: each tier's lines dealt into groups estimated at most `aim` of the budget.
 
     Starts from prev (ci-pack.json: {tier: {label: id}}). A group over the target gives up lines until it is
     not: the smallest line that is enough on its own, else its largest, and again. Then every new or evicted
     line, largest first, joins the group with the most room that it fits, or opens the lowest free id. A line
     alone in its group stays there however long it is (--check judges it). Deterministic: the same inputs give
     the same pack."""
-    lines = all_lines() if lines is None else lines
-    timings = read_json(TIMINGS) if timings is None else timings
-    prev = read_json(PACK) if prev is None else prev
     secs, setup = timings.get("lines", {}), timings.get("setup", SETUP)
     out = {}
     for tier in TIER_ORDER:
@@ -392,7 +415,7 @@ def pack(lines=None, timings=None, prev=None, est=None):
         if not mine:
             continue
         est_t = {l: est[l] if est is not None and l in est else secs.get(l, default) for l in mine}
-        target = TARGET * budget(tier)
+        target = aim * budget(tier)
         old = prev.get(tier, {})
         groups, loose = {}, []
         for l in mine:
@@ -648,8 +671,17 @@ def budget_faults(gs=None, timings=None, selected=(), listed=None, fresh=None):
     a pack on main. `listed` and `fresh` as line_faults()."""
     timings = read_json(TIMINGS) if timings is None else timings
     gs = groups(timings=timings) if gs is None else gs
-    return (line_faults(gs, timings, selected, listed, fresh)[0]
+    return (cap_faults(gs)
+            + line_faults(gs, timings, selected, listed, fresh)[0]
             + group_faults(gs, timings, selected, listed, fresh)[0])
+
+
+def cap_faults(gs):
+    """A fault everywhere, whatever is selected: a full run cannot expand a matrix of more than JOB_CAP jobs."""
+    if len(gs) <= JOB_CAP:
+        return []
+    return ["%d groups, past GitHub's %d-job matrix cap even packed to %d%% of each budget: the content job would run "
+            "nothing and the Gate would fail. Lines must be made faster or fewer." % (len(gs), JOB_CAP, FAIL * 100)]
 
 
 def stale_entries(gs=None, timings=None, listed=None):
@@ -1456,6 +1488,24 @@ def selftest():
     f = budget_faults(groups(hd, plant, prev), plant)
     check("--check fails on one inflated timing, naming the group and its largest line: %s" % (f[:1],),
           len(f) == 1 and "Content verifiers" in f[0] and "a 400s" in f[0])
+    # The matrix cap. PLANT: 257 groups fail; a previous pack of one line a group is dealt afresh under the aim; lines of
+    # over half a target's room pair up only when the target is raised; lines that cannot be packed under the cap stay over it.
+    many = [{"id": str(i), "tier": "content", "name": "Content verifiers %d" % i, "lines": [("n%d" % i, "")]} for i in range(1, 258)]
+    f = cap_faults(many)
+    check("PLANT: a matrix of 257 groups fails --check, naming the cap: %s" % (f[:1],),
+          len(f) == 1 and "256-job" in f[0] and f[0] in budget_faults(many, T({})) and not cap_faults(many[:256]))
+    ls = [("content", "s%d" % i, "c") for i in range(300)]
+    spread = {"content": {"s%d" % i: str(i + 1) for i in range(300)}}
+    n = jobs(pack(ls, T({l: 10 for _, l, _ in ls}), spread))
+    check("a previous pack of 300 one-line groups is dealt afresh: %d group(s)" % n, n <= 20)
+    ls = [("content", "t%d" % i, "c") for i in range(480)]
+    tt = T({l: 90 for _, l, _ in ls})                       # 20 + 2 x 90 = 200 s: over 70% of 270 s, under 80%
+    pk = pack(ls, tt, {})
+    check("480 lines that pair only past the target: %d group(s), none past %d%%" % (jobs(pk), FAIL * 100),
+          jobs(pk) == 240 and all(20 + 90 * len(v) <= FAIL * 270 for v in pk["content"].values()))
+    ls = [("content", "u%d" % i, "c") for i in range(300)]
+    pk = pack(ls, T({l: 150 for _, l, _ in ls}), {})
+    check("PLANT: 300 lines that cannot share a group stay 300 groups and fail --check", jobs(pk) == 300)
     lk = pack([("lock", "p%d" % i, "c") for i in (1, 2)], T({"p1": 280, "p2": 200}), {})["lock"]
     check("lock tier: its own L ids, one long part per group", sorted(lk) == ["L1", "L2"])
     # Timings are the median of the last HISTORY main runs, and a pack that fails --check is not committed

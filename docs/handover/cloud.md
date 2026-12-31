@@ -72,6 +72,32 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Brief: next.md, BIGGER-BIT-REPLAY. Solid or dashed shows the drawn line and its name only, asked once; a new question empties the graph's screen-reader line; Stage 5 is dealt as the brief's five-level ramp (`level5`, `RAMP5` in inequality-gen.js); a line with y whole for only some x says how to pick x; Stage 6 numbers x in 1s or 2s (`grid: [1, gy]`, two units either side of the roots). verify-bigger-bit.py: the ramp over 500 seeds, and no rule on a choice, once-only question, silence, hint and x-axis checks, each with a plant. The game is unlisted: no /updates/ line. **Owed: item 6** (drag to draw on number lines and in Stage 6, with its fourth step), its own Shared PR.
 
+- #1400 close-out: approval carried; merged as af4d49d63 on 31 Dec by merge-pr.py --await-approval; main's run 53030884590. main's run 53024517547 (after #1406) failed once on eigenvector-engine's large-screen check and passed on one re-run (user's yes, 31 Dec): a flake.
+
+## 2026-12-31 (cloud): KEYPAD-LAST, first pair: like-terms-collector and percentage-flip
+
+Both take MaffsKeypad for their typed answers on touch screens; marking is unchanged (MaffsAnswer). Both now load scroll.js, which the keypad needs to keep itself on screen. `check-site.py`'s typing helper now types into the keypad's read-only boxes (shared check: without it the lock check cannot reach an answer by touch on any keypad game that has no hint). Left on row 3.21: 52dle, chart-interrogator, factor-theorem, fermi-lab, given-that, screening-room, estimation-golf, tax-theft, glorious-gantt.
+- #1396 close-out: approval carried to its head; merged as 3c866515a on 31 Dec by merge-pr.py; main's run 52981655948. #1395 close-out, addendum: main's runs at 82ee6c6 (52945786532, 52946461223) passed.
+
+## 2026-12-31 (cloud): CI matrix cap (in #1395)
+
+Ruling of 08:30, 31 Dec: the pack had drifted to 284 jobs, past GitHub's 256, so today's full run (52932524037) failed on the Gate with every real job green. Cause: `pack()` starts from the previous pack and only opens groups, never merges. Now a pack over 240 jobs is dealt afresh, at higher targets if needed (never past 80%); `--check` fails past 256; plants in the selftest. Repacked: 237 jobs at the 70% target. Added to #1395 (the lane's one pushable branch). Because main's newest full run is red, merge-pr.py refuses every merge: this one needs the owner's `--override`.
+- #1395 close-out: approved at 24710addd0; merged as 82ee6c6 on 31 Dec by merge-pr.py with the owner's --override (main's red full run was the cap it fixes); full run 52946461223 dispatched on main.
+
+## 2026-12-30 (cloud): NUMBER-TOPUPS, characteristic-quest to 40
+
+14 new matrices from `scripts/gen-characteristic-quest.py` (seed 20261230, `gen:true`), one bank for both levels; the verifier requires 40. LEDGER-B4 closed. Also fixed: after a wrong answer Next sat below a 320px phone's fold on 29 items (mostly original ones); all 40 now fit, normal and Aa. Shared tier: the PR prints the 14 and waits for "#N approved".
+
+## 2026-12-30 (cloud): NUMBER-TOPUPS Eigenvector Engine
+
+- #1391 (FEEDBACK batch 5) close-out: approved at bb7d6e9262; merged as bb7eca7 on 31 Dec, merge-pr.py route, on the owner's go-ahead after auto mode blocked the first attempt; main's check-site run 52926941597.
+
+15 generated items (`scripts/gen-eigenvector-engine.py`, seed 20261230) take the bank to 40; the verifier requires 40; LEDGER-B4 closed. Also fixed: after a wrong answer Next sat below a 320px phone's fold on every item; the page now adopts the shared fold components, and all 40 fit, normal and Aa. Shared tier: the PR prints the new items and waits for approval.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-30 (cloud): RTFQ-PICTURE and RTFQ-FRIDAY
+
 ## 2026-12-30 (cloud): FEEDBACK-TEACHES batch 4, part: given-that and higher-power
 
 - #1385 (RTFQ-LIST) close-out: "#1385 approved" at 00:45 on 31 Dec; merged as ab5ac34, merge-pr.py route; RTFQ is listed.
@@ -133,4 +159,3 @@ Close-out: #1372 (RTFQ-PICTURE, RTFQ-FRIDAY) merged by merge-pr.py as 6f30c5a; m
 
 Built on RTFQ-PICTURE/FRIDAY (#1372). 48 Stage 3 items rewritten (new ids `s3b-...`); paper layout for Stages 2 to 4; red circle; Stage 4 `scientific`; six circle questions use 3 for pi (`diameter-3`); Patrick Hand vendored; `check-theme.py` allows that face on this page only. Shared tier: the PR prints all 48 and waits for "#N approved".
 Found: `scripts/fonts/fetch-fonts.py` run today drops 12 stylesheets from the manifest (no page asks for them now) but leaves their files, and `test-real-fonts.py` then fails. I kept the old manifest entries and added one; the script needs a todo row.
-

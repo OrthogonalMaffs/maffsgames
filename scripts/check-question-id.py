@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: Question id (question_answered names its question: analytics.js hashes question_text to question_id and never sends the text, GA4 and the Sheet alike; Sequence Solver's ids decode with no collision; shrink-only warn list; planted faults) | --selftest && --check
-# ci-deps: games/ the-6-ps/ escape-rooms/assets/engine.js schools/assets/ scripts/question-id-warn.json scripts/decode-question-ids.py
+# ci-deps: games/ the-6-ps/ escape-rooms/assets/engine.js schools/assets/ scripts/decode-question-ids.py
 """QUESTION-ID (contract, Jon, 3 Nov 2026; canon §1.3): question_answered carried question_index, a position in a shuffled
 round, so no game's hard questions could be found from the data. A game now says which question it asked, with
 question_id (its own stable id) or question_text (the prompt as shown, from its bank), and schools/assets/analytics.js
@@ -11,9 +11,8 @@ sends question_text only as its hash, question_id = "h" + 8 hex digits (FNV-1a).
   1. Every call site (no browser). For each page under games/ and the-6-ps/, and escape-rooms/assets/engine.js, every
      call of the form <name>('question_answered', { ... }) is read. A site is moved when each of its calls names
      question_id or question_text. It fails if:
-       - it is not moved and not on the warn list (warn first, canon §7.8.4: scripts/question-id-warn.json, every site
-         not yet moved, seeded 3 Nov 2026; a listed site WARNS; the list is shrink-only against the pull request's own
-         base, and an entry whose site has moved is stale and fails);
+       - it is not moved and not in EXEMPT (a site with no question to name, each with its reason; an exempt site that
+         names a question, sends no question_answered or does not exist is stale and fails);
        - a question_text value reads .value (what a student typed; contract STOP IF);
        - a game in decode-question-ids.py's RECIPES passes a question_text expression other than its recipe's, or its
          ids collide (two different questions, one id).
@@ -28,8 +27,8 @@ sends question_text only as its hash, question_id = "h" + 8 hex digits (FNV-1a).
          question on screen, and no question_text.
 
     python -X utf8 scripts/check-question-id.py --check
-    python -X utf8 scripts/check-question-id.py --selftest   planted faults: an unmoved site, a warn-list addition, a
-                                                             stale entry, a typed value, recipe drift, a collision; an
+    python -X utf8 scripts/check-question-id.py --selftest   planted faults: an unmoved site, a stale exemption,
+                                                             an exemption for a missing site, a typed value, recipe drift, a collision; an
                                                              analytics.js that sends the text, and one that skips NFC
 """
 import argparse
@@ -47,7 +46,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 import plant_common as pc  # noqa: E402
 
-WARN = 'scripts/question-id-warn.json'
+# Sites that send question_answered with no question to name, each with its reason (survey, docs/audits/question-id-survey-
+# 2026-12-04.md section 3; Project Claude's ruling, 31 Dec 2026). Not a warn list: a warn list shrinks to empty, and these
+# are not questions. A listed path that names a question, sends no question_answered or is not a site fails.
+EXEMPT = {
+    'games/trig-wars/index.html': 'none: a shot, over random terrain, has no question to name (survey section 3)',
+    'games/prisoners-dilemma/index.html': 'none: a round has no question, and correct is null (survey section 3; docs/apps-script-endpoint.js:115-117)',
+}
 ORIGIN = 'https://maffsgames.co.uk'
 ANALYTICS = 'schools/assets/analytics.js'
 ENDPOINT_HOST = 'script.google.com'
@@ -132,24 +137,19 @@ def calls(src):
     return out
 
 
-def analyse(pages, listed_warn, base_warn, recipes=None, decode=None):
-    """pages: {path: source}. Returns (errors, warnings, moved sites)."""
+def analyse(pages, exempt, recipes=None, decode=None):
+    """pages: {path: source}; exempt: {path: reason}. Returns (errors, moved sites)."""
     recipes = dq.RECIPES if recipes is None else recipes
     decode = dq.decode if decode is None else decode
-    errors, warnings, moved = [], [], []
-    warn = set(listed_warn)
-    if len(warn) != len(listed_warn):
-        errors.append('duplicate warn-list entries')
-    for path in sorted(warn - set(base_warn)):
-        errors.append('%s: adding to the warn list fails; it is shrink-only' % path)
-    for path in sorted(warn - set(pages)):
-        errors.append('%s: no such site; remove its stale warn-list entry' % path)
+    errors, moved = [], []
+    for path in sorted(set(exempt) - set(pages)):
+        errors.append('%s: no such site; remove its stale exemption' % path)
     by_page = {r['page']: slug for slug, r in recipes.items()}
     for path, src in sorted(pages.items()):
         cs = calls(src)
         if not cs:
-            if path in warn:
-                errors.append('%s: sends no question_answered; remove its stale warn-list entry' % path)
+            if path in exempt:
+                errors.append('%s: sends no question_answered; remove its stale exemption' % path)
             continue
         named = [(ln, obj) for ln, obj in cs if KEY.search(obj)]
         for ln, obj in named:
@@ -159,12 +159,11 @@ def analyse(pages, listed_warn, base_warn, recipes=None, decode=None):
                               '(QUESTION-ID STOP IF): %s' % (path, ln, text))
         if len(named) == len(cs):
             moved.append(path)
-            if path in warn:
-                errors.append('%s: names its question now; remove its stale warn-list entry' % path)
-        else:
+            if path in exempt:
+                errors.append('%s: names its question now; remove its stale exemption' % path)
+        elif path not in exempt:
             lines = ', '.join(str(ln) for ln, obj in cs if not KEY.search(obj))
-            msg = '%s: question_answered without question_id or question_text (line %s)' % (path, lines)
-            (warnings if path in warn else errors).append(msg + (' [warn-listed]' if path in warn else ''))
+            errors.append('%s: question_answered without question_id or question_text (line %s)' % (path, lines))
         if path in by_page:
             slug = by_page[path]
             want = recipes[slug]['expr']
@@ -179,34 +178,7 @@ def analyse(pages, listed_warn, base_warn, recipes=None, decode=None):
                 errors.append('%s: cannot decode its ids: %s' % (path, exc))
                 continue
             errors.extend('COLLISION %s (contract STOP IF)' % c for c in collisions)
-    return errors, warnings, moved
-
-
-def read_warn(text):
-    data = json.loads(text)
-    if not isinstance(data, dict) or not isinstance(data.get('pages'), dict) or any(not isinstance(k, str) for k in data['pages']):
-        raise ValueError('%s must be {"pages": {"<path>": "<reason>", ...}}' % WARN)
-    return list(data['pages'])
-
-
-def base_warn(listed, root=ROOT, env=None):
-    """The warn list on the pull request's own base (fail closed); outside a pull request, on the merge base with main.
-    Before the list existed on the base: the list as it stands (the seed, in the pull request that adds it)."""
-    env = os.environ if env is None else env
-    if env.get('GITHUB_EVENT_NAME') == 'pull_request':
-        event = json.loads(Path(env['GITHUB_EVENT_PATH']).read_text(encoding='utf-8'))
-        base = event['pull_request']['base']['sha']
-    else:
-        base = subprocess.run(['git', 'merge-base', 'origin/main', 'HEAD'], cwd=root,
-                              capture_output=True, text=True, check=True).stdout.strip()
-    if subprocess.run(['git', 'cat-file', '-e', '%s^{commit}' % base], cwd=root, capture_output=True).returncode:
-        subprocess.run(['git', 'fetch', '--no-tags', '--depth=1', 'origin', base], cwd=root,
-                       capture_output=True, text=True, check=True)
-    if not subprocess.run(['git', 'ls-tree', '--name-only', base, '--', WARN], cwd=root,
-                          capture_output=True, text=True, check=True).stdout.strip():
-        return list(listed)
-    return read_warn(subprocess.run(['git', 'show', '%s:%s' % (base, WARN)], cwd=root, capture_output=True, text=True,
-                                    encoding='utf-8', check=True).stdout)
+    return errors, moved
 
 
 # ---------------------------------------------------------------- part 2: in Chromium
@@ -379,26 +351,24 @@ def selftest(browser=True):
     G, W = 'games/t/index.html', 'games/listed/index.html'
     drift = pc.apply_plant(MOVED, "[q.seq,q.ask].join(' | ')", "[q.seq,q.q,q.ask].join(' | ')", name='recipe drift')
     ok_decode, clash = _fake_decode(['Q one', 'Q two']), _fake_decode(['Q fycwgeex', 'Q kjqwhlqj'])
-    cases = [  # (name, pages, warn, base warn, decode, expected error text or None, want a warning)
-        ('a moved site passes', {G: MOVED}, [], [], ok_decode, None, False),
-        ('PLANT: a site that does not name its question fails', {W: BARE}, [], [], ok_decode, 'without question_id', False),
-        ('a warn-listed site warns', {W: BARE}, [W], [W], ok_decode, None, True),
-        ('PLANT: adding to the warn list fails', {W: BARE}, [W], [], ok_decode, 'shrink-only', True),
-        ('PLANT: a stale warn entry (the site moved) fails', {G: MOVED}, [G], [G], ok_decode, 'stale', False),
-        ('a warn entry for a site that does not exist fails', {G: MOVED}, [W], [W], ok_decode, 'no such site', False),
-        ('PLANT: question_text from a typed .value fails', {W: TYPED}, [], [], ok_decode, 'student typed', False),
-        ("PLANT: the page's question_text drifts from its recipe", {G: drift}, [], [], ok_decode, 'will not decode', False),
-        ('PLANT: two questions sharing an id (a real FNV-1a collision) fail', {G: MOVED}, [], [], clash, 'COLLISION', False),
-        ('a // comment that names the event is not a call', {G: MOVED + "// mfg('question_answered', {})\n"}, [], [],
-         ok_decode, None, False),
+    cases = [  # (name, pages, exempt, decode, expected error text or None)
+        ('a moved site passes', {G: MOVED}, {}, ok_decode, None),
+        ('PLANT: a site that does not name its question fails', {W: BARE}, {}, ok_decode, 'without question_id'),
+        ('an exempt site (no question to name) passes', {W: BARE}, {W: 'a shot'}, ok_decode, None),
+        ('PLANT: an exempt site that starts naming its question fails', {G: MOVED}, {G: 'a shot'}, ok_decode, 'stale exemption'),
+        ('PLANT: an exemption for a site that does not exist fails', {G: MOVED}, {W: 'a shot'}, ok_decode, 'no such site'),
+        ('PLANT: question_text from a typed .value fails', {W: TYPED}, {}, ok_decode, 'student typed'),
+        ("PLANT: the page's question_text drifts from its recipe", {G: drift}, {}, ok_decode, 'will not decode'),
+        ('PLANT: two questions sharing an id (a real FNV-1a collision) fail', {G: MOVED}, {}, clash, 'COLLISION'),
+        ('a // comment that names the event is not a call', {G: MOVED + "// mfg('question_answered', {})\n"}, {},
+         ok_decode, None),
     ]
     failed = 0
-    for name, pg, warn, base, decode, expected, want_warning in cases:
+    for name, pg, exempt, decode, expected in cases:
         recipes = FAKE_RECIPE if G in pg else {}
-        errors, warnings, _ = analyse(pg, warn, base, recipes=recipes, decode=decode)
+        errors, _ = analyse(pg, exempt, recipes=recipes, decode=decode)
         ok = pc.is_caught([e for e in errors if expected in e]) if expected else not errors
-        ok = ok and bool(warnings) == want_warning
-        print('%s: %s%s' % ('PASS' if ok else 'FAIL', name, '' if ok else ' (errors %s, warnings %s)' % (errors, warnings)))
+        print('%s: %s%s' % ('PASS' if ok else 'FAIL', name, '' if ok else ' (errors %s)' % (errors,)))
         failed += not ok
     total = len(cases)
     if browser:
@@ -429,24 +399,19 @@ def main():
     if args.selftest:
         return selftest()
     try:
-        warn = read_warn((ROOT / WARN).read_text(encoding='utf-8'))
         pg = sites()
-        errors, warnings, moved = analyse(pg, warn, base_warn(warn))
+        errors, moved = analyse(pg, EXEMPT)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
         print('FAIL: cannot check the question ids: %s' % exc)
         return 1
     res = browse({})
     errors += judge(res)
-    for w in warnings:
-        print('WARN: %s' % w)
-        if os.environ.get('GITHUB_ACTIONS') == 'true':
-            print('::warning title=Question id::%s' % w)
     for e in errors:
         print('FAIL: %s' % e)
     g = res.get('game', {})
-    print('Question id: %d sites read, %d name their question (%s), %d warn-listed; analytics cases and %d hashes checked; '
+    print('Question id: %d sites read, %d name their question (%s), %d exempt; analytics cases and %d hashes checked; '
           'Sequence Solver: %d answers, each id decoded to the question shown; %d failures'
-          % (len(pg), len(moved), ', '.join(moved) or 'none', len(warnings), len(res['cases']['texts']),
+          % (len(pg), len(moved), ', '.join(moved) or 'none', len(EXEMPT), len(res['cases']['texts']),
              len(g.get('shown', [])), len(errors)))
     return bool(errors)
 
