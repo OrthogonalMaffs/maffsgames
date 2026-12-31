@@ -1402,8 +1402,8 @@
    }
   },
   "games/prime-or-composite/index.html": {
-   "need": 630,
-   "need_aa": 716,
+   "need": 651,
+   "need_aa": 758,
    "thresholds": [
     [
      "height",
@@ -1472,13 +1472,13 @@
     "wrong_answers": 2544,
     "tallest": {
      "what": "Next after an answer",
-     "question": 1,
+     "question": 23,
      "seed": 1,
      "window": [
       1280,
       720
      ],
-     "level": "ks3",
+     "level": "gcse",
      "variant": null,
      "start": null
     },
@@ -1489,13 +1489,13 @@
      "wrong_answers": 2544,
      "tallest": {
       "what": "Next after an answer",
-      "question": 1,
+      "question": 23,
       "seed": 1,
       "window": [
        1280,
        720
       ],
-      "level": "ks3",
+      "level": "gcse",
       "variant": null,
       "start": null
      },

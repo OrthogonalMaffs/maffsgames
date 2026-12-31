@@ -77,6 +77,14 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 - Item 9, the start picture: the cover (#1405, merged e870ccf) below the stage list with its covers.json alt text, as bigger-bit carries its own. At listing, `apply-start-art.py` will write `alt=""` over it, as for any listed cover.
 - Owed: Project Claude plays all four stages.
 
+- #1409 close-out: merged as e0ee5cb15 on 31 Dec by merge-pr.py; main's run 53046134427. #1405 and #1407 (art) merged as e870ccf54 and 1cbf485ba (user's ask).
+
+## 2026-12-31 (cloud): BIGGER-BIT-REPLAY items 1 to 5
+
+Brief: next.md, BIGGER-BIT-REPLAY. Solid or dashed shows the drawn line and its name only, asked once; a new question empties the graph's screen-reader line; Stage 5 is dealt as the brief's five-level ramp (`level5`, `RAMP5` in inequality-gen.js); a line with y whole for only some x says how to pick x; Stage 6 numbers x in 1s or 2s (`grid: [1, gy]`, two units either side of the roots). verify-bigger-bit.py: the ramp over 500 seeds, and no rule on a choice, once-only question, silence, hint and x-axis checks, each with a plant. The game is unlisted: no /updates/ line. **Owed: item 6** (drag to draw on number lines and in Stage 6, with its fourth step), its own Shared PR.
+
+- #1400 close-out: approval carried; merged as af4d49d63 on 31 Dec by merge-pr.py --await-approval; main's run 53030884590. main's run 53024517547 (after #1406) failed once on eigenvector-engine's large-screen check and passed on one re-run (user's yes, 31 Dec): a flake.
+
 ## 2026-12-31 (cloud): KEYPAD-LAST, first pair: like-terms-collector and percentage-flip
 
 Both take MaffsKeypad for their typed answers on touch screens; marking is unchanged (MaffsAnswer). Both now load scroll.js, which the keypad needs to keep itself on screen. `check-site.py`'s typing helper now types into the keypad's read-only boxes (shared check: without it the lock check cannot reach an answer by touch on any keypad game that has no hint). Left on row 3.21: 52dle, chart-interrogator, factor-theorem, fermi-lab, given-that, screening-room, estimation-golf, tax-theft, glorious-gantt.

@@ -8,6 +8,16 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: 22:05. #1410 approved (TYPE-READY PR 1); PRIME-HINT finished and played live
+
+**#1410 approved at 3e3be4d687** once its Gate is wholly green there. Read in full: the cursor goes to the first empty, visible, enabled box only with a mouse, never on touch, never out of a box being typed in, without scrolling the page; it waits two frames, so the click or Enter that opened the step cannot mark it; a step shown later gets it then. Each rule has a planted fault. The not-yet list can only shrink. If merge-pr.py makes it merge main in, the new head is approved if `schools/assets/keypad.js`, `scripts/check-answer-lock.py`, `scripts/check-keypad.py` and the canon line come through identical and its Gate is wholly green. PR 2 clears the list; walked-on-the-bus belongs to BUS-REPLAY (cloud).
+
+**PRIME-HINT (#1408, e78dbea0):** played at both levels, 14 questions each, right and wrong: one line before every answer, the right reason after. Removed from next.md. One phrase ("none of 2 goes into 7") goes with the game's new look, SETTINGS-FIVE item 2.
+
+## 2026-12-31 Project Claude: 20:59. SETTINGS-THREE approved by Jon: Seven Bridges, Screening Room, The Bracket Factor
+
+Jon approved the three mock-ups on art/three-more-mockup, and for Seven Bridges: Euler's own puzzle added as the last of every run, and bridges in place of edges while playing. Queued for home after SETTINGS-FIVE-2.
+
 ## 2026-12-31 Project Claude: review at 20:30. #1407 and #1405 approvals carry to their new heads; nothing else to review
 
 **#1407 (art, three scenes): approved at 2537d943fc once its Gate is wholly green there.** That head only merges main in; the six files under `docs/art/scenes/` are identical to 4a2bb932d3, approved at 19:55. Gate: running. **#1405 (the bus cover): approved at 739778e17e once its Gate is wholly green there.** It only merges main in; the three files under `docs/art/covers/` are identical to e90891fab8, approved at 16:20. Gate: running. Both are out of draft. If either has to merge main in again, the new head is approved if its `docs/art/` files come through identical.

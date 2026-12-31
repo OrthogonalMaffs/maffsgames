@@ -15,14 +15,6 @@ First (Jon, 29 Dec 2026): if a cloud session is already working, the run stops a
 
 ## In progress (home)
 
-## PRIME-HINT: Prime or Composite's hint gives the answer (lane: home, by exception; tier: Medium; NEXT, a live correctness fault, before anything not already open; Project Claude, 31 Dec 2026)
-
-Fault, seen live today: `#number-hint` shows from the moment the number appears (index.html:399), and its wording sorts the numbers. Primes get "Two digits", "Three digits", "Smallest prime"; composites get "Divisible by 3?", "Think: 7²", "7 × 13 = ?", and 6 says "2 × 3: it breaks apart". A student can score full marks by reading the hint. All 66 bank numbers and the generated Foundation ones (:337) do it. The game has 2,446 answers since 1 September.
-Fix: before the answer, one line, the same for every number at both levels: "Try dividing by 2, 3, 5, 7, 11..." After the answer, right or wrong, the reason for that number: a factor pair for a composite ("91 = 7 × 13"), and for a prime which primes were enough to try ("None of 2, 3, 5 or 7 goes into 97, and 11 × 11 is already more than 97"). No em dashes. The page's own explanation may already say it; then the hints simply go and nothing is said twice.
-Check: scripts/verify-prime-or-composite.py fails if anything on screen before the answer, other than the number and the counters, differs between two numbers; a plant.
-Limits: numbers, answers, timer, scoring and boards unchanged. An /updates/ line, plain and honest.
-Done when: merged.
-
 ## TYPE-READY: when it is time to type, the cursor is already in the box (lane: home; tier: Shared for PR 1, Medium for PR 2; before CALC-SKILLS-2; Project Claude, 31 Dec 2026)
 
 Why: Jon, playing RTFQ (listed), 31 Dec, 16:20: "having to click into the answer box for part 2 of a question is not required. this should automatically happen"; the same in But What If He Walked ON the Bus? at 16:04. On a computer, a typed step appears and nothing is focused, so the student has to click before typing.
@@ -42,12 +34,12 @@ For Jon, with each PR: a short plain checklist, one line per press and what the 
 Limits: unlisted; no Casio logo, photo or casing; no fx-991 models; the CW walkthroughs unchanged.
 Done when: both are merged, the checklists are in docs/queue/decisions.md, and the todo row says what is left (Jon's checks, then listing).
 
-## SETTINGS-FIVE: the five most-played plain games get a place of their own (lane: home, by exception; tier: Medium, one game a PR; after CALC-SKILLS-2's first PR and before GREEK-LINES; Project Claude, 31 Dec 2026)
+## SETTINGS-FIVE: the five most-played plain games get a place of their own (lane: home, by exception; tier: Medium, one game a PR; its first game, like-terms-collector, straight after TYPE-READY so Jon can judge a finished one; the other four after CALC-SKILLS-2's first PR and before GREEK-LINES; the driver-gap batches fill gaps and never go ahead of any of these; Project Claude, 31 Dec 2026)
 
 Why: Jon, 31 Dec, 19:20: "alot of the stuff that is played by the core audience needs a feel of its own please ... lets build it please". Mock-ups: branch art/five-settings-mockup, docs/art/mockups/five-settings.png and .html (?k=1 to 5); reference only. BUS-REPLAY item 12's rules hold for each: real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next in place, CSS and inline SVG in the page, start and results screens carry it too.
 In this order:
 1. **like-terms-collector: a market stall** (?k=1). Green awning, chalk sign, the sum on a price board, a crate for each kind with its answer box on the label. Before the answer a crate shows one fruit only, so nobody can count or be misled by a drawing; after a right answer it may fill with the true number. In the later stages the crates carry the letters.
-2. **prime-or-composite: the door of a members' club** (?k=2), after PRIME-HINT has merged. A neon sign, an arched door, the number on it, a red rope, two big buttons that still say PRIME and COMPOSITE. No alcohol, no people, nothing about age.
+2. **prime-or-composite: the door of a members' club** (?k=2). A neon sign, an arched door, the number on it, a red rope, two big buttons that still say PRIME and COMPOSITE. No alcohol, no people, nothing about age. Also one line of wording left by #1408: with one prime tried (5 and 7) it reads "none of 2 goes into 7"; make it "2 does not go into 7, and 3 × 3 is already more than 7".
 3. **factor-race: a race track** (?k=3). Two lanes, two cars of the same size and shape carrying the numbers, start and finish, both cars facing the finish line (Jon, 31 Dec, 19:24); the timer is a row of start lights that go out, with its text alternative kept. After the answer the right car crosses the line, under a second. Before it, nothing about the cars differs but colour and number.
 4. **some-thingies: the picnic** (?k=4). Grass, a tartan rug, plates; the real thingies, not the mock-up's. Plates never wrap under each other's edges at phone size; Stages 2 to 4 sit on the same rug. The kid look (#kids) keeps its own colours and gets the same rug.
 5. **whose-side-are-you-on: a skate park wall** (?k=5). Brick, a pale painted panel, the triangle in thick spray-paint strokes with the same colours and the same solid, dashed and dotted lines, a skateboard below. No drips or extra marks on the triangle.
@@ -80,6 +72,20 @@ In this order:
 5. **maffs-it-then-plot-it-bruv: the conspiracy corkboard.** Table and question on lined paper, graph on plain paper, red pins, red string from the table to the graph. String and pins never cross the words, the table, the axes or the plotting area, and never move with the pointer. On a phone, one paper with two pins.
 Limits: no question, answer, wording, scoring or board changes.
 Done when: all five are merged and Project Claude has played each at a computer's and a phone's size.
+
+## SETTINGS-THREE: real bridges, a cinema and a talent show (lane: home, by exception; tier: Medium, one game a PR; after SETTINGS-FIVE-2; Project Claude, 31 Dec 2026)
+
+Why: Jon, 31 Dec, 20:11 ("7 bridges needs to actually be bridges not just boring lines") and 20:59, approving the mock-ups: branch art/three-more-mockup, docs/art/mockups/three-more.png, drawing code beside it (three-more-drawing.txt); reference only, never merge. BUS-REPLAY item 12's rules hold for each: real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next in place, CSS and inline SVG in the page, start and results screens carry it too. The scene is hidden from screen readers and takes no taps.
+In this order:
+1. **seven-bridges: islands and bridges.** Water behind, a bank with houses down each side on a wide screen. Every vertex is an island (its letter stays on a disc, the current one gold), every edge a bridge; a crossed bridge turns gold with footprints, so colour is not the only sign. The vertex buttons, their keyboard use and the edge clicks stay as they are.
+   - **The picture must not lie.** Where two bridges cross on the drawing, one passes whole over the other: no join, no corner, nothing that looks like a turning. An island never covers or touches a bridge that does not stop there. Some GCSE and A-Level layouts bring an edge within 28 px of a vertex it does not join (4 and 7 puzzles under 64 px), so the island's size comes from the puzzle's own clearances, never one fixed size; verify-seven-bridges.py measures the island and the bridge's full width, with a plant. If an island would be too small to tap (44 px), move that layout's vertices, never its edges.
+   - **After marking, the map becomes the graph:** islands shrink to dots and bridges to lines, in place, under a second (at once under reduced motion), and the reason is read beside that. It is Euler's idea: only the connections matter. The solution shown after a wrong "Impossible" is drawn on the graph.
+   - **Words.** While playing: bridges and islands ("3 of 7 bridges" for "3/7 edges"; the how-to; Hint 1: "Count the bridges at each island. How many islands have an odd number?"; Hint 2 the same words). After marking and in Hint 3: edges, vertices and degree, as now. Screen-reader names follow the same split. Hint 1 today says "Count the lines".
+   - **Euler's own puzzle is missing.** None of the 75 is Koenigsberg (one vertex of degree 5, three of degree 3; seven edges: A-C twice, B-C twice, C-D, A-D, B-D; four odd vertices, so impossible). Add it to each level's bank and deal it as the tenth and last puzzle of every run (nine shuffled from the rest). It has its own line after marking, in plain words: "These are the seven bridges of Königsberg. In 1736 Euler proved nobody could cross them all exactly once." The verifier recomputes it and checks it is dealt last.
+2. **screening-room: a small cinema.** The whole game is on the big screen: curtains at the sides, rows of seats below, dark room; no people. Nothing medical in the scene: about half the GCSE questions are not medical and some A-Level ones are about serious illness. The icon grid and working are on the same screen. On a phone the screen's frame is thin and the seats show only below the content.
+3. **bracket-factor: the stage.** Small. The start screen's curtains, two spotlights and a microphone behind the play and results screens, and a taller judges' panel (it may not push the answer box, Check or Next off a phone; if it would, the panel keeps today's height there). Jon's lines, the judges, the YES cards and the keys are untouched.
+Limits: apart from the words and the one puzzle above, no question, answer, wording, scoring or board changes. One /updates/ line for Seven Bridges.
+Done when: all three are merged and Project Claude has played each at a computer's and a phone's size.
 
 ## HOME-NIGHT: ruled home items that need nobody awake (lane: home; tier: as marked; after GAME-WIDTH PR 15; Project Claude, 27 Dec 2026)
 
