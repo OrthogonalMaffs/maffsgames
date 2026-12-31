@@ -97,28 +97,13 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 - NUMBER-TOPUPS 5, matrix-crunch, #1374 (30 Dec 2026)
 
 
-## RTFQ-LIST: list RTFQ: Read The Full Question (lane: cloud; tier: Shared; first for cloud, before BIGGER-BIT-LAST; Project Claude, 30 Dec 2026)
+## BIGGER-BIT-REPLAY: what Jon finds on his replay (lane: cloud; tier: Medium; next for cloud, after the branches already waiting to go up; one PR; re-read this entry before the final push, as he is still playing; Project Claude, 31 Dec 2026)
 
-Jon played it (30 Dec, 17:03: "RTFQ is MUCH better") and approved listing at 21:38: "yes in the listing please", to the question "list it under KS3 and GCSE, and on the Essentials page". RTFQ-SUMS (#1379) is live, so nothing waits.
-
-What: the same files as PLOT-IT-LIST (#1299, 7319368a), so nothing is missed: portal card (KS3 and GCSE, New badge), /essentials/ card, sitemap, leaderboard hub (stage-1 to stage-4, out of NOT_ON_HUB), spec map, the roster row moved from Unlisted to the Resit Fluency Strand with "Look signed off by Jon, 2026-12-30." and the counts, the UNLISTED comment and the scripts' unlisted lists, todo, and an /updates/ line dated the UK date of the merge.
-- **Cover:** the one the game already shows (docs/art/covers/rtfq.webp). #1369 is not used.
-- **Card line:** "The sum is easy. The marks go on not reading the question." Keywords in a teacher's words: read the question, exam technique, misread question, common mistakes, spot the mistake, check your working.
-- **Friday's name and the riddle's answer appear nowhere in the listing**, keywords and description included: the student finds out by finishing a stage.
-- **Calculator:** `by stage`, shown on the cards as the other by-stage games are.
-- **Spec map:** only what the 192 items truly practise, from the bank's own groups; name the rows in the PR body for Project Claude to check. It also practises AO3 (interpreting the question), said in words if the page has a place for that.
-Limits: no change to the game's questions, lines, scores or events.
-Done when: the listing checks pass, both cards open the game, and its four boards show on the leaderboards page.
-
-## BIGGER-BIT-LAST: five things before Jon plays it (lane: cloud, moved from home 30 Dec, 17:00, because Jon is waiting on it; tier: Medium; next for cloud, after RTFQ-LIST; Project Claude, 30 Dec 2026)
-
-Found by playing all six stages, right and wrong, at 2545x1273, 1190x1086, 1366x650 and 390x844 (136 steps at each size: no errors, no dead ends, squares of 22 px or more). All in games/bigger-bit/index.html.
-1. **A wrong step always gives the right answer.** Stage 3's wrong first step names the slip ("An equals sign was typed") and then asks the student to draw an answer they have never been told: x \le 2 appears nowhere. Class: check every step of every stage. After a wrong step the feedback shows the slip, the working and the answer, and the next step's heading carries it ("You have x \le 2. Now draw it."), also after a right step.
-2. **Stage 6 never shows its finished answer.** The last step, right, says only "That is the region written as inequalities." Show the inequality itself (x \le -4 or x \ge -3, as chosen), and keep the chosen part of the x-axis marked on the graph with its open or filled ends.
-3. **The start picture is off the screen at every size**, below six stages, while Colin says "Look at the picture". From 900 px wide put the picture and Colin's line to the right of the opening text (that half of the card is empty), the whole picture visible, both slices and the sign. On a phone put a short version under the title if the first stage still shows on the first screen; if it does not fit, leave it below and move Colin's line to sit directly under the picture.
-4. **Formulas never break across lines** in the question: "y \le -2x +" / "14." and a full stop alone on a line, in Stage 5 at 1366x650 and 390x844. Each inequality stays whole, its comma or full stop with it.
-5. **Carry on stays on the screen** after a wrong drawing in Stage 4 at 1366x650 (28 px under the footer: the student's line and the right line are both there, with the spent buttons between them; hide the buttons), and after a right step in Stages 5 and 6 at 390x844 (4 to 34 px).
-verify-bigger-bit.py checks 1 and 2 on what is visible, for every item.
+games/bigger-bit/index.html only.
+1. **Stage 5, solid or dashed: the buttons give the answer** (Jon, 31 Dec, 07:57: "you're telling them the answer here"). They read "Solid: ≤ or ≥, included" and "Dashed: < or >, not included", so the step is matching symbols. The buttons become the drawn line with "Solid" or "Dashed" and nothing else, their accessible names too. The question becomes "Is this line solid or dashed?", said once: today the same sentence shows twice, in the step line and under "Line 1 of 2". The rule stays where it teaches: in the stage's worked example and in the reason after the answer, right or wrong.
+   Class check, done by reading every step of all six stages: no other control or instruction states the rule it is testing. verify-bigger-bit.py keeps it so: before a step is marked, no button or instruction for the open or filled, solid or dashed choices contains a symbol beside the choice, "included" or "not included" (plant: today's two labels).
+2. **Stage 6 still tells a screen reader about Stage 5's line** ("Your line: y = 1, right."). That hidden text is emptied whenever a question or stage starts.
+Limits: no question, mark, score or event changes.
 
 ## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
 
