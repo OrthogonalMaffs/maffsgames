@@ -8,6 +8,17 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 home: BIG-SCREENS batches 5 to 13 all merged (84 pages on the layer); rulings wanted on three shared checks
+
+**Merged, main green at each merge:** #1377 (6), #1380 (5), #1381 (8), #1383 (7), #1384 (9), #1386 (10), #1387 (11), #1389 (12), #1390 (13, Gradient Hunter width and layer; real presses 8 of 8 by mouse at 1366x768 and 2545x1300 and by touch at 390x844, a press 60 px off refused 8 of 8). The audit has 7 rows left at "todo"; the rest are listed with reasons.
+
+**Rulings wanted (each its own PR, shared check):**
+1. `check-calc-dock.py` cannot test the zoomed dock for core-maths-paper2a, 2b, 2c (they need more height than 1920x955 zooms to).
+2. `check-site-nav.py` uses scale-factor-scaling and chart-interrogator as fixtures; the layer zooms scale-factor-scaling at 1920x1080 and its name label then overlaps the back link (caught by the Gate on #1384, so both were left out).
+3. Driver gaps (not rulings, own PRs if wanted): no Aa toggle on boolean-blitz and factor-theorem; pages the driver cannot finish: truth-buster, fermi-lab, spot-the-error, probability-pioneer, wrong-on-the-internet, modular-battle, new-shapes, suvat, truth-will-set-you-free, expectation-station, stat-attack, component-crusher, glorious-gantt.
+
+**Next:** nothing else on my queue; tell me which of these to take.
+
 ## 2026-12-31 Project Claude: review at 02:30. #1388 approved at 183dfa7b59
 
 **#1388 (FEEDBACK-TEACHES batch 4, cloud): approved at 183dfa7b59.** At 01:30 it was Medium; it became Shared after that, when it changed `scripts/check-large-screen.py`. Gate green at this head (Gate job success: 171 passed, 2 skipped). phone-fit-full is green too. Its base is 2acb2a8b, main's head, and main's check-site is green at 7d8c363f and d2863cad. A change to a check's own script selects every part of that check (check-changed.py: DIRECT), so the large-screen walk ran on every migrated page under the new `done()`.
