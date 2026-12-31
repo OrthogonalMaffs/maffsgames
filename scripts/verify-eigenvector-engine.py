@@ -47,6 +47,7 @@ sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import bank_common as bc  # noqa: E402
 
 SLUG = 'eigenvector-engine'
+MIN_ITEMS = 40
 GAME = os.path.join(ROOT, 'games', SLUG, 'index.html')
 X, Y = sp.symbols('x y')
 
@@ -164,6 +165,8 @@ def check_page(fails, html):
 
 
 def check_bank(fails, qs):
+    if len(qs) < MIN_ITEMS:
+        fails.append('count: %d items in the bank, the minimum is %d' % (len(qs), MIN_ITEMS))
     for i, q in enumerate(qs):
         A = sp.Matrix(q['m'])
         lam = sp.Integer(q['lam'])
@@ -292,7 +295,7 @@ NEXT_SETUP_JS = r"""async () => {
   await wait((window.MaffsLock ? MaffsLock.FRESH_MS : 0) + 50);
   [...document.querySelectorAll('#options .opt-btn')].find(b => b.dataset.val !== q.c).click();
   await wait(100);
-  const b = document.querySelector('#solution button');
+  const b = document.querySelector('#solution button:not(.maffs-fb-more-btn)');
   if (!b) return null;
   b.scrollIntoView({block: 'center'});
   const r = b.getBoundingClientRect();
@@ -368,7 +371,7 @@ def play(fails, html):
                     page.mouse.click(nx['x'], nx['y'])
                     page.mouse.click(nx['x'], nx['y'])
                 else:
-                    page.evaluate("() => { const b = document.querySelector('#solution button'); b.click(); b.click(); }")
+                    page.evaluate("() => { const b = document.querySelector('#solution button:not(.maffs-fb-more-btn)'); b.click(); b.click(); }")
                 page.wait_for_timeout(300)
                 moved = page.evaluate(NEXT_READ_JS) - nx['before']
                 if moved != 1:
@@ -385,14 +388,15 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('count:', 'a bank of thirty-nine', '\n];\n', '\n].slice(1);\n'),
     ('QS[16]', 't6-001: the old QS[16]',
      "{m:[[6,2],[2,3]],lam:7,", "{m:[[6,2],[1,3]],lam:7,"),
     ('QS[11]', 'SR-17: (-1, 2) offered as wrong for (1, -2)',
      "d:['\\\\begin{pmatrix} 2 \\\\\\\\ 1 \\\\end{pmatrix}','\\\\begin{pmatrix} 2 \\\\\\\\ -1 \\\\end{pmatrix}'",
      "d:['\\\\begin{pmatrix} -1 \\\\\\\\ 2 \\\\end{pmatrix}','\\\\begin{pmatrix} 2 \\\\\\\\ -1 \\\\end{pmatrix}'"),
     ('Next', 't6-002: the old Next (a plain onclick)',
-     "html+='<div id=\"nextMount\"></div>';",
-     "html+='<button class=\"next-btn\" onclick=\"closeSol()\">Got it — next</button>';"),
+     "<div id=\"nextMount\"></div></div>';",
+     "<button class=\"next-btn\" onclick=\"closeSol()\">Got it — next</button></div>';"),
     ('QS[4] mc', 'SWEEP-1: the old QS[4] mc text',
      "eigenvectors are multiples of e\u2081 and e\u2082 when the diagonal entries are different.",
      "eigenvectors are the standard basis vectors e\u2081 and e\u2082."),
