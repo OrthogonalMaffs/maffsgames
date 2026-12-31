@@ -143,8 +143,9 @@
     return strict ? Math.ceil(limit * STEPS - EPS) - 1 : Math.floor(limit * STEPS + EPS);
   }
 
-  // Aa is on: the one signal every page's Aa toggle shares.
-  function aaOn() { return !!doc.body && doc.body.classList.contains('accessible'); }
+  // Aa is on: the signal every page's Aa toggle shares. Most put class "accessible" on <body>; two older pages (boolean-blitz,
+  // truth-will-set-you-free) put "accessible-mode", which opendyslexic.css honours too, so either counts.
+  function aaOn() { return !!doc.body && (doc.body.classList.contains('accessible') || doc.body.classList.contains('accessible-mode')); }
 
   function choose(W, H, th, need) {
     if (root.getAttribute('data-large-screen') === 'off') return { zoom: 1, by: 'opt-out' };
