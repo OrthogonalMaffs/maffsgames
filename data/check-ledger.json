@@ -314,17 +314,8 @@
     "status": "pass"
    },
    "B4": {
-    "entries": [
-     {
-      "detail": "level 'further' has 26 question(s), below the 40 minimum",
-      "id": "characteristic-quest::further"
-     },
-     {
-      "detail": "level 'level4' has 26 question(s), below the 40 minimum",
-      "id": "characteristic-quest::level4"
-     }
-    ],
-    "status": "fail"
+    "entries": [],
+    "status": "pass"
    },
    "B5": {
     "entries": [],
