@@ -184,9 +184,11 @@ NOTATION_JS = """async () => {
     for (let q = 0; q < bank.length; q++) {
       currentStage = stage; currentQ = q; loadQuestion();
       const row = document.getElementById('inputRow');
-      const groups = [...row.children].map(g => g.className + ':' + [...g.children].map(c =>
+      // The row's own notation: the shared keypad's hidden "typing here" tag (and its host class) is not part of it.
+      const own = c => !c.classList.contains('maffs-keypad-cue');
+      const groups = [...row.children].map(g => g.className.replace(/ ?maffs-keypad-answer-host/, '') + ':' + [...g.children].filter(own).map(c =>
         c.tagName === 'INPUT' ? '<box>' : (c.className + '=' + c.textContent)).join('|'));
-      const text = [...row.querySelectorAll('.input-group > *')].map(c =>
+      const text = [...row.querySelectorAll('.input-group > *')].filter(own).map(c =>
         c.tagName === 'INPUT' ? '<box>' : c.textContent).join(' ');
       const plusses = (row.textContent.match(/\\+/g) || []).length;
       document.getElementById('ans0').value = String(bank[q].answers[0] + 1);
