@@ -24,6 +24,15 @@ PR 2 (Shared): a check that fails any rule, in a game, room or shared stylesheet
 Limits: nothing else on those pages; the two-second delay stays.
 Done when: both are merged.
 
+## CALC-SKILLS-2: Calculator Skills for the fx-83GT PLUS / 85GT PLUS and the fx-83GT X / 85GT X (lane: home; tier: Medium, one PR a pair; straight after NEXT-VISIBLE, before more driver gaps; Project Claude, 31 Dec 2026)
+
+Why: a big build Jon asked for (20 Dec 2026) and phase 2 of docs/todo.md's CALC-SKILLS row. /calculator-skills/ is live but unlisted, and has only the CW pair, whose calculator is at college until term starts. Jon has the fx-85GT PLUS at home and has bought an fx-85GT X, so these are the ones he can check now.
+What: PR 1 the PLUS pair, PR 2 the X pair. Each gets its own entry in MODELS (schools/assets/calc-skills-data.js), its own drawn key layout in calc-sim.js (make LAYOUT per model, one simulator, never a second copy), and the same six walkthroughs as the CW: set-up check, clearing a previous user's settings, a table for f(x), f(x) with g(x), a list, a frequency table. If a model has no such feature, leave that walkthrough out and say so in the PR; never invent keys. The practice questions are shared, not copied.
+Correctness: every press and screen follows Casio's official UK guide for that model, named in `source`, with a link to Casio's own page. If the guide cannot be reached, stop and write decisions.md; do not write key presses from memory. `verified:false` until Jon has pressed every key.
+For Jon, with each PR: a short plain checklist, one line per press and what the screen should show, that he can tick off at the calculator.
+Limits: unlisted; no Casio logo, photo or casing; no fx-991 models; the CW walkthroughs unchanged.
+Done when: both are merged, the checklists are in docs/queue/decisions.md, and the todo row says what is left (Jon's checks, then listing).
+
 ## HOME-NIGHT: ruled home items that need nobody awake (lane: home; tier: as marked; after GAME-WIDTH PR 15; Project Claude, 27 Dec 2026)
 
 What: each is a docs/todo.md row, ruled or purely mechanical. Read the row first and check it is still true today; if it is already done, trim the row and move on. One PR per line, in this order, never two that touch the same file:
