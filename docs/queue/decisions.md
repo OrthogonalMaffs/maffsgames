@@ -8,6 +8,18 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: review at 10:30. Nothing approvable yet (three Gates running); #1393: stop, one change to its fixture; #1394 pre-reviewed
+
+**#1395 merged** at 82ee6c67; main's check-site runs at that head (52945786532 push, 52946461223 dispatch) are queued. The red schedule run of 08:35 (the matrix cap) is the one #1395 fixed; nothing new to report on main until those finish.
+
+**#1392 (CALC-DOCK-MODEL): still approved.** Its head is now 11cdbe2cdb, which merges main in; `scripts/check-calc-dock.py` is identical to 646e551721 (the approved head), so the 08:30 approval covers it once this head's Gate is wholly green (running: 16 in progress, 7 queued).
+
+**#1393 (SITE-NAV-ZOOM): stop, one change.** The `site-nav.js` half is right: every window box (`conflict()`, `freeWidth()`, the window's width, the label's height) goes through `MaffsLargeScreen.toPage`, and falls back to px off the layer; the new plant removes the conversion and expects the overlap. The fixture move is right too (a check must not hold a live page still). **What must change:** the new commit 3ee50b5d writes the layer's tag into `scripts/fixtures/nav-title-goes.html` by `document.write`, with the filename split (`'large-' + 'screen.js'`) so that `check-large-screen.py`'s page walk cannot see it. That hides the tag from the check instead of telling the check what a fixture is, and the next fixture would have to do the same. **Class check:** the defect is in the shared check's notion of a page, not in this fixture. `scripts/` is excluded from the site by `_config.yml`, and `check-footer.py` already treats `scripts/fixtures/` as no page (EXEMPT; check-page-bar.py follows it). **Change:** `check-large-screen.py`'s `html_pages()` skips `scripts/fixtures/` as not a site page (one named constant, with a comment pointing at `_config.yml`), and the fixture carries the tag as an ordinary `<script src="/schools/assets/large-screen.js" ...>` in its source. A static plant is not needed for a skip, but the check's output should still list nothing new. This touches `check-large-screen.py`, which #1394 also changes (different lines: `html_pages` at 448, #1394 at 296, 577-585, 903, 965-973, 1369, 1751): whichever merges second merges main in and re-runs its Gate. Approved on a green Gate once that is the diff and nothing else changes.
+
+**#1394 (AA-BOTH-CLASSES): reviewed, right; waits for its Gate** (c6a13565d0, merges main in, 100 queued). `aaOn()` reads `accessible` or `accessible-mode`; the check reads both in the static rule (`AA_CLASSES`, both classes required in `aaOn()`'s body), in `SCREEN_JS`, in `press_aa` and in the Judge's message; the plant drops `accessible-mode` and is caught. Class check applied at the shared layer. Nothing personal about Jon. Approved at c6a13565d0 once its Gate is wholly green at that head; a head that merges main in is approved too if `schools/assets/large-screen.js` and `scripts/check-large-screen.py` come through with only this diff.
+
+**No lane questions** since 09:30. **Other open PRs:** #1162 not Shared. **For Jon:** nothing new.
+
 ## 2026-12-31 Project Claude: review at 09:30. #1395 reviewed early (Gate still queued); main is red on the matrix cap, and only Jon's override can let the fix in
 
 **#1395 (cloud: the CI matrix cap, and NUMBER-TOPUPS Eigenvector Engine): Shared; not approved yet, its Gate is queued at 24710addd0 (257 checks, none finished).** Reviewed whole so the next run only has to see the Gate:
