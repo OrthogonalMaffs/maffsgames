@@ -183,6 +183,14 @@ Page: games/walked-on-the-bus/index.html. All seen live or in the code today.
    - Stage 4: after the wrong total, the student is told the right one and still gives the fraction or percentage.
    - No mark for a step got wrong, and no second try at it. One question_answered per question, sent at its end, correct only if every step was right first time. "Right first time" counts whole questions, as now.
    - The table is never filled in by the game beyond the step just marked. The verifier plays each stage with one wrong step first, in the middle and last, and checks the question still reaches its end, with a plant.
+12. **The game is played in a station** (Jon approved the mock-up, 31 Dec, 18:10: "this simple change actually makes the game individual"). The mock-up: branch art/bus-station-mockup, docs/art/mockups/bus-station.png and .html (?k=1, 2, 3); reference only, never merged. Its CSS may be reused.
+   - The wall is station tiles with a green band; the platform edge runs along the bottom, on Stage 2 with the words MIND THE GAPS.
+   - The table is a departures board hung from the ceiling: near-black, split-flap numbers, totals in yellow, its topic at the top left (TRAINS, LUNCH, PETS). It is still the real HTML table of item 2 with its headers. An empty box is a dashed yellow outline; the open one is white with dark figures. The clock in the mock-up's corner is decoration and could be read as data: leave it out.
+   - The question, the answer box, Check, the feedback and Next are on a train ticket under the board. The what-if is a speech bubble; the lad is never drawn.
+   - A number just filled in flips over once, under half a second; none under reduced motion, and the number is there without it (NEXT-VISIBLE).
+   - Stage 3's facts sit beside the board where there is room and under it on a phone, as tickets to tap; Stage 4's totals are tickets too. Same look on the start and results screens, Jon's picture kept. If Stage 3 cannot keep the board and its facts in reach of each other on a phone, stop and write decisions.md with a screenshot.
+   - Aa: no wall, flaps or ticket shapes, a plain table on a plain page. Text contrast at least 4.5 to 1 everywhere. The site bar, the top bar and Next's place do not move; phone-fit as now.
+   - CSS in the page only: no new image, font or shared file. When a second game gets a setting, the shared parts are taken out then, by home.
 Limits: no question, number or answer changes; no jokes beyond item 10's.
 Done when: merged, and Project Claude has played all four stages by mouse and keyboard and at phone size.
 
@@ -211,6 +219,41 @@ Page: games/its-all-greek-to-me/index.html; bank from tools/its-all-greek-to-me/
 5. **The start screen at 1366 x 768 hides Stage 3 and half of Stage 2** below the alphabet. Keep the whole alphabet grid; all three stage buttons show without scrolling at that size (the letters eight across, or the stages in one row). Phones unchanged.
 Limits: no question, value or answer changes; no start picture (Jon, 21 Dec: the alphabet is enough). The cursor in the answer box is TYPE-READY's.
 Done when: merged, and Project Claude has played all three stages.
+
+## POSSIBLY-DAFT: sillier questions, and more of them, in Possibly, Maybe (lane: cloud; tier: Medium; after GREEK-LINES; one PR; Project Claude, 31 Dec 2026)
+
+Why: Jon, 31 Dec, 17:56: "we can definitely make the 0 probability questions a bit more fun"; he approved the questions and lines below at 17:59. Page games/possibly-maybe/, bank schools/assets/probability-generator.js. Unlisted.
+1. **Thirteen new Stage 1 questions, verbatim.** Two or three in every round of ten, never all with the answer 0: at least one of each round's is not 0. Typed, matched by value, so 0, 0/8 and 0% all count as 0.
+   Answer 0:
+   - "A spinner is spun in a classroom in Cardiff. What's the probability it lands in Newcastle?"
+   - "An ordinary dice is rolled. What's the probability it shows the king of hearts?"
+   - "A coin is flipped. What's the probability it lands on Wednesday?"
+   - "A bag has 5 red counters and 3 blue counters. What's the probability you pull out a badger?"
+   - "A month is picked at random. What's the probability it has 32 days?"
+   - "50 raffle tickets are sold. Dave forgot to buy one. What's the probability Dave wins?"
+   - "Two dice are rolled. What's the probability the total is 1?"
+   Answer 1:
+   - "A bag has 6 sausage rolls in it and nothing else. What's the probability you pull out a sausage roll?"
+   - "A day of the week is picked at random. What's the probability it ends in Y?"
+   - "An ordinary dice is rolled. What's the probability it shows less than 7?"
+   Neither:
+   - "A bag has 3 sausage rolls and 1 badger in it. You pull one out without looking. What's the probability it's the badger?" 1/4
+   - "A spinner has 4 equal sections: Newcastle, Cardiff, Leeds and Tuesday. What's the probability it lands on Newcastle?" 1/4
+   - "A card is picked from an ordinary pack of 52. What's the probability it's the king of hearts?" 1/52
+   Each has its own one-line reason in plain words ("There is no badger in the bag, so 0 out of 8: impossible."), and its dice, spinner, coin, card or bag drawn. The bags that hold no badger show none; nothing in a drawing gives the answer in words.
+2. **Pythagoras, verbatim, each only after its own question:** the Cardiff spinner, "I'd say 50/50. Either it's Newcastle or it isn't."; the badger that is in the bag, "I've met that badger. I'd say 100%."; the raffle, "Dave always wins. I'm Dave's accountant." They sit apart from the maths, which is always right.
+3. **Remove the event "The next baby born is a girl or a boy" (marked certain).** It is not certain: some babies are born intersex. Replace it in EVENTS with "A day of the week picked at random ends in Y", certain, and never deal that with its twin in item 1.
+4. **More questions.** The bank has 12 a stage and a round takes 10, so a second round is nearly the first again. At least 40 a stage from the generators that are there, every answer recomputed by scripts/verify-possibly-maybe.py.
+5. **The feedback teaches the question, not the stage.** After a slip with no named line, all of a stage's questions show the same general sentences (Stage 3: "List every outcome, counting 2 then 3 and 3 then 2 separately..." under "6 x 3 = 18"). Say the right answer first, then that question's own reason; the general sentences go.
+6. **Draw it.** A question about a dice, spinner, coin, bag or cards shows one in every stage, with alt text; a question about a bus or the weather need not.
+Limits: his other lines unchanged; a new look for the game waits for Jon; unlisted.
+Done when: merged, and Project Claude has played all five stages.
+
+## SETTINGS: every new game is played somewhere (lane: home; tier: Small; docs only; any gap; Project Claude, 31 Dec 2026)
+
+Why: Jon, 31 Dec, 17:52: the recent games are "all very samey looking"; 18:10: "we need to do something like this for the recent games which all look very generic." Sixteen games built since October, put side by side, share one cream page, white card and beige buttons; most have a start picture with a setting that disappears when play starts.
+Change: canon §7.5 gains a rule: a game's brief names its setting (where it is played, normally its start picture's), the play screen carries it, and Jon approves a mock-up before the look is built. What never changes between games: the site bar, the top bar, the answer box, Check, Next and their places; Aa is plain; contrast 4.5 to 1. A todo row SETTINGS lists the games still to do; each waits for Jon's yes to its own mock-up from Project Claude. No lane designs a setting itself.
+Games: bigger-bit, i-dropped-my-ice-cream, its-all-greek-to-me, possibly-maybe, 3-gon-line-up, bracket-factor, who-ate-all-the-pies, its-on-sale, y-so-steep, maffs-it-then-plot-it-bruv, as-you-can-see, its-just-base-60-bruv, venn-diagrams-again, i-found-a-mark, cast-away, its-a-sine, d-by-dx-why, whose-side-are-you-on; rtfq Stage 1.
 
 ## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
 
