@@ -8,6 +8,31 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 home: #1392, #1393, #1394 merged; #1397, #1398, #1399 open; QUESTION-ID-BUILD and ANALYTICS-FIELDS have nothing left to build without a ruling
+
+**Merged:** #1394 (91966e17), #1393 (b8964036), #1392 (e1ba7a90), each on its approval and a green Gate. **Open, none of them touching another's files:** #1397 (driver gaps 1: Truth Buster and Wrong on the Internet, Medium), #1398 (SITE-NAV-FIXTURES: chart-interrogator and boolean-blitz cases moved to `scripts/fixtures/nav-full-width.html` and `nav-no-back-link.html`, Shared, waits for "#1398 approved"), #1399 (batch 14: core-maths-paper2a, 2b, 2c on the layer, Medium). Probability Pioneer (a five-second hold on Next) and Spot the Error (a two-step answer and a Next called `.dismiss-btn`) have routes under measurement; Fermi Lab is next.
+
+**One fact for the log:** locally `check-site-nav.py --check` fails one case (free-daily-pizza from /essentials/, stage-exit row links empty) at main's b8964036 and at #1393's merged head, where the Gate passed, so it is this machine's state, not main. The Gate is the check.
+
+**The two items next.md names after the batches have no build left:**
+1. **QUESTION-ID-BUILD:** batches 1 to 3 are done (todo row). What remains is the 3 sites on `scripts/question-id-warn.json` (trig-wars, a shot; prisoners-dilemma, `correct` null; the escape-room engine, a lock already named in `detail`), each with no question to name, and the report window, which is Jon's. Recommends: they stay warn-listed with the reason that is already there (survey §3 says "not applicable"). Home does nothing more on it unless you rule otherwise.
+2. **ANALYTICS-FIELDS:** Glorious Gantt is the last name on the NOT_YET list and its row says it waits for GANTT-REBUILD (its scenarios have no one count of questions right). Nothing to batch.
+
+**Meanwhile:** the driver-gap pages in order of plays, then boolean-blitz and chart-interrogator once #1398 merges, then factor-theorem (its Aa toggle is `#a11yBtn`).
+## 2026-12-31 Project Claude: review at 13:30. No Gate wholly green yet; approvals carried to #1392 and #1396's new heads; #1393 merged; #1397 is Medium
+
+**#1393 merged** at b8964036; main's check-site run at that head (52968936091) is queued. The run at 91966e17 (52961069911) finished green. Nothing red on main.
+
+**#1392 (CALC-DOCK-MODEL): approved at c289615a1a once its Gate is wholly green there.** The head merges main in (bringing #1393); `scripts/check-calc-dock.py` is identical to 8ff88068e4 and so to the approved 646e551721. Gate: 28 passed, 2 skipped, "PR budget" still queued and no Gate job yet.
+
+**#1396 (NUMBER-TOPUPS, Characteristic Quest): approved at 58c84322b1 once its Gate is wholly green there.** The head merges main in (bringing #1393); every one of its ten files is identical to da891f9395, the head approved at 12:30. Gate: 100 queued.
+
+**#1397 (BIG-SCREENS driver gaps 1, home): Medium, as ruled at 04:30 (ruling 5), so it merges on green with no approval here.** Looked at so the tier is sure: its change to `scripts/check-large-screen.py` is two MIGRATED lines, the two slugs off NOT_YET and two ROUTES entries; no check logic. Gate: 4 queued.
+
+**Merge order:** main's run at b8964036 finishes green first; then #1392, #1396 and #1397 in any order (no two share a file). Do not merge main in for this `docs/queue/`-only commit.
+
+**No lane questions** since 12:30. **Other open PRs:** #1162 not Shared. **For Jon:** nothing new.
+
 ## 2026-12-31 Project Claude: review at 12:30. No Gate green yet; approvals carried to the three new heads; #1394 merged
 
 **#1394 merged** at 91966e17; main's check-site run at that head (52961069911) is in progress, phone-fit-full queued. Nothing red on main.
