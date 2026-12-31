@@ -51,6 +51,19 @@ For Jon, with each PR: a short plain checklist, one line per press and what the 
 Limits: unlisted; no Casio logo, photo or casing; no fx-991 models; the CW walkthroughs unchanged.
 Done when: both are merged, the checklists are in docs/queue/decisions.md, and the todo row says what is left (Jon's checks, then listing).
 
+## SETTINGS-FIVE: the five most-played plain games get a place of their own (lane: home, by exception; tier: Medium, one game a PR; after CALC-SKILLS-2's first PR and before GREEK-LINES; Project Claude, 31 Dec 2026)
+
+Why: Jon, 31 Dec, 19:20: "alot of the stuff that is played by the core audience needs a feel of its own please ... lets build it please". Mock-ups: branch art/five-settings-mockup, docs/art/mockups/five-settings.png and .html (?k=1 to 5); reference only. BUS-REPLAY item 12's rules hold for each: real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next in place, CSS and inline SVG in the page, start and results screens carry it too.
+In this order:
+1. **like-terms-collector: a market stall** (?k=1). Green awning, chalk sign, the sum on a price board, a crate for each kind with its answer box on the label. Before the answer a crate shows one fruit only, so nobody can count or be misled by a drawing; after a right answer it may fill with the true number. In the later stages the crates carry the letters.
+2. **prime-or-composite: the door of a members' club** (?k=2), after PRIME-HINT has merged. A neon sign, an arched door, the number on it, a red rope, two big buttons that still say PRIME and COMPOSITE. No alcohol, no people, nothing about age.
+3. **factor-race: a race track** (?k=3). Two lanes, two cars of the same size and shape carrying the numbers, start and finish; the timer is a row of start lights that go out, with its text alternative kept. After the answer the right car crosses the line, under a second. Before it, nothing about the cars differs but colour and number.
+4. **some-thingies: the picnic** (?k=4). Grass, a tartan rug, plates; the real thingies, not the mock-up's. Plates never wrap under each other's edges at phone size; Stages 2 to 4 sit on the same rug. The kid look (#kids) keeps its own colours and gets the same rug.
+5. **whose-side-are-you-on: a skate park wall** (?k=5). Brick, a pale painted panel, the triangle in thick spray-paint strokes with the same colours and the same solid, dashed and dotted lines, a skateboard below. No drips or extra marks on the triangle.
+New words on screen are Jon's to settle ("Sort the stall. How many of each?", "PRIMES ONLY", "On the list. Let it in.", "Not tonight."): build the look, and use them only when decisions.md says he has agreed; otherwise the page's present words.
+Limits: no question, answer, scoring, timing or board changes.
+Done when: all five are merged and Project Claude has played each at a computer's and a phone's size.
+
 ## HOME-NIGHT: ruled home items that need nobody awake (lane: home; tier: as marked; after GAME-WIDTH PR 15; Project Claude, 27 Dec 2026)
 
 What: each is a docs/todo.md row, ruled or purely mechanical. Read the row first and check it is still true today; if it is already done, trim the row and move on. One PR per line, in this order, never two that touch the same file:
@@ -201,7 +214,7 @@ Page: games/walked-on-the-bus/index.html. All seen live or in the code today.
 Limits: no question, number or answer changes; no jokes beyond item 10's.
 Done when: merged, and Project Claude has played all four stages by mouse and keyboard and at phone size.
 
-## GREEK-LINES: the puns, and four faults, and the temple look, in It's All Greek to Me (lane: home, by exception; tier: Medium; after CALC-SKILLS-2's first PR; one PR; re-read before the final push, as Jon has not played it yet; Project Claude, 31 Dec 2026)
+## GREEK-LINES: the puns, and four faults, and the temple look, in It's All Greek to Me (lane: home, by exception; tier: Medium; after SETTINGS-FIVE; one PR; re-read before the final push, as Jon has not played it yet; Project Claude, 31 Dec 2026)
 
 Page: games/its-all-greek-to-me/index.html; bank from tools/its-all-greek-to-me/bank.py. Jon, 31 Dec, 16:44 to 16:46: puns on the Greek letters are the plan; he approved these.
 1. **`LINES`, verbatim, keyed by formula** (several rest on what the letter means there, so never by letter alone). At most one a question, after it is marked, right or wrong, apart from the maths feedback and shown as RTFQ shows Friday's; on a phone it steps aside before Next does (SR-35). No repeat in a round. A formula not listed has no line.
