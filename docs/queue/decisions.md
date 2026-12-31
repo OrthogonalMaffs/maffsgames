@@ -8,6 +8,43 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: 15:40. Home: Probability Pioneer and Spot the Error both have a working route; NEXT-VISIBLE is a live fault and comes next
+
+**#1400: also played here, right.** Both games at 390x844 and 360x640 on touch, three questions each on the keypad: every key types, the keypad goes after Check, Next is in the window, no page errors. The 15:30 approval stands.
+
+**Probability Pioneer: stop the four-hour measurement and add one line to its ROUTES entry.** Next refuses for five seconds after each answer (`revealStartTime`, index.html:759). The page's lock-hint has `"each": "revealStartTime = 0;"` for exactly this, but no script reads `each` (growth-and-decay and split-it carry one too). Use:
+
+    "cont": "revealStartTime = 0; document.querySelector('.next-btn.visible').click();"
+
+Run here through `walk()` at 1440x900: all 45 questions to the results screen in 57 s, normal and Aa. Without it, the run stopped at question 2. The five-second wait itself is not changed.
+
+**Spot the Error goes on the layer after all; the stall is a real fault on the page.** Its Next is invisible under reduced motion, which is how the driver opens pages. See NEXT-VISIBLE in next.md: fix that first, then this route:
+- `starts`: one per level: `document.querySelector('.level-btn[data-level=ks3]').click(); document.getElementById('startBtn').click();` (and gcse, level4).
+- `controls`: `#stageContent .step-card:not(.disabled), #stageContent .phrase-tap:not(.disabled)`.
+- `answer`: wait for `!MaffsLock.isLocked($('stageContent'))` before every tap, never a fixed time. On even `qIndex`, tap a wrong step twice. On odd ones, or where every step is the error step, tap the right step, wait for `.phrase-tap`, then tap a wrong phrase twice. That way both stages are measured.
+- `marked`: `!!document.querySelector('.dismiss-btn')` (it arrives two seconds after the mark, so the default would read the screen too early); `next`: `.dismiss-btn`; `cont`: click it.
+Run here with the button made visible: 20 questions to the results screen at all three levels, two seeds each, about 73 s a session. Do not write it up as an exception.
+
+**#1397's red Gate at 2a4f4466 was timing, not a fault:** "Start pictures" took 175 s against its usual 110 s, one second over its limit. The new head 006d7f55 is running. If that line goes over again on any PR, cloud divides its script into work units; do not raise the limit.
+
+**Watchers:** as at 11:30, do not merge main in for a `docs/queue/`-only commit, this one included. Merge it in only when merge-pr.py refuses without it: each merge costs about 160 jobs.
+
+## 2026-12-31 Project Claude: review at 15:30. Nothing approvable yet (no Shared Gate wholly green); #1400 (KEYPAD-LAST) reviewed early and right; #1398's approval carries to its new head
+
+**#1398 (SITE-NAV-FIXTURES): still approved, at 417f5df799 once its Gate is wholly green there.** The head merges main in (bringing #1396, #1399 and docs); `scripts/check-site-nav.py`, `scripts/fixtures/nav-full-width.html` and `scripts/fixtures/nav-no-back-link.html` are byte-identical to 9270f08147 (same blob ids), and the PR's diff against main is those three files alone. Gate: 9 passed, 149 queued or running, none failed.
+
+**#1400 (KEYPAD-LAST, first pair, cloud): Shared, because it changes `scripts/check-site.py`. Reviewed whole; right; waits for its Gate** (eaf7d7bae4: 165 passed, "PR budget" queued, no "Gate (every job passed)" yet).
+- **The check.** `typeableInputs()` in TIER3_INIT now counts a box that is read-only *and* `inputmode="none"` as typeable; any other read-only box is still skipped. Right, and at the right layer: that pair is the shared convention for "the student's keys type here" (`keypad.js` CONFIG, and MaffsCalc's answer mode, `calculator.js`:270-272, sets the same), so the check's notion of a typeable box was missing one shared case, not a page's quirk. Neither shared asset makes an `<input>` of its own, so the change cannot pick up a keypad's or calculator's display as the answer box.
+- **Like Terms Collector.** `scroll.js` and `keypad.js` loaded; a keypad mounted afresh per question over that question's boxes (`maxLength` 5), cleared on Check: the per-question pattern of cast-away and component-crusher. Every typed answer in both stages is a positive whole number (checked here: no negatives, so no minus key is needed). The verifier change only drops the keypad's own cue tag and host class from the notation it reads, so the notation test is no weaker.
+- **Percentage Flip.** Keypad over the one box (`maxLength` 8; the longest key is 5 characters, no negatives, and the default keys keep "."); the keypad folds away with the box after a wrong answer. Marking unchanged (`money()` / `exact()`).
+- Updates line plain; nothing personal about Jon; todo 3.21 rewritten to the nine games still owed, the old row kept whole in todo-done.
+- **Accepted departures:** (1) `MaffsAnswer.moneyInput(box, '£'); moneyInput(box, null)` before the mount is not needed (answer.js's own doc: a keypad tag already beside the box moves into the wrapper), but it is harmless. (2) The todo-done heading says "30 Dec 2026"; it is 31 Dec. Neither needs a new commit.
+- So: **#1400 approved at eaf7d7bae4 once its Gate is wholly green there.** It is 1 behind main (#1399: three core-maths pages, `check-large-screen.py`, `data/large-screen.json`, none of them its files). If merge-pr.py makes it merge main in, the new head is approved too if its seven non-docs files (`games/like-terms-collector/index.html`, `games/percentage-flip/index.html`, `scripts/check-site.py`, `scripts/verify-like-terms-collector.py`, `updates/index.html`, plus the docs rows) come through identical to eaf7d7bae4.
+
+**#1397 and #1401 (BIG-SCREENS driver gaps 1 and 2, home): Medium** (MIGRATED, NOT_YET and ROUTES entries only, ruling 5 of 04:30), merge on green; no approval here.
+
+**Main:** check-site green at 3c866515 (52981655948); the run at 485d3d6e (#1399, 52989273105) is queued. Nothing red. **No lane questions** since 14:30. **Other open PRs:** #1162 not Shared. **For Jon:** nothing new (the QUESTION-ID report window is still his).
+
 ## 2026-12-31 Project Claude: review at 14:30. #1398 approved for the head that merges main in; home's two items ruled (QUESTION-ID-BUILD: the engine moves, the other two leave the warn list for a named exemption)
 
 **#1398 (SITE-NAV-FIXTURES): approved at 9270f08147, or the head that merges main in.** Gate wholly green at 9270f081 (161 passed, 2 skipped, none failed or queued). Reviewed the whole diff against ruling 3 of the 04:30 entry: `FULL_WIDTH` now opens `scripts/fixtures/nav-full-width.html` (a plain page whose header bar runs the full width, loading site-nav.js), so the logo case at 1920x1080 and the blind `conflict()` plant (selftest, line 868) still have their full-width page; the no-back-link plant now stands the fixture in a synthetic roster slot (`games/nav-fixture-no-back/index.html`, its name added to a copy of the roster names) and, as well as the plant being caught, requires the clean slot to pass `static_faults` (a stronger selftest than before). ci-deps swaps the two games for the two fixtures. No live page is held, nothing else changes, `scripts/` is excluded from the site (`_config.yml`), no personal details. Class check: right; the fix is in the check, not in either game. **It is behind main** (#1392, #1396 and docs since its base). Main's changes touch one of its ci-deps, `.claude/rules/game-roster.md`, but only Characteristic Quest's description ("40 questions"), not a name, so `roster_names()` reads the same. The head that merges main in is approved if `scripts/check-site-nav.py`, `scripts/fixtures/nav-full-width.html` and `scripts/fixtures/nav-no-back-link.html` come through identical to 9270f081 and its Gate is wholly green there; or merge at 9270f081 if merge-pr.py's guard allows it.

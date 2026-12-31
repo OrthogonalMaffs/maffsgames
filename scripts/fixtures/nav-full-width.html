@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nav fixture: a full-width header bar</title>
+  <!-- check-site-nav.py: a plain page whose header bar runs the full width of the window, so the margin logo has no clear
+       corner and must stay hidden. It stands in for a real game (chart-interrogator was the fixture): a check must not hold
+       a live page still (BIG-SCREENS ruling, 31 Dec 2026). -->
+  <style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:system-ui,sans-serif;background:#fffdfa;color:#1c1917;min-height:100vh}
+  header{background:#0f766e;color:#fffdfa;padding:14px 16px;width:100%}
+  header a{color:#fffdfa;text-decoration:none;font-size:.85rem}
+  main{max-width:760px;margin:0 auto;padding:1rem}
+  .panel{margin:1rem 0;padding:1rem;border:1px solid #d6d3d1;border-radius:8px;min-height:240px}
+  </style>
+  <script src="/schools/assets/site-nav.js"></script>
+</head>
+<body>
+<header><a href="/games/" class="back-link">&larr; Back to Games</a></header>
+<main><div class="panel">A header bar runs the full width of this page.</div></main>
+</body>
+</html>
