@@ -59,7 +59,7 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 46 | `maths-court` | 149 | yes | yes | done | |
 | 47 | `truth-buster` | 146 | yes | no | width only | the layer is not measured: the driver cannot get past a question or two in a session ("no answer controls found" after a wrong answer; the lock-hint route did not fix it); own PR.|
 | 48 | `distinctly-average` | 136 | yes | yes | done | |
-| 49 | `fermi-lab` | 136 | yes | no | width only | the layer is not measured: each question is a typed chain marked by Calculate Estimate, and the driver finds no answer controls after the first (the lock-hint route did not fix it); own PR.|
+| 49 | `fermi-lab` | 136 | yes | yes | done | a ROUTES entry (the chain is marked on the results screen, Next goes through the follow-up of a direction, an explanation and its Next, then the end screen): 120 sessions played to the end, need 1127 px (1326 in Aa). |
 | 50 | `wrong-on-the-internet` | 134 | yes | no | width only | the layer is not measured: each question is two stages, each retried until right, so the driver (a wrong answer every time) never finishes a question; own PR with a route.|
 | 51 | `its-just-base-60-bruv` | 133 | yes | yes | done | |
 | 52 | `bearing-blitz` | 130 | yes | yes | done | reads the pointer; real presses land right on a laptop (mouse, 10 of 10) and a phone (touch, 10 of 10), and at each classroom zoom in the check|
@@ -115,7 +115,7 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 102 | `proportion-blaster` | 11 | yes | yes | done | |
 | 103 | `trig-identity-duel` | 11 | yes | yes | done | |
 | 104 | `curling-friction` | 9 | no | no | exception | no theme.css, so no shared width rule to adopt |
-| 105 | `factor-theorem` | 9 | yes | no | width only | the layer is not measured: the driver needs the Aa toggle (#a11yToggle) and the page has none; own PR.|
+| 105 | `factor-theorem` | 9 | yes | yes | done | its Aa toggle is #a11yBtn (a ROUTES "aa"): 12 sessions played to the end, need 1111 px (1268 in Aa). |
 | 106 | `screening-room` | 9 | yes | yes | done | |
 | 107 | `truth-will-set-you-free` | 9 | yes | no | width only | the layer is not measured: the driver cannot get its second answer marked; own PR.|
 | 108 | `trig-worms` | 7 | yes | yes | done | |

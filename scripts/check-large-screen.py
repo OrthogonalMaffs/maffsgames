@@ -232,6 +232,9 @@ MIGRATED = [
     "games/partial-fractions-duel/index.html",
     # Contract BIG-SCREENS, batch 13 (31 Dec 2026).
     "games/gradient-hunter/index.html",
+    # Contract BIG-SCREENS, driver gaps 2 (31 Dec 2026).
+    "games/fermi-lab/index.html",
+    "games/factor-theorem/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -246,7 +249,7 @@ complex-converter component-crusher constructions-lab
 core-maths-paper2a core-maths-paper2b core-maths-paper2c
 curling-friction decimal-detective
 estimation-golf expectation-station
-factor-theorem fermi-lab four-quadrant-explorer
+four-quadrant-explorer
 given-that glorious-gantt graph-sketcher
 i-found-a-mark
 just-pythag-it-bruv modular-battle
@@ -674,6 +677,19 @@ KIDS = {"hash": "kids"}
 # and min_height, the smallest window it is offered at).
 AA_TOGGLE = "#a11yToggle"
 ROUTES = {
+    # Its Aa toggle has its own id (BIG-SCREENS driver gaps, 31 Dec 2026).
+    "games/factor-theorem/index.html": {
+        "aa": "#a11yBtn",
+    },
+    # A chain is typed and marked on the results screen; its Next goes to the follow-up (a direction, Continue, an
+    # explanation, Next) on the questions that have one, then the next question or the end screen (BIG-SCREENS driver gaps,
+    # 31 Dec 2026). The follow-up is pressed through whole so its screens are read as part of the session.
+    "games/fermi-lab/index.html": {
+        "marked": "document.getElementById('resultsScreen').classList.contains('active')",
+        "next": "#nextBtn",
+        "cont": "return (async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const on = id => document.getElementById(id).classList.contains('active'); document.getElementById('nextBtn').click(); await w(900); if (on('followScreen')) { document.querySelector('#fuDirBtns .fu-btn').click(); await w(900); document.getElementById('fuContBtn').click(); await w(900); document.querySelector('#fuExpBtns .fu-btn').click(); await w(900); document.getElementById('fuNextBtn').click(); await w(300); } })();",
+        "done": "document.getElementById('endScreen').classList.contains('active')",
+    },
     # Six stages at most per level (Reception 6, Year 1 6, Year 2 5): nth(k) starts the k-th stage of the level in the URL.
     # A question is the bead rows and a tick, then numerals or odd/even buttons, so the controls are named (contract LEND-ME-A-FIVER).
     "games/lend-me-a-fiver/index.html": {
