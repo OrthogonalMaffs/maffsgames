@@ -8854,6 +8854,309 @@
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
+  },
+  "games/core-maths-paper2a/index.html": {
+   "need": 1231,
+   "need_aa": 1408,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     500.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "core"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 24,
+    "questions": 864,
+    "answers": 864,
+    "wrong_answers": 864,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 5,
+     "seed": 1,
+     "window": [
+      1920,
+      720
+     ],
+     "level": "core",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 24,
+     "questions": 864,
+     "answers": 864,
+     "wrong_answers": 864,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 5,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "core",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/core-maths-paper2b/index.html": {
+   "need": 895,
+   "need_aa": 1089,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     500.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "core"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 24,
+    "questions": 864,
+    "answers": 864,
+    "wrong_answers": 864,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 30,
+     "seed": 2,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "core",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 24,
+     "questions": 864,
+     "answers": 864,
+     "wrong_answers": 864,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 30,
+      "seed": 2,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "core",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/core-maths-paper2c/index.html": {
+   "need": 889,
+   "need_aa": 1025,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     500.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "core"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 24,
+    "questions": 864,
+    "answers": 864,
+    "wrong_answers": 864,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 27,
+     "seed": 3,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "core",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 24,
+     "questions": 864,
+     "answers": 864,
+     "wrong_answers": 864,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 27,
+      "seed": 2,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "core",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
   }
  }
 }
