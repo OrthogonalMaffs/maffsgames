@@ -54,6 +54,9 @@ canvas{border-radius:50%;cursor:crosshair;touch-action:none}
 .message.hit{background:var(--hit-tint);border:1px solid var(--accent);color:var(--accent)}
 .message.miss{background:var(--miss-tint);border:1px solid var(--wrong);color:var(--wrong)}
 
+.why-line{font-size:.85rem;line-height:1.45;text-align:center;margin-top:.4rem}
+.why-line:empty{display:none}
+
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @keyframes shake{0%,100%{transform:translateX(0)}10%{transform:translateX(-10px)}20%{transform:translateX(10px)}30%{transform:translateX(-8px)}40%{transform:translateX(8px)}50%{transform:translateX(-5px)}60%{transform:translateX(5px)}70%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 .shaking{animation:shake .6s}
@@ -123,6 +126,7 @@ Drag the needle to the target bearing. You have <strong>no readout</strong> — 
 <div class="compass-wrap"><canvas id="compassCanvas" width="320" height="320"></canvas></div>
 <button class="fire-btn" id="fireBtn" onclick="fire()">🎯 Fire Torpedo</button>
 <div class="message" id="message"></div>
+<div class="why-line" id="whyLine" data-help="reason"></div>
 <div id="nextMount"></div>
 </div>
 
@@ -140,6 +144,13 @@ const TOLERANCE=5,MAX_TARGETS=20;
 const bearings=[];
 // The run's length, built from MAX_TARGETS: a third miss ends the game, so 20 hits and 2 misses (or 19 and 3) is the most any game fires.
 document.getElementById('runLength').textContent=MAX_TARGETS+' enemy ships. Only '+(MAX_TARGETS+2)+' torpedoes. Can you become a legend?';
+// SR-36: where the target's bearing is, as a turn clockwise from the compass point before it.
+function whyBearing(b){
+  const card=Math.floor(b/90),off=b-90*card,name=['north','east','south','west'][card];
+  if(!b)return '000° is due north, where every bearing starts.';
+  if(!off)return pad3(b)+'° is due '+name+': '+b+'° clockwise from north.';
+  return pad3(b)+'° is '+off+'° clockwise past '+name+' ('+pad3(90*card)+'°).';
+}
 function showSunk(){document.getElementById('sunk').textContent=sunkCount+' / '+MAX_TARGETS}
 showSunk();
 
@@ -266,6 +277,7 @@ function nextTarget(){
   document.getElementById('targetBearing').textContent=pad3(targetBearing)+'°';
   document.getElementById('fireBtn').classList.remove('disabled');
   document.getElementById('message').className='message';
+  document.getElementById('whyLine').textContent='';
   showTarget=false;
   drawCompass();
   MaffsNext.clear(document.getElementById('nextMount'));
@@ -285,6 +297,7 @@ function fire(){
   drawCompass();
 
   const msg=document.getElementById('message');
+  document.getElementById('whyLine').textContent=whyBearing(targetBearing);
 
   if(diff<=TOLERANCE){
     let pts;
@@ -298,7 +311,8 @@ function fire(){
       : '💥 HIT! Target was '+pad3(targetBearing)+'° — you were '+diff+'° off. +'+pts+' points';
     MaffsSay(msg.textContent);
     mfg('question_answered',{game_slug:'bearing-blitz',level:'all',correct:true,question_text:pad3(targetBearing)+'°',question_index:totalShots});
-    MaffsLock.timer(nextTarget,1800);
+    // The reason stays up until Next, which works at once after a hit (SR-36; Jon, 29 Dec 2026).
+    MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:nextTarget,floorMs:0});
   } else {
     livesLeft--;
     updateLives();
