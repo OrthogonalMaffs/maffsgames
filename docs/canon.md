@@ -633,6 +633,7 @@ styled in `theme.css` (`.maffs-calc*`, tokens only; a game's `--accent` colours 
   instantly under reduced motion).
 - **Keyboard:** typed keys drive it only while focus is inside the panel, so typing in the answer box is
   never taken over. Enter on a focused key presses that key; Escape closes the panel.
+- **The cursor is already in the box (TYPE-READY, Jon, 31 Dec 2026).** With a mouse or trackpad, `MaffsKeypad.mount` puts the cursor in the first box once the step is on screen (and again when a hidden step is shown), without scrolling the page: so a typed step never needs a click first. Never on a touch screen, never in a box that is hidden, disabled, read-only or already holding text, never taken from a box the student is typing in; `{focus: false}` turns it off, `handle.focus()` asks again. A page that does not use the shared keypad does the same itself; `scripts/check-answer-lock.py` fails a game whose question waits for typing with the cursor elsewhere unless it is on `TYPE_READY_NOT_YET` (shrink-only).
 - **Phones: one keypad for the calculator and the answer (Jon, 4 Oct 2026).** On a touch screen
   (`(pointer: coarse)`) below the dock breakpoint the panel is **compact**: 48px keys, a slim display, and once
   open the Calculator toggle gives way to a close key inside the display. `mount(el, {answer: input,
