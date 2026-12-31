@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nav fixture: the title goes</title>
+  <!-- check-site-nav.py: a plain page whose <h1> is in its start screen and goes once play starts, in a 700 px centred
+       column, with a name long enough to need wrapping in the margin, on the large-screen layer (so the window is zoomed at
+       1920x1080). It stands in for a real game (scale-factor-scaling was the fixture until it joined the layer, 31 Dec 2026):
+       a check must not hold a live page still. Its need is small, so the layer zooms it 1.5 at 1920x1080. -->
+  <style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:system-ui,sans-serif;background:#fffdfa;color:#1c1917;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  .container{max-width:700px;width:100%;padding:1rem}
+  a.back-link{display:inline-block;margin:.6rem 0;color:#57534e;text-decoration:none;font-size:.82rem}
+  .panel{margin:1rem 0;padding:1rem;border:1px solid #d6d3d1;border-radius:8px;min-height:200px}
+  button{padding:.6rem 1.2rem;font-size:1rem}
+  </style>
+  <script src="/schools/assets/site-nav.js" data-game-name="The title goes: a fixture game with a long name"></script>
+</head>
+<body>
+<div class="container">
+  <a href="/games/" class="back-link">&larr; Back to Games</a>
+  <div id="start" class="panel"><h1>The title goes: a fixture game with a long name</h1><button id="startBtn" type="button">Start</button></div>
+  <div id="play" class="panel" hidden>A question stands here once play has started.</div>
+</div>
+<script>
+function startGame(){document.getElementById('start').hidden=true;document.getElementById('play').hidden=false;if(typeof window.mfg==='function')window.mfg('game_started',{});}
+document.getElementById('startBtn').addEventListener('click',startGame);
+</script>
+<script src="/schools/assets/large-screen.js" data-need="400" data-need-aa="480" data-pointer="none"></script>
+</body>
+</html>
