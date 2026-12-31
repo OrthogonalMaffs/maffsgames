@@ -1024,7 +1024,7 @@ HOOK = ('window.__gt={Q:QUESTIONS,set:function(lv,q){currentLevel=lv;sessionQues
 
 SWEEP_JS = r"""(free) => {
   window.setTimeout = () => 0;
-  const G = window.__gt, out = [], why = [], hint = [], worked = [];
+  const G = window.__gt, out = [], why = [], hint = [], worked = [], right1 = [];
   const fb = () => { const f = document.getElementById('feedback'); return {
       right: f.classList.contains('correct-fb'), wrong: f.classList.contains('wrong-fb'), text: f.textContent }; };
   const open = (lv, q, ph) => { G.set(lv, q); G.showQuestion(); if (ph === 'p2') G.toPhase2(q); };
@@ -1039,6 +1039,8 @@ SWEEP_JS = r"""(free) => {
     return { work: k.textContent, plain: p.textContent };
   };
   const panel = () => { const e = document.querySelector('#explanation p'); return e && vis(e) ? read(e) : null; };
+  // SR-36: a right Phase 1 answer shows the item's own working under the key.
+  const rightWhy = () => { const e = document.querySelector('#feedback .right-why'); return e && vis(e) ? read(e) : null; };
   // The Why card as a student sees it: is a copy showing, its slip sentence, and its working read back.
   const card = () => {
     const c = [...document.querySelectorAll('#whyRow > .maffs-ref')].find(vis);
@@ -1071,6 +1073,7 @@ SWEEP_JS = r"""(free) => {
             out.push([q.id, ph, opt, 'the Why card shows after the first wrong try (Phase 2 has two)']);
           if (ph === 'p2' && opt !== pd.options[0]) hint.push([q.id, opt, r.text, r.wrong]);
           if (ph === 'p2' && opt === pd.options[0]) worked.push([q.id, ph, opt, panel()]);
+          if (ph === 'p1' && opt === pd.options[0]) right1.push([q.id, ph, opt, rightWhy()]);
         }
         if (ph === 'p2') for (const opt of pd.options.slice(1)) {
           // Phase 2 ends wrong on the second wrong try: the card names the last pick.
@@ -1104,10 +1107,11 @@ SWEEP_JS = r"""(free) => {
         if (got !== 'wrong' && c.shown) out.push([q.id, ph, typed, 'the Why card shows after a ' + got + ' answer']);
         if (got === 'wrong' && typed in f.expect) why.push([q.id, ph, typed, c]);
         if (got === 'right' && ph === 'p2') worked.push([q.id, ph, typed, panel()]);
+        if (got === 'right' && ph === 'p1') right1.push([q.id, ph, typed, rightWhy()]);
       }
     }
   });
-  return { out: out, why: why, hint: hint, worked: worked };
+  return { out: out, why: why, hint: hint, worked: worked, right1: right1 };
 }"""
 
 
@@ -1243,6 +1247,13 @@ def play(fails, html, free, ex_text):
                     fails.append('%s %s in Chromium: right answer %s: no Worked Answer shown' % (id_, ph, typed))
                 else:
                     work_faults(fails, '%s %s in Chromium: right answer %s: the Worked Answer' % (id_, ph, typed), c, ex_text[(id_, ph)])
+            for id_, ph, typed, c in got['right1']:
+                if c is None:
+                    fails.append('%s %s in Chromium: right answer %s: no reason shown (SR-36)' % (id_, ph, typed))
+                else:
+                    work_faults(fails, '%s %s in Chromium: right answer %s: the reason' % (id_, ph, typed), c, ex_text[(id_, ph)])
+            if not got['right1']:
+                fails.append('page: no right Phase 1 answer was checked for its reason')
             browser.close()
             if errors:
                 fails.append('page errors: %s' % '; '.join(errors[:3]))
@@ -1478,6 +1489,8 @@ OLD_INFER = (
 )
 
 PLANTS = [
+    ('gcse_01 p1', 'SR-36: a right answer restates the key and gives no reason',
+     "+'<span class=\"right-why\">'+work(pd.explanation)+'</span>'}", "}"),
     ('alevel_18 p2', 'r-001: only-P 20 drawn beside a P total of 60',
      'setB:{label:"P",total:60},onlyA:35,onlyB:15,intersection:45,neither:55',
      'setB:{label:"P",total:60},onlyA:35,onlyB:20,intersection:45,neither:50'),
@@ -1525,7 +1538,8 @@ PLANTS = [
 PLANT_EVERY = {"the set names' fill removed (SVG's default black)":
                lambda bank: [q['id'] for lv in bank for q in bank[lv] if q['data']['type'] == 'venn']}
 # The stage each plant needs: the bank's own checks catch most; marking and slips need the play; the layout the fit.
-PLANT_STAGES = {'r-002/r-003: marked within 0.005, no precision': ('play',),
+PLANT_STAGES = {'SR-36: a right answer restates the key and gives no reason': ('play',),
+                'r-002/r-003: marked within 0.005, no precision': ('play',),
                 'r-004: decimals only, the fraction unreadable': ('play',),
                 'a slip named for a value it does not give': ('play',),
                 "the diagram's padding restored (20px), options below the fold": ('fit',),
@@ -1547,7 +1561,8 @@ EF_JS = r"""() => {
       const bs = [...document.querySelectorAll('#answerArea .mcq-btn')], b = bs.find(x => Number(x.dataset.val) === v);
       b.click();
       clicks.push({v, right: b.classList.contains('correct'), shown: bs.length,
-                   fb: document.getElementById('feedback').textContent});
+                   fb: document.getElementById('feedback').textContent,
+                   next: !!document.querySelector('#nextMount .maffs-next-wrap button')});
       MaffsNext.clear(document.getElementById('nextMount'));
     }
     return {row, key: it.key, wrong: it.wrong, question: it.question, clicks};
@@ -1557,6 +1572,8 @@ EF_PLANTS = [
     ('ef: a wrong group for the denominator', '"cell[Serious,No]", "col[No]"', '"cell[Serious,No]", "row[Serious]"'),
     ('ef: the key worked from the wrong total', 'key=size*n/d,', 'key=size*n/T,'),
     ('ef: any option marked right', 'const ok=v===it.key;', 'const ok=true;'),
+    ('ef: a right answer moves on by itself', 'MaffsNext.wrong({mount:nextMount,onAdvance:efNext,label:',
+     'if(!ok)MaffsNext.wrong({mount:nextMount,onAdvance:efNext,label:'),
 ]
 
 
@@ -1631,6 +1648,8 @@ def play_ef(fails, html):
         for c in it['clicks']:
             if c['right'] != (c['v'] == want):
                 fails.append('%s: %s marked %s' % (w, c['v'], 'right' if c['right'] else 'wrong'))
+            if not c['next']:
+                fails.append('%s: %s answered, and no Next: the working does not wait to be read (SR-36)' % (w, c['v']))
             if '= %d.' % want not in c['fb']:
                 fails.append('%s: the working does not end at %s: %r' % (w, want, c['fb']))
     return len(items)

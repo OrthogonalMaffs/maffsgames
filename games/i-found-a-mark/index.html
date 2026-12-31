@@ -483,14 +483,16 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     ev('question_answered', { game_slug: SLUG, level: level, question_text: Q.stem.join(' | '), question_index: idx, correct: ok });
     if (!ok) { wrong(r.why); return; }
     var earned = r.slots.length;
+    // SR-36: a right tap says why, in the step's own words: what that calculation gives.
+    var tapped = null;
+    Q.steps.forEach(function (x) { if (x.id === r.steps[0]) tapped = x; });
+    var why = tapped ? ' That gives ' + tapped.name + '.' : '';
     if (earned) {
       unaidedTotal += earned; $('hudScore').textContent = unaidedTotal;
-      msg(earned > 1 ? 'Oooh, ' + earned + ' marks.' : 'Oooh, a mark.', '');
+      msg((earned > 1 ? 'Oooh, ' + earned + ' marks.' : 'Oooh, a mark.') + why, '');
       clink();
     } else {
-      var st = null;
-      Q.steps.forEach(function (x) { if (x.id === r.steps[0]) st = x; });
-      msg(st && !st.slot ? 'Good step: no mark of its own, but you need it.' : 'Also valid. That mark is already found.', 'note');
+      msg((tapped && !tapped.slot ? 'Good step: no mark of its own, but you need it.' : 'Also valid. That mark is already found.') + why, 'note');
     }
     drawSlots(r.slots[0]);
     drawDiagram(r.steps[0]);
