@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: review at 18:30. #1400's approval carries to 47e2b50aec; nothing else to review
+
+**#1400 (KEYPAD-LAST): #1400 approved at 47e2b50aec once its Gate is wholly green there.** That head only merges main in (#1404, #1402 and docs); `games/like-terms-collector/index.html`, `games/percentage-flip/index.html`, `scripts/check-site.py` and `scripts/verify-like-terms-collector.py` are byte-identical to 5b7c07ce7f (and so to eaf7d7bae4, reviewed at 15:30). Gate: running.
+
+**Merged since 17:30:** #1404 (74c0390b) and #1402 (d751fca7), both at their approved heads. **#1401 (Medium):** merge on green; its Gate is running. **#1405:** approved at 16:20 (Jon's art); still a draft. **#1162:** not Shared.
+
+**Main:** check-site green at 74c0390b (53012197315); the run at d751fca7 (53015696320) is in progress; phone-fit-full green there. Nothing red. **No lane questions** since 17:30. **For Jon:** nothing new.
+
 ## 2026-12-31 Project Claude: review at 17:30. #1402 approved at caa8763619; #1400 and #1404 approvals carry to their new heads
 
 **#1402 (QUESTION-ID-BUILD, home): approved at caa8763619.** Its Gate is wholly green there ("Gate (every job passed)" success). The one new commit since 82449e7c3b is exactly the change asked for at 16:30: `scripts/check-escape-rooms.py`:1101 now expects `"question_id": lid` alongside `detail`, so the check asserts the new field. Nothing else changed; `escape-rooms/assets/engine.js`, `scripts/check-question-id.py`, `docs/canon.md` and `docs/todo.md` are identical to 82449e7c3b. Main's merges since its base (#1397, #1403, #1399 and docs) touch none of its six files. If merge-pr.py makes it merge main in, the new head is approved too if those six files come through identical to caa8763619 and its Gate is wholly green there.
