@@ -109,17 +109,17 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 96 | `possibly-maybe` | 20 | no | no | exception | its charts cap at 340 px by reading the container |
 | 97 | `binomial-blaster` | 19 | yes | yes | done | |
 | 98 | `maffs-it-then-plot-it-bruv` | 18 | no | held | todo |  |
-| 99 | `normal-navigator` | 17 | yes | no | todo |  |
+| 99 | `normal-navigator` | 17 | yes | yes | done | |
 | 100 | `bracket-factor` | 12 | yes | yes | done |  |
 | 101 | `the-perfect-prank` | 12 | no | held | out | not a roster game |
-| 102 | `proportion-blaster` | 11 | yes | no | todo |  |
-| 103 | `trig-identity-duel` | 11 | yes | no | todo |  |
+| 102 | `proportion-blaster` | 11 | yes | yes | done | |
+| 103 | `trig-identity-duel` | 11 | yes | yes | done | |
 | 104 | `curling-friction` | 9 | no | no | exception | no theme.css, so no shared width rule to adopt |
-| 105 | `factor-theorem` | 9 | yes | no | todo |  |
-| 106 | `screening-room` | 9 | yes | no | todo |  |
-| 107 | `truth-will-set-you-free` | 9 | yes | no | todo |  |
-| 108 | `trig-worms` | 7 | no | no | todo |  |
-| 109 | `core-maths-paper2c` | 4 | yes | no | todo |  |
+| 105 | `factor-theorem` | 9 | yes | no | width only | the layer is not measured: the driver needs the Aa toggle (#a11yToggle) and the page has none; own PR.|
+| 106 | `screening-room` | 9 | yes | yes | done | |
+| 107 | `truth-will-set-you-free` | 9 | yes | no | width only | the layer is not measured: the driver cannot get its second answer marked; own PR.|
+| 108 | `trig-worms` | 7 | yes | yes | done | |
+| 109 | `core-maths-paper2c` | 4 | yes | no | width only | not measured: a calculator game like core-maths-paper2a/2b, which need more height than 1920x955 zooms to, so check-calc-dock cannot test the zoomed dock; a ruling on that check is its own PR.|
 | 110 | `eigenvalue-extractor` | 3 | yes | no | todo |  |
 | 111 | `test-the-claim` | 3 | yes | no | todo |  |
 | 112 | `component-crusher` | 2 | no | no | todo |  |

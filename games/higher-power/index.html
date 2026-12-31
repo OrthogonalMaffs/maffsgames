@@ -66,6 +66,11 @@ body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color
 .card-val{font-family:var(--font-num);font-size:1.3rem;font-weight:700;color:var(--accent);min-height:1.5em}
 .card-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .hol-buttons{display:flex;gap:1rem;justify-content:center;margin:1rem 0}
+/* SR-36: once a call is made the two buttons make way for the reason, the fact and Next (canon 7.6.1). */
+.hol-buttons.called{display:none}
+.hol-reason{text-align:center;font-weight:600;font-size:.92rem;margin:.6rem auto 0;line-height:1.5;max-width:600px}
+/* On a short screen the left card makes way after a call: the reason quotes its value, and Next stays on screen. */
+@media (max-height:700px){#holGame:has(.hol-buttons.called) #leftCard{display:none}}
 .hol-btn{padding:.7rem 2rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:1rem;font-weight:700;cursor:pointer;transition:all .15s;min-width:120px}
 .hol-btn:hover{border-color:var(--primary);box-shadow:0 0 16px color-mix(in srgb,var(--primary) 30%,transparent)}
 .hol-btn:disabled{opacity:.4;cursor:default;box-shadow:none}
@@ -161,7 +166,7 @@ body.accessible p,body.accessible .card-expr,body.accessible .card-val{line-heig
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
-<!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. Higher or Lower (the default mode): a wrong call ends the run (results after 2 s, as before). i = 0 calls it right; i >= 1 wrong (an equal pair is always right, so it may take more than one).
+<!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. Higher or Lower (the default mode): a right or wrong call waits on Next; a wrong one ends the run. i = 0 calls it right; i >= 1 wrong (an equal pair is always right, so it may take more than one).
 {
   "ready": "document.getElementById('holGame').classList.contains('active') && !document.getElementById('btnHigher').disabled",
   "answer": [
@@ -242,7 +247,9 @@ body.accessible p,body.accessible .card-expr,body.accessible .card-val{line-heig
       <button class="hol-btn btn-higher" id="btnHigher" onclick="holAnswer('higher')">Higher</button>
       <button class="hol-btn btn-lower" id="btnLower" onclick="holAnswer('lower')">Lower</button>
     </div>
+    <div class="hol-reason" id="holReason"></div>
     <div class="fact-text" id="factText"></div>
+    <div id="holNext"></div>
   </div>
 
   <!-- PAIRS SCREEN -->
@@ -605,8 +612,20 @@ function renderLeftCard(){
   renderKatex(valEl,holLeft.valueDisplay);
 }
 
+// Why the call was right or wrong (SR-36): the two values side by side, the hidden card's first.
+function holReason(cmp){
+  const r=katexStr(holRight.valueDisplay), l=katexStr(holLeft.valueDisplay);
+  if(cmp===0) return 'Both cards are worth '+r+', so either call counts.';
+  return r+' is '+(cmp>0?'more':'less')+' than '+l+', so it was '+(cmp>0?'higher':'lower')+'.';
+}
+function clearCall(){
+  MaffsNext.clear(document.getElementById('holNext'));
+  document.getElementById('holReason').innerHTML='';
+  document.getElementById('holButtons').classList.remove('called');
+}
 function renderHOLCards(){
   MaffsLock.fresh(document.getElementById('holButtons'));   // a new pair: a double-click cannot answer it
+  clearCall();
   document.getElementById('factText').textContent='';
 
   // Left card (revealed)
@@ -652,6 +671,8 @@ function holAnswer(choice){
 
   mfg('question_answered',{game_slug:'higher-power',level:currentLevel,mode:'higher-or-lower',question_id:holLeft.id+':'+holRight.id,question_index:holQuestionIndex,correct:correct});
 
+  document.getElementById('holButtons').classList.add('called');
+  document.getElementById('holReason').innerHTML=holReason(cmp);
   // Show fact
   document.getElementById('factText').textContent=holRight.fact||'';
 
@@ -668,17 +689,16 @@ function holAnswer(choice){
       document.getElementById('holBest').textContent=String(holBest);
     }
 
-    // After delay, slide cards
-    MaffsLock.timer(()=>{
+    // The finished pair waits on Next, so the reason can be read (SR-36; canon 7.6); a right call's floor is short.
+    MaffsNext.wrong({mount:document.getElementById('holNext'),label:'Next pair \u2192',floorMs:600,onAdvance:()=>{
       holLeft=holRight;
       holRight=pickNextRight();
       renderHOLCards();
-    },1800);
+    }});
   } else {
-    // Game over
-    MaffsLock.timer(()=>{
-      endHOL();
-    },2000);
+    // Game over: the run is recorded now (a student who leaves here still finished it); Next shows the results
+    endHOL();
+    MaffsNext.wrong({mount:document.getElementById('holNext'),label:'See results \u2192',onAdvance:()=>show('results')});
   }
 }
 
@@ -704,7 +724,6 @@ const endHOL=MaffsLock.finishOnce(function(){
   document.getElementById('pbBadge').innerHTML=newPB&&holStreak>0?'<div class="pb-badge">New PB!</div>':'';
 
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('higher-power',currentLevel,holStreak,holQuestionIndex).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('higher-power',currentLevel,holStreak);}}
-  show('results');
 });
 
 /* ============================================================

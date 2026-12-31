@@ -217,6 +217,12 @@ MIGRATED = [
     "games/equation-builder/index.html",
     "games/log-laws/index.html",
     "games/binomial-blaster/index.html",
+    # Contract BIG-SCREENS, batch 11 (30 Dec 2026).
+    "games/normal-navigator/index.html",
+    "games/proportion-blaster/index.html",
+    "games/trig-identity-duel/index.html",
+    "games/screening-room/index.html",
+    "games/trig-worms/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -235,11 +241,11 @@ factor-theorem fermi-lab four-quadrant-explorer
 given-that glorious-gantt gradient-hunter graph-sketcher
 i-found-a-mark
 just-pythag-it-bruv modular-battle moments-master
-new-shapes normal-navigator partial-fractions-duel possibly-maybe
-prisoners-dilemma probability-pioneer proportion-blaster
-screening-room seven-bridges shape-shifter
+new-shapes partial-fractions-duel possibly-maybe
+prisoners-dilemma probability-pioneer
+seven-bridges shape-shifter
 spot-the-error stat-attack suvat take-a-walk tax-theft
-test-the-claim trig-identity-duel trig-wars trig-worms truth-buster
+test-the-claim trig-wars truth-buster
 truth-will-set-you-free who-ate-all-the-pies whose-side-are-you-on wrong-on-the-internet scale-factor-scaling chart-interrogator
 """
 NOT_YET = ["games/%s/index.html" % s for s in NOT_YET_SLUGS.split()]
@@ -1061,7 +1067,11 @@ async def walk(page, root, rel, on_screen, max_questions=MAX_QUESTIONS, start=No
         if route.get("done"):
             return await expr(route["done"])
         st = await ev("window.__mfgStats()")
-        return st["completed"] > 0 or (await ev("window.__mfgProbe()"))["atEnd"]
+        if not (st["completed"] > 0 or (await ev("window.__mfgProbe()"))["atEnd"]):
+            return False
+        # A page may record the run at its last answer while that answer's reason and Next are still up (Higher
+        # Power's wrong call): the session is not over while a MaffsNext is waiting to be read and pressed.
+        return not await expr("[...document.querySelectorAll('.maffs-next')].some(b => b.getClientRects().length > 0)")
 
     await quiet()
     await on_screen("start", await reading(), {})
