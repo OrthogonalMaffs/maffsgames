@@ -87,7 +87,7 @@ def note_checks(fails, where, line, m, cp):
     det = a * d - b * c
     roots = set(sp.roots(sp.Poly(cp, L)).keys())
     real = all(r.is_real for r in roots)
-    t = line.replace('−', '-')
+    t = line.replace('−', '-').replace('\\text{Upper triangular: }', 'Upper triangular: ')    # in \text so KaTeX keeps the space
     n = 0
 
     def need(cond, what):
@@ -131,7 +131,7 @@ def line_checks(fails, where, line, m, cp):
     (a, b), (c, d) = m
     tr, det = a + d, a * d - b * c
     roots = set(sp.roots(sp.Poly(cp, L)).keys())
-    t = line.replace('−', '-')
+    t = line.replace('−', '-').replace('\\text{Upper triangular: }', 'Upper triangular: ')    # in \text so KaTeX keeps the space
     if '=' not in t:
         return 0                        # prose with no claim ("Watch the sign: ...")
     for mt in re.finditer(r'Trace = (-?\d+)', t):

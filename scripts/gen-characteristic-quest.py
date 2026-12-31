@@ -70,7 +70,7 @@ def make(rng, shape):
     tr, det = a + d, a * d - b * c
     key, note = eq(tr, det), None
     if shape == 'triangular':
-        lines = ['Upper triangular: (%d-%s)(%d-%s) = %s' % (a, L, d, L, key)]
+        lines = [r'\text{Upper triangular: }(%d-%s)(%d-%s) = %s' % (a, L, d, L, key)]
         wrong = [eq(-tr, det), eq(det, tr), eq(tr, det + b)]
     else:
         lines = expansion(a, b, c, d)
