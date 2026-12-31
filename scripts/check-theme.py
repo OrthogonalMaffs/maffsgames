@@ -111,7 +111,7 @@ MIGRATED = [
     "i-dropped-my-ice-cream",  # built to the theme, 18 Nov 2026 (unlisted until Jon approves it)
     "lend-me-a-fiver",  # built to the theme, 18 Dec 2026 (contract LEND-ME-A-FIVER; unlisted until Jon approves it)
     "bigger-bit",  # built to the theme, 29 Dec 2026 (contract BIGGER-BIT; unlisted until Jon approves it)
-    "rtfq",  # built to the theme, 29 Dec 2026 (contract RTFQ; unlisted until Jon approves it)
+    "rtfq",  # built to the theme, 29 Dec 2026 (contract RTFQ); listed 31 Dec 2026 (Jon approved 30 Dec 2026, 21:38)
     "walked-on-the-bus",  # built to the theme, 29 Dec 2026 (contract WALKED-ON-THE-BUS; unlisted until Jon approves it)
     "its-all-greek-to-me",  # built to the theme, 29 Dec 2026 (contract ITS-ALL-GREEK; unlisted until Jon approves it)
     "sums-in-disguise",  # built to the theme, 18 Nov 2026, both looks; listed 24 Nov 2026 (Jon approved 24 Nov 2026)
@@ -232,6 +232,9 @@ ALLOWED_FAMILIES = {"outfit", "jetbrains mono", "opendyslexic", "var(--font-text
                     "var(--font-num)", "inherit", "sans-serif", "serif", "monospace",
                     "system-ui", "ui-monospace", "ui-sans-serif"}
 
+# A face one page may add to the register, with the brief that asked for it: that page only, and only that face.
+PAGE_FACES = {"rtfq": "Patrick Hand"}      # RTFQ-PAPER, 30 Dec 2026: a student's handwriting on the answer paper
+
 ROW = re.compile(r"^\|\s*(?:\d+|—)\s*\|[^|]*\|\s*`([^`]+)`\s*\|([^|]*)\|", re.M)
 STYLE = re.compile(r"<style\b[^>]*>(.*?)</style>", re.S | re.I)
 SCRIPT = re.compile(r"<script\b[^>]*>.*?</script>", re.S | re.I)
@@ -280,9 +283,11 @@ def static_text(html):
     return [re.sub(r"\s+", " ", l).strip() for l in body.split("\n") if l.strip()]
 
 
-def findings(html, expected):
+def findings(html, expected, slug=None):
     """Every breach of the register in one game's page, as (rule, detail) pairs."""
     out = []
+    face = PAGE_FACES.get(slug)
+    allowed = ALLOWED_FAMILIES | ({face.lower(), "cursive"} if face else set())
     head_end = HEAD_END.search(html)
     n = html.count(THEME_LINK)
     if n != 1:
@@ -302,16 +307,18 @@ def findings(html, expected):
     bad_fonts = set()
     for css in styles:
         for m in FONT_DECL.finditer(css):
-            bad_fonts.update(f for f in families(m.group(1)) if f not in ALLOWED_FAMILIES)
+            bad_fonts.update(f for f in families(m.group(1)) if f not in allowed)
         for m in FONT_SHORTHAND.finditer(css):
-            bad_fonts.update(f for f in families(m.group(1)) if f not in ALLOWED_FAMILIES)
+            bad_fonts.update(f for f in families(m.group(1)) if f not in allowed)
     for m in FONT_DECL.finditer(rest):
-        bad_fonts.update(f for f in families(m.group(1)) if f not in ALLOWED_FAMILIES)
+        bad_fonts.update(f for f in families(m.group(1)) if f not in allowed)
     for m in FONT_JS.finditer(html):
-        bad_fonts.update(f for f in families(m.group(2)) if f not in ALLOWED_FAMILIES)
+        bad_fonts.update(f for f in families(m.group(2)) if f not in allowed)
     for f in sorted(bad_fonts):
         out.append(("font", "font-family outside the allowed stacks: %s" % f))
     for m in GFONTS.finditer(html):
+        if face and m.group(1) == "family=%s&display=swap" % face.replace(" ", "+"):
+            continue
         out.append(("font", "loads its own Google Fonts (%s); theme.css loads the stacks"
                     % re.sub(r"&display=\w+", "", m.group(1))[:80]))
 
@@ -383,7 +390,7 @@ def main():
             errors.append((slug, "games/%s/index.html missing" % slug))
             continue
         html = page.read_text(encoding="utf-8")
-        found = findings(html, expected[slug])
+        found = findings(html, expected[slug], slug)
         if slug in MIGRATED:
             errors += [(slug, d) for _, d in found]
         else:

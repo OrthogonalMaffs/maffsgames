@@ -11,6 +11,14 @@ unchanged, so a citation such as §1.10 resolves here. Newest moves at the top o
 
 | LEDGER-B4-COMPONENT-CRUSHER | **B4 ledger debt, `component-crusher`: 3 levels below the 40-question minimum** (gcse 15, alevel 15, level4 15). | cloud lane |
 
+## Moved by NUMBER-TOPUPS (eigenvalue-extractor), 30 Dec 2026
+
+| LEDGER-B4-EIGENVALUE-EXTRACTOR | **B4 ledger debt, `eigenvalue-extractor`: 2 levels below the 40-question minimum** (further 25, level4 25). | cloud lane |
+
+## Moved by NUMBER-TOPUPS (matrix-crunch), 30 Dec 2026
+
+| LEDGER-B4-MATRIX-CRUNCH | **B4 ledger debt, `matrix-crunch`: 2 levels below the 40-question minimum** (further 35, level4 18). | cloud lane |
+
 ## Moved by NUMBER-TOPUPS (force-resolver), 29 Dec 2026
 
 | LEDGER-B4-FORCE-RESOLVER | **B4 ledger debt, `force-resolver`: 1 level below the 40-question minimum** (level4 20). | cloud lane |
@@ -5446,3 +5454,7 @@ Done 29 Dec 2026 (cloud): every workflow checkout has a step limit (2 minutes; 1
 
 - **RTFQ (Read The Full Question)**: the exam's "what did the student do wrong?" questions, Foundation and possibly Higher: spot the mistake in a student's working, then answer correctly (Jon, 21 Dec 2026; first noted 15 Nov as misread questions). Its own game, for Essentials, KS3 and GCSE; the name is always written out in full alongside RTFQ.
 | ICE-CREAM-GCSE | **I Dropped My Ice Cream gets GCSE-only stages before it is listed** (Jon, 26 Nov 2026): cylinder; arcs and sectors; sphere and hemisphere; the whole ice cream (a cone plus a hemisphere). Level 3 unchanged. Holey Moley folds in here (no separate circles game). | Project Claude (spec and bank), then a lane |
+
+## Listed 31 Dec 2026 (contract RTFQ-LIST; Jon's lines and start picture were already in)
+
+| RTFQ-LIST | **RTFQ: Read The Full Question (`rtfq`), merged unlisted** (contract RTFQ, `docs/history/contracts/2026-12-29-rtfq.md`). Live by URL only: `/games/rtfq/`. Owed by Jon: play all four stages, the listing decision, the lines (`LINES` is empty) and any start picture. |

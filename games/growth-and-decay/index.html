@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -37,7 +37,7 @@ body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color
 .mono{font-family:var(--font-num)}
 .badges{display:flex;justify-content:center;margin-top:.6rem}
 .gd-calc{width:100%;max-width:420px;margin:1rem auto 0}
-.container{max-width:1100px;width:100%;padding:1rem}
+.container{width:100%;padding:1rem}
 a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:1.2rem 0 .5rem}
 .header h1{font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,var(--primary),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
@@ -177,6 +177,7 @@ body:has(#gameScreen.active) .stage-exit-row{display:none}
 <script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#gameScreen"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
+<script src="/schools/assets/large-screen.js" data-need="249" data-need-aa="340" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">

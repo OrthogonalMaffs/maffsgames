@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,7 +27,7 @@
   --tri:#eef2fb;--grid:#c9d1e3;--wall-line:#d7dce8;--on-mark:#ffffff}
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
-.container{max-width:720px;width:100%;padding:1rem}
+.container{width:100%;padding:1rem}
 a.back-link{display:inline-flex;align-items:center;min-height:44px;margin:.1rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}
 a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:.3rem 0}
@@ -36,7 +36,7 @@ a.back-link:hover{color:var(--text)}
 @media (max-width:420px){.header h1{font-size:1.45rem}}
 .screen{display:none}.screen.active{display:block}
 [hidden]{display:none!important}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;margin:.8rem auto;max-width:620px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;margin:.8rem auto}
 .btn{min-height:44px;padding:.55rem 1.1rem;border-radius:10px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-size:.95rem;font-weight:600;cursor:pointer;font-family:inherit}
 .btn:hover{background:var(--accent-dim)}
 .btn.solid{background:var(--accent);color:var(--on-accent)}
@@ -89,7 +89,6 @@ a.back-link:hover{color:var(--text)}
 /* Stage 4's rule buttons belong to the witness's question, so on one column they come straight after it, above the line-up. */
 .play.s4 .rules{order:25}
 @media (min-width:900px){
-  .container{max-width:1180px}
   .play{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,33vw,440px);gap:1rem;align-items:start}
   .side{display:flex;flex-direction:column;gap:.55rem;grid-column:2;grid-row:1}
   .board{grid-column:1;grid-row:1}
@@ -198,7 +197,7 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
 -->
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
-<script src="/schools/assets/large-screen.js" data-need="666" data-need-aa="690" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="614" data-need-aa="638" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">

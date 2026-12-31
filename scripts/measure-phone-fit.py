@@ -307,12 +307,14 @@ CORRECT_INIT = r"""
     clickables().forEach(function (el) {
       if (els.indexOf(el) === -1 && SUBMIT_RE.test(txt(el)) && counted(el)) els.push(el);
     });
+    // (PLOT-MIGRATE, 30 Dec 2026: a drawing made by the shared plotter, schools/assets/plot.js, is the same: the answer is a
+    // press on it, so its box counts as the canvas's does.)
     // A canvas question (contract FOLD-COMPONENTS, Jon 26 Oct 2026): the answer is a tap on the canvas, so with no
     // option group, input or submit the canvas's own box is the answer area, with the controls next to it: every
     // visible button that starts at or below the canvas's top (Fire, Undo, Check), never a link or the header's.
     let canvas = false;
     if (!els.length) {
-      const cv = [...document.querySelectorAll('canvas')].filter(function (el) { return vis(el) && !el.closest('.site-footer, header') && counted(el); });
+      const cv = [...document.querySelectorAll('canvas, .maffs-plot')].filter(function (el) { return vis(el) && !el.closest('.site-footer, header') && counted(el); });
       if (cv.length) {
         canvas = true;
         const t0 = Math.min.apply(null, cv.map(top));
@@ -1671,6 +1673,10 @@ def canvas_plant():
         ("canvas plant: an option group wins over the canvas", page_html % (300, 300,
          "<div><button onclick='1'>12</button><button onclick='1'>15</button><button onclick='1'>18</button></div>"),
          lambda a: not a["canvas"]),
+        ("canvas plant: the shared plotter's drawing counts as a canvas", (page_html % (300, 300, "")).replace(
+            "<canvas width='300' height='300' style='display:block;width:300px;height:300px'></canvas>",
+            "<div class='maffs-plot' style='display:block;width:300px;height:300px'></div>"),
+         lambda a: a["canvas"] and a["bottom"] <= a["fold"]),
     ]
     ok = True
     with sync_playwright() as p:

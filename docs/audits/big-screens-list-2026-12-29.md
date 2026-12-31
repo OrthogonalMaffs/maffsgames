@@ -50,64 +50,64 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 37 | `estimation-engine` | 199 | yes | yes | done | |
 | 38 | `graph-transformer` | 198 | yes | yes | done | |
 | 39 | `prime-factorisation` | 179 | yes | yes | done | |
-| 40 | `integration-duel` | 169 | yes | no | todo |  |
-| 41 | `terrible-advice` | 169 | yes | no | todo |  |
-| 42 | `linear-equation-solver` | 166 | yes | no | todo |  |
+| 40 | `integration-duel` | 169 | yes | yes | done | |
+| 41 | `terrible-advice` | 169 | yes | yes | done | |
+| 42 | `linear-equation-solver` | 166 | yes | yes | done | |
 | 43 | `as-you-can-see` | 157 | no | yes | exception | its charts cap at 340 px by reading the container |
 | 44 | `cast-away` | 157 | yes | held | held | reads the pointer (1 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
-| 45 | `core-maths-paper2b` | 151 | yes | no | todo |  |
-| 46 | `maths-court` | 149 | yes | no | todo |  |
-| 47 | `truth-buster` | 146 | yes | no | todo |  |
-| 48 | `distinctly-average` | 136 | yes | no | todo |  |
-| 49 | `fermi-lab` | 136 | yes | no | todo |  |
-| 50 | `wrong-on-the-internet` | 134 | yes | no | todo |  |
-| 51 | `its-just-base-60-bruv` | 133 | no | yes | todo |  |
-| 52 | `bearing-blitz` | 130 | no | yes | todo |  |
-| 53 | `quadratic-factoriser` | 128 | yes | no | todo |  |
-| 54 | `i-dropped-my-ice-cream` | 125 | yes | no | todo |  |
-| 55 | `3-gon-line-up` | 118 | no | yes | todo |  |
-| 56 | `angle-ace` | 117 | no | no | todo |  |
-| 57 | `word-problem-decoder` | 111 | yes | no | todo |  |
-| 58 | `differentiation-duel` | 108 | yes | no | todo |  |
-| 59 | `shape-shifter` | 101 | no | held | width only | reads the pointer (7 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
-| 60 | `spot-the-muppet` | 99 | yes | no | todo |  |
-| 61 | `how-many-parts` | 97 | yes | no | todo |  |
-| 62 | `proof-builder` | 96 | yes | no | todo |  |
-| 63 | `spot-the-error` | 96 | yes | no | todo |  |
-| 64 | `probability-pioneer` | 92 | yes | no | todo |  |
-| 65 | `expected-damage` | 83 | yes | no | todo |  |
-| 66 | `its-a-sine` | 75 | yes | no | todo |  |
-| 67 | `growth-and-decay` | 69 | no | no | todo |  |
+| 45 | `core-maths-paper2b` | 151 | yes | no | width only | the layer is not on: it needs 895 px (1089 in Aa) at 1280x720, so at 1920x955 it is served at zoom 1 and check-calc-dock cannot test the zoomed dock ("the layer has not zoomed the page"); a ruling on that check is its own PR.|
+| 46 | `maths-court` | 149 | yes | yes | done | |
+| 47 | `truth-buster` | 146 | yes | no | width only | the layer is not measured: the driver cannot get past a question or two in a session ("no answer controls found" after a wrong answer; the lock-hint route did not fix it); own PR.|
+| 48 | `distinctly-average` | 136 | yes | yes | done | |
+| 49 | `fermi-lab` | 136 | yes | no | width only | the layer is not measured: each question is a typed chain marked by Calculate Estimate, and the driver finds no answer controls after the first (the lock-hint route did not fix it); own PR.|
+| 50 | `wrong-on-the-internet` | 134 | yes | no | width only | the layer is not measured: each question is two stages, each retried until right, so the driver (a wrong answer every time) never finishes a question; own PR with a route.|
+| 51 | `its-just-base-60-bruv` | 133 | yes | yes | done | |
+| 52 | `bearing-blitz` | 130 | yes | yes | done | reads the pointer; real presses land right on a laptop (mouse, 10 of 10) and a phone (touch, 10 of 10), and at each classroom zoom in the check|
+| 53 | `quadratic-factoriser` | 128 | yes | yes | done | |
+| 54 | `i-dropped-my-ice-cream` | 125 | yes | yes | done | |
+| 55 | `3-gon-line-up` | 118 | yes | yes | done | |
+| 56 | `angle-ace` | 117 | yes | yes | done | |
+| 57 | `word-problem-decoder` | 111 | yes | yes | done | |
+| 58 | `differentiation-duel` | 108 | yes | yes | done | |
+| 59 | `shape-shifter` | 101 | yes | held | width only | reads the pointer; on the shared width now, real presses land right in all three modes (translation, reflection, rotation: 6 of 6 each) by mouse at 1366x768 and by touch at 390x844; the layer stays held until a measure can press on it.|
+| 60 | `spot-the-muppet` | 99 | yes | yes | done | |
+| 61 | `how-many-parts` | 97 | yes | yes | done | |
+| 62 | `proof-builder` | 96 | yes | yes | done | |
+| 63 | `spot-the-error` | 96 | yes | no | width only | the layer is not measured: the driver cannot start the game (its levels start it directly, the lock-hint route did not fix it); own PR.|
+| 64 | `probability-pioneer` | 92 | yes | no | width only | the layer is not measured: the driver cannot get a second question marked (the scale, choice and true/false stages; the lock-hint route did not fix it); own PR.|
+| 65 | `expected-damage` | 83 | yes | yes | done | |
+| 66 | `its-a-sine` | 75 | yes | yes | done | |
+| 67 | `growth-and-decay` | 69 | yes | yes | done | |
 | 68 | `who-ate-all-the-pies` | 69 | no | no | exception | its charts cap at 340 px by reading the container |
-| 69 | `core-maths-paper2a` | 67 | yes | no | todo |  |
-| 70 | `squared-squirrel` | 63 | yes | no | todo |  |
-| 71 | `eigenvector-engine` | 62 | yes | no | todo |  |
+| 69 | `core-maths-paper2a` | 67 | yes | no | width only | the layer is not on: it needs 1231 px (1408 in Aa) at 1280x720, so at 1920x955 it is served at zoom 1 and check-calc-dock cannot test the zoomed dock (the same as core-maths-paper2b); a ruling on that check is its own PR.|
+| 70 | `squared-squirrel` | 63 | yes | yes | done | |
+| 71 | `eigenvector-engine` | 62 | yes | yes | done | |
 | 72 | `y-so-steep` | 61 | no | yes | exception | redesign (todo LARGE-SCREEN-ROLLOUT names it) |
-| 73 | `52dle` | 59 | yes | no | todo |  |
+| 73 | `52dle` | 59 | yes | yes | done | |
 | 74 | `its-on-sale` | 59 | yes | yes | done |  |
-| 75 | `simultaneous-solver` | 59 | yes | no | todo |  |
+| 75 | `simultaneous-solver` | 59 | yes | yes | done | |
 | 76 | `venn-diagrams-again` | 58 | yes | yes | exception | redesign (todo LARGE-SCREEN-ROLLOUT names it) |
 | 77 | `just-pythag-it-bruv` | 57 | yes | held | held | reads the pointer (1 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
-| 78 | `modular-battle` | 53 | yes | no | todo |  |
-| 79 | `scale-factor-scaling` | 47 | yes | no | todo |  |
-| 80 | `probability-paradox` | 45 | yes | no | todo |  |
-| 81 | `matrix-crunch` | 44 | yes | no | todo |  |
-| 82 | `better-value` | 40 | yes | no | todo |  |
+| 78 | `modular-battle` | 53 | yes | no | width only | the layer is not measured: a session runs past 60 questions with no results screen in the driver (a longer route is still running); own PR.|
+| 79 | `scale-factor-scaling` | 47 | yes | no | width only | the shared width is on; the layer waits: scripts/check-site-nav.py uses this page as its title-goes fixture at 1920x1080, where the layer zooms it and the name label overlaps the back link (a ruling on that shared check is its own PR).|
+| 80 | `probability-paradox` | 45 | yes | yes | done | |
+| 81 | `matrix-crunch` | 44 | yes | yes | done | |
+| 82 | `better-value` | 40 | yes | yes | done | |
 | 83 | `take-a-walk` | 40 | no | no | exception | on its own width (todo GAME-WIDTH-TAKE-A-WALK) |
 | 84 | `complex-converter` | 39 | no | held | width only | reads the pointer (1 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
-| 85 | `coordinate-geometry-dash` | 36 | no | no | todo |  |
+| 85 | `coordinate-geometry-dash` | 36 | yes | yes | done | |
 | 86 | `lend-me-a-fiver` | 36 | no | held | todo |  |
-| 87 | `chart-interrogator` | 35 | no | no | todo |  |
-| 88 | `new-shapes` | 35 | yes | no | todo |  |
-| 89 | `boolean-blitz` | 33 | no | no | todo |  |
-| 90 | `force-resolver` | 33 | yes | no | todo |  |
-| 91 | `suvat` | 33 | yes | no | todo |  |
+| 87 | `chart-interrogator` | 35 | no | no | todo | not touched: scripts/check-site-nav.py uses this page as its full-width (no margin) fixture, so the shared width and layer wait for a ruling on that shared check, its own PR.|
+| 88 | `new-shapes` | 35 | yes | no | width only | the layer is not measured: the driver cannot get its first answer marked (the page has no lock-hint to play it); own PR.|
+| 89 | `boolean-blitz` | 33 | no | no | todo | not touched: the measuring driver needs the Aa toggle (#a11yToggle) and the page has none, and scripts/check-site-nav.py uses it as its no-back-link fixture; own PR.|
+| 90 | `force-resolver` | 33 | yes | yes | done | |
+| 91 | `suvat` | 33 | yes | no | width only | the layer is not measured: the driver cannot get its first answer marked (its lock-hint play is a long multi-step route); own PR.|
 | 92 | `bigger-bit` | 29 | yes | yes | done |  |
-| 93 | `equation-builder` | 27 | yes | no | todo |  |
+| 93 | `equation-builder` | 27 | yes | yes | done | |
 | 94 | `hc-factor` | 24 | no | no | out | forwarding page (now bracket-factor) |
-| 95 | `log-laws` | 23 | yes | no | todo |  |
+| 95 | `log-laws` | 23 | yes | yes | done | |
 | 96 | `possibly-maybe` | 20 | no | no | exception | its charts cap at 340 px by reading the container |
-| 97 | `binomial-blaster` | 19 | yes | no | todo |  |
+| 97 | `binomial-blaster` | 19 | yes | yes | done | |
 | 98 | `maffs-it-then-plot-it-bruv` | 18 | no | held | todo |  |
 | 99 | `normal-navigator` | 17 | yes | no | todo |  |
 | 100 | `bracket-factor` | 12 | yes | yes | done |  |

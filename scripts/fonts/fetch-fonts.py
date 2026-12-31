@@ -113,7 +113,7 @@ def google():
 # site loads is SIL OFL 1.1 except Special Elite (Apache 2.0); confirmed from the fonts' own name table (ID 14).
 LICENCES = {f: "https://raw.githubusercontent.com/google/fonts/main/ofl/%s/OFL.txt" % f for f in (
     "outfit", "jetbrainsmono", "nunito", "pressstart2p", "sharetechmono", "bebasneue", "playfairdisplay",
-    "courierprime")}
+    "courierprime", "patrickhand")}
 
 
 def licences():

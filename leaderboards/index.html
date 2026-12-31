@@ -44,6 +44,19 @@
 
   .content{max-width:1200px;margin:0 auto;padding:32px 32px 64px;}
 
+  /* The key to the home page's score ticker (SCORE-KEY, 30 Dec 2026): the ticker's own look, on the same dark band. HIGH SCORE is
+     --yellow (11.84:1 on --ink) and WEEKLY BEST is #7cc8f5 (9.19:1), exactly the two colours index.html's .score-ticker-item.high-score
+     and .weekly-best use; a plain score is its #ddd3bf. If either changes there, change it here. */
+  .score-key{background:var(--ink);border-radius:12px;padding:16px 20px;margin-bottom:24px;}
+  .score-key h2{font-size:15px;font-weight:700;color:var(--paper);margin-bottom:8px;}
+  .score-key ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;}
+  .score-key li{display:flex;gap:10px;align-items:baseline;font-size:13px;color:#ddd3bf;line-height:1.45;}
+  .sk-badge{flex:none;min-width:98px;font-size:11px;font-weight:700;letter-spacing:.02em;}
+  .sk-high{color:var(--yellow);}
+  .sk-week{color:#7cc8f5;}
+  .sk-plain{color:#ddd3bf;}
+  @media (max-width:520px){.score-key li{flex-direction:column;gap:0}.sk-badge{min-width:0}}
+
   /* Your Scores */
   .your-scores{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:32px;}
   .your-scores h2{font-size:17px;font-weight:700;color:var(--ink);margin-bottom:4px;}
@@ -133,6 +146,15 @@
 </div>
 
 <div class="content">
+
+  <section class="score-key" aria-labelledby="skTitle">
+    <h2 id="skTitle">What the scores on the home page ticker mean</h2>
+    <ul>
+      <li><span class="sk-badge sk-high">HIGH SCORE</span><span>The best score ever for that game and stage.</span></li>
+      <li><span class="sk-badge sk-week">WEEKLY BEST</span><span>The best in the last 7 days, but not the best ever.</span></li>
+      <li><span class="sk-badge sk-plain">No badge</span><span>A recent score. &ldquo;best&rdquo; beside it shows the one to beat.</span></li>
+    </ul>
+  </section>
 
   <div class="your-scores">
     <h2>Your Scores</h2>
@@ -240,6 +262,7 @@ var GAMES = [
   ['venn-diagrams-again','Venn Diagrams AGAIN?',['stage-1','stage-2','stage-3','stage-4','stage-5','stage-6','stage-7']],
   ['as-you-can-see','As You Can See',['stage-1','stage-2','stage-3','stage-4','stage-5']],
   ['y-so-steep','Y So Steep?',['stage-1','stage-2','stage-3','stage-4','stage-5','stage-6']],
+  ['rtfq','RTFQ: Read The Full Question',['stage-1','stage-2','stage-3','stage-4']],
   ['bracket-factor','The Bracket Factor',['stage-1','stage-2','stage-3','stage-4','stage-5']],
   ['maffs-it-then-plot-it-bruv','Maffs It, Then Plot It, Bruv',['stage-1','stage-2','stage-3','stage-4']],
   ['its-on-sale','It\'s on Sale!',['stage-1','stage-2','stage-3','stage-4','stage-5']],
