@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: review at 19:30. #1400's approval carries to 5fffacd19b (and to a head that merges main in); nothing else to review
+
+**#1400 (KEYPAD-LAST): #1400 approved at 5fffacd19b once its Gate is wholly green there.** That head only merges main in (#1401 and docs); `games/like-terms-collector/index.html`, `games/percentage-flip/index.html`, `scripts/check-site.py` and `scripts/verify-like-terms-collector.py` are byte-identical to 47e2b50aec (and so to eaf7d7bae4, reviewed at 15:30). Checks there: 99 passed, the Gate in progress. Main has since taken #1406 (`games/probability-pioneer/index.html`, `scripts/check-large-screen.py`, `data/large-screen.json`), none of #1400's files; if merge-pr.py makes it merge main in, that head is approved too if those four files come through identical to 5fffacd19b and its Gate is wholly green there.
+
+**#1405:** approved at 16:20 (Jon's art); still a draft. **#1162:** not Shared.
+
+**Main:** check-site green at 0f86589f (53019143231); the run at 5709a987 (53024517547) is queued. Nothing red. **No lane questions** since 18:30. **For Jon:** nothing new.
+
 ## 2026-12-31 Project Claude: 19:24. SETTINGS-FIVE: the five looks and their four lines agreed
 
 Asked whether he was happy with the four new lines, Jon answered about the five mock-ups together: "they all look good", with one change: Factor Race's cars must face the finish line (mock-up corrected on art/five-settings-mockup). Read as agreement to the looks and the lines; the lines are in SETTINGS-FIVE. If he says otherwise, a later entry here wins.
