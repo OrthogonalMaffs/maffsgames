@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,7 +32,7 @@
 :root{--accent:#7c3f1d;--accent-dim:#f5e9e0;--on-accent:#ffffff;--right-bg:#dcfce7;--wrong-bg:#fee2e2;--brass:#b08d57;--brass-dim:#f3e7cf}
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
-.container{max-width:720px;width:100%;padding:1rem}
+.container{width:100%;padding:1rem}
 a.back-link{display:inline-flex;align-items:center;min-height:44px;margin:.1rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}
 a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:.3rem 0}
@@ -41,7 +41,7 @@ a.back-link:hover{color:var(--text)}
 @media (max-width:420px){.header h1{font-size:1.45rem}}
 .screen{display:none}.screen.active{display:block}
 [hidden]{display:none!important}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;margin:.8rem auto;max-width:620px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;margin:.8rem auto}
 .btn{min-height:44px;padding:.55rem 1.1rem;border-radius:10px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-size:.95rem;font-weight:600;cursor:pointer;font-family:inherit}
 .btn:hover{background:var(--accent-dim)}
 .btn.solid{background:var(--accent);color:var(--on-accent)}
@@ -144,7 +144,6 @@ a.back-link:hover{color:var(--text)}
    with the next question. In Aa on a short screen the working also folds behind "Working", beside Next (.maffs-fb-more). Fixed
    rules, so the same phone always gets the same layout. */
 @media (min-width:1024px){
-  .container{max-width:clamp(720px,60vw,900px)}
   .ask{font-size:clamp(1.05rem,2.6vh,1.4rem)}
 }
 body.accessible{--aa-ls:0;--aa-ws:0}   /* its question screens are fitted to a 320 px fold to the pixel: no extra spacing there */
@@ -187,7 +186,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 -->
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
-<script src="/schools/assets/large-screen.js" data-need="716" data-need-aa="716" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="698" data-need-aa="716" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,6 +18,7 @@
 <script src="../../schools/assets/analytics.js"></script>
 <script defer src="../../schools/assets/math-names.js"></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
+<script src="../../schools/assets/plot.js"></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
 <link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
@@ -30,10 +31,12 @@
   --on-correct:#fffdfa;--scrim:color-mix(in srgb,var(--text) 60%,transparent);
   --axis:var(--muted);--grid:color-mix(in srgb,var(--border) 35%,transparent);
   --chord:var(--wrong);
+  /* The graph is drawn by schools/assets/plot.js (MaffsPlot): the curve tone 1, the chord tone 2 (dashed), the points tone 3 (amber, pulsing, until pressed). */
+  --maffs-plot-1:var(--primary);--maffs-plot-2:var(--chord);--maffs-plot-3:var(--amber);--maffs-plot-axis:var(--muted);--maffs-plot-grid:var(--grid);--maffs-plot-halo:var(--surface);
 }
 body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .mono{font-family:var(--font-num)}
-.container{max-width:760px;width:100%;padding:1rem}
+.container{width:100%;padding:1rem}
 a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}
 a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:1rem 0 .4rem}
@@ -59,7 +62,13 @@ a.back-link:hover{color:var(--text)}
 .progress-fill{height:100%;background:var(--primary);border-radius:2px;transition:width .3s}
 
 .canvas-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.6rem;margin-bottom:.6rem}
-.canvas-wrap canvas{display:block;width:100%;border-radius:8px;cursor:crosshair}
+#graphMount{max-width:610px;margin:0 auto}
+#graphMount .maffs-plot{cursor:crosshair;touch-action:manipulation}
+#graphMount .maffs-plot-labels{font-size:clamp(10px,2.6cqw,13px)}
+/* the axis names are whole phrases ("Time (hours)"): the x one ends at the axis's end and sits above it, the y one starts at its axis, so neither runs out of the box */
+#graphMount .maffs-plot-letter{font-size:1em}
+#graphMount .maffs-plot-letter-x{transform:translate(-100%,-150%)}
+#graphMount .maffs-plot-letter-y{transform:translate(-14%,-100%)}
 .context-text{font-size:.82rem;color:var(--muted);line-height:1.5;margin-bottom:.5rem;padding:.5rem .6rem;background:var(--surface);border:1px solid var(--border);border-radius:10px}
 .context-text strong{color:var(--accent)}
 .instruction{font-size:.84rem;font-weight:600;color:var(--text);margin-bottom:.5rem;line-height:1.5;text-align:center}
@@ -134,10 +143,10 @@ body:has(#gameScreen.active) .stage-exit-row{display:none}
 <script src="../../schools/assets/answer-lock.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. A Calculate item first takes its two points (as clicking A then B does), then every item picks an interpretation: i = 0 the keyed one, i >= 1 the first one that is not.
 {
-  "ready": "document.getElementById('gameScreen').classList.contains('active') && !!document.querySelector('#optionsGrid .opt-btn, #graphCanvas')",
+  "ready": "document.getElementById('gameScreen').classList.contains('active') && !!document.querySelector('#optionsGrid .opt-btn, #graphMount .maffs-plot-svg')",
   "answer": [
     "const q = G.questions[G.qIdx]; if (!q) return;",
-    "if (q.type === 'calculate' && (G.phase === 'clickA' || G.phase === 'clickB')) { G.phase = 'interpret'; stopPulse(); disableCanvas(); onBothPointsClicked(q); }",
+    "if (q.type === 'calculate' && (G.phase === 'clickA' || G.phase === 'clickB')) { G.phase = 'interpret'; onBothPointsClicked(q); }",
     "const want = i === 0;",
     "const box = document.getElementById('gradInput');",
     "if (box && !document.getElementById('gradWorking').textContent) { const k = chordGradient(q); box.value = want ? k.text : String(Number(k.text) + 1000); document.getElementById('gradCheck').click(); }",
@@ -151,6 +160,7 @@ body:has(#gameScreen.active) .stage-exit-row{display:none}
 <script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#gameScreen"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
+<script src="/schools/assets/large-screen.js" data-need="1150" data-need-aa="1222" data-pointer="held"></script>
 </head>
 <body>
 <div class="container">
@@ -198,7 +208,7 @@ body:has(#gameScreen.active) .stage-exit-row{display:none}
   </div>
   <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
   <div id="contextArea"></div>
-  <div class="canvas-wrap"><canvas id="graphCanvas" width="800" height="600"></canvas></div>
+  <div class="canvas-wrap"><div id="graphMount"></div></div>
   <div id="interactionArea"></div>
 </div>
 
@@ -668,13 +678,8 @@ let G = {
 };
 const $ = id => document.getElementById(id);
 
-// Canvas state
-let _cw, _ch, _pad = 50, _plotW, _plotH, _q;
-
-function toCanvasX(gx) { return _pad + (gx - _q.xMin) / (_q.xMax - _q.xMin) * _plotW; }
-function toCanvasY(gy) { return _pad + _plotH - (gy - _q.yMin) / (_q.yMax - _q.yMin) * _plotH; }
-function toGraphX(cx) { return _q.xMin + (cx - _pad) / _plotW * (_q.xMax - _q.xMin); }
-function toGraphY(cy) { return _q.yMin + (1 - (cy - _pad) / _plotH) * (_q.yMax - _q.yMin); }
+// The graph: one MaffsPlot per question, remade for each (its window is the question's own).
+let _plot = null, _q;
 
 // ============================================================
 //  MENU
@@ -737,175 +742,31 @@ function startGame() {
 // ============================================================
 //  DRAW GRAPH
 // ============================================================
-// Every colour the graph draws is a token of the page (theme.css and :root), read once.
-const _cs = getComputedStyle(document.documentElement);
-const TK = n => _cs.getPropertyValue('--' + n).trim();
-const K = { paper: TK('surface'), grid: TK('grid'), axis: TK('axis'), label: TK('muted'), curve: TK('primary'), chord: TK('chord'),
-            good: TK('correct'), onGood: TK('on-correct'), mark: TK('amber') };
+// An axis letter is text, not a formula: it goes through TeX as text{...} (a % escaped).
+const tx = t => '\\text{' + String(t).replace(/%/g, '\\%') + '}';
 function drawGraph(q, opts) {
   opts = opts || {};
+  const first = _q !== q || !_plot;
   _q = q;
-  const c = $('graphCanvas');
-  const wrap = c.parentElement, wcs = getComputedStyle(wrap);
-  const room = wrap.clientWidth - parseFloat(wcs.paddingLeft) - parseFloat(wcs.paddingRight);   // the wrapper's own content width
-  const w = Math.min(800, Math.max(200, Math.floor(room)));
-  const h = Math.round(w * 0.75);
-  _cw = w; _ch = h; _plotW = _cw - 2 * _pad; _plotH = _ch - 2 * _pad;
-  const dpr = window.devicePixelRatio || 1;
-  c.width = _cw * dpr; c.height = _ch * dpr;
-  c.style.width = _cw + 'px'; c.style.height = _ch + 'px';
-  const ctx = c.getContext('2d');
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, _cw, _ch);
-
-  // Background
-  ctx.fillStyle = K.paper;
-  ctx.fillRect(0, 0, _cw, _ch);
-
-  // Grid lines
-  const xSpan = q.xMax - q.xMin, ySpan = q.yMax - q.yMin;
-  const xStep = niceStep(xSpan, 8), yStep = niceStep(ySpan, 6);
-  ctx.strokeStyle = K.grid; ctx.lineWidth = 0.5;
-  for (let x = Math.ceil(q.xMin / xStep) * xStep; x <= q.xMax; x += xStep) {
-    ctx.beginPath(); ctx.moveTo(toCanvasX(x), _pad); ctx.lineTo(toCanvasX(x), _pad + _plotH); ctx.stroke();
+  if (first) {
+    const mount = $('graphMount');
+    if (_plot) _plot.destroy();
+    mount.innerHTML = '';
+    _plot = MaffsPlot.create(mount, { x: [q.xMin, q.xMax], y: [q.yMin, q.yMax], xLabel: tx(q.xLabel), yLabel: tx(q.yLabel),
+      aria: 'Graph of ' + q.yLabel + ' against ' + q.xLabel + ', a ' + (q.curveType === 'smooth' ? 'smooth curve' : 'line') + ' through ' + q.points.length + ' points' });
+    _plot.through('curve', q.points, { tone: 1, smooth: q.curveType === 'smooth' && q.points.length > 2 });
   }
-  for (let y = Math.ceil(q.yMin / yStep) * yStep; y <= q.yMax; y += yStep) {
-    ctx.beginPath(); ctx.moveTo(_pad, toCanvasY(y)); ctx.lineTo(_pad + _plotW, toCanvasY(y)); ctx.stroke();
-  }
-
-  // Axes
-  ctx.strokeStyle = K.axis; ctx.lineWidth = 1.5;
-  // X-axis
-  const yAxisPos = (q.yMin <= 0 && q.yMax >= 0) ? toCanvasY(0) : _pad + _plotH;
-  ctx.beginPath(); ctx.moveTo(_pad, yAxisPos); ctx.lineTo(_pad + _plotW, yAxisPos); ctx.stroke();
-  // Y-axis
-  const xAxisPos = (q.xMin <= 0 && q.xMax >= 0) ? toCanvasX(0) : _pad;
-  ctx.beginPath(); ctx.moveTo(xAxisPos, _pad); ctx.lineTo(xAxisPos, _pad + _plotH); ctx.stroke();
-
-  // Tick labels
-  ctx.fillStyle = K.axis; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'center';
-  for (let x = Math.ceil(q.xMin / xStep) * xStep; x <= q.xMax; x += xStep) {
-    ctx.fillText(fmtN(x), toCanvasX(x), _pad + _plotH + 16);
-  }
-  ctx.textAlign = 'right';
-  for (let y = Math.ceil(q.yMin / yStep) * yStep; y <= q.yMax; y += yStep) {
-    ctx.fillText(fmtN(y), _pad - 6, toCanvasY(y) + 4);
-  }
-
-  // Axis labels
-  ctx.fillStyle = K.label; ctx.font = '12px Outfit'; ctx.textAlign = 'center';
-  ctx.fillText(q.xLabel, _pad + _plotW / 2, _ch - 4);
-  ctx.save();
-  ctx.translate(12, _pad + _plotH / 2);
-  ctx.rotate(-Math.PI / 2);
-  ctx.fillText(q.yLabel, 0, 0);
-  ctx.restore();
-
-  // Draw curve/line through points
-  if (q.points && q.points.length > 1) {
-    ctx.strokeStyle = K.curve; ctx.lineWidth = 2.5; ctx.beginPath();
-    if (q.curveType === 'smooth' && q.points.length > 2) {
-      drawSmoothCurve(ctx, q.points);
-    } else {
-      ctx.moveTo(toCanvasX(q.points[0][0]), toCanvasY(q.points[0][1]));
-      for (let i = 1; i < q.points.length; i++) {
-        ctx.lineTo(toCanvasX(q.points[i][0]), toCanvasY(q.points[i][1]));
-      }
-    }
-    ctx.stroke();
-  }
-
-  // Mark named points on graph
-  const ptsToMark = [];
-  if (q.type === 'calculate') {
-    ptsToMark.push(q.pointA, q.pointB);
-  } else {
-    ptsToMark.push(q.chordA, q.chordB);
-  }
-  ptsToMark.forEach(pt => {
-    const cx = toCanvasX(pt.x), cy = toCanvasY(pt.y);
-    // Coordinate label
-    ctx.fillStyle = K.label; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'left';
-    ctx.fillText(`${pt.label}(${fmtN(pt.x)}, ${fmtN(pt.y)})`, cx + 10, cy - 8);
-  });
-
-  // Chord line (for reading type, or after both points clicked in calculate)
-  if (opts.showChord) {
-    const cA = q.type === 'reading' ? q.chordA : q.pointA;
-    const cB = q.type === 'reading' ? q.chordB : q.pointB;
-    ctx.strokeStyle = K.chord; ctx.lineWidth = 2; ctx.setLineDash([8, 5]);
-    ctx.beginPath();
-    ctx.moveTo(toCanvasX(cA.x), toCanvasY(cA.y));
-    ctx.lineTo(toCanvasX(cB.x), toCanvasY(cB.y));
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  // Target points (pulsing amber or clicked green)
-  if (q.type === 'calculate') {
-    drawTargetPoint(ctx, q.pointA, G.clickedA);
-    drawTargetPoint(ctx, q.pointB, G.clickedB);
-  } else {
-    // Reading: both points shown as static green (already placed)
-    drawStaticPoint(ctx, q.chordA);
-    drawStaticPoint(ctx, q.chordB);
-  }
-}
-
-function drawTargetPoint(ctx, pt, clicked) {
-  const cx = toCanvasX(pt.x), cy = toCanvasY(pt.y);
-  if (clicked) {
-    ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2);
-    ctx.fillStyle = K.good; ctx.fill();
-    ctx.fillStyle = K.onGood; ctx.font = 'bold 10px Outfit'; ctx.textAlign = 'center';
-    ctx.fillText('\u2713', cx, cy + 4);
-  } else {
-    // Pulsing effect is handled by animation loop
-    const t = (Date.now() % 1000) / 1000;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const scale = reducedMotion ? 1 : 1 + 0.3 * Math.sin(t * Math.PI * 2);
-    const alpha = reducedMotion ? 1 : 0.7 + 0.3 * Math.cos(t * Math.PI * 2);
-    ctx.globalAlpha = alpha;
-    ctx.beginPath(); ctx.arc(cx, cy, 7 * scale, 0, Math.PI * 2);
-    ctx.fillStyle = K.mark; ctx.fill();
-    ctx.globalAlpha = 1;
-    // Outer ring
-    ctx.beginPath(); ctx.arc(cx, cy, 10 * scale, 0, Math.PI * 2);
-    ctx.strokeStyle = 'color-mix(in srgb,' + K.mark + ' 40%,transparent)'; ctx.lineWidth = 1.5; ctx.stroke();
-  }
-}
-
-function drawStaticPoint(ctx, pt) {
-  const cx = toCanvasX(pt.x), cy = toCanvasY(pt.y);
-  ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2);
-  ctx.fillStyle = K.good; ctx.fill();
-}
-
-function drawSmoothCurve(ctx, pts) {
-  // Cardinal spline through points
-  const tension = 0.3;
-  ctx.moveTo(toCanvasX(pts[0][0]), toCanvasY(pts[0][1]));
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[Math.max(0, i - 1)];
-    const p1 = pts[i];
-    const p2 = pts[i + 1];
-    const p3 = pts[Math.min(pts.length - 1, i + 2)];
-    const cp1x = toCanvasX(p1[0]) + (toCanvasX(p2[0]) - toCanvasX(p0[0])) * tension;
-    const cp1y = toCanvasY(p1[1]) + (toCanvasY(p2[1]) - toCanvasY(p0[1])) * tension;
-    const cp2x = toCanvasX(p2[0]) - (toCanvasX(p3[0]) - toCanvasX(p1[0])) * tension;
-    const cp2y = toCanvasY(p2[1]) - (toCanvasY(p3[1]) - toCanvasY(p1[1])) * tension;
-    ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, toCanvasX(p2[0]), toCanvasY(p2[1]));
-  }
-}
-
-function niceStep(span, target) {
-  const r = span / target;
-  const mag = Math.pow(10, Math.floor(Math.log10(r)));
-  const n = r / mag;
-  if (n <= 1.5) return mag;
-  if (n <= 3.5) return 2 * mag;
-  if (n <= 7.5) return 5 * mag;
-  return 10 * mag;
+  // The two named points, and the chord between them once it is wanted.
+  const A = q.type === 'calculate' ? q.pointA : q.chordA, B = q.type === 'calculate' ? q.pointB : q.chordB;
+  const mark = (id, pt, clicked) => {
+    const asked = q.type === 'calculate' && !clicked;
+    _plot.point(id, pt.x, pt.y, { tone: asked ? 3 : 1, pulse: asked, pos: 'ne',
+      label: tx(pt.label) + '(' + fmtN(pt.x) + ',\\,' + fmtN(pt.y) + ')' + (clicked ? '\\ \\checkmark' : '') });
+  };
+  mark('A', A, G.clickedA);
+  mark('B', B, G.clickedB);
+  if (opts.showChord) _plot.segment('chord', [A.x, A.y], [B.x, B.y], { tone: 2, dash: true });
+  else _plot.remove('chord');
 }
 
 function fmtN(v) {
@@ -913,23 +774,6 @@ function fmtN(v) {
   if (Number.isInteger(v)) return String(v);
   if (Math.abs(v) >= 10000) return v.toFixed(0);
   return parseFloat(v.toPrecision(4)).toString();
-}
-
-// ============================================================
-//  PULSE ANIMATION LOOP
-// ============================================================
-function startPulse() {
-  stopPulse();
-  function animate() {
-    const q = G.questions[G.qIdx];
-    if (!q || G.phase === 'done' || G.phase === 'interpret' || G.phase === 'reading') return;
-    drawGraph(q, { showChord: G.clickedA && G.clickedB });
-    G.pulseAnim = requestAnimationFrame(animate);
-  }
-  G.pulseAnim = requestAnimationFrame(animate);
-}
-function stopPulse() {
-  if (G.pulseAnim) { cancelAnimationFrame(G.pulseAnim); G.pulseAnim = null; }
 }
 
 // ============================================================
@@ -952,7 +796,6 @@ function loadQuestion() {
   if (q.type === 'calculate') {
     G.phase = 'clickA';
     drawGraph(q, { showChord: false });
-    startPulse();
     $('interactionArea').innerHTML = `
       <div class="instruction">Click point ${q.pointA.label} then point ${q.pointB.label}, then work out the gradient of the chord.</div>
       <div class="click-status">
@@ -990,19 +833,12 @@ function loadQuestion() {
 //  CLICK DETECTION
 // ============================================================
 function enableCanvasClick(q) {
-  const c = $('graphCanvas');
+  // A press within 20 px of the point asked for takes it: the plot says where the point is on the page (toClient), the page measures.
   function handleClick(clientX, clientY) {
     if (G.phase !== 'clickA' && G.phase !== 'clickB') return;
-    const rect = c.getBoundingClientRect();
-    const scaleX = _cw / rect.width;
-    const scaleY = _ch / rect.height;
-    const clickCX = (clientX - rect.left) * scaleX;
-    const clickCY = (clientY - rect.top) * scaleY;
-
     const targetPt = G.phase === 'clickA' ? q.pointA : q.pointB;
-    const targetCX = toCanvasX(targetPt.x);
-    const targetCY = toCanvasY(targetPt.y);
-    const dist = Math.sqrt((clickCX - targetCX) ** 2 + (clickCY - targetCY) ** 2);
+    const at = _plot.toClient(targetPt.x, targetPt.y);
+    const dist = Math.hypot(clientX - at.x, clientY - at.y);
 
     if (dist <= 20) {
       if (G.phase === 'clickA') {
@@ -1010,28 +846,23 @@ function enableCanvasClick(q) {
         $('ptA').classList.add('done');
         $('ptA').textContent = `Point ${q.pointA.label}: \u2713 (${fmtN(q.pointA.x)}, ${fmtN(q.pointA.y)})`;
         G.phase = 'clickB';
+        drawGraph(q, { showChord: false });
       } else {
         G.clickedB = true;
         $('ptB').classList.add('done');
         $('ptB').textContent = `Point ${q.pointB.label}: \u2713 (${fmtN(q.pointB.x)}, ${fmtN(q.pointB.y)})`;
         G.phase = 'interpret';
-        stopPulse();
         disableCanvas();
         onBothPointsClicked(q);
       }
     }
   }
 
-  c.onclick = function(e) { handleClick(e.clientX, e.clientY); };
-  c.ontouchstart = function(e) {
-    e.preventDefault();
-    handleClick(e.touches[0].clientX, e.touches[0].clientY);
-  };
+  _plot.el.onclick = function(e) { handleClick(e.clientX, e.clientY); };
 }
 
 function disableCanvas() {
-  const c = $('graphCanvas');
-  c.onclick = null; c.ontouchstart = null;
+  if (_plot) _plot.el.onclick = null;
 }
 
 // The gradient of the chord between the two points the student clicked (a click counts only within 20px of A,
@@ -1180,7 +1011,7 @@ function showNextBtn(correct) {
 //  END GAME
 // ============================================================
 const endGame = MaffsLock.finishOnce(function () {
-  stopPulse(); disableCanvas();
+  disableCanvas();
   $('gameScreen').classList.remove('active');
   $('resultsScreen').classList.add('active');
   $('progressFill').style.width = '100%';
@@ -1234,7 +1065,6 @@ function showMenu() {
   $('menuScreen').classList.add('active');
   MaffsLock.screen($('menuScreen'));   // Play Again's second click cannot land on the menu's link or Start
   $('pbLine').style.display = 'none';
-  stopPulse();
 }
 // EXIT-CONTROL: the stage-exit button leaves to the menu; leaving is not finishing, so stop the clock and record nothing.
 function exitGame(){MaffsLock.newSession();showMenu()}

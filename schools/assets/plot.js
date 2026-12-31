@@ -52,6 +52,17 @@
  *                                    the plot's coordinates) under every curve and mark, clipped to the box: the tone's colour at
  *                                    low strength and a pattern in it, so it never relies on colour alone. Redrawn by id, removed
  *                                    by plot.remove(id). A page that never calls it draws exactly as before.
+ *   plot.through('c', [[x, y], ...], { tone: 1, smooth: true, tension: 0.3 })   a curve through the given points (Gradient Hunter,
+ *                                    PLOT-MIGRATE): a cardinal spline with smooth: true (3 or more points), otherwise straight lines
+ *                                    between them. Same options as plot.add. The curve passes through every point; its slope
+ *                                    at a point is (y[i+1] - y[i-1]) / (x[i+1] - x[i-1]) (one-sided at an end), whatever the
+ *                                    tension. The points' x must rise. MaffsPlot.through(pts, o) is the same curve as a plain
+ *                                    function of x, for a caller that wants its values.
+ *   plot.point('c', x, y, { pulse: true })   a dot that pulses (grows and fades, once a second) to say "press me";
+ *                                    still, and ringed, under prefers-reduced-motion. data-pulse is on the circle.
+ *   plot.toData(px, py)    where a point of the page (client pixels) is, in the plot's coordinates: { x, y, inside } (inside: within the box).
+ *   plot.toClient(x, y)              the reverse: { x, y } in client pixels, so a caller can measure how many pixels a press
+ *                                    missed a point by. The plot reads no pointer itself: the page listens and asks.
  *   plot.remove(id)  plot.clear()  plot.reset(opts)  plot.finish()  plot.pause()  plot.resume()  plot.destroy()
  *   plot.describe(text)              change what a screen reader is told
  *   plot.state()                     the window, the box, each curve's progress and each mark (for a verifier)
@@ -103,6 +114,30 @@
   var SQUARE_LONG = 360;                                // square: true, the longer span's length in viewBox units
   var uid = 0;
 
+  // A curve through points as a function of x (PLOT-MIGRATE, Gradient Hunter). smooth: a cardinal spline (the canvas's
+  // bezier with control points p1 + t(p2 - p0) and p2 - t(p3 - p1), the end points repeated), found by bisection on the
+  // segment's x; otherwise straight lines. NaN outside the first and last x, so the line is not joined past its ends.
+  function through(pts, o) {
+    o = o || {};
+    var P = (pts || []).map(function (p) { return [+p[0], +p[1]]; });
+    var n = P.length, t = typeof o.tension === 'number' ? o.tension : 0.3, smooth = o.smooth !== false && n > 2;
+    return function (x) {
+      if (!n || !(x >= P[0][0]) || !(x <= P[n - 1][0])) return NaN;
+      var i = 0;
+      while (i < n - 2 && x > P[i + 1][0]) i++;
+      if (n === 1) return P[0][1];
+      var p1 = P[i], p2 = P[i + 1];
+      if (!smooth) return p2[0] === p1[0] ? p1[1] : p1[1] + (p2[1] - p1[1]) * (x - p1[0]) / (p2[0] - p1[0]);
+      var p0 = P[Math.max(0, i - 1)], p3 = P[Math.min(n - 1, i + 2)];
+      var c1x = p1[0] + (p2[0] - p0[0]) * t, c1y = p1[1] + (p2[1] - p0[1]) * t;
+      var c2x = p2[0] - (p3[0] - p1[0]) * t, c2y = p2[1] - (p3[1] - p1[1]) * t;
+      function bz(s, a, b, c, d) { var u = 1 - s; return u * u * u * a + 3 * u * u * s * b + 3 * u * s * s * c + s * s * s * d; }
+      var lo = 0, hi = 1;
+      for (var k = 0; k < 40; k++) { var mid = (lo + hi) / 2; if (bz(mid, p1[0], c1x, c2x, p2[0]) < x) lo = mid; else hi = mid; }
+      return bz((lo + hi) / 2, p1[1], c1y, c2y, p2[1]);
+    };
+  }
+
   function reducedMotion() {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
@@ -129,6 +164,12 @@
       '.maffs-plot-point[data-tone="1"]{fill:var(--maffs-plot-1,currentColor);}' +
       '.maffs-plot-point[data-tone="2"]{fill:var(--maffs-plot-2,currentColor);}' +
       '.maffs-plot-point[data-tone="3"]{fill:var(--maffs-plot-3,currentColor);}' +
+      '.maffs-plot-point[data-pulse]{stroke-width:5;stroke-opacity:.4;}' +
+      '.maffs-plot-point[data-pulse][data-tone="1"]{stroke:var(--maffs-plot-1,currentColor);}' +
+      '.maffs-plot-point[data-pulse][data-tone="2"]{stroke:var(--maffs-plot-2,currentColor);}' +
+      '.maffs-plot-point[data-pulse][data-tone="3"]{stroke:var(--maffs-plot-3,currentColor);}' +
+      '@media (prefers-reduced-motion:no-preference){.maffs-plot-point[data-pulse]{transform-box:fill-box;transform-origin:center;animation:maffs-plot-pulse 1s ease-in-out infinite;}}' +
+      '@keyframes maffs-plot-pulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.4);opacity:.7;}}' +
       '.maffs-plot-point[data-hollow]{fill:none;stroke-width:2.6;}' +
       '.maffs-plot-point[data-hollow][data-tone="1"]{stroke:var(--maffs-plot-1,currentColor);}' +
       '.maffs-plot-point[data-hollow][data-tone="2"]{stroke:var(--maffs-plot-2,currentColor);}' +
@@ -498,6 +539,7 @@
       var m = { id: mid, kind: 'point', x: +x, y: +y, tone: tone, pos: o.pos, hollow: !!o.hollow, lab: null };
       m.el = svg('circle', markAttrs({ 'class': 'maffs-plot-point', 'data-point': mid, 'data-tone': tone, cx: num(X(m.x)), cy: num(Y(m.y)), r: 6 }), el._points);
       if (m.hollow) m.el.setAttribute('data-hollow', '');
+      if (o.pulse) m.el.setAttribute('data-pulse', '');
       markLabel(m, 'point', o.label, tone);
       return addMark(m);
     }
@@ -667,12 +709,26 @@
         marks: marks.map(function (m) {
           var o = { id: m.id, kind: m.kind, tone: m.tone, x: m.x, y: m.y, label: !!m.lab };
           if (m.kind === 'segment') { o.x2 = m.x2; o.y2 = m.y2; }
-          if (m.kind === 'point') o.hollow = m.hollow;
+          if (m.kind === 'point') { o.hollow = m.hollow; o.pulse = m.el.hasAttribute('data-pulse'); }
           return o;
         }),
         shades: shades.map(function (s) { return { id: s.id, tone: s.tone, pattern: s.pattern, points: s.poly, label: s.label }; }),
         animating: !!anim, landed: !!(anim && anim.landed), paused: paused(), still: reducedMotion()
       };
+    }
+    function toData(sx, sy) {
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      var px = (sx - r.left) / r.width * VW, py = (sy - r.top) / r.height * VH;
+      return {
+        x: win.x0 + (px - BOX.l) / BOX.w * (win.x1 - win.x0),
+        y: win.y1 - (py - BOX.t) / BOX.h * (win.y1 - win.y0),
+        inside: px >= BOX.l && px <= BOX.l + BOX.w && py >= BOX.t && py <= BOX.t + BOX.h
+      };
+    }
+    function toClient(x, y) {
+      var r = el.getBoundingClientRect();
+      return { x: r.left + X(+x) / VW * r.width, y: r.top + Y(+y) / VH * r.height };
     }
     function destroy() {
       destroyed = true;
@@ -685,7 +741,8 @@
     function onShow() { last = 0; }
 
     var api = {
-      el: root, add: add, pens: pens, point: point, segment: segment, shade: shade, remove: remove, clear: clear, finish: finish, state: state, destroy: destroy,
+      el: root, add: add, pens: pens, toData: toData, toClient: toClient,
+      through: function (cid, pts, o) { o = o || {}; return add(cid, through(pts, o), o); }, point: point, segment: segment, shade: shade, remove: remove, clear: clear, finish: finish, state: state, destroy: destroy,
       reset: function (o) { build(o); return api; },
       describe: function (text) { root.setAttribute('aria-label', text); return api; },
       pause: function () { held = true; return api; },
@@ -716,5 +773,5 @@
     return api;
   }
 
-  window.MaffsPlot = { create: create, reducedMotion: reducedMotion, VIEW: [VW0, VH0], BOX: [BOX0.l, BOX0.t, BOX0.w, BOX0.h], REVEAL_MS: REVEAL_MS };
+  window.MaffsPlot = { create: create, through: through, reducedMotion: reducedMotion, VIEW: [VW0, VH0], BOX: [BOX0.l, BOX0.t, BOX0.w, BOX0.h], REVEAL_MS: REVEAL_MS };
 })();
