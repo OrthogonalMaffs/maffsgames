@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: Site navigation (back link to the hub the student came from, kept on reload and level switch, as written otherwise; stage-exit's row and HUD agree; the class page's name carried there and back; the margin logo only where it fits; planted faults caught) | --selftest && --check
-# ci-deps: schools/assets/site-nav.js schools/assets/stage-exit.js schools/assets/favicon.svg class/index.html schools/assets/kids-look.js scripts/apply-class-page.py games/sums-in-disguise/index.html games/some-thingies/index.html games/angle-ace/index.html scripts/fixtures/nav-game.html scripts/fixtures/nav-other-game.html games/free-daily-pizza/index.html games/52dle/index.html games/chart-interrogator/index.html op/index.html essentials/index.html games/scale-factor-scaling/index.html games/boolean-blitz/index.html .claude/rules/game-roster.md scripts/apply-site-nav.py scripts/check-start-mount.py
+# ci-deps: schools/assets/site-nav.js schools/assets/stage-exit.js schools/assets/favicon.svg class/index.html schools/assets/kids-look.js scripts/apply-class-page.py games/sums-in-disguise/index.html games/some-thingies/index.html games/angle-ace/index.html scripts/fixtures/nav-game.html scripts/fixtures/nav-other-game.html games/free-daily-pizza/index.html games/52dle/index.html scripts/fixtures/nav-full-width.html scripts/fixtures/nav-no-back-link.html op/index.html essentials/index.html games/scale-factor-scaling/index.html scripts/fixtures/nav-title-goes.html schools/assets/large-screen.js .claude/rules/game-roster.md scripts/apply-site-nav.py scripts/check-start-mount.py
 """Site navigation (contract SITE-NAV, Jon 21 Nov 2026; canon §7.5.8): schools/assets/site-nav.js.
 
     python scripts/check-site-nav.py --static     # the static rule (check-site.py runs this in its site-wide part)
@@ -117,9 +117,14 @@ BARE_BACK = 'scripts/fixtures/nav-bare-back.html'     # SITE-NAV-BARE-BACK: two 
 OTHER_GAME = 'scripts/fixtures/nav-other-game.html'    # the page a student comes from when they go game to game
 STAGE_GAME = 'games/free-daily-pizza/index.html'   # stage-exit, with a HUD; Essentials links it
 STAGE_HUB = 'essentials/index.html'
-FULL_WIDTH = 'games/chart-interrogator/index.html'   # its header bar runs the full width: no margin
+FULL_WIDTH = 'scripts/fixtures/nav-full-width.html'   # its header bar runs the full width: no margin
 OWN_LOGO_GAME = 'games/52dle/index.html'
-TITLE_GOES = 'games/scale-factor-scaling/index.html'   # But It's Only Half the Size!: its <h1> is in the start screen (light)
+ROSTER_GAME = 'games/scale-factor-scaling/index.html'   # a roster game with a tag, for the static plants (its name against the roster)
+# The title-goes cases open a synthetic page, on the large-screen layer: its <h1> is in the start screen and goes in play,
+# in a 700 px column zoomed 1.5 at 1920x1080. Not a real game (scale-factor-scaling was one until it joined the layer, and
+# a check must not hold a live page still: BIG-SCREENS ruling, 31 Dec 2026).
+TITLE_GOES = 'scripts/fixtures/nav-title-goes.html'
+TITLE_NAME = 'The title goes: a fixture game with a long name'
 # The same on a dark page. No game stays dark as games move to the cream look (NEW-LOOK-REST), so the dark case is the
 # light fixture with a dark body painted over it, not a real game that would rot the day it migrates.
 TITLE_GOES_DARK = TITLE_GOES
@@ -128,7 +133,8 @@ TITLE_GOES_DARK = TITLE_GOES
 # case would fail the day the page migrates. At 1920 the margin is 410 px whatever the page's column.
 TITLE_VP = (1920, 1080)
 DARK_BODY_CSS = 'body{background:#0b1220 !important;color:#e5e7eb !important}'
-NO_BACK_LINK_GAME = 'games/boolean-blitz/index.html'           # a roster game whose planted copy drops site-nav.js and its back-link
+NO_BACK_LINK = 'scripts/fixtures/nav-no-back-link.html'        # stood in a roster slot (NO_BACK_LINK_GAME), a page with no back link
+NO_BACK_LINK_GAME = 'games/nav-fixture-no-back/index.html'
                                                # class (no page has another back link since EXIT-CONTROL-HOME-BTN): caught by its roster row alone
 PHONE = (360, 640)                             # the small phone every hub label must fit on one line at
 CLASS_PAGE = '/class/'                         # the class page (contract CLASS-PAGE): the documented example is #Example
@@ -673,7 +679,7 @@ def browser_faults(swap=None, only=None, js_swap=None):
                     else:
                         page.wait_for_timeout(700)
                         res = page.evaluate(LABEL_JS)
-                        judge('%s at %dx%d, in play' % (rel, TITLE_VP[0], TITLE_VP[1]), res, 'shown', names.get(slug))
+                        judge('%s at %dx%d, in play' % (rel, TITLE_VP[0], TITLE_VP[1]), res, 'shown', TITLE_NAME)
                         dark = res.get('bgLum') is not None and res['bgLum'] < 0.2
                         if res['label'] and dark != want_dark:
                             faults.append('name: %s is no longer a %s page (background luminance %s): pick another game for this check'
@@ -885,19 +891,23 @@ def selftest():
     fails += [] if hit else ['a 60-character hub label passed']
     # The game's name (GAME-TITLE-IN-PLAY). Static: a name that differs from the roster; a roster game's page without the tag.
     names = roster_names()
-    slug = game_slug(TITLE_GOES)
+    slug = game_slug(ROSTER_GAME)
     planted = dict(texts)
-    planted[TITLE_GOES] = planted[TITLE_GOES].replace(tag_for(TITLE_GOES, names), tag_for(TITLE_GOES, {slug: names[slug] + ' 2'}), 1)
-    hit = [f for f in static_faults(planted, js) if f.startswith(TITLE_GOES) and 'not the roster\'s name' in f] if planted[TITLE_GOES] != texts[TITLE_GOES] else []
+    planted[ROSTER_GAME] = planted[ROSTER_GAME].replace(tag_for(ROSTER_GAME, names), tag_for(ROSTER_GAME, {slug: names[slug] + ' 2'}), 1)
+    hit = [f for f in static_faults(planted, js) if f.startswith(ROSTER_GAME) and 'not the roster\'s name' in f] if planted[ROSTER_GAME] != texts[ROSTER_GAME] else []
     print('  self-test a data-game-name unlike the roster   %s' % ('caught: ' + hit[0][:100] if hit else '*** MISSED ***'))
     fails += [] if hit else ['a data-game-name that differs from the roster passed']
+    # A roster game's page with no a.back-link needs site-nav.js on the roster row alone: the fixture stood in a roster slot,
+    # with the tag (clean) and without it (planted).
+    fx = read(NO_BACK_LINK)
+    slot_names = dict(names, **{game_slug(NO_BACK_LINK_GAME): 'Nav fixture, no back link'})
+    clean_t = dict(texts)
+    clean_t[NO_BACK_LINK_GAME] = fx
     planted = dict(texts)
-    planted[NO_BACK_LINK_GAME] = LOADS.sub('', planted[NO_BACK_LINK_GAME], 1)
-    # Its back link loses the back-link class too, so only the roster row can make the page need site-nav.js.
-    planted[NO_BACK_LINK_GAME] = re.sub(r'(<a\b[^>]*\bclass="[^"]*?)\s*\bback-link\b', r'\1', planted[NO_BACK_LINK_GAME])
-    hit = [f for f in static_faults(planted, js) if f.startswith(NO_BACK_LINK_GAME) and 'roster game' in f and 'loads site-nav.js 0' in f]
-    if planted[NO_BACK_LINK_GAME] == texts[NO_BACK_LINK_GAME] or BACK_LINK.search(planted[NO_BACK_LINK_GAME]):
-        hit = []                                   # stale: the plant needs a roster game page with no a.back-link
+    planted[NO_BACK_LINK_GAME] = LOADS.sub('', fx, 1)
+    hit = [f for f in static_faults(planted, js, names=slot_names) if f.startswith(NO_BACK_LINK_GAME) and 'roster game' in f and 'loads site-nav.js 0' in f]
+    if static_faults(clean_t, js, names=slot_names) or planted[NO_BACK_LINK_GAME] == fx or BACK_LINK.search(planted[NO_BACK_LINK_GAME]):
+        hit = []                                   # stale: the clean slot must pass and the plant must have changed it
     print('  self-test a roster game page without site-nav.js %s' % ('caught: ' + hit[0][:100] if hit else '*** MISSED ***'))
     fails += [] if hit else ['a roster game page without site-nav.js passed']
     # In Chromium: a label shown whatever the page's own title does; a label placed over the game column.
@@ -911,6 +921,14 @@ def selftest():
     hit = [f for f in got if f.startswith('name:') and 'overlaps' in f]
     print('  self-test a label over the game column         %s' % ('caught: ' + hit[0][:100] if hit else '*** MISSED *** %s' % got[:1]))
     fails += [] if hit else ['a label overlapping the game column passed']
+    # The layer zooms a page, and a box read from the window is in screen px while the label's room is in page px: the
+    # conversion removed, the label is given room it does not have and runs over the back link.
+    unzoomed = js.replace("function toPage(px) { return window.MaffsLargeScreen ? window.MaffsLargeScreen.toPage(px) : px; }",
+                          "function toPage(px) { return px; }", 1)
+    got = browser_faults(only={'name'}, js_swap={'/schools/assets/site-nav.js': unzoomed}) if unzoomed != js else []
+    hit = [f for f in got if f.startswith('name:') and 'overlaps' in f]
+    print('  self-test screen px read as page px (zoomed)    %s' % ('caught: ' + hit[0][:100] if hit else '*** MISSED *** %s' % got[:1]))
+    fails += [] if hit else ['screen px read as page px under the layer passed']
     for f in fails:
         print('FAIL  self-test: ' + f)
     print('self-test: %s' % ('FAILED' if fails else 'PASS'))

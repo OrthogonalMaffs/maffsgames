@@ -2396,7 +2396,9 @@ TIER3_INIT = r"""
   function typeableInputs() {
     const out = [];
     document.querySelectorAll('input, [contenteditable="true"]').forEach(function (el) {
-      if (el.disabled || el.readOnly || !visible(el)) return;
+      // MaffsKeypad's box is read-only with inputmode="none" on touch, and the student's keys still type into it (KEYPAD-LAST).
+      const keypad = el.readOnly && el.getAttribute('inputmode') === 'none';
+      if (el.disabled || (el.readOnly && !keypad) || !visible(el)) return;
       const t = (el.getAttribute('type') || 'text').toLowerCase();
       if (el.tagName === 'INPUT' && ['text', 'number', 'tel', ''].indexOf(t) === -1) return;
       out.push(el);

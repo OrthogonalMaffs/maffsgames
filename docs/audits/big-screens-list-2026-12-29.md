@@ -55,12 +55,12 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 42 | `linear-equation-solver` | 166 | yes | yes | done | |
 | 43 | `as-you-can-see` | 157 | no | yes | exception | its charts cap at 340 px by reading the container |
 | 44 | `cast-away` | 157 | yes | held | held | reads the pointer (1 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
-| 45 | `core-maths-paper2b` | 151 | yes | no | width only | the layer is not on: it needs 895 px (1089 in Aa) at 1280x720, so at 1920x955 it is served at zoom 1 and check-calc-dock cannot test the zoomed dock ("the layer has not zoomed the page"); a ruling on that check is its own PR.|
+| 45 | `core-maths-paper2b` | 151 | yes | yes | done | on the layer. It needs 895 px (1089 in Aa): zoom 1 at 1920x955 (955/895 is under 1.1), zoomed at 2560x1310, where check-calc-dock tests the dock.|
 | 46 | `maths-court` | 149 | yes | yes | done | |
-| 47 | `truth-buster` | 146 | yes | no | width only | the layer is not measured: the driver cannot get past a question or two in a session ("no answer controls found" after a wrong answer; the lock-hint route did not fix it); own PR.|
+| 47 | `truth-buster` | 146 | yes | yes | done | a ROUTES entry (Next shows three seconds after an answer, so the answer is marked once it has): 72 sessions played to the end, need 680 px (873 in Aa). |
 | 48 | `distinctly-average` | 136 | yes | yes | done | |
-| 49 | `fermi-lab` | 136 | yes | no | width only | the layer is not measured: each question is a typed chain marked by Calculate Estimate, and the driver finds no answer controls after the first (the lock-hint route did not fix it); own PR.|
-| 50 | `wrong-on-the-internet` | 134 | yes | no | width only | the layer is not measured: each question is two stages, each retried until right, so the driver (a wrong answer every time) never finishes a question; own PR with a route.|
+| 49 | `fermi-lab` | 136 | yes | yes | done | a ROUTES entry (the chain is marked on the results screen, Next goes through the follow-up of a direction, an explanation and its Next, then the end screen): 120 sessions played to the end, need 1127 px (1326 in Aa). |
+| 50 | `wrong-on-the-internet` | 134 | yes | yes | done | a ROUTES entry (two stages per post, a wrong then a right try turn about, so every Try again, the stage change and the explanation Next are read): 72 sessions played to the end, need 1148 px (1181 in Aa). |
 | 51 | `its-just-base-60-bruv` | 133 | yes | yes | done | |
 | 52 | `bearing-blitz` | 130 | yes | yes | done | reads the pointer; real presses land right on a laptop (mouse, 10 of 10) and a phone (touch, 10 of 10), and at each classroom zoom in the check|
 | 53 | `quadratic-factoriser` | 128 | yes | yes | done | |
@@ -74,12 +74,12 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 61 | `how-many-parts` | 97 | yes | yes | done | |
 | 62 | `proof-builder` | 96 | yes | yes | done | |
 | 63 | `spot-the-error` | 96 | yes | no | width only | the layer is not measured: the driver cannot start the game (its levels start it directly, the lock-hint route did not fix it); own PR.|
-| 64 | `probability-pioneer` | 92 | yes | no | width only | the layer is not measured: the driver cannot get a second question marked (the scale, choice and true/false stages; the lock-hint route did not fix it); own PR.|
+| 64 | `probability-pioneer` | 92 | yes | yes | done | a ROUTES entry (Next refuses for five seconds after each answer; the driver clears `revealStartTime` as the page's own lock-hint says and clicks Next; the wait itself is unchanged): 48 sessions played to the end, need 634 px (761 in Aa). |
 | 65 | `expected-damage` | 83 | yes | yes | done | |
 | 66 | `its-a-sine` | 75 | yes | yes | done | |
 | 67 | `growth-and-decay` | 69 | yes | yes | done | |
 | 68 | `who-ate-all-the-pies` | 69 | no | no | exception | its charts cap at 340 px by reading the container |
-| 69 | `core-maths-paper2a` | 67 | yes | no | width only | the layer is not on: it needs 1231 px (1408 in Aa) at 1280x720, so at 1920x955 it is served at zoom 1 and check-calc-dock cannot test the zoomed dock (the same as core-maths-paper2b); a ruling on that check is its own PR.|
+| 69 | `core-maths-paper2a` | 67 | yes | yes | done | on the layer (BIG-SCREENS ruling, 31 Dec 2026: check-calc-dock now reads the layer's own zoom rule). It needs 1231 px (1408 in Aa) at 1280x720, so it is served at zoom 1 at 1920x955 and 2560x1310 and the layer changes nothing there; it zooms from a taller window.|
 | 70 | `squared-squirrel` | 63 | yes | yes | done | |
 | 71 | `eigenvector-engine` | 62 | yes | yes | done | |
 | 72 | `y-so-steep` | 61 | no | yes | exception | redesign (todo LARGE-SCREEN-ROLLOUT names it) |
@@ -115,11 +115,11 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 102 | `proportion-blaster` | 11 | yes | yes | done | |
 | 103 | `trig-identity-duel` | 11 | yes | yes | done | |
 | 104 | `curling-friction` | 9 | no | no | exception | no theme.css, so no shared width rule to adopt |
-| 105 | `factor-theorem` | 9 | yes | no | width only | the layer is not measured: the driver needs the Aa toggle (#a11yToggle) and the page has none; own PR.|
+| 105 | `factor-theorem` | 9 | yes | yes | done | its Aa toggle is #a11yBtn (a ROUTES "aa"): 12 sessions played to the end, need 1111 px (1268 in Aa). |
 | 106 | `screening-room` | 9 | yes | yes | done | |
 | 107 | `truth-will-set-you-free` | 9 | yes | no | width only | the layer is not measured: the driver cannot get its second answer marked; own PR.|
 | 108 | `trig-worms` | 7 | yes | yes | done | |
-| 109 | `core-maths-paper2c` | 4 | yes | no | width only | not measured: a calculator game like core-maths-paper2a/2b, which need more height than 1920x955 zooms to, so check-calc-dock cannot test the zoomed dock; a ruling on that check is its own PR.|
+| 109 | `core-maths-paper2c` | 4 | yes | yes | done | on the layer, measured now. It needs 889 px (1025 in Aa): zoom 1 at 1920x955, zoomed at 2560x1310, where check-calc-dock tests the dock.|
 | 110 | `eigenvalue-extractor` | 3 | yes | yes | done | |
 | 111 | `test-the-claim` | 3 | yes | yes | done | |
 | 112 | `component-crusher` | 2 | no | no | todo | not touched: the layer is not measured (the driver cannot get its fifth answer marked), so the width waits with it; own PR.|

@@ -801,7 +801,7 @@
     if (ok) {
       st.open[l.id] = true;
       st.openAt[l.id] = st.played;
-      track('question_answered', { correct: true, question_index: R.locks.indexOf(l) + 1, detail: l.id });
+      track('question_answered', { correct: true, question_index: R.locks.indexOf(l) + 1, question_id: l.id, detail: l.id });
       renderLockBtns();
       renderLockPanel();
       save();
@@ -811,7 +811,7 @@
 
     st.wrongs++;
     st.left -= PENALTY;
-    track('question_answered', { correct: false, question_index: R.locks.indexOf(l) + 1, detail: l.id });
+    track('question_answered', { correct: false, question_index: R.locks.indexOf(l) + 1, question_id: l.id, detail: l.id });
     flashPenalty();
     paintClock();
     save();
