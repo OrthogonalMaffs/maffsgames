@@ -98,16 +98,16 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 85 | `coordinate-geometry-dash` | 36 | yes | yes | done | |
 | 86 | `lend-me-a-fiver` | 36 | no | held | todo |  |
 | 87 | `chart-interrogator` | 35 | no | no | todo | not touched: scripts/check-site-nav.py uses this page as its full-width (no margin) fixture, so the shared width and layer wait for a ruling on that shared check, its own PR.|
-| 88 | `new-shapes` | 35 | yes | no | todo |  |
-| 89 | `boolean-blitz` | 33 | no | no | todo |  |
-| 90 | `force-resolver` | 33 | yes | no | todo |  |
-| 91 | `suvat` | 33 | yes | no | todo |  |
+| 88 | `new-shapes` | 35 | yes | no | width only | the layer is not measured: the driver cannot get its first answer marked (the page has no lock-hint to play it); own PR.|
+| 89 | `boolean-blitz` | 33 | no | no | todo | not touched: the measuring driver needs the Aa toggle (#a11yToggle) and the page has none, and scripts/check-site-nav.py uses it as its no-back-link fixture; own PR.|
+| 90 | `force-resolver` | 33 | yes | yes | done | |
+| 91 | `suvat` | 33 | yes | no | width only | the layer is not measured: the driver cannot get its first answer marked (its lock-hint play is a long multi-step route); own PR.|
 | 92 | `bigger-bit` | 29 | yes | yes | done |  |
-| 93 | `equation-builder` | 27 | yes | no | todo |  |
+| 93 | `equation-builder` | 27 | yes | yes | done | |
 | 94 | `hc-factor` | 24 | no | no | out | forwarding page (now bracket-factor) |
-| 95 | `log-laws` | 23 | yes | no | todo |  |
+| 95 | `log-laws` | 23 | yes | yes | done | |
 | 96 | `possibly-maybe` | 20 | no | no | exception | its charts cap at 340 px by reading the container |
-| 97 | `binomial-blaster` | 19 | yes | no | todo |  |
+| 97 | `binomial-blaster` | 19 | yes | yes | done | |
 | 98 | `maffs-it-then-plot-it-bruv` | 18 | no | held | todo |  |
 | 99 | `normal-navigator` | 17 | yes | no | todo |  |
 | 100 | `bracket-factor` | 12 | yes | yes | done |  |

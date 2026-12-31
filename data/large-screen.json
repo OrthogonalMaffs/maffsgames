@@ -7216,6 +7216,437 @@
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
+  },
+  "games/force-resolver/index.html": {
+   "need": 604,
+   "need_aa": 660,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the generic driver",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "alevel",
+     "level4"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 48,
+    "questions": 960,
+    "answers": 736,
+    "wrong_answers": 736,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 1,
+     "seed": 2,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "alevel",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 48,
+     "questions": 960,
+     "answers": 736,
+     "wrong_answers": 736,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 2,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "alevel",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/equation-builder/index.html": {
+   "need": 534,
+   "need_aa": 618,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "ge",
+     481.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     374.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "ks3",
+     "gcse",
+     "level4"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 72,
+    "questions": 1440,
+    "answers": 792,
+    "wrong_answers": 792,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 10,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "level4",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 72,
+     "questions": 1440,
+     "answers": 792,
+     "wrong_answers": 792,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 10,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "ks3",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/log-laws/index.html": {
+   "need": 845,
+   "need_aa": 881,
+   "thresholds": [
+    [
+     "height",
+     "ge",
+     900.0
+    ],
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "ge",
+     361.0
+    ],
+    [
+     "width",
+     "ge",
+     601.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     500.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801,
+     900
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "alevel",
+     "level3",
+     "level4"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 108,
+    "questions": 1296,
+    "answers": 1296,
+    "wrong_answers": 1296,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 5,
+     "seed": 2,
+     "window": [
+      1280,
+      900
+     ],
+     "level": "alevel",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 108,
+     "questions": 1296,
+     "answers": 1296,
+     "wrong_answers": 1296,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 5,
+      "seed": 2,
+      "window": [
+       1280,
+       900
+      ],
+      "level": "alevel",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/binomial-blaster/index.html": {
+   "need": 522,
+   "need_aa": 548,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the generic driver",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "alevel",
+     "alevel2"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 48,
+    "questions": 960,
+    "answers": 704,
+    "wrong_answers": 704,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 15,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "alevel2",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 48,
+     "questions": 960,
+     "answers": 704,
+     "wrong_answers": 704,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 15,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "alevel",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
   }
  }
 }

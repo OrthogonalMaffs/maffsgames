@@ -212,6 +212,11 @@ MIGRATED = [
     "games/matrix-crunch/index.html",
     "games/better-value/index.html",
     "games/coordinate-geometry-dash/index.html",
+    # Contract BIG-SCREENS, batch 10 (30 Dec 2026).
+    "games/force-resolver/index.html",
+    "games/equation-builder/index.html",
+    "games/log-laws/index.html",
+    "games/binomial-blaster/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -221,15 +226,15 @@ OPT_OUT = {}
 # a page leaves it for MIGRATED, measured and tagged, in batches; nothing is ever added. Generated once by contract
 # LARGE-SCREEN-RULE (1 Dec 2026) from the roster's pages that were not MIGRATED, sorted.
 NOT_YET_SLUGS = """
-binomial-blaster boolean-blitz cast-away characteristic-quest
+boolean-blitz cast-away characteristic-quest
 complex-converter component-crusher constructions-lab
 core-maths-paper2a core-maths-paper2b core-maths-paper2c
 curling-friction decimal-detective dimension-checker eigenvalue-extractor
-equation-builder estimation-golf expectation-station
-factor-theorem fermi-lab force-resolver four-quadrant-explorer
+estimation-golf expectation-station
+factor-theorem fermi-lab four-quadrant-explorer
 given-that glorious-gantt gradient-hunter graph-sketcher
 i-found-a-mark
-just-pythag-it-bruv log-laws modular-battle moments-master
+just-pythag-it-bruv modular-battle moments-master
 new-shapes normal-navigator partial-fractions-duel possibly-maybe
 prisoners-dilemma probability-pioneer proportion-blaster
 screening-room seven-bridges shape-shifter
