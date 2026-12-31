@@ -113,6 +113,11 @@ games/bigger-bit/index.html, and for 3 the shared inequality-gen.js, whose only 
    | 8 | three lines, the sloping one as in 5 | 11 |
    The 48 items do not change. dealDeck's swap for the worked example keeps to the same level. verify-inequality (or the game's verifier) checks the ramp over 500 seeds, that every item but the example can be dealt, and a plant of today's ranking.
 4. **Say how to pick the points when not every x works.** For a line where y is whole only for some x (2x + 3y = 24: x = 3, 6, 9), "Pick an x, work out y, tap that point." becomes "Pick an x that makes y a whole number, then tap that point. Not every x will." Other sloping lines keep today's words.
+5. **Stage 6's x-axis is hardly numbered** (Jon, 31 Dec, 08:02: "what is going on with the x axis here ?"): x² + 5x + 4 ≥ 0 shows one number, −5, from −6 to 2. Most of the 48 graphs have one or two, and [−12, 12] has none. Root cause: `buildPlot` passes `grid: 1` for a graph whose y runs over 25 to 95 and x over 8 to 24. plot.js then uses one tick step for both axes, sized for y. The plotter is right and does not change: it already takes `grid: [gx, gy]` (Maffs It, Then Plot It uses it).
+   - `grid: [1, gy]`, gy the smallest of 1, 2, 5, 10, 20, 50 that gives y at most max(9, the x-span) squares.
+   - `quadWindow()`: two units either side of the roots in place of half the gap between them, so no x-span passes 18 (a wider one would fall back to 5s).
+   Tried on a copy, at 1681x768 and 390x844: every x-axis is then numbered in 1s up to a span of 9 and in 2s above it, and the labels fit on the phone.
+   The verifier reads the visible numbers of all 48: x in 1s or 2s only, at least two numbers on the y-axis, a grid line at each root, no label touching another. Plant: today's `grid: 1`. Re-measure the page for the large-screen layer if its need moves.
 Limits: the 48 questions, marks, scores and events do not change; the order in Stage 5 does.
 
 ## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
