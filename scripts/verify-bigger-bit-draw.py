@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Bigger Bit drawing (every number line a student draws in stages 2 to 4 and all of Stage 6, answered by real pointer drags, by tapping alone and by the keyboard alone at 390x844 and 1366x650, right and with each named slip; a drag from the wrong number and an arrow kept as a second end are planted)
+# ci-shards: Bigger Bit drawing (every number line a student draws in stages 2 to 4 and all of Stage 6, answered by real pointer drags, by tapping alone and by the keyboard alone at 390x844 and 1366x650, right and with each named slip; a drag from the wrong number and an arrow kept as a second end are planted) | | 8
 # ci-deps: schools/assets/inequality-gen.js schools/assets/inequality-line.js games/bigger-bit/index.html schools/assets/plot.js
 """Drawing the answer in "But They've Got a Bigger Bit!" (next.md, BIGGER-BIT-REPLAY item 6).
 
