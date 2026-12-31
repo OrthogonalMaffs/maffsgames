@@ -74,7 +74,8 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 - New: `scripts/verify-walked-game.py` (four plants); `verify-two-way.py` checks every quoted `says` is in its own question (plant).
 - A wrong step now costs its mark only: its box is filled and Next carries on. Stage 4 writes no fraction twice; the what-ifs (Jon's, verbatim) show once a question ends, doubling the hold on a right answer so they can be read.
 - Item 12, the station: wall, band, platform and the departures board, question on a ticket, the what-if as a speech bubble; none of it in Aa; page CSS only. The mock-up's clock and green outline are left out (right and wrong stay a symbol and a word, never a colour).
-- Still owed: item 9 (start picture, after #1405 merges) and Project Claude's play of all four stages.
+- Item 9, the start picture: the cover (#1405, merged e870ccf) below the stage list with its covers.json alt text, as bigger-bit carries its own. At listing, `apply-start-art.py` will write `alt=""` over it, as for any listed cover.
+- Owed: Project Claude plays all four stages.
 
 ## 2026-12-31 (cloud): KEYPAD-LAST, first pair: like-terms-collector and percentage-flip
 
