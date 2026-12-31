@@ -74,7 +74,7 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 61 | `how-many-parts` | 97 | yes | yes | done | |
 | 62 | `proof-builder` | 96 | yes | yes | done | |
 | 63 | `spot-the-error` | 96 | yes | no | width only | the layer is not measured: the driver cannot start the game (its levels start it directly, the lock-hint route did not fix it); own PR.|
-| 64 | `probability-pioneer` | 92 | yes | no | width only | the layer is not measured: the driver cannot get a second question marked (the scale, choice and true/false stages; the lock-hint route did not fix it); own PR.|
+| 64 | `probability-pioneer` | 92 | yes | yes | done | a ROUTES entry (Next refuses for five seconds after each answer; the driver clears `revealStartTime` as the page's own lock-hint says and clicks Next; the wait itself is unchanged): 48 sessions played to the end, need 634 px (761 in Aa). |
 | 65 | `expected-damage` | 83 | yes | yes | done | |
 | 66 | `its-a-sine` | 75 | yes | yes | done | |
 | 67 | `growth-and-decay` | 69 | yes | yes | done | |
