@@ -72,14 +72,23 @@ def on_layer(slug):
     return rel in LS.MIGRATED and rel not in LS.OPT_OUT
 
 
-def layer_zooms_at(slug, height):
-    """Does the large-screen layer zoom this page in a window `height` px tall? It zooms only a page whose need (the
-    height its answer controls and Next need, data/large-screen.json) is under the window's: a page needing more
-    (core-maths-paper1's 1122 px) is served at zoom 1 there, so the zoomed dock cannot be tested at that size."""
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "large-screen.json"), encoding="utf-8") as fh:
-        entry = json.load(fh)["pages"].get("games/%s/index.html" % slug) or {}
-    need = entry.get("need")
-    return need is None or need < height
+def layer_zooms_at(slug, size, root=None):
+    """Does the large-screen layer zoom this page in a window of `size` (W, H) px? One model of the layer's rule, not a
+    second: check-large-screen.py's own expected_zoom (rules a-f), fed the page's own facts and its measured need
+    (data/large-screen.json). A page whose need leaves under MIN_Z of room (core-maths-paper2b: need 895, 955/895 = 1.07)
+    is rightly served at zoom 1, so the zoomed dock cannot be tested there (BIG-SCREENS ruling, 31 Dec 2026)."""
+    root = root or BASE
+    rel = "games/%s/index.html" % slug
+    entry = LS.load_data(root).get(rel) or {}
+    facts = LS.page_facts(root, rel)
+    z, _ = LS.expected_zoom(size[0], size[1], facts, entry.get("need"), LS.pointer_status(rel, facts), rel in LS.OPT_OUT)
+    return z > 1
+
+
+def zooms_nowhere(root=None):
+    """Calculator games on the layer that it zooms at neither zoomed window: named in the output, never silently skipped."""
+    return sorted(g for g in calc_games(root or BASE) if on_layer(g)
+                  and not any(layer_zooms_at(g, s, root) for s in ZOOMED_SIZES))
 
 
 def calc_games(root, only=None):
@@ -247,7 +256,7 @@ def check(root, only=None, workers=4, timeout_ms=20000):
                     return await _game(cs, browser, base, slug, stage, w, h, timeout_ms, zoomed)
             jobs = [one(g, s, w, h) for g, s in sorted(games.items()) for w, h in SIZES]
             jobs += [one(g, s, w, h, True) for g, s in sorted(games.items()) if on_layer(g) for w, h in ZOOMED_SIZES
-                     if layer_zooms_at(g, h)]
+                     if layer_zooms_at(g, (w, h))]
             out = await asyncio.gather(*jobs)
             await browser.close()
             return [f for fs in out for f in fs], len(games)
@@ -268,7 +277,7 @@ def layer_game():
     """A calculator game on the large-screen layer, for the zoomed plant: the first by name that the layer zooms in
     both zoomed windows, from the lists themselves."""
     return next((g for g in sorted(calc_games(BASE)) if on_layer(g)
-                 and all(layer_zooms_at(g, h) for _, h in ZOOMED_SIZES)), None)
+                 and all(layer_zooms_at(g, s) for s in ZOOMED_SIZES)), None)
 
 
 def selftest():
@@ -334,7 +343,20 @@ def selftest():
                 print("        also: " + f[:200])
         if not ok:
             bad.append(name)
-    print("selftest: %s (%d cases)" % ("FAILED: " + ", ".join(bad) if bad else "PASS", len(cases)))
+    # The model plant: a page whose need sits between height/MIN_Z and height. The old test (need < height) said "zooms";
+    # the layer does not (it holds a zoom under MIN_Z), so the check must say "does not", and must still say "zooms"
+    # for a page with room. Run on the layer's own rule with a page that has no breakpoints or pointer use.
+    facts = {"thresholds": [], "pointer": False, "problems": []}
+    H = ZOOMED_SIZES[0][1]
+    between = int(H / LS.MIN_Z) + 5          # under H, over H / MIN_Z
+    roomy = int(H / 2)
+    got = [LS.expected_zoom(ZOOMED_SIZES[0][0], H, facts, n, "none")[0] > 1 for n in (between, roomy)]
+    ok = between < H and got == [False, True]
+    print("  %s  %-48s need %d at %d px high: zooms %s; need %d: zooms %s" % ("PASS" if ok else "FAIL",
+          "a need between height/MIN_Z and height", between, H, got[0], roomy, got[1]))
+    if not ok:
+        bad.append("the layer's zoom model")
+    print("selftest: %s (%d cases)" % ("FAILED: " + ", ".join(bad) if bad else "PASS", len(cases) + 1))
     return 1 if bad else 0
 
 
@@ -358,6 +380,10 @@ def main():
     layer = sorted(g for g in games if on_layer(g))
     print("OK  %d calculator games dock beside their card at %s; opening never moves the card."
           % (n, ", ".join("%dx%d" % s for s in SIZES)))
+    nowhere = zooms_nowhere()
+    if nowhere:
+        print("NOTE  %s: on the layer, but it zooms them at neither %s (need too near the window's height), so their zoomed dock is not tested."
+              % (", ".join(nowhere), " nor ".join("%dx%d" % s for s in ZOOMED_SIZES)))
     print("OK  %d of them on the large-screen layer (%s) also dock zoomed at %s, with no sideways scroll; %d not yet on the layer."
           % (len(layer), ", ".join(layer) or "none", ", ".join("%dx%d" % s for s in ZOOMED_SIZES), len(games) - len(layer)))
     return 0
