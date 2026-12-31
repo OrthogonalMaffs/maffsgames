@@ -873,7 +873,10 @@ def play(page, size, out, types=None):
         while page.evaluate("FAM.ui.state()") == 'asking' and g < 30:
             g += 1
             before_slots = page.evaluate('Object.keys(FAM.ui.found().slots).length')
-            page.evaluate("FAM.ui.pick('valid').click()")
+            said = page.evaluate("""() => { const b = FAM.ui.pick('valid'), id = b.dataset.val.split(':')[1], st = FAM.ui.question().steps.find(s => s.id === id);
+                b.click(); return { msg: document.getElementById('msg').textContent, name: st && st.name, state: FAM.ui.state() }; }""")
+            if said['state'] == 'asking' and not said['msg'].endswith(' That gives %s.' % said['name']):
+                out.append('%s: a right tap does not say why: %r (the step gives %r)' % (tag, said['msg'], said['name']))
             page.wait_for_timeout(220)
             tapped += page.evaluate('Object.keys(FAM.ui.found().slots).length') - before_slots
         # the page's HUD is the unaided marks only
@@ -1040,6 +1043,8 @@ PLANTS = [
     ('the answers line: "the last mark" said when two are for the answers (the page)', 'page',
      [("(Q.answers > 1 ? 'The last two are for the answers' : 'The last mark is for the answer')", "'The last mark is for the answer'")], 'play',
      r'end-of-question line'),
+    ('a right tap that only praises (the page)', 'page',
+     [("var why = tapped ? ' That gives ' + tapped.name + '.' : '';", "var why = '';")], 'play', r'does not say why'),
     ('the option cap ignored: six options on a short phone (the module)', 'module',
      [("cap = Math.max(4, Math.min(6, cap || 6));", "cap = 6;")], 'play',
      r'below the fold'),

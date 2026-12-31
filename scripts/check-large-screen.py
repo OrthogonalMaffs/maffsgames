@@ -1067,7 +1067,11 @@ async def walk(page, root, rel, on_screen, max_questions=MAX_QUESTIONS, start=No
         if route.get("done"):
             return await expr(route["done"])
         st = await ev("window.__mfgStats()")
-        return st["completed"] > 0 or (await ev("window.__mfgProbe()"))["atEnd"]
+        if not (st["completed"] > 0 or (await ev("window.__mfgProbe()"))["atEnd"]):
+            return False
+        # A page may record the run at its last answer while that answer's reason and Next are still up (Higher
+        # Power's wrong call): the session is not over while a MaffsNext is waiting to be read and pressed.
+        return not await expr("[...document.querySelectorAll('.maffs-next')].some(b => b.getClientRects().length > 0)")
 
     await quiet()
     await on_screen("start", await reading(), {})

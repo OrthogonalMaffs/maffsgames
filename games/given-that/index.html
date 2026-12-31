@@ -146,6 +146,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 /* Explanation */
 .explanation{background:var(--surface-alt);border-top:3px solid var(--accent);border-radius:12px;padding:20px;margin-bottom:16px;display:none}
 .explanation.show{display:block}
+.right-why{display:block;font-weight:500;font-size:13px;line-height:1.5;margin-top:4px}
 .explanation h4{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:8px}
 .explanation p{font-size:14px;color:var(--muted);line-height:1.7}
 
@@ -972,8 +973,7 @@ function efNext(){
       if(ok)efRight++;else [...grid.children].forEach(c=>{if(Number(c.dataset.val)===it.key)c.classList.add('reveal-correct')});
       showFeedback(ok,esc((ok?'Correct. ':it.slips[v]+' ')+it.working));
       mfg('question_answered',{game_slug:'given-that',level:urlLevel,question_id:it.q.id+':ef'+EF_ASKS.indexOf(efDeck[efNum-1]),correct:ok,question_index:efNum});
-      if(ok)MaffsLock.timer(efNext,2600);
-      else MaffsNext.wrong({mount:nextMount,onAdvance:efNext});
+      MaffsNext.wrong({mount:nextMount,onAdvance:efNext,label:ok?'Next':undefined,floorMs:ok?600:undefined});
     };
     grid.appendChild(b);
   });
@@ -1339,7 +1339,7 @@ function handleMCQ(btn,chosen,correctLatex,phaseData,q,phase,grid){
     if(isCorrect){
       btn.classList.add('correct');
       totalScore+=1;phase1Correct++;
-      showFeedback(true,'\u2713 Correct! '+big(phaseData.answerDisplay));
+      showFeedback(true,rightWhy(phaseData));
     } else {
       btn.classList.add('wrong');
       revealCorrect();
@@ -1407,7 +1407,7 @@ function handleFreeEntry(input,phaseData,q,phase){
     phase1Total++;
     if(isCorrect){
       totalScore+=1;phase1Correct++;
-      showFeedback(true,'\u2713 Correct! '+big(phaseData.answerDisplay));
+      showFeedback(true,rightWhy(phaseData));
     } else {
       showFeedback(false,'\u2717 The answer was '+big(phaseData.answerDisplay));
       showWhy(q,1,raw);
@@ -1438,8 +1438,10 @@ function handleFreeEntry(input,phaseData,q,phase){
 
 /* ---------- PHASE TRANSITION ---------- */
 // canon §7.6: a right phase-1 answer moves on briskly; a wrong one keeps "The answer was ..." and the Why card up and waits on Next.
+// A right middle step moves on by itself, but leaves time to read why (SR-36; FEEDBACK-TEACHES, "after 3 seconds").
+function rightWhy(pd){return '\u2713 Correct! '+big(pd.answerDisplay)+'<span class="right-why">'+work(pd.explanation)+'</span>'}
 function toPhase2(q,correct){
-  if(correct)MaffsLock.timer(()=>transitionToPhase2(q),1200);
+  if(correct)MaffsLock.timer(()=>transitionToPhase2(q),3000);
   else MaffsNext.wrong({mount:nextMount,keep:feedbackEl,onAdvance:()=>transitionToPhase2(q)});
 }
 function transitionToPhase2(q){
