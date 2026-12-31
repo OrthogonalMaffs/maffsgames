@@ -9373,6 +9373,196 @@
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
+  },
+  "games/fermi-lab/index.html": {
+   "need": 1127,
+   "need_aa": 1326,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     500.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "core",
+     "ks3",
+     "gcse",
+     "alevel",
+     "level4"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 120,
+    "questions": 600,
+    "answers": 600,
+    "wrong_answers": 0,
+    "tallest": {
+     "what": "the answer controls",
+     "question": 1,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "level4",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 120,
+     "questions": 600,
+     "answers": 600,
+     "wrong_answers": 0,
+     "tallest": {
+      "what": "the answer controls",
+      "question": 1,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "level4",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/factor-theorem/index.html": {
+   "need": 1111,
+   "need_aa": 1268,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     767.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "alevel"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 12,
+    "questions": 480,
+    "answers": 480,
+    "wrong_answers": 472,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 4,
+     "seed": 3,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "alevel",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 12,
+     "questions": 480,
+     "answers": 480,
+     "wrong_answers": 472,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 4,
+      "seed": 2,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "alevel",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yBtn) pressed once, after load or as soon as the page shows it"
+    }
+   }
   }
  }
 }
