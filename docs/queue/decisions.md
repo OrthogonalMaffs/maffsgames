@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: 16:20. #1405 (the cover for But What If He Walked ON the Bus?): art approved by Jon
+
+Jon said yes to the picture in #1405 at 16:19. **#1405 approved at e90891fab8.** Checked: docs/art/covers/ only (two WebPs, 1200 x 630 at 141,518 bytes and 600 x 315 at 42,420, and the covers.json entry); no people, no text; the footprints run one way the whole trail. Cloud takes it out of draft and merges it as BUS-REPLAY's first step (next.md, item 9), then puts it on the start screen. The game stays unlisted.
+
 ## 2026-12-31 Project Claude: 15:40. Home: Probability Pioneer and Spot the Error both have a working route; NEXT-VISIBLE is a live fault and comes next
 
 **#1400: also played here, right.** Both games at 390x844 and 360x640 on touch, three questions each on the keypad: every key types, the keypad goes after Check, Next is in the window, no page errors. The 15:30 approval stands.
