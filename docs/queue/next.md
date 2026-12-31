@@ -99,11 +99,21 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## BIGGER-BIT-REPLAY: what Jon finds on his replay (lane: cloud; tier: Medium; next for cloud, after the branches already waiting to go up; one PR; re-read this entry before the final push, as he is still playing; Project Claude, 31 Dec 2026)
 
-games/bigger-bit/index.html only.
+games/bigger-bit/index.html, and for 3 the shared inequality-gen.js, whose only page is this game (check that first).
 1. **Stage 5, solid or dashed: the buttons give the answer** (Jon, 31 Dec, 07:57: "you're telling them the answer here"). They read "Solid: ≤ or ≥, included" and "Dashed: < or >, not included", so the step is matching symbols. The buttons become the drawn line with "Solid" or "Dashed" and nothing else, their accessible names too. The question becomes "Is this line solid or dashed?", said once: today the same sentence shows twice, in the step line and under "Line 1 of 2". The rule stays where it teaches: in the stage's worked example and in the reason after the answer, right or wrong.
    Class check, done by reading every step of all six stages: no other control or instruction states the rule it is testing. verify-bigger-bit.py keeps it so: before a step is marked, no button or instruction for the open or filled, solid or dashed choices contains a symbol beside the choice, "included" or "not included" (plant: today's two labels).
 2. **Stage 6 still tells a screen reader about Stage 5's line** ("Your line: y = 1, right."). That hidden text is emptied whenever a question or stage starts.
-Limits: no question, mark, score or event changes.
+3. **Stage 5 is not easiest first** (Jon, 31 Dec, 07:59, given x ≥ 4 and 2x + 3y < 24 as question 2: "that's a tough one for Q2"). Root cause: in inequality-gen.js the item's difficulty is `lines.length + (originIn ? 0 : 0.5)`, so x ≥ 2 with y > 1 ranks the same as a line of gradient −2/3, and `session()` shuffles inside the two buckets. Over 2,000 deals, 56% put a line whose y is a fraction for most x in the first two questions. Give each item a level from its hardest line, and deal every session as this ramp, in this order:
+   | Questions | Items | In the bank |
+   |---|---|---|
+   | 1 and 2 | two lines, both x = a or y = b | 8 |
+   | 3 and 4 | two lines, the hardest y = mx + c or x + y = c (y whole for every whole x) | 7 |
+   | 5 | two lines, one or both ax + by = c with y whole only for some x | 9 |
+   | 6 and 7 | three lines, the sloping one as in 3 and 4 | 13 |
+   | 8 | three lines, the sloping one as in 5 | 11 |
+   The 48 items do not change. dealDeck's swap for the worked example keeps to the same level. verify-inequality (or the game's verifier) checks the ramp over 500 seeds, that every item but the example can be dealt, and a plant of today's ranking.
+4. **Say how to pick the points when not every x works.** For a line where y is whole only for some x (2x + 3y = 24: x = 3, 6, 9), "Pick an x, work out y, tap that point." becomes "Pick an x that makes y a whole number, then tap that point. Not every x will." Other sloping lines keep today's words.
+Limits: the 48 questions, marks, scores and events do not change; the order in Stage 5 does.
 
 ## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
 
