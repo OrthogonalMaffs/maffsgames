@@ -173,6 +173,11 @@ body:not(.accessible) .cellbtn{border:3px dashed var(--st-amber);border-radius:7
 body:not(.accessible) .tw td.typing{background:transparent}
 body:not(.accessible) .cellin{background:var(--st-open);color:var(--st-ink);border:3px solid var(--st-amber);border-radius:7px;box-shadow:0 0 0 3px var(--st-amber-glow)}
 body:not(.accessible) .cellin:focus{outline:3px solid var(--st-white);outline-offset:1px}
+/* A finished question's spent answer box and Check fold away. On a computer the bubble sits beside Next, inside the
+   feedback ticket's own height, so it can be read without scrolling and nothing moves for it. */
+.qcard.done .work,.qcard.done .step-note{display:none}
+#feedback{position:relative}
+@media (min-width:760px){.fb.wrong+.whatif,body:not(.accessible) .fb.wrong+.whatif{position:absolute;left:14px;bottom:10px;margin:0;max-width:calc(50% - 90px)}}
 @keyframes flip{from{transform:rotateX(90deg)}}
 /* the question, the answer box, Check, the feedback and Next are on a train ticket under the board */
 body:not(.accessible) .qcard{background:transparent;border:0;padding:0}
@@ -217,7 +222,7 @@ body:not(.accessible) .whatif::after{content:"";position:absolute;left:26px;bott
 -->
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
-<script src="/schools/assets/large-screen.js" data-need="562" data-need-aa="662" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="678" data-need-aa="672" data-pointer="none"></script>
 </head>
 <body>
 <div class="station" aria-hidden="true"><div class="band"></div><div class="plat"><span>MIND THE GAPS</span></div></div>
@@ -445,7 +450,7 @@ body:not(.accessible) .whatif::after{content:"";position:absolute;left:26px;bott
   function nextQuestion() {
     if (window.MaffsNext) MaffsNext.clear($('feedback'));
     $('feedback').innerHTML = '';
-    $('qcard').classList.remove('fb-open');
+    $('qcard').classList.remove('fb-open', 'done');
     if (qi >= deck.length) { finish(); return; }
     Q = deck[qi++]; qOpen = true;
     R = { known: {}, sel: null, hl: null, fresh: null, placed: {}, pending: null, picked: null, sentSel: null, wrong: false };
@@ -619,7 +624,7 @@ body:not(.accessible) .whatif::after{content:"";position:absolute;left:26px;bott
       marks++; hud();
       state = 'right';
       fb.innerHTML = '<div class="fb done">' + head(true) + '<div class="fb-line" data-help="reason">' + esc(r.reason) + '</div></div>';
-      if (r.last) { if (!R.wrong) rightQ++; hud(); closeQuestion(!R.wrong); }
+      if (r.last) { if (!R.wrong) rightQ++; hud(); closeQuestion(!R.wrong); $('qcard').classList.add('done'); }
       lineShown = !!r.last && whatIf(fb);
       // a finished question with a line to read stays up twice as long
       MaffsLock.timer(function () { if (r.last) advance(); else { fb.innerHTML = ''; renderStep(); } }, lineShown ? HOLD_MS * 2 : HOLD_MS);
