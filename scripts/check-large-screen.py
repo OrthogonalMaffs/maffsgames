@@ -230,6 +230,8 @@ MIGRATED = [
     "games/characteristic-quest/index.html",
     "games/moments-master/index.html",
     "games/partial-fractions-duel/index.html",
+    # Contract BIG-SCREENS, batch 13 (31 Dec 2026).
+    "games/gradient-hunter/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -245,7 +247,7 @@ core-maths-paper2a core-maths-paper2b core-maths-paper2c
 curling-friction decimal-detective
 estimation-golf expectation-station
 factor-theorem fermi-lab four-quadrant-explorer
-given-that glorious-gantt gradient-hunter graph-sketcher
+given-that glorious-gantt graph-sketcher
 i-found-a-mark
 just-pythag-it-bruv modular-battle
 new-shapes possibly-maybe
