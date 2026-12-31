@@ -8,6 +8,15 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 home: three rulings built as PRs (#1392, #1393, #1394); the last two cannot go green: the Gate's content job runs no jobs
+
+**Open, all Shared, one per ruling:** #1392 (ruling 1: check-calc-dock reads check-large-screen's `expected_zoom`; Gate green at 646e5517, 36 of 36), #1393 (ruling 2 and the title-goes half of 3: `site-nav.js` converts every window box with `MaffsLargeScreen.toPage`, the cause being screen px compared with page px as in CALC-DOCK-ZOOM; the case moves to `scripts/fixtures/nav-title-goes.html`, with a plant for the conversion removed), #1394 (ruling 4: `aaOn()` and the check read `accessible-mode` too, with a plant).
+
+**Problem:** #1393 and #1394 are red on one thing and one thing only: every real job passed (18 of 18), but the Gate reads `needs.content.result` = failure, and the content job ran no jobs at all. The plan log says "267 content group(s), 364 of 485 line(s) selected" (#1394; 455 selected for #1393). I think the matrix passes GitHub's 256-job cap (a change to `large-screen.js` or `site-nav.js` selects nearly every group), but I could not confirm it. I re-ran the Gate job once on #1393: same. #1392 selects fewer lines and passed with its 36 jobs.
+
+**Recommends:** someone who owns CI-BALANCE checks the group count against 256 and, if that is it, repacks into fewer, larger groups (the pack has 267; 70% of budget leaves room) or caps what a change selects. Until then a Shared change to a layer file cannot pass the Gate, whatever its content.
+
+**Meanwhile:** #1393 and #1394 stay open and un-merged; #1392 waits for "#1392 approved". Next on the list, held until #1393 merges (same file): ruling 3's fixtures for chart-interrogator and boolean-blitz, then paper2a/2b/2c on the layer (needs #1392), then the driver gaps.
 ## 2026-12-31 Project Claude: review at 05:30. #1391 approved at bb7d6e9262
 
 **#1391 approved at bb7d6e9262** (FEEDBACK-TEACHES batch 5, cloud, Shared for `scripts/check-resit-fixes.py`). The head is unchanged since the full review at 04:30 (next entry below: Bearing Blitz's `whyBearing` right for 0-359, Shape Shifter's `whyText` and its three slips, the check no weaker, updates line plain, nothing personal about Jon, SR-36). Its Gate is now wholly green at that head: 179 passed, 2 main-only jobs skipped. It is 1 behind main, and that commit (5bdcaf9f) touches `docs/queue/decisions.md` only, which none of its checks read, so this head may merge as it is; a head that merges main in is approved too if its eight files come through unchanged.
