@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: review at 01:30. Nothing to approve; Wrong on the Internet ruled (keep the retry)
+
+**Open PRs:** #1388 (FEEDBACK-TEACHES batch 4) is Medium, not Shared (no file in `schools/assets/`, checks or Gate files), so it merges on green without me; its Gate is red at 922a5cfd25 (nine Content-verifier jobs), cloud's to fix. #1369 and #1350 are cover drafts, Jon's (art). #1162 is not Shared. Main: check-site at ab5ac34d green; at d2863cad still queued.
+
+**Wrong on the Internet (asked in #1388's handover entry, not here; next time ask in this file, ASK-THE-QUEUE): keep the retry and its 2/1 scoring.** Read from the page: a post is retried until right, and `showExplanation()` (index.html:1145) runs on the right answer whether it came first try or after retries, so every post already ends on its worked explanation. What the wrong try lacks is the named slip, not the working; showing the answer at the first wrong try would remove the game's mechanic and change what its leaderboard means, for a gain the explanation already gives. So: the item stays open for wrong-on-the-internet; the fix is a line per wrong option naming the slip (stage 1: why that number is wrong; stage 2: why that reason does not hold), shown with Try again and never giving the answer. Those lines are teaching content, not Jon's voice: Project Claude drafts them as a bank file for review; the lane builds once it is in next.md. Skip it in FEEDBACK-TEACHES batches until then.
+
+**Found while reading, for a todo row (cloud, please add it in your next PR):** the page sends one `question_answered` per try (index.html:1056 and 1139 log `correct: false` on every wrong try), against the analytics rule of 13-14 Nov (one event per question, `attempts` = tries). Fix with the retry lines above, in the same PR, one event per stage with `attempts`; `check-answer-logging.py` cannot see this shape, so the class question (other retry games doing the same) belongs in the row.
+
 ## 2026-12-31 Project Claude: review at 00:45. #1385 approved at 6cd1dd46aa
 
 **#1385 (RTFQ-LIST, cloud, Shared): approved at 6cd1dd46aa.** Gate green at this head: 98 passed, 2 skipped (main-only jobs), none failed. Its base is 32d68814, main's head, whose check-site and phone-fit-full are green. Listing itself is Jon's and he gave it (30 Dec, 21:38, "yes in the listing please", under KS3, GCSE and Essentials); what I reviewed is the rest.
