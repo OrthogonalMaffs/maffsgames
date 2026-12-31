@@ -70,6 +70,13 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Close-out: #1373 (RTFQ-PAPER) merged as adbe725 (Project Claude approved at ddef0142ae, 30 Dec 15:30), merge-pr.py; main's run 52782103674 green.
 
+## 2026-12-30 (cloud): RTFQ-LIST: RTFQ: Read The Full Question listed (Shared, waits for "approved")
+
+- Portal card (KS3 and GCSE, New), /essentials/ card under Exam technique, sitemap, leaderboard hub, spec map, roster (#123, `by stage`, as the page already declared), updates line, todo.
+- Spec map, from the bank's own item types: N2, N12, N13, N14-N16, R6, R9, A4, A17, A18, A19, G16, S1-S4, P6/P9, AO3. For Project Claude to check.
+- `apply-start-art.py` gained `LAID_OUT` (a page that places its one cover itself; rtfq only) with two plants, so the layout Jon played is unchanged.
+- #1382 (BIGGER-BIT-LAST) close-out: merged as 83f0d60, merge-pr.py route, refused twice for main moving.
+
 ## 2026-12-30 (cloud): BIGGER-BIT-LAST: five fixes before Jon plays it (Medium, `games/bigger-bit/index.html`)
 
 - A wrong step now says its right answer (and a solving step shows its working); the next step's heading says what the student has, after a right step too.
