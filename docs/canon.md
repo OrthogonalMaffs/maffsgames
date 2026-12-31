@@ -252,7 +252,7 @@ student types is ever passed as `question_text`.** With neither field the event 
 - **Reading it:** `python -X utf8 scripts/decode-question-ids.py <slug>` prints each id beside its question, for a game
   whose bank is static (Sequence Solver first).
 - **Moving games onto it, warn first (§7.8.4):** `scripts/check-question-id.py` (CI) fails a site whose `question_answered`
-  names no question unless it is on `scripts/question-id-warn.json` (shrink-only; seeded with all 108 other sites), fails a
+  names no question unless it is in the check's EXEMPT dict (a site with no question to name, each with its reason: Trig Wars and Prisoner's Dilemma; the warn list is gone, 31 Dec 2026), fails a
   `question_text` that reads a typed `.value`, holds each decodable game's page to its recipe and its ids to no collision,
   and proves in Chromium that the text reaches neither GA4 nor the Sheet. Reason: §12, QUESTION-ID.
 
