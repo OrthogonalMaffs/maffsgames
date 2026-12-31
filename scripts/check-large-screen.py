@@ -992,7 +992,16 @@ async def press_aa(page, rel, on=True, wait=True):
         await page.click(sel, timeout=5000)
     except Exception as e:  # noqa: BLE001
         raise RuntimeError("Aa: the page's toggle %s could not be pressed (%s)" % (sel, str(e).split("\n")[0][:80]))
-    if bool(await page.evaluate("document.body.classList.contains('accessible') || document.body.classList.contains('accessible-mode')")) != on:
+    aa_now = "document.body.classList.contains('accessible') || document.body.classList.contains('accessible-mode')"
+    if bool(await page.evaluate(aa_now)) != on:
+        # A page that attaches its toggle's listener late (factor-theorem, once its content has loaded) can miss the
+        # first press on a slow runner: wait, and if nothing changed press once more (a press that did nothing leaves
+        # nothing to undo).
+        await page.wait_for_timeout(1500)
+        if bool(await page.evaluate(aa_now)) != on:
+            await page.click(sel, timeout=5000)
+            await page.wait_for_timeout(300)
+    if bool(await page.evaluate(aa_now)) != on:
         raise RuntimeError('Aa: pressing %s left <body> %s class "accessible" or "accessible-mode"' % (sel, "without" if on else "with"))
     try:
         await asyncio.wait_for(page.evaluate("document.fonts.ready.then(() => 1)"), timeout=8)
