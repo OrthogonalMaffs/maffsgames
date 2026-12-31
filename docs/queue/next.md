@@ -212,6 +212,35 @@ Page: games/its-all-greek-to-me/index.html; bank from tools/its-all-greek-to-me/
 Limits: no question, value or answer changes; no start picture (Jon, 21 Dec: the alphabet is enough). The cursor in the answer box is TYPE-READY's.
 Done when: merged, and Project Claude has played all three stages.
 
+## POSSIBLY-DAFT: sillier questions, and more of them, in Possibly, Maybe (lane: cloud; tier: Medium; after GREEK-LINES; one PR; Project Claude, 31 Dec 2026)
+
+Why: Jon, 31 Dec, 17:56: "we can definitely make the 0 probability questions a bit more fun"; he approved the questions and lines below at 17:59. Page games/possibly-maybe/, bank schools/assets/probability-generator.js. Unlisted.
+1. **Thirteen new Stage 1 questions, verbatim.** Two or three in every round of ten, never all with the answer 0: at least one of each round's is not 0. Typed, matched by value, so 0, 0/8 and 0% all count as 0.
+   Answer 0:
+   - "A spinner is spun in a classroom in Cardiff. What's the probability it lands in Newcastle?"
+   - "An ordinary dice is rolled. What's the probability it shows the king of hearts?"
+   - "A coin is flipped. What's the probability it lands on Wednesday?"
+   - "A bag has 5 red counters and 3 blue counters. What's the probability you pull out a badger?"
+   - "A month is picked at random. What's the probability it has 32 days?"
+   - "50 raffle tickets are sold. Dave forgot to buy one. What's the probability Dave wins?"
+   - "Two dice are rolled. What's the probability the total is 1?"
+   Answer 1:
+   - "A bag has 6 sausage rolls in it and nothing else. What's the probability you pull out a sausage roll?"
+   - "A day of the week is picked at random. What's the probability it ends in Y?"
+   - "An ordinary dice is rolled. What's the probability it shows less than 7?"
+   Neither:
+   - "A bag has 3 sausage rolls and 1 badger in it. You pull one out without looking. What's the probability it's the badger?" 1/4
+   - "A spinner has 4 equal sections: Newcastle, Cardiff, Leeds and Tuesday. What's the probability it lands on Newcastle?" 1/4
+   - "A card is picked from an ordinary pack of 52. What's the probability it's the king of hearts?" 1/52
+   Each has its own one-line reason in plain words ("There is no badger in the bag, so 0 out of 8: impossible."), and its dice, spinner, coin, card or bag drawn. The bags that hold no badger show none; nothing in a drawing gives the answer in words.
+2. **Pythagoras, verbatim, each only after its own question:** the Cardiff spinner, "I'd say 50/50. Either it's Newcastle or it isn't."; the badger that is in the bag, "I've met that badger. I'd say 100%."; the raffle, "Dave always wins. I'm Dave's accountant." They sit apart from the maths, which is always right.
+3. **Remove the event "The next baby born is a girl or a boy" (marked certain).** It is not certain: some babies are born intersex. Replace it in EVENTS with "A day of the week picked at random ends in Y", certain, and never deal that with its twin in item 1.
+4. **More questions.** The bank has 12 a stage and a round takes 10, so a second round is nearly the first again. At least 40 a stage from the generators that are there, every answer recomputed by scripts/verify-possibly-maybe.py.
+5. **The feedback teaches the question, not the stage.** After a slip with no named line, all of a stage's questions show the same general sentences (Stage 3: "List every outcome, counting 2 then 3 and 3 then 2 separately..." under "6 x 3 = 18"). Say the right answer first, then that question's own reason; the general sentences go.
+6. **Draw it.** A question about a dice, spinner, coin, bag or cards shows one in every stage, with alt text; a question about a bus or the weather need not.
+Limits: his other lines unchanged; a new look for the game waits for Jon; unlisted.
+Done when: merged, and Project Claude has played all five stages.
+
 ## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
 
 Priority: Jon wants the bigger jobs done before 4 Jan 2027 (28 Dec 2026, 18:34).
