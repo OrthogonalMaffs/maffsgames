@@ -1008,6 +1008,8 @@ def check_game(page_edit=None, quick=False, deep=(), part='all'):
                     fails += check_wide(pg)
                 if 'misses' in deep or not quick:
                     fails += check_misses(pg)
+                if 'carried' in deep or (not quick and part != 'labels'):
+                    fails += check_carried(pg)
                 # a typed and a drawn answer, marked against numbers written here
                 def mark_of(stage_item_filter, answer):
                     pg.evaluate('(f) => { BB.ui.load(BB.gen.bank(3).find(i => i.tex === f)); }', stage_item_filter)
@@ -1475,7 +1477,8 @@ def check_hover(pg):
 
 
 DEEP = {'plant_game_right_moves_on': ('hold',), 'plant_game_first_wrong_line_ends': ('lines',), 'plant_game_dash_both_cases': ('lines',),
-        'plant_game_test_rearranged': ('tests',), 'plant_game_r_on_letter': ('labels',), 'plant_game_letter_on_line': ('labels',), 'plant_game_wide_stacked': ('labels',), 'plant_game_miss_ends_question': ('misses',), 'plant_game_fb_open_hides_work': ('shown',), 'plant_game_turn_fixed_x': ('turn',), 'plant_game_settle_gone': ('shown',), 'plant_game_no_finished_line': ('shown',)}
+        'plant_game_test_rearranged': ('tests',), 'plant_game_r_on_letter': ('labels',), 'plant_game_letter_on_line': ('labels',), 'plant_game_wide_stacked': ('labels',), 'plant_game_miss_ends_question': ('misses',), 'plant_game_fb_open_hides_work': ('shown',), 'plant_game_turn_fixed_x': ('turn',), 'plant_game_settle_gone': ('shown',), 'plant_game_no_finished_line': ('shown',),
+        'plant_game_no_carried': ('carried',), 'plant_game_no_step_answer': ('carried',), 'plant_game_s6_no_answer': ('carried',)}
 MINUS = '\u2212'
 
 
@@ -1969,7 +1972,8 @@ def check_misses(pg):
             fails.append('misses: stage %d first wrong step gave slip %r and events %s' % (stage, got['slip'][:40], got['ev']))
         if not multi and (got['work'] < 1 or not got['next'] or got['carry']):
             fails.append('misses: stage %d (one step) did not end with the working and Next: %s' % (stage, got))
-        if multi and stage != 5 and (not got['carry'] or got['next'] or got['work']):
+        # a solving step shows its working at once (BIGGER-BIT-LAST 1); the others show only their own answer
+        if multi and stage != 5 and (not got['carry'] or got['next'] or bool(got['work']) != (stage in (3, 4))):
             fails.append('misses: stage %d did not carry on after a wrong step: %s' % (stage, got))
         if stage == 5 and (got['carry'] or got['next'] or pg.evaluate('BB.ui.state()') != 'asking'):
             fails.append('misses: stage 5 should offer another go at a wrong line, not Carry on or Next: %s' % got)
@@ -1989,6 +1993,76 @@ def check_misses(pg):
         if end['work'] < 1 or not end['next'] or end['ev'] != [False] or end['right'] != '0':
             fails.append('misses: stage %d after carrying on to the end: %s (the working, Next, one false event and no right-first-time wanted)' % (stage, end))
     return fails
+
+
+# BIGGER-BIT-LAST 1 and 2, on what is visible, for every item of the stages with more than one step. In the page: each step answered
+# wrong (then, separately, right); after a wrong step that is not the last, the right answer is shown; the next step's heading says
+# what the student now has; Stage 6's last step shows the inequality and keeps the parts marked on the axis.
+CARRIED_JS = r"""async (wrong) => {
+  const seen = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false;
+    for (let n = e; n && n !== document.documentElement; n = n.parentElement) { const c = getComputedStyle(n); if (c.display === 'none' || c.visibility === 'hidden' || n.hidden) return false; } return true; };
+  const tick = () => new Promise(r => requestAnimationFrame(() => r()));
+  const bad = [];
+  let items = 0, steps = 0;
+  for (const stage of [3, 4, 5, 6]) {
+    for (const item of BB.gen.bank(stage)) {
+      BB.ui.load(item); items++;
+      for (let n = 0; n < 12 && BB.ui.state() === 'asking'; n++) {
+        const step = BB.ui.step(), last = step === BB.ui.lastStep(), tag = item.key + ' ' + step + (wrong ? ' wrong' : ' right');
+        BB.ui.answer(!wrong);
+        if (BB.ui.state() === 'asking' && step === 'line') BB.ui.answer(false);
+        steps++;
+        if (BB.ui.state() === 'asking') { bad.push(tag + ': not marked'); break; }
+        if (!last) {
+          if (wrong && step !== 'draw') {
+            const a = document.querySelector('#feedback [data-ans]');
+            if (!seen(a) || !/ (is|are) .+\./.test(a.textContent)) bad.push(tag + ': the right answer to the step is not shown');
+          }
+          const b = document.getElementById('carryBtn');
+          if (!b) { bad.push(tag + ': no Carry on'); break; }
+          b.click(); await tick();
+          const had = document.querySelector('#stepNote .had');
+          if (!seen(had) || had.textContent.indexOf('You have') !== 0 || had.textContent.length < 12) bad.push(tag + ': the next step does not say what you have (' + (had ? had.textContent : 'nothing') + ')');
+        } else if (stage === 6 && !wrong) {
+          const w = [...document.querySelectorAll('#feedback .fb-work .w annotation')].filter(e => e.textContent === item.answer.tex);
+          if (!w.length || !seen(w[0].closest('.w'))) bad.push(tag + ': the finished inequality is not shown');
+          const marked = JSON.stringify(BB.ui.graph().state);
+          if (!/"P[012]"/.test(marked) || !/"Z0"/.test(marked)) bad.push(tag + ': the chosen part of the x-axis and its ends are no longer on the graph');
+        }
+      }
+      if (bad.length > 6) break;
+    }
+  }
+  return { bad, items, steps };
+}"""
+
+
+def check_carried(pg):
+    fails = []
+    for wrong in (True, False):
+        got = pg.evaluate(CARRIED_JS, wrong)
+        fails += ['carried: ' + b for b in got['bad'][:5]]
+        if not got['bad'] and (got['items'] != 192 or got['steps'] < 500):
+            fails.append('carried: only %d items and %d steps were walked' % (got['items'], got['steps']))
+    return fails
+
+
+def plant_game_no_carried(src):
+    a = "had = last || !right ? '' :"
+    assert src.count(a) == 1
+    return src.replace(a, "had = true ? '' :")
+
+
+def plant_game_no_step_answer(src):
+    a = "(!last && right ? '<div class=\"fb-line\" data-ans>'"
+    assert src.count(a) == 1, src.count(a)
+    return src.replace(a, "(false ? '<div class=\"fb-line\" data-ans>'")
+
+
+def plant_game_s6_no_answer(src):
+    a = "else if (q.kind === 'quadratic') l = tex(q.answer.tex);"
+    assert src.count(a) == 1
+    return src.replace(a, "")
 
 
 def plant_game_first_wrong_line_ends(src):
@@ -2296,7 +2370,8 @@ GAME_PLANTS = (plant_game_marks_any_symbol, plant_game_marks_any_number, plant_g
                plant_game_first_wrong_line_ends, plant_game_dash_both_cases, plant_game_test_rearranged, plant_game_r_on_letter, plant_game_miss_ends_question,
                plant_game_fb_open_hides_work, plant_game_example_keeps_first,
                plant_game_settle_gone, plant_game_no_finished_line, plant_game_one_column_stays, plant_game_turn_fixed_x,
-               plant_game_letter_on_line, plant_game_example_unfolded, plant_game_wide_stacked)
+               plant_game_letter_on_line, plant_game_example_unfolded, plant_game_wide_stacked,
+               plant_game_no_carried, plant_game_no_step_answer, plant_game_s6_no_answer)
 
 PLANTS = [plant_one_x, plant_s5_does_nothing, plant_s5_sliver, plant_s5_no_point, plant_s5_same_letter, plant_s5_two_crossings, plant_half_on_integer_line, plant_unflipped, plant_circle, plant_missing_integer, plant_region_side, plant_point_on_line, plant_three_lines,
           plant_outside_as_between, plant_slip_equals_answer]

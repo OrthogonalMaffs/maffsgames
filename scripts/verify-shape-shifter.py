@@ -52,8 +52,10 @@ Checks, independent of the game's code (the maths is integer-exact, so no Fracti
     option's letter tapped over eight deals: the true image reads "Correct! (L)", any other reads "Not quite - correct
     answer was L" naming the true image's letter. A whole session played from this script's own answers scores 10/10 in
     each mode and 0/10 when every answer is wrong.
-  Moving on (canon 7.6), for a vertex mode and for rotation: a right answer mounts no Next and moves on by itself after
-    RIGHT_ADVANCE_MS (1000); a wrong answer shows its feedback and MaffsNext's Next, stays put, and moves on once when
+  Reason (SR-36): on every item, right and wrong, the line names the move's rule and works one vertex, rebuilt here
+    from the words; a wrong rotation option also names its slip.
+  Moving on (canon 7.6, SR-36), for a vertex mode and for rotation: a right answer waits on a Next that works at
+    once; a wrong answer shows its feedback and MaffsNext's Next, stays put, and moves on once when
     Next is pressed. The rotation option tapped is chosen from the options as dealt AFTER the question is loaded, in the
     same call (the deal reshuffles them, and where each letter sits depends on the deal), and the tap must resolve to the
     option meant; the self-test's stale-tap unit proves a point read before a re-deal is caught (main run 43961875130).
@@ -90,7 +92,7 @@ SLUG = 'shape-shifter'
 GAME = os.path.join(os.path.dirname(HERE), 'games', SLUG, 'index.html')
 DEALS = 5
 ROT_DEALS = 8
-RIGHT_ADVANCE_MS = 1000
+AUTO_ADVANCE_WAIT_MS = 1500   # longer than any old self-advance (1000 ms)
 STALE_TAP = 'a stale rotation tap (a point read before the re-deal)'   # the self-test's driver plant (stale_tap_proof): the old moving-on bug
 LETTER_GAP = 0.8   # grid units between two option letters, in every lettering order
 MODES = ('translation', 'reflection', 'rotation', 'enlargement', 'mix')
@@ -203,6 +205,29 @@ def parse_enlargement(desc):
     if not m:
         return None
     return Fraction(m.group(1)), int(m.group(2)), int(m.group(3))
+
+
+def why_line(mode, q):
+    """SR-36: the reason every marked answer shows, built here from the item's words and first vertex."""
+    v, pt = tuple(q['shape'][0]), lambda p: '(%d, %d)' % tuple(p)
+    eg = lambda image: '%s goes to %s.' % (pt(v), pt(image))
+    if mode == 'translation':
+        dx, dy = parse_translation(q['desc'])
+        parts = [('%d %s' % (abs(dx), 'right' if dx > 0 else 'left')) if dx else '',
+                 ('%d %s' % (abs(dy), 'up' if dy > 0 else 'down')) if dy else '']
+        return 'Every vertex moves %s: %s' % (' and '.join(x for x in parts if x), eg(translate([v], dx, dy)[0]))
+    if mode == 'reflection':
+        axis = parse_reflection(q['desc'])
+        line = 'the %s-axis' % axis if axis in ('x', 'y') else 'the line ' + axis.replace('=', ' = ')
+        return 'Every vertex lands the same distance the other side of %s: %s' % (line, eg(reflect([v], axis)[0]))
+    if mode == 'enlargement':
+        sf, cx, cy = parse_enlargement(q['desc'])
+        times = '%d times as far' % sf if sf.denominator == 1 else 'half as far'
+        return 'Every vertex ends up %s from (%d, %d): %s' % (times, cx, cy, eg(enlarge([v], sf, cx, cy)[0]))
+    kind, cx, cy = parse_rotation(q['desc'])
+    words = {'cw': '90° clockwise', 'ccw': '90° anticlockwise', 'half': '180°'}[kind]
+    return 'Every vertex turns %s about (%d, %d), staying the same distance from it: %s' % (
+        words, cx, cy, eg(turn([v], cx, cy, kind)[0]))
 
 
 def answer_image(mode, q):
@@ -482,6 +507,7 @@ const clickG = (gx, gy) => {
   canvas.dispatchEvent(new MouseEvent('click', {clientX: r.left + p[0], clientY: r.top + p[1], bubbles: true, cancelable: true}));
 };
 const fbText = () => document.getElementById('feedbackBar').textContent;
+const whyText_ = () => document.getElementById('whyLine').textContent;
 const show = (m, item) => { selectedMode = m; mode = m; questions = [item]; qIndex = 0; mixModes = []; loadQuestion(); };
 """
 VERTEX_JS = CLICK_JS + r"""
@@ -492,7 +518,7 @@ return (args) => {
   const run = (seq) => {
     show(m, item); const before = totalCorrect;
     for (const [gx, gy] of seq) clickG(gx, gy);
-    return {fb: fbText(), d: totalCorrect - before, locked: MaffsLock.isLocked(gameEl)};
+    return {fb: fbText(), why: whyText_(), d: totalCorrect - before, locked: MaffsLock.isLocked(gameEl)};
   };
   const n = expected.length;
   const perms = (a) => a.length < 2 ? [a] : a.flatMap((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).map(p => [x].concat(p)));
@@ -546,7 +572,7 @@ return (args) => {
       const j = rotationOptions.findIndex(o => JSON.stringify(o.shape) === target);
       const before = totalCorrect;
       clickG(rotationOptions[j].at[0], rotationOptions[j].at[1]);
-      res.push({shape: opts[i].shape, label: rotationOptions[j].label, fb: fbText(), d: totalCorrect - before,
+      res.push({shape: opts[i].shape, label: rotationOptions[j].label, fb: fbText(), why: whyText_(), d: totalCorrect - before,
                 labels: rotationOptions.map(o => o.label), shapes: rotationOptions.map(o => o.shape),
                 selected: selectedOption, ats: rotationOptions.map(o => o.at.slice())});
     }
@@ -678,6 +704,11 @@ def vertex_checks(fails, page, mode, bank):
                 fails.append('%s: marking: the image tapped in some order reads %r (score %d)' % (where, r['fb'], r['d']))
                 break
         bad = 'Not quite — correct shape shown in green'
+        said = why_line(mode, q)
+        for r in res['orders'][:1] + res['sweep'][:1] + res['seqs'][:1]:
+            if r['why'] != said:
+                fails.append('%s: reason: reads %r, expected %r' % (where, r['why'], said))
+                break
         for r in res['sweep']:
             hit = [r['gx'], r['gy']] == exp[r['k']]
             want, d = ('Correct!', 1) if hit else (bad, 0)
@@ -741,6 +772,19 @@ def rotation_checks(fails, page, bank):
                 shp = fs(r['shape'])
                 clicked_right = shp == true
                 keyl = [lab for lab, s in zip(r['labels'], r['shapes']) if fs(s) == true]
+                said = why_line('rotation', q)
+                if not clicked_right:   # the named slip, told apart by which wrong image was tapped
+                    origin = cx == 0 and cy == 0
+                    if shp == fs(turn(q['shape'], 0 if not origin else 1, 0 if not origin else 1, kind)):
+                        slip = 'That turned about a different centre.'
+                    elif shp in (fs(reflect(q['shape'], 'x')), fs(reflect(q['shape'], 'y'))) and shp != true:
+                        slip = 'That is a reflection, not a turn.'
+                    else:
+                        slip = 'That is a quarter turn, not a half turn.' if kind == 'half' else 'That turned the other way.'
+                    said = slip + ' ' + said
+                if r['why'] != said:
+                    fails.append('%s: reason: letter %s reads %r, expected %r' % (where, r['label'], r['why'], said))
+                    break
                 want = 'Correct! (%s)' % r['label'] if clicked_right else 'Not quite — correct answer was %s' % (keyl[0] if keyl else '?')
                 if r['fb'] != want or r['d'] != (1 if clicked_right else 0):
                     fails.append('%s: marking: tapping letter %s (%s) reads %r (score %d), expected %r' % (
@@ -819,10 +863,7 @@ def stale_tap_proof(page, oq):
 
 
 def advance_checks(fails, page, tq, oq):
-    """Canon 7.6: a right answer moves on by itself, a wrong one waits on MaffsNext; a vertex mode and rotation."""
-    got = page.evaluate('RIGHT_ADVANCE_MS')
-    if got != RIGHT_ADVANCE_MS:
-        fails.append('moving on: RIGHT_ADVANCE_MS is %s, expected %d' % (got, RIGHT_ADVANCE_MS))
+    """SR-36 and canon 7.6: every answer waits on MaffsNext; after a right one Next works at once; a vertex mode and rotation."""
     page.evaluate('() => { startGame("translation"); }')
     t = tq[0]
     image = [list(p) for p in translate(t['shape'], *parse_translation(t['desc']))]
@@ -851,14 +892,19 @@ def advance_checks(fails, page, tq, oq):
             continue
         if not st['fb'].startswith('Correct!'):
             fails.append('moving on: %s: the right answer reads %r' % (name, st['fb']))
-        if st['next']:
-            fails.append('moving on: %s: a Next control after a right answer: it must not wait (canon 7.6)' % name)
-        if st['q'] != 0:
-            fails.append('moving on: %s: a right answer moved on before its feedback could be read' % name)
-        try:
-            page.wait_for_function('qIndex === 1', timeout=RIGHT_ADVANCE_MS + 4000)
-        except Exception:
-            fails.append('moving on: %s: a right answer did not move on by itself within %d ms (canon 7.6)' % (name, RIGHT_ADVANCE_MS + 4000))
+        if st['next'] != 1:
+            fails.append('moving on: %s: %d MaffsNext controls after a right answer, expected 1 (SR-36)' % (name, st['next']))
+            continue
+        page.wait_for_timeout(AUTO_ADVANCE_WAIT_MS)
+        if page.evaluate('qIndex') != 0:
+            fails.append('moving on: %s: a right answer moved on by itself: its reason must wait for Next (SR-36)' % name)
+            continue
+        if page.is_disabled('#btnRow .maffs-next'):
+            fails.append('moving on: %s: Next is held after a right answer: it must work at once' % name)
+            continue
+        page.click('#btnRow .maffs-next')
+        if page.evaluate('qIndex') != 1:
+            fails.append('moving on: %s: Next did not move on after a right answer' % name)
         st = tap(name, False)
         if st.get('missing'):
             fails.append('moving on: %s: no option is the true image (or none is wrong), so the rule cannot be played' % name)
@@ -867,7 +913,7 @@ def advance_checks(fails, page, tq, oq):
         if st['next'] != 1:
             fails.append('moving on: %s: %d MaffsNext controls after a wrong answer, expected 1 (canon 7.6)' % (name, st['next']))
             continue
-        page.wait_for_timeout(RIGHT_ADVANCE_MS + 500)
+        page.wait_for_timeout(AUTO_ADVANCE_WAIT_MS)
         if page.evaluate('qIndex') != 0:
             fails.append('moving on: %s: a wrong answer moved on by itself: it must wait for Next (canon 7.6)' % name)
             continue
@@ -1097,12 +1143,14 @@ PLANTS = [
     ('the wrong-centre option about (1,1) whatever the centre', 'rotation distractors',
      [("wrongs.push(rotateShape(shape, origin ? 1 : 0, origin ? 1 : 0, correctAngle));",
        "wrongs.push(rotateShape(shape, 1, 1, correctAngle));")]),
-    ('a right answer waits (canon 7.6)', 'moving on',
-     [("if (correct) MaffsLock.timer(nextQuestion, RIGHT_ADVANCE_MS);\n  else MaffsNext.wrong(",
-       "if (correct) { /* planted: waits */ }\n  else MaffsNext.wrong(")]),
+    ('a right answer moves on by itself (SR-36)', 'moving on',
+     [("MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion, floorMs: correct ? 0 : undefined });",
+       "if (correct) MaffsLock.timer(nextQuestion, 1000); else MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion });")]),
     ('a wrong answer moves on by itself (canon 7.6)', 'moving on',
-     [("else MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion });",
-       "else MaffsLock.timer(nextQuestion, RIGHT_ADVANCE_MS);")]),
+     [("MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion, floorMs: correct ? 0 : undefined });",
+       "if (correct) MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion, floorMs: 0 }); else MaffsLock.timer(nextQuestion, 1000);")]),
+    ('the worked vertex wrong in the reason (translation)', 'reason',
+     [("eg([v[0] + q.dx, v[1] + q.dy]);", "eg([v[0] + q.dx, v[1] - q.dy]);")]),
     ('a wrong reflection axis (x-axis item keyed y)', 'reflection key',
      [("{ shape:[[2,-1],[4,-1],[3,2]], axis:'x', desc:'Reflect in the x-axis', type:'triangle' }",
        "{ shape:[[2,-1],[4,-1],[3,2]], axis:'y', desc:'Reflect in the x-axis', type:'triangle' }")]),
