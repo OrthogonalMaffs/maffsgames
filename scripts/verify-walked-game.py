@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-# ci-line: Two-way tables game (BUS-REPLAY: no box outlined while answering, the chosen box is the answer box by mouse, keyboard and keypad, the cursor waiting in Stages 1 and 4, a wrong step costing one mark, no Stage 4 fraction written twice, the what-ifs from their own context, one column width at computer size; planted faults caught) |
+# ci-shards: Two-way tables game (BUS-REPLAY: no box outlined while answering, the chosen box is the answer box by mouse, keyboard and keypad, the cursor waiting in Stages 1 and 4, a wrong step costing one mark, no Stage 4 fraction written twice, the what-ifs from their own context, one column width at computer size; planted faults caught) | | 3
 # ci-deps: games/walked-on-the-bus/index.html schools/assets/two-way-gen.js schools/assets/keypad.js schools/assets/large-screen.js schools/assets/answer.js
 """Plays games/walked-on-the-bus/index.html (next.md, BUS-REPLAY, 31 Dec 2026). The bank is checked by verify-two-way.py.
 
     python -X utf8 scripts/verify-walked-game.py            # the page, then the planted faults
 """
+import argparse
 import os
 import re
 import sys
@@ -296,19 +297,33 @@ PLANTS = [
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    bc.shard_args(ap)
+    args = ap.parse_args()
+    # The units: the page on a computer and on a phone, then each planted page (CI parts, contract SHARD).
+    units = ['computer', 'phone'] + ['plant: ' + p[0] for p in PLANTS]
+    shard = bc.Shard(__file__, args)
+    mine = shard.pick(units)
     text = open(PAGE, encoding='utf-8').read()
+    for what, _, a, _ in PLANTS:
+        assert text.count(a) == 1, 'the plant "%s" no longer finds its line' % what
     proc, base = bc.start_stub_server()
+    fails, missed = [], []
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
-            fails = run(browser, base, COMPUTER, 'computer', SECTIONS) + run(browser, base, PHONE, 'phone', ON_PHONE)
-            missed = []
+            for name, size, sections in (('computer', COMPUTER, SECTIONS), ('phone', PHONE, ON_PHONE)):
+                if name in mine:
+                    with shard.unit(name):
+                        fails += run(browser, base, size, name, sections)
             for what, section, a, b in PLANTS:
-                assert text.count(a) == 1, 'the plant "%s" no longer finds its line' % what
-                hit = run(browser, base, COMPUTER, 'computer', [section], text.replace(a, b))
-                print('  self-test %-36s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
-                if not hit:
-                    missed.append(what)
+                if 'plant: ' + what not in mine:
+                    continue
+                with shard.unit('plant: ' + what):
+                    hit = run(browser, base, COMPUTER, 'computer', [section], text.replace(a, b))
+                    print('  self-test %-36s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+                    if not hit:
+                        missed.append(what)
             browser.close()
     finally:
         proc.terminate()
