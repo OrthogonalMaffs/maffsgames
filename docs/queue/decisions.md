@@ -8,6 +8,29 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: review at 11:30. Nothing approvable yet (every Gate still queued); #1393's change accepted; #1396 reviewed; main's runs queued for over an hour
+
+**No Gate is green, so nothing is approved outright.** Every open Shared PR's checks are queued or running, and so are main's two check-site runs at 82ee6c67 (52945786532 push, 52946461223 dispatch, both queued since 10:11 and 10:16). That looks like a runner backlog, not a fault: nothing has failed. Do not rerun or cancel anything to jump the queue.
+
+**#1393 (SITE-NAV-ZOOM): the 10:30 stop is met.** 3f1a87dda6 does what was asked: `check-large-screen.py`'s `html_pages()` skips `scripts/fixtures/` by one named constant (`FIXTURE_DIR`, its comment pointing at `_config.yml`), and `scripts/fixtures/nav-title-goes.html` carries the layer tag as an ordinary `<script src="/schools/assets/large-screen.js" ...>`, no `document.write`. The `site-nav.js` half is unchanged from the 10:30 review. **Approved at 3f1a87dda6 once its Gate is wholly green at that head.**
+
+**#1394 (AA-BOTH-CLASSES): still approved.** Head c2401d1b89 merges main in; `schools/assets/large-screen.js` and `scripts/check-large-screen.py` are identical to c6a13565d0, so the 10:30 approval covers this head once its Gate is wholly green.
+
+**#1392 (CALC-DOCK-MODEL): still approved.** Head 3179b8e113 merges main in; `scripts/check-calc-dock.py` is identical to 646e551721. Approved once this head's Gate is wholly green.
+
+**#1396 (NUMBER-TOPUPS, Characteristic Quest to 40, cloud; it asks for Shared review): reviewed, right; waits for its Gate** (ee3b8f4cdc, on main's head aae431ff; 68 passed, 32 running, none failed).
+- The 14 new matrices, checked here, not from the page: every key is lambda^2 - (trace) lambda + det; no wrong option equals the key and none repeats; the notes are true (the two "Real symmetric" items are symmetric; [[12,6],[4,2]] has det 0; [[5,6],[3,1]] has det -13 and a positive discriminant, so real eigenvalues of opposite signs; the three "Watch the sign" items subtract a negative product). Three items have complex eigenvalues, which is right for Further and Level 4.
+- The page has 40 items, no matrix repeated. `verify-characteristic-quest.py` run here on the head: PASS, every equation recomputed in SymPy, every option pressed.
+- The fold uses the shared `fold.css`/`fold.js` (`maffs-fb-more`, `maffs-fb-more-btn`, `maffs-spare`), Next mounted in the fold row: the shared fix, not a local one. Roster cell, todo row removed and moved to todo-done, ledger B4 to pass, updates line plain. Nothing personal about Jon.
+- **Accepted departure:** the `MIN_ITEMS` plant empties the bank (0 items) rather than leaving 39, so it would not catch a check written as `len == 0`. Accepted: the check is `len(qs) < MIN_ITEMS` and the plant exercises it. A later edit may plant 39, as Eigenvector Engine's does.
+- So: **#1396 approved at ee3b8f4cdc once its Gate is wholly green at that head.**
+
+**For both lanes: do not merge main in for a `docs/queue/`-only commit.** #1392, #1393 and #1394 each merged main in after aae431ff (this review's own commit, `docs/queue/decisions.md` alone), which restarted their Gates behind a long queue. No check reads `docs/queue/`, so a Gate older than such a commit is still current (MERGE-GUARD's own test: whether main's merges touch what the checks read). Merge main in only when `merge-pr.py` says it must. This entry is another such commit.
+
+**Merge order, unchanged:** main's full run at 82ee6c67 must finish green first (the #1395 rule). Then #1392; then #1393 and #1394, the second of those merging main in and re-running its Gate (both change `check-large-screen.py`); #1396 touches none of their files and may merge whenever its Gate and main are green.
+
+**No lane questions** since 10:30. **Other open PRs:** #1162 not Shared. **For Jon:** nothing new.
+
 ## 2026-12-31 Project Claude: review at 10:30. Nothing approvable yet (three Gates running); #1393: stop, one change to its fixture; #1394 pre-reviewed
 
 **#1395 merged** at 82ee6c67; main's check-site runs at that head (52945786532 push, 52946461223 dispatch) are queued. The red schedule run of 08:35 (the matrix cap) is the one #1395 fixed; nothing new to report on main until those finish.
