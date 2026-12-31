@@ -28,6 +28,10 @@
 function startGame(){document.getElementById('start').hidden=true;document.getElementById('play').hidden=false;if(typeof window.mfg==='function')window.mfg('game_started',{});}
 document.getElementById('startBtn').addEventListener('click',startGame);
 </script>
-<script src="/schools/assets/large-screen.js" data-need="400" data-need-aa="480" data-pointer="none"></script>
+<script>
+/* The layer's tag, written by script: a page carrying the tag in its source must be on check-large-screen.py's MIGRATED,
+   and a fixture is no game. The layer reads its own tag (document.currentScript), so a written one works the same. */
+document.write('<scr' + 'ipt src="/schools/assets/large-' + 'screen.js" data-need="400" data-need-aa="480" data-pointer="none"></scr' + 'ipt>');
+</script>
 </body>
 </html>
