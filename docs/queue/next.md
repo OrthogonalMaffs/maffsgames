@@ -15,6 +15,14 @@ First (Jon, 29 Dec 2026): if a cloud session is already working, the run stops a
 
 ## In progress (home)
 
+## PRIME-HINT: Prime or Composite's hint gives the answer (lane: home, by exception; tier: Medium; NEXT, a live correctness fault, before anything not already open; Project Claude, 31 Dec 2026)
+
+Fault, seen live today: `#number-hint` shows from the moment the number appears (index.html:399), and its wording sorts the numbers. Primes get "Two digits", "Three digits", "Smallest prime"; composites get "Divisible by 3?", "Think: 7²", "7 × 13 = ?", and 6 says "2 × 3: it breaks apart". A student can score full marks by reading the hint. All 66 bank numbers and the generated Foundation ones (:337) do it. The game has 2,446 answers since 1 September.
+Fix: before the answer, one line, the same for every number at both levels: "Try dividing by 2, 3, 5, 7, 11..." After the answer, right or wrong, the reason for that number: a factor pair for a composite ("91 = 7 × 13"), and for a prime which primes were enough to try ("None of 2, 3, 5 or 7 goes into 97, and 11 × 11 is already more than 97"). No em dashes. The page's own explanation may already say it; then the hints simply go and nothing is said twice.
+Check: scripts/verify-prime-or-composite.py fails if anything on screen before the answer, other than the number and the counters, differs between two numbers; a plant.
+Limits: numbers, answers, timer, scoring and boards unchanged. An /updates/ line, plain and honest.
+Done when: merged.
+
 ## NEXT-VISIBLE: a button is never revealed by an animation alone (lane: home, by exception for the eight game pages; tier: Medium for PR 1, Shared for PR 2; NEXT for home, before more driver gaps; Project Claude, 31 Dec 2026)
 
 Why: a live fault. In Spot the Error, a student whose device is set to reduce motion never sees Next: `.dismiss-btn` starts at `opacity:0` and only its `fadeBtn` animation shows it (index.html:106), and the page's own reduced-motion rule turns every animation off (:120). The button is there and works, but it is invisible (computed opacity 0, measured 31 Dec; 1 without the setting). It is also why the large-screen driver stops at question 2: it opens pages with reduced motion.
