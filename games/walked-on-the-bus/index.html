@@ -24,7 +24,9 @@
 <style>
 /* Theme: schools/assets/theme.css (canon §7.5), light row: the lowest tier served is KS3. The column is the shared game width
    (canon §7.5.10): this page sets no max-width of its own on .container. */
-:root{--accent:#8a3b12;--accent-dim:#f8ece4;--on-accent:#ffffff}
+:root{--accent:#8a3b12;--accent-dim:#f8ece4;--on-accent:#ffffff;
+  /* the station (BUS-REPLAY item 12) */
+  --st-wall:#e9e1cc;--st-grout:#cfc4a6;--st-band:#1f5c4a;--st-band-dark:#174639;--st-kerb:#8d8a83;--st-line:#f3c518;--st-edge:#6f6c66;--st-white:#fff;--st-board:#15171a;--st-frame:#2b2f34;--st-shade:#0005;--st-amber:#ffc935;--st-rule:#3a3f45;--st-flap:#34383e;--st-dark:#0b0c0e;--st-flap-low:#292d32;--st-open:#fffdf8;--st-ink:#1d1d1b;--st-amber-glow:#ffc93566;--st-ticket:#fff3df;--st-ticket-edge:#c9772c;--st-shade-soft:#0003}
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{width:100%;padding:1rem}
@@ -144,9 +146,51 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
 .whole-q{font-size:.95rem;color:var(--muted);text-align:center}
 @media (max-width:420px){.tw th,.tw td{min-width:40px}.tw tbody th{padding:0 .25rem}}
 /* Phone rule (canon 7.6.1): the finished table and the feedback must leave Next on a 568 px screen, in Aa mode too, so once a question is marked the feedback and Next take the room of the question text (its slip and working repeat the words that matter). */
-@media (max-width:420px){.qcard.fb-open .ask{display:none}.qcard.fb-open{gap:.3rem}.qcard.fb-open .fb-work .w{font-size:.95rem}}
+@media (max-width:420px){.qcard.fb-open .ticket,.qcard.fb-open .ask{display:none}.qcard.fb-open{gap:.3rem}.qcard.fb-open .fb-work .w{font-size:.95rem}}
 @media (max-width:420px){body.accessible .tw th,body.accessible .tw td{height:44px}body.accessible .fb{gap:.25rem}body.accessible .fb-line,body.accessible .fb-work .w{line-height:1.45}body.accessible .fb-work .w{font-size:.95rem}body.accessible .qcard.fb-open{gap:.3rem}body.accessible .tw thead th{font-size:.68rem;padding:0 .15rem}body.accessible .tw tbody th{font-size:.7rem;padding:0 .2rem}}
 @media (max-width:360px){body.accessible .fb{padding:.4rem .5rem}body.accessible .fb-head,body.accessible .fb-line,body.accessible .fb-work .w{font-size:.85rem;letter-spacing:.06em;word-spacing:.1em}body.accessible .qcard{padding:.3rem}}
+/* The station (BUS-REPLAY item 12; Jon approved the mock-up, 31 Dec 2026). Decoration only, and none of it in Aa. The wall,
+   band and platform are painted behind the page and fixed, so they take no height and nothing moves for them. */
+.station{display:none}
+body:not(.accessible){background-color:var(--st-wall);background-image:linear-gradient(var(--st-grout) 2px,transparent 2px),linear-gradient(90deg,var(--st-grout) 2px,transparent 2px);background-size:60px 60px}
+body:not(.accessible) .station{display:block}
+.band{position:fixed;left:0;right:0;top:330px;height:18px;background:var(--st-band);border-bottom:6px solid var(--st-band-dark);z-index:-1}
+.plat{position:fixed;left:0;right:0;bottom:44px;height:56px;background:linear-gradient(var(--st-kerb) 0 12px,var(--st-line) 12px 24px,var(--st-edge) 24px);z-index:-1;color:var(--st-white);font-weight:700;letter-spacing:.3em;text-align:center;font-size:.9rem;line-height:1.2;padding-top:30px}
+.plat span{display:none}
+body.gaps .plat span{display:inline}
+.bh{display:none}
+/* the departures board: the real table, hung from the ceiling */
+body:not(.accessible) .tablehost{width:fit-content;max-width:100%;margin:0 auto;background:var(--st-board);border:8px solid var(--st-frame);border-radius:12px;padding:8px 10px 10px;box-shadow:0 10px 20px var(--st-shade)}
+body:not(.accessible) .bh{display:block;color:var(--st-amber);font:700 .95rem var(--font-num);letter-spacing:.1em;text-transform:uppercase;border-bottom:2px solid var(--st-rule);padding-bottom:4px;margin-bottom:2px}
+body:not(.accessible) .tw{border-collapse:separate;border-spacing:5px}
+body:not(.accessible) .tw th,body:not(.accessible) .tw td{border:0;background:transparent;color:var(--st-white)}
+body:not(.accessible) .tw thead td{background:transparent}
+body:not(.accessible) .tw th.tot,body:not(.accessible) .tw td.tot{color:var(--st-amber)}
+body:not(.accessible) .tw td[data-key]{border-radius:7px;background:linear-gradient(var(--st-flap) 0 49%,var(--st-dark) 49% 52%,var(--st-flap-low) 52%)}
+body:not(.accessible) .tw td[data-key].hl{outline:3px solid var(--st-white);outline-offset:-3px}
+body:not(.accessible) .tw td[data-key].new{animation:flip .4s ease-out}
+body:not(.accessible) .cellbtn{border:3px dashed var(--st-amber);border-radius:7px;background:var(--st-dark)}
+body:not(.accessible) .tw td.typing{background:transparent}
+body:not(.accessible) .cellin{background:var(--st-open);color:var(--st-ink);border:3px solid var(--st-amber);border-radius:7px;box-shadow:0 0 0 3px var(--st-amber-glow)}
+body:not(.accessible) .cellin:focus{outline:3px solid var(--st-white);outline-offset:1px}
+@keyframes flip{from{transform:rotateX(90deg)}}
+/* the question, the answer box, Check, the feedback and Next are on a train ticket under the board */
+body:not(.accessible) .qcard{background:transparent;border:0;padding:0}
+body:not(.accessible) .ticket,body:not(.accessible) .fb,body:not(.accessible) #menu .panel,body:not(.accessible) .results{background:var(--st-ticket);border:2px solid var(--st-ticket-edge);border-radius:10px;box-shadow:0 4px 8px var(--st-shade-soft)}
+body:not(.accessible) .ticket{padding:.55rem .7rem}
+body:not(.accessible) .hud,body:not(.accessible) #menu .header{background:var(--surface);border-radius:10px}
+body:not(.accessible) .sent,body:not(.accessible) .opt{background:var(--st-open);border:2px dashed var(--st-ticket-edge)}
+body:not(.accessible) .sent[aria-pressed="true"]{border-style:solid;border-color:var(--accent)}
+body:not(.accessible) .opt.answer{border:3px solid var(--text)}
+.ticket{display:flex;flex-direction:column;gap:.5rem;width:100%}
+#qarea{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:.6rem}
+#qarea>.tablehost{flex:0 0 auto}
+#qarea[data-stage="3"]>.ticket{flex:1 1 320px;width:auto}
+/* the what-if is the lad's speech bubble; he is never drawn */
+body:not(.accessible) .whatif{position:relative;background:var(--st-white);color:var(--st-ink);border:3px solid var(--st-ink);border-radius:18px;padding:.45rem .9rem;width:fit-content;max-width:92%;margin:.8rem auto 0;font-style:normal;font-weight:600}
+body:not(.accessible) .whatif::after{content:"";position:absolute;left:26px;bottom:-12px;border:7px solid transparent;border-top-color:var(--st-ink);border-left-color:var(--st-ink)}
+@media (max-width:420px){body:not(.accessible) .tablehost{border-width:5px;padding:4px 4px 6px}body:not(.accessible) .tw{border-spacing:3px}.band{top:300px}}
+@media (max-height:620px){.plat{display:none}body:not(.accessible) .bh{display:none}body:not(.accessible) .tablehost{border-width:4px;padding:2px}body:not(.accessible) .tw{border-spacing:2px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -176,6 +220,7 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
 <script src="/schools/assets/large-screen.js" data-need="562" data-need-aa="662" data-pointer="none"></script>
 </head>
 <body>
+<div class="station" aria-hidden="true"><div class="band"></div><div class="plat"><span>MIND THE GAPS</span></div></div>
 <div class="container">
   <a href="../../" class="back-link">← Back to Games</a>
   <div id="menu" class="screen active">
@@ -197,10 +242,12 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
     </div>
     <div class="qcard" id="qcard">
       <div id="qarea">
-        <div class="ask" id="ask" aria-live="polite"></div>
         <div class="tablehost" id="tableHost"></div>
-        <div class="step-note" id="stepNote"></div>
-        <div class="work" id="work"></div>
+        <div class="ticket">
+          <div class="ask" id="ask" aria-live="polite"></div>
+          <div class="step-note" id="stepNote"></div>
+          <div class="work" id="work"></div>
+        </div>
       </div>
       <div class="feedback" id="feedback" aria-live="polite"></div>
     </div>
@@ -255,11 +302,10 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
     var pair = [].concat(pool[Math.floor(Math.random() * pool.length)]);
     var d = document.createElement('div'); d.className = 'whatif';
     d.innerHTML = pair.map(function (t, i) { return '<p>' + (i ? esc(t) : '\u201c' + esc(t) + '\u201d') + '</p>'; }).join('');
-    var card = fb.querySelector('.fb'), next = fb.querySelector('.fb-next');
-    card.insertBefore(d, next);
+    var next = fb.querySelector('.fb-next');
+    fb.appendChild(d);
     // Playability first (canon SR-35): a line that would push anything off the screen is left out, reply and all.
-    var last = next && next.querySelector('button') || card;
-    if (last.getBoundingClientRect().bottom > window.innerHeight - (next ? 40 : 4)) { d.remove(); return false; }
+    if (d.getBoundingClientRect().bottom > window.innerHeight - 40) { d.remove(); return false; }
     said[pair[0]] = true;
     return true;
   }
@@ -277,6 +323,7 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
   var control = null;
 
   function show(id) {
+    if (id !== 'game') document.body.classList.remove('gaps');
     ['menu', 'game', 'results'].forEach(function (s) { $(s).classList.toggle('active', s === id); });
     document.body.classList.toggle('playing', id === 'game');
     MaffsLock.screen($(id));
@@ -328,7 +375,7 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
   function drawTable(opts) {
     opts = opts || {};
     var t = Q.table, nr = t.rows.length, nc = t.cols.length, h = '', i, j;
-    h += '<table class="tw"><caption>' + esc(Q.intro) + ' A two-way table.</caption><thead><tr><td aria-hidden="true"></td>';
+    h += '<div class="bh" aria-hidden="true">' + esc(Q.ctx) + '</div><table class="tw"><caption>' + esc(Q.intro) + ' A two-way table.</caption><thead><tr><td aria-hidden="true"></td>';
     for (j = 0; j < nc; j++) h += '<th scope="col">' + esc(t.cols[j].label) + '</th>';
     h += '<th scope="col">Total</th></tr></thead><tbody>';
     function cell(key, cls) {
@@ -368,8 +415,11 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
     var heads = Array.prototype.slice.call(tab.querySelectorAll('thead th'));
     var w = Math.ceil(Math.max.apply(null, [wide() ? 64 : 44].concat(heads.map(function (h) { return h.getBoundingClientRect().width / zoomOf(tab); }))));
     var names = Math.ceil(tab.querySelector('tbody th').getBoundingClientRect().width / zoomOf(tab));
-    var total = names + w * heads.length + 2;
-    if (total > $('tableHost').clientWidth) return;
+    var style = getComputedStyle(tab), gap = style.borderCollapse === 'separate' ? parseFloat(style.borderSpacing) || 0 : 0;
+    var total = names + w * heads.length + gap * (heads.length + 2) + 2;
+    // the room is the column's: the board is only as wide as its table
+    var board = getComputedStyle($('tableHost')), edge = parseFloat(board.borderLeftWidth) + parseFloat(board.borderRightWidth) + parseFloat(board.paddingLeft) + parseFloat(board.paddingRight);
+    if (total + edge > $('qarea').clientWidth) return;
     var cg = document.createElement('colgroup'), h = '<col style="width:' + names + 'px">';
     heads.forEach(function () { h += '<col style="width:' + w + 'px">'; });
     cg.innerHTML = h;
@@ -419,6 +469,8 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
   function renderStep() {
     disposeControl();
     R.hl = null; R.fresh = null;
+    $('qarea').dataset.stage = Q.stage;
+    document.body.classList.toggle('gaps', Q.stage === 2);
     $('stepNote').textContent = '';
     var kind = stepKind(), work = $('work');
     if (Q.stage === 1) {
