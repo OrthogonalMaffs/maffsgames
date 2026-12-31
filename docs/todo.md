@@ -274,7 +274,6 @@ One row per failing rule-and-game group in `data/check-ledger.json` (B6 is one r
 | LEDGER-B4-CORE-MATHS-PAPER2C | **B4 ledger debt, `core-maths-paper2c`: 1 level below the 40-question minimum** (core 36). | cloud lane |
 | LEDGER-B4-CURLING-FRICTION | **B4 ledger debt, `curling-friction`: 1 level below the 40-question minimum** (level4 20). | cloud lane |
 | LEDGER-B4-DIMENSION-CHECKER | **B4 ledger debt, `dimension-checker`: 1 level below the 40-question minimum** (level4 28). | cloud lane |
-| LEDGER-B4-EIGENVECTOR-ENGINE | **B4 ledger debt, `eigenvector-engine`: 2 levels below the 40-question minimum** (further 25, level4 25). | cloud lane |
 | LEDGER-B4-ESTIMATION-GOLF | **B4 ledger debt, `estimation-golf`: 2 levels below the 40-question minimum** (alevel 9, level4 9). | cloud lane |
 | LEDGER-B4-FERMI-LAB | **B4 ledger debt, `fermi-lab`: 4 levels under 40 questions** (ks3 12, gcse 15, alevel 13, level4 10). | cloud lane |
 | LEDGER-B4-FORMULA-FORGE | **B4 ledger debt, `formula-forge`: level4 16, below the 40-question minimum.** | cloud lane |
@@ -292,6 +291,7 @@ One row per failing rule-and-game group in `data/check-ledger.json` (B6 is one r
 | LEDGER-B4-STAT-ATTACK | **B4 ledger debt, `stat-attack`: 3 levels below the 40-question minimum** (gcse 12, core 12, level4 12). | cloud lane |
 | LEDGER-B4-TERRIBLE-ADVICE | **B4 ledger debt, `terrible-advice`: 1 level below the 40-question minimum** (core 12; ks3 and gcse reached 40 on 28 Dec 2026, TERRIBLE-ADVICE-FOUNDATION and TERRIBLE-ADVICE-GCSE). | cloud lane |
 | LEDGER-B4-TRUTH-WILL-SET-YOU-FREE | **B4 ledger debt, `truth-will-set-you-free`: 1 level below the 40-question minimum** (level4 32). | cloud lane |
+| WOTI-ONE-EVENT | **Wrong on the Internet logs one `question_answered` per try** (index.html:1056 and 1139 send `correct: false` on every wrong try), against analytics.md's one event per question with `attempts` (decisions.md, 31 Dec 01:30). Fix in the same PR as its per-option slip lines, one event per stage with `attempts`. `check-answer-logging.py` cannot see this shape, so also check which other retry games do the same. | cloud lane |
 | LEDGER-B4-WRONG-ON-THE-INTERNET | **B4 ledger debt, `wrong-on-the-internet`: 3 levels below the 40-question minimum** (ks3 15, gcse 20, core 10). | cloud lane |
 | UNIT-CONVERTER-WORKING | **Four Unit Converter workings give no worked sum** (8200 m to km and 3500 N to kN show only "÷ 1000"; 2.5 MN and 2 GPa show only the unit fact). SR-36 asks for the working: add the question's own line to each. Found 30 Dec 2026. | cloud lane |
 | LEDGER-B7-CHARACTERISTIC-QUEST | **B7 ledger debt, `characteristic-quest`: 7 rendered strings lose their spaces.** | cloud lane |

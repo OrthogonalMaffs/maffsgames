@@ -11,6 +11,8 @@ Checks, independent of the game's code (bearings measured clockwise from North, 
   Reading the needle: a mouse press at the canvas point at bearing B (60% of the radius out, in the drawn compass's own pixel
     frame) sets the needle to B, for every whole degree; the needle is then drawn pointing at B (its colour at 60% of the radius
     along B and not along B + 90, B + 180 or B + 270).
+  Reason (SR-36): after every shot, hit or miss, a line says where the target bearing is, clockwise from the compass
+    point before it (all 360 bearings); it waits on a Next that works at once after a hit.
   Display: the target reads as three digits and a degree sign ("005°"); North is marked at the top.
   Marking (each shot through the game's own Fire button): the error is the shorter way round, min(|n - t|, 360 - |n - t|); 5 or
     under is a hit worth 200 (0 off), 150 (1), 100 (2-3) or 50 (4-5); the message reads "💥 HIT! Target was TTT° — you were D°
@@ -86,6 +88,17 @@ START_LINE = '%d enemy ships. Only %d torpedoes. Can you become a legend?' % (RU
 GOAT = '💥 HIT! 0° off. The radar operator whispers: “this one is the GOAT.” +200 points'
 
 
+def why_line(b):
+    """SR-36: the target's bearing as a turn clockwise from the compass point before it."""
+    if b == 0:
+        return '000° is due north, where every bearing starts.'
+    card, off = divmod(b, 90)
+    name = ('north', 'east', 'south', 'west')[card]
+    if off == 0:
+        return '%03d° is due %s: %d° clockwise from north.' % (b, name, b)
+    return '%03d° is %d° clockwise past %s (%03d°).' % (b, off, name, 90 * card)
+
+
 def counter(n):
     return '%d / %d' % (n, RUNS)
 
@@ -115,7 +128,8 @@ SHOT_JS = r"""([t, n]) => {
   document.getElementById('fireBtn').click();
   const res = {shown: shown, msg: document.getElementById('message').textContent, score: score, lives: livesLeft, sunk: sunkCount,
                before: before, counter: document.getElementById('sunk').textContent,
-               next: document.getElementById('nextMount').querySelectorAll('button').length};
+               next: document.getElementById('nextMount').querySelectorAll('button').length,
+               why: document.getElementById('whyLine').textContent};
   MaffsLock.clearTimers();
   return res;
 }"""
@@ -204,6 +218,12 @@ def play(fails, html):
                         fails.append('marking: target %03d, needle %03d (%d° off): %r, score %d, lives %d, expected %r' % (
                             t, n, d, r['msg'], r['score'], r['lives'], want))
                         break
+                    if r['why'] != why_line(t):
+                        fails.append('reason: target %03d reads %r, expected %r' % (t, r['why'], why_line(t)))
+                        break
+                    if r['next'] != 1:
+                        fails.append('waiting: target %03d, needle %03d: %d Next control(s): every shot must wait on Next' % (t, n, r['next']))
+                        break
                     want_c = counter(1 if d <= 5 else 0)
                     if r['before'] != counter(0) or r['counter'] != want_c:
                         fails.append('counter: target %03d, needle %03d (%d° off): reads %r at the start and %r after the shot, expected %r and %r' % (
@@ -222,6 +242,22 @@ def play(fails, html):
                     fails.append('marking: a press dead on target %03d through the compass reads %r and gives %r, score %r, counter %r; expected %d, %r, 200, %r' % (
                         t, r['read'], r['msg'], r['score'], r['counter'], t, GOAT, counter(1)))
                     break
+            for b, said in enumerate(page.evaluate('() => [...Array(360).keys()].map(whyBearing)')):
+                if said != why_line(b):
+                    fails.append('reason: bearing %d reads %r, expected %r' % (b, said, why_line(b)))
+                    break
+            # a hit stays on screen until Next is pressed
+            page.evaluate('() => { startGame(); currentAngle = targetBearing; drawCompass(); document.getElementById("fireBtn").click(); }')
+            page.clock.run_for(100)   # well under a wrong answer's three seconds: after a hit Next works at once
+            held = page.evaluate('() => !!document.querySelector("#nextMount button:disabled")')
+            page.clock.run_for(4000)
+            if held or not page.locator('#nextMount button').count() or page.evaluate(
+                    '() => totalShots !== 1 || !document.getElementById("message").classList.contains("show")'):
+                fails.append('waiting: a hit moved on by itself, or its Next was held (%s)' % held)
+            else:
+                page.locator('#nextMount button').first.click()
+                if page.evaluate('() => document.getElementById("message").classList.contains("show") || document.getElementById("whyLine").textContent !== ""'):
+                    fails.append('waiting: Next after a hit did not load a fresh target')
             for bs in page.evaluate(SESSION_JS):
                 if len(bs) != 24 or any(not isinstance(b, int) or not 0 <= b <= 359 for b in bs) or any(f not in bs for f in FIXED):
                     fails.append('session: bearings %r: expected 24 whole numbers 0..359 including the 16 fixed' % bs)
@@ -295,6 +331,9 @@ PLANTS = [
     ('0 degrees off scoring 150', 'marking:', [("if(diff===0)pts=200;", "if(diff===0)pts=150;")]),
     ('the GOAT message shown at 1 degree off', 'marking:', [("msg.textContent=diff===0", "msg.textContent=diff<=1")]),
     ('the counter missing "/ 20"', 'counter:', [("textContent=sunkCount+' / '+MAX_TARGETS", "textContent=String(sunkCount)")]),
+    ('a hit moving on by itself', 'waiting:',
+     [("    MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:nextTarget,floorMs:0});", "    MaffsLock.timer(nextTarget,1800);")]),
+    ('the reason counting from the wrong compass point', 'reason:', [("const card=Math.floor(b/90)", "const card=Math.round(b/90)")]),
     ('the start screen saying 21 torpedoes', 'start:', [("(MAX_TARGETS+2)", "(MAX_TARGETS+1)")]),
 ]
 
