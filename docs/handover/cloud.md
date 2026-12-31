@@ -76,6 +76,11 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 - Item 12, the station: wall, band, platform and the departures board, question on a ticket, the what-if as a speech bubble; none of it in Aa; page CSS only. The mock-up's clock and green outline are left out (right and wrong stay a symbol and a word, never a colour).
 - Still owed: item 9 (start picture, after #1405 merges) and Project Claude's play of all four stages.
 
+## 2026-12-31 (cloud): KEYPAD-LAST, first pair: like-terms-collector and percentage-flip
+
+Both take MaffsKeypad for their typed answers on touch screens; marking is unchanged (MaffsAnswer). Both now load scroll.js, which the keypad needs to keep itself on screen. `check-site.py`'s typing helper now types into the keypad's read-only boxes (shared check: without it the lock check cannot reach an answer by touch on any keypad game that has no hint). Left on row 3.21: 52dle, chart-interrogator, factor-theorem, fermi-lab, given-that, screening-room, estimation-golf, tax-theft, glorious-gantt.
+- #1396 close-out: approval carried to its head; merged as 3c866515a on 31 Dec by merge-pr.py; main's run 52981655948. #1395 close-out, addendum: main's runs at 82ee6c6 (52945786532, 52946461223) passed.
+
 ## 2026-12-31 (cloud): CI matrix cap (in #1395)
 
 Ruling of 08:30, 31 Dec: the pack had drifted to 284 jobs, past GitHub's 256, so today's full run (52932524037) failed on the Gate with every real job green. Cause: `pack()` starts from the previous pack and only opens groups, never merges. Now a pack over 240 jobs is dealt afresh, at higher targets if needed (never past 80%); `--check` fails past 256; plants in the selftest. Repacked: 237 jobs at the 70% target. Added to #1395 (the lane's one pushable branch). Because main's newest full run is red, merge-pr.py refuses every merge: this one needs the owner's `--override`.

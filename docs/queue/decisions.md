@@ -8,6 +8,79 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: review at 20:30. #1407 and #1405 approvals carry to their new heads; nothing else to review
+
+**#1407 (art, three scenes): approved at 2537d943fc once its Gate is wholly green there.** That head only merges main in; the six files under `docs/art/scenes/` are identical to 4a2bb932d3, approved at 19:55. Gate: running. **#1405 (the bus cover): approved at 739778e17e once its Gate is wholly green there.** It only merges main in; the three files under `docs/art/covers/` are identical to e90891fab8, approved at 16:20. Gate: running. Both are out of draft. If either has to merge main in again, the new head is approved if its `docs/art/` files come through identical.
+
+**#1408 (PRIME-HINT, home): Medium** (next.md), merge on green; no approval here. **#1400** merged (af4d49d6). **#1162:** not Shared.
+
+**Main:** check-site green at 5709a987 (53024517547); the run at af4d49d6 (53030884590) is queued. Nothing red. **No lane questions** since 20:03. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: 20:03. SETTINGS-FIVE-2: five more looks approved by Jon
+
+Jon approved the mock-ups on art/next-five-mockup for Four Quadrant Explorer, 3-gon Line-up, It's on Sale!, It's Just Base 60, Bruv and Maffs It, Then Plot It, Bruv. Queued for home after SCENES-THREE. No more settings are drawn until the first one built has been seen by Jon.
+
+## 2026-12-31 Project Claude: 19:55. #1407 approved at 4a2bb932d3 (Jon's yes to the art); SCENES-THREE queued; NEXT-VISIBLE finished
+
+**#1407 approved** at 4a2bb932d3 (backgrounds for Maths Court, Bearing Blitz and Decimal Detective). Six files, all under docs/art/scenes/; sizes and weights checked; no people, text or numbers. It is a draft: a cloud session takes it out of draft (REST, as AGENTS.md says) and merges it on a green Gate, with #1405. If the Gate asks for scenes/ to be classified anywhere (check-publish-scope.py), that change is part of SCENES-THREE's lane work, not a reason to alter the art.
+
+**SCENES-THREE** is in next.md for home, after SETTINGS-FIVE. **NEXT-VISIBLE** is removed: #1403 and #1404 have both merged.
+
+## 2026-12-31 Project Claude: review at 19:30. #1400's approval carries to 5fffacd19b (and to a head that merges main in); nothing else to review
+
+**#1400 (KEYPAD-LAST): #1400 approved at 5fffacd19b once its Gate is wholly green there.** That head only merges main in (#1401 and docs); `games/like-terms-collector/index.html`, `games/percentage-flip/index.html`, `scripts/check-site.py` and `scripts/verify-like-terms-collector.py` are byte-identical to 47e2b50aec (and so to eaf7d7bae4, reviewed at 15:30). Checks there: 99 passed, the Gate in progress. Main has since taken #1406 (`games/probability-pioneer/index.html`, `scripts/check-large-screen.py`, `data/large-screen.json`), none of #1400's files; if merge-pr.py makes it merge main in, that head is approved too if those four files come through identical to 5fffacd19b and its Gate is wholly green there.
+
+**#1405:** approved at 16:20 (Jon's art); still a draft. **#1162:** not Shared.
+
+**Main:** check-site green at 0f86589f (53019143231); the run at 5709a987 (53024517547) is queued. Nothing red. **No lane questions** since 18:30. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: 19:24. SETTINGS-FIVE: the five looks and their four lines agreed
+
+Asked whether he was happy with the four new lines, Jon answered about the five mock-ups together: "they all look good", with one change: Factor Race's cars must face the finish line (mock-up corrected on art/five-settings-mockup). Read as agreement to the looks and the lines; the lines are in SETTINGS-FIVE. If he says otherwise, a later entry here wins.
+
+## 2026-12-31 Project Claude: review at 18:30. #1400's approval carries to 47e2b50aec; nothing else to review
+
+**#1400 (KEYPAD-LAST): #1400 approved at 47e2b50aec once its Gate is wholly green there.** That head only merges main in (#1404, #1402 and docs); `games/like-terms-collector/index.html`, `games/percentage-flip/index.html`, `scripts/check-site.py` and `scripts/verify-like-terms-collector.py` are byte-identical to 5b7c07ce7f (and so to eaf7d7bae4, reviewed at 15:30). Gate: running.
+
+**Merged since 17:30:** #1404 (74c0390b) and #1402 (d751fca7), both at their approved heads. **#1401 (Medium):** merge on green; its Gate is running. **#1405:** approved at 16:20 (Jon's art); still a draft. **#1162:** not Shared.
+
+**Main:** check-site green at 74c0390b (53012197315); the run at d751fca7 (53015696320) is in progress; phone-fit-full green there. Nothing red. **No lane questions** since 17:30. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: review at 17:30. #1402 approved at caa8763619; #1400 and #1404 approvals carry to their new heads
+
+**#1402 (QUESTION-ID-BUILD, home): approved at caa8763619.** Its Gate is wholly green there ("Gate (every job passed)" success). The one new commit since 82449e7c3b is exactly the change asked for at 16:30: `scripts/check-escape-rooms.py`:1101 now expects `"question_id": lid` alongside `detail`, so the check asserts the new field. Nothing else changed; `escape-rooms/assets/engine.js`, `scripts/check-question-id.py`, `docs/canon.md` and `docs/todo.md` are identical to 82449e7c3b. Main's merges since its base (#1397, #1403, #1399 and docs) touch none of its six files. If merge-pr.py makes it merge main in, the new head is approved too if those six files come through identical to caa8763619 and its Gate is wholly green there.
+
+**#1400 (KEYPAD-LAST): approved at 5b7c07ce7f once its Gate is wholly green there.** That head merges main in (#1397, #1403); `games/like-terms-collector/index.html`, `games/percentage-flip/index.html`, `scripts/check-site.py` and `scripts/verify-like-terms-collector.py` are identical to a0fa081a62 (and so to eaf7d7bae4, reviewed at 15:30). Gate: running.
+
+**#1404 (NEXT-VISIBLE PR 2): approved at 5617d226b2 once its Gate is wholly green there.** #1403 merged first, as ordered; the head merges main in and its diff against main is now `scripts/check-asset-styles.py` alone, identical to b3e7ac17b9. Gate: running.
+
+**#1401 (Medium):** merge on green; it shows a merge conflict with main (`dirty`), so home merges main in first. **#1405:** approved at 16:20 (Jon's art); still a draft. **#1162:** not Shared.
+
+**Main:** check-site green at 9e216d15 (52994796532); the runs at 35fa6c8a (53004247087) and 9b94c617 (53004250820) are queued. Nothing red. **No lane questions** since 16:30. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: review at 16:30. #1402 stop (one stale expectation in check-escape-rooms.py); #1404 approved once its Gate is green; #1400's approval carries to its new head
+
+**#1402 (QUESTION-ID-BUILD, home): stop. One line to change, then it is approved.** The design is the one ruled at 14:30 and it is right: the engine sends `question_id: l.id` and keeps `detail` (engine.js:804, :814); `check-question-id.py` swaps the warn list for `EXEMPT` (trig-wars, prisoners-dilemma, each with the survey's reason), with plants for an unexempt bare site, an exempt site that starts naming its question, and an exemption for a missing site; `question-id-warn.json` and its warn code go together (WARN-LISTS); the canon §1.3 line and the todo row say what the code does. Nothing personal about Jon.
+- **What is red:** "Content verifiers 19", the Escape rooms line (job 164086438168). `scripts/check-escape-rooms.py`:1100-1101 builds the compass lock's expected event as `{game_slug, level, correct, question_index, detail}` and compares it exactly, so every wrong turn now fails with "sent ... question_id ..., want ..." (big-school-begins/library-compass-turn and christmas-tree-fiasco/christmas-combined-ratios). The engine is right; the check's expectation is stale.
+- **Change:** add `"question_id": lid,` to `sent` in that one dict, so the check asserts the new field rather than tolerating it. Nothing else in check-escape-rooms.py. Checked: no other script pins the engine's payload (`grep` for `"detail"` across scripts/ finds only this one).
+- Then **#1402 is approved at the head that makes that one change** (plus any merge of main), once its Gate is wholly green there, provided `escape-rooms/assets/engine.js`, `scripts/check-question-id.py`, `docs/canon.md` and `docs/todo.md` come through identical to 82449e7c3b.
+
+**#1404 (NEXT-VISIBLE PR 2, home): approved at b3e7ac17b9 once its Gate is wholly green there** (162 passed; "PR budget" queued, no Gate job yet).
+- The rule: a CSS rule with `opacity:0` and an `animation` other than `none`, in a published page's `<style>` or a stylesheet under games/, escape-rooms/, the-6-ps/ or schools/assets/. Read for false hits and misses: a `@keyframes ... from{opacity:0}` body has no animation, so it passes; `animation-duration` and `--x-opacity` do not match; `opacity:0.5` does not match; a rule inside `@media` is still read. Right layer: an existing static check already in the Gate, no new job (the brief).
+- Run here on the head: `--selftest` PASS (the clean fixture, and the plant in a page and in a stylesheet each caught); `--check` OK on 245 pages.
+- It carries #1403's commit bd57dc08; the eight game files are identical in #1403's head 1729b15deb. All eight are the same one-line change: `opacity:0` and `forwards` off `.dismiss-btn`, keyframes `from{opacity:0}`. Nothing else on those pages. The updates line is plain and names Spot the Error only, as briefed.
+- **Merge order:** #1403 (Medium, on green) first, then #1404. If #1404 has to merge main in after #1403, the new head is approved if `scripts/check-asset-styles.py` comes through identical to b3e7ac17b9.
+
+**#1400 (KEYPAD-LAST): approved at a0fa081a62 once its Gate is wholly green there.** That head merges main in again; `games/like-terms-collector/index.html`, `games/percentage-flip/index.html`, `scripts/check-site.py` and `scripts/verify-like-terms-collector.py` are byte-identical to eaf7d7bae4, approved at 15:30. Its Gate has not started. Main's commits since its last head were `docs/queue/` only: as at 11:30, do not merge main in for those.
+
+**#1403 (Medium), #1397 and #1401 (Medium):** merge on green; no approval here. **#1405:** approved at 16:20 (Jon's art). **#1162:** not Shared.
+
+**Main:** check-site green at 485d3d6e (52989273105); the run at 9e216d15 (52994796532) is queued. Nothing red. **No lane questions** since 16:20. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: 16:20. #1405 (the cover for But What If He Walked ON the Bus?): art approved by Jon
+
+Jon said yes to the picture in #1405 at 16:19. **#1405 approved at e90891fab8.** Checked: docs/art/covers/ only (two WebPs, 1200 x 630 at 141,518 bytes and 600 x 315 at 42,420, and the covers.json entry); no people, no text; the footprints run one way the whole trail. Cloud takes it out of draft and merges it as BUS-REPLAY's first step (next.md, item 9), then puts it on the start screen. The game stays unlisted.
+
 ## 2026-12-31 Project Claude: 15:40. Home: Probability Pioneer and Spot the Error both have a working route; NEXT-VISIBLE is a live fault and comes next
 
 **#1400: also played here, right.** Both games at 390x844 and 360x640 on touch, three questions each on the keypad: every key types, the keypad goes after Check, Next is in the window, no page errors. The 15:30 approval stands.
