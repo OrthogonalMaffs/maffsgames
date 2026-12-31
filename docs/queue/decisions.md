@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-31 Project Claude: 23:58. #1411 look approved (the bus station)
+
+**#1411 look approved at f9edbd05fd**: all four stages opened at 1366x768 and 390x844 and compared with the mock-up Jon approved: board, tiles, green band, platform edge and "MIND THE GAPS" on Stage 2 only are all there; no answer is outlined; Stage 1's cursor is in the box on a computer; nothing errors. Medium: merge on a green Gate; a head that only merges main in is approved too. This is the standard for the others. One small thing, here or later: a thin light line shows between the platform and the footer on a computer. Project Claude plays all four stages through once it is live.
+
 ## 2026-12-31 Project Claude: 23:55. HOLD: do not merge #1412 yet (Like Terms Collector's stall is weaker than the mock-up Jon approved); a rule for every look
 
 **#1412: stop, not approved for merge at 4563249233.** Played at 1366x768 and 390x844, all 45 questions: marking, focus and layout work and nothing errors. The look is not what Jon approved (art/five-settings-mockup, docs/art/mockups/five-settings.png). To change in the same PR:
