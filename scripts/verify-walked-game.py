@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-# ci-line: Two-way tables game (BUS-REPLAY: no box outlined while answering, the chosen box is the answer box by mouse, keyboard and keypad, the cursor waiting in Stages 1 and 4, one column width at computer size; planted faults caught) |
+# ci-line: Two-way tables game (BUS-REPLAY: no box outlined while answering, the chosen box is the answer box by mouse, keyboard and keypad, the cursor waiting in Stages 1 and 4, a wrong step costing one mark, no Stage 4 fraction written twice, the what-ifs from their own context, one column width at computer size; planted faults caught) |
 # ci-deps: games/walked-on-the-bus/index.html schools/assets/two-way-gen.js schools/assets/keypad.js schools/assets/large-screen.js schools/assets/answer.js
 """Plays games/walked-on-the-bus/index.html (next.md, BUS-REPLAY, 31 Dec 2026). The bank is checked by verify-two-way.py.
 
     python -X utf8 scripts/verify-walked-game.py            # the page, then the planted faults
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -33,9 +34,15 @@ def same(values, slack=1):
     return max(values) - min(values) <= slack
 
 
-def play(page, fails, name):
+class Caught(Exception):
+    pass
+
+
+def play(page, fails, name, first_only):
     def bad(msg):
         fails.append('%s: %s' % (name, msg))
+        if first_only:       # a plant needs one catch, not the rest of the game
+            raise Caught()
 
     touch = name == 'phone'
     n = page.evaluate('() => WB.gen.bank(1).length')
@@ -129,6 +136,87 @@ def play(page, fails, name):
         if len(lines) < 2 or lines[1] in lines[0]:
             bad('stage 3: the wrong-number feedback repeats the sum (%s)' % lines)
 
+    # Stage 4: no fraction written twice in one message, right or wrong, at either step, on every item
+    seen = []
+    for i in range(page.evaluate('() => WB.gen.bank(4).length')):
+        for steps in ((False,), (True, True), (True, False)):
+            page.evaluate(LOAD, [4, i])
+            for k, right in enumerate(steps):
+                if k:
+                    page.wait_for_function('() => WB.ui.step() === "typed" && WB.ui.state() === "asking"')
+                page.evaluate('(r) => WB.ui.answer(r)', right)
+            text = page.evaluate("() => [...document.querySelectorAll('#feedback .fb-line, #feedback .fb-work .w')].map(e => e.textContent).join(' | ')")
+            fracs = re.findall(r'\d+/\d+', text)
+            if len(fracs) != len(set(fracs)):
+                seen.append('stage 4 item %d: a fraction is written twice: %s' % (i, text))
+    if seen:
+        bad('%s (%d messages)' % (seen[0], len(seen)))
+
+    # a wrong step costs one mark, not the question: first, middle or last, the question still reaches its end,
+    # the game fills no box but that step's, and one question_answered says it was not right first time
+    page.evaluate('() => { window.__ev = []; window.mfg = (n, p) => window.__ev.push([n, p]); }')
+    filled = '() => Object.values(WB.ui.known()).filter(Boolean).length'
+    for s in (2, 3, 4):
+        for item in (0, 1):
+            page.evaluate(LOAD, [s, item])
+            steps = 0
+            while page.evaluate('() => WB.ui.state()') == 'asking' and steps < 30:
+                page.evaluate('() => WB.ui.answer(true)')
+                steps += 1
+                page.wait_for_function('() => WB.ui.state() !== "right" || !!document.querySelector("#results.active") || !!document.querySelector("#feedback .whatif")', timeout=12000)
+                if page.locator('#results.active, #feedback .whatif').count():
+                    break
+            for where in sorted({0, steps // 2, steps - 1}):
+                page.evaluate(LOAD, [s, item])
+                page.evaluate('() => { window.__ev.length = 0; }')
+                for k in range(steps):
+                    before = page.evaluate(filled)
+                    wrong = k == where
+                    page.evaluate('(r) => WB.ui.answer(r)', not wrong)
+                    if wrong:
+                        added = page.evaluate(filled) - before
+                        if added > 1:
+                            bad('stage %d item %d: a wrong step %d fills %d boxes' % (s, item, k, added))
+                        button = page.locator('#feedback .fb-next button')
+                        if not button.count():
+                            bad('stage %d item %d: no Next after a wrong step %d' % (s, item, k))
+                            break
+                        button.click()
+                    if k < steps - 1:
+                        try:
+                            page.wait_for_function('() => WB.ui.state() === "asking"', timeout=6000)
+                        except Exception:
+                            bad('stage %d item %d: the question ends at step %d of %d after a wrong step %d' % (s, item, k + 1, steps, where + 1))
+                            break
+                sent = [p for n, p in page.evaluate('() => window.__ev') if n == 'question_answered']
+                if len(sent) != 1 or sent[0]['correct'] is not False:
+                    bad('stage %d item %d: with step %d wrong, question_answered is %s' % (s, item, where + 1, sent))
+                if page.evaluate('() => WB.ui.marks()') != steps - 1:
+                    bad('stage %d item %d: %s marks for %d steps with one wrong' % (s, item, page.evaluate('() => WB.ui.marks()'), steps))
+
+    # the what-ifs: only the question's own context, never repeated in a round, Ramadan never without its reply
+    for s in (1, 2):
+        page.evaluate('(s) => WB.ui.start(s)', s)
+        said = []
+        for _ in range(80):
+            ctx = page.evaluate('() => WB.ui.question().ctx')
+            page.evaluate('() => WB.ui.answer(false)')
+            lines = page.locator('#feedback .whatif p').all_inner_texts()
+            if lines:
+                own = page.evaluate('(c) => (WB.LINES[c] || []).concat(c === "lunch" ? WB.LINES.nolunch : []).map(x => [].concat(x))', ctx)
+                plain = [lines[0].strip('\u201c\u201d')] + lines[1:]
+                if plain not in own:
+                    bad('a what-if that is not the %s context\'s own, or without its reply: %s' % (ctx, lines))
+                if plain[0] in said:
+                    bad('a what-if repeated in one round: %s' % plain[0])
+                said.append(plain[0])
+            page.locator('#feedback .fb-next button').click()
+            page.wait_for_function('() => WB.ui.state() === "asking" || WB.ui.state() === "done"')
+            if page.evaluate('() => WB.ui.state()') == 'done':
+                break
+        if not said and not touch:
+            bad('stage %d: a whole round showed no what-if' % s)
+
     # widths: one for every number column, one height for every row, in all four stages
     for s in (1, 2, 3, 4):
         count = page.evaluate('(s) => WB.gen.bank(s).length', s)
@@ -159,9 +247,12 @@ def run(browser, base, size, name, page_text=None):
     page.on('pageerror', lambda e: errs.append(str(e)))
     page.goto(base + URL)
     page.wait_for_function('() => window.WB')
-    page.evaluate('() => { MaffsLock.FRESH_MS = 0; }')   # the 300 ms guard against a stray second click is check-answer-lock's business
+    # the 300 ms guard against a stray second click is check-answer-lock's business, and the pause on a right answer is cut short
+    page.evaluate('() => { MaffsLock.FRESH_MS = 0; const t = MaffsLock.timer; MaffsLock.timer = (fn, ms) => t(fn, 30); }')
     try:
-        play(page, fails, name)
+        play(page, fails, name, page_text is not None)
+    except Caught:
+        pass
     except Exception as e:  # a plant can leave the page unplayable: that is a catch, and is reported
         fails.append('%s: %s' % (name, str(e).split('\n')[0]))
     fails += ['%s: page error %s' % (name, e) for e in errs]
@@ -170,9 +261,12 @@ def run(browser, base, size, name, page_text=None):
 
 
 PLANTS = [
-    ('a box outlined while answering', "    hud();\n    renderStep();", "    if (Q.stage === 1) R.hl = 'g';\n    hud();\n    renderStep();"),
+    ('a box outlined while answering', "R.hl = null; R.fresh = null;", "R.hl = 'g'; R.fresh = null;"),
     ('a separate answer box again', "var inp = document.createElement('input'), wrap = null;", "var inp = document.createElement('input'), wrap = null; o.cell = false;"),
     ('no cursor waiting', 'if (box) box.focus({ preventScroll: true });', ''),
+    ('a wrong step ends the question', "      if (r.last) closeQuestion(false);\n", "      r.last = true; closeQuestion(false);\n"),
+    ('a fraction written twice', "return right ? [countLine()] : [countLine(), 'So the fraction is ' + frac + '.'];", "return [frac + ' is ' + frac + '.'];"),
+    ('a what-if from anywhere', "var pool = (LINES[Q.ctx] || []).slice();", "var pool = [].concat(LINES.travel, LINES.pets);"),
     ('unequal columns', "tab.classList.add('even'); tab.style.width = total + 'px';", 'cg.remove();'),
 ]
 

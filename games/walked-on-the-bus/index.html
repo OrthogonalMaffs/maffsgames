@@ -82,6 +82,8 @@ a.back-link:hover{color:var(--text)}
 .fb-work .w{font-size:1.05rem;text-align:center}
 .fb-cap{font-size:.8rem;color:var(--muted);text-align:center}
 .fb-next{display:flex;justify-content:center}
+/* The what-ifs: told apart from the teaching at a glance: smaller, italic, under a rule, never a mark's colour. */
+.whatif{font-size:.85rem;font-style:italic;color:var(--muted);line-height:1.35;text-align:center;border-top:1px solid var(--border);padding-top:.35rem}
 .feedback:empty{display:none}
 .results{text-align:center;padding:1rem 0}
 .results h2{font-size:1.35rem;margin-bottom:.3rem}
@@ -231,8 +233,36 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  // The personality lines (the lad who asks "but what if...") are Jon's: left empty. The maths feedback is complete without them.
-  var LINES = {};
+  // The what-ifs (Jon, 31 Dec 2026, verbatim): the lad who always asks "but what if". Keyed by the question's context;
+  // one at most, once the question is finished, set apart from the maths. A pair is a line and the game's reply.
+  var LINES = {
+    lunch: ['What if he ate his packed lunch at break and then had school dinners?', 'What if he ate someone else\'s packed lunch?'],
+    nolunch: [['What about Ramadan?', 'Good question, for once. He\'d go in No lunch.']],     // only when the table has that column
+    travel: ['But what if he walked ON the bus?', 'What if his mum drove the bus?', 'What if he cycled, but his bike was in the car?'],
+    tickets: ['But he supports Spurs, so can you consider him a real data point?', 'What if he paid at the door, but it was the wrong door?'],
+    phone: ['What if it\'s an iPhone, but his nan thinks it\'s a Samsung?', 'What if he only has the case?'],
+    pets: ['What if the dog was raised by cats?', 'What if it\'s next door\'s cat, but it\'s always round ours?'],
+    sport: ['What if he plays football, but really badly?', 'What if he\'s only there for the oranges?'],
+    trains: ['What if it was on time, but yesterday\'s time?', 'What if the train was on time and I was late?'],
+    course: ['What if he does the evening course, but in summer, when it\'s still light?', 'What if he turns 25 halfway through the question?']
+  };
+  var said = {}, lineShown = false;     // lines used this round; whether the feedback on screen carries one
+  function whatIf(fb) {
+    var pool = (LINES[Q.ctx] || []).slice();
+    if (Q.ctx === 'lunch' && Q.table.cols.some(function (c) { return c.label === 'No lunch'; })) pool = pool.concat(LINES.nolunch);
+    pool = pool.filter(function (l) { return !said[[].concat(l)[0]]; });
+    if (!pool.length) return false;
+    var pair = [].concat(pool[Math.floor(Math.random() * pool.length)]);
+    var d = document.createElement('div'); d.className = 'whatif';
+    d.innerHTML = pair.map(function (t, i) { return '<p>' + (i ? esc(t) : '\u201c' + esc(t) + '\u201d') + '</p>'; }).join('');
+    var card = fb.querySelector('.fb'), next = fb.querySelector('.fb-next');
+    card.insertBefore(d, next);
+    // Playability first (canon SR-35): a line that would push anything off the screen is left out, reply and all.
+    var last = next && next.querySelector('button') || card;
+    if (last.getBoundingClientRect().bottom > window.innerHeight - (next ? 40 : 4)) { d.remove(); return false; }
+    said[pair[0]] = true;
+    return true;
+  }
 
   var STAGES = {
     1: { name: 'Read it', blurb: 'Find one number in a full table, from a question in words.' },
@@ -356,7 +386,7 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
     MaffsLock.newSession();
     stage = n;
     deck = G.session(n, Math.floor(Math.random() * 4294967296), PER_ROUND);
-    qi = 0; marks = 0; rightQ = 0;
+    qi = 0; marks = 0; rightQ = 0; said = {};
     show('game');
     ev('game_started', { game_slug: SLUG, level: level, mode: 'stage-' + n });
     nextQuestion();
@@ -388,6 +418,7 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
   function disposeControl() { control = null; $('work').innerHTML = ''; }
   function renderStep() {
     disposeControl();
+    R.hl = null; R.fresh = null;
     $('stepNote').textContent = '';
     var kind = stepKind(), work = $('work');
     if (Q.stage === 1) {
@@ -527,7 +558,8 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
     Array.prototype.forEach.call($('work').querySelectorAll('button, input'), function (b) { b.disabled = true; });
     Array.prototype.forEach.call($('tableHost').querySelectorAll('button, input'), function (b) { b.disabled = true; });
   }
-  // One step marked. r = { ok, reason (right) | slip + working[] (wrong), last }
+  // One step marked. r = { ok, reason (right) | slip + working[] + fix (wrong), last }. A wrong step costs its own mark,
+  // not the question (Jon, 31 Dec 2026): its box alone is filled, outlined, and Next carries on from there.
   function settle(r) {
     var fb = $('feedback');
     lockOut();
@@ -535,26 +567,31 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
       marks++; hud();
       state = 'right';
       fb.innerHTML = '<div class="fb done">' + head(true) + '<div class="fb-line" data-help="reason">' + esc(r.reason) + '</div></div>';
-      if (r.last) { rightQ++; hud(); closeQuestion(true); }
-      MaffsLock.timer(function () { if (r.last) advance(); else { fb.innerHTML = ''; renderStep(); } }, HOLD_MS);
+      if (r.last) { if (!R.wrong) rightQ++; hud(); closeQuestion(!R.wrong); }
+      lineShown = !!r.last && whatIf(fb);
+      // a finished question with a line to read stays up twice as long
+      MaffsLock.timer(function () { if (r.last) advance(); else { fb.innerHTML = ''; renderStep(); } }, lineShown ? HOLD_MS * 2 : HOLD_MS);
     } else {
       state = 'wrong';
       R.wrong = true;
-      closeQuestion(false);
-      revealAll();
+      if (r.fix) { r.fix(); R.sel = null; R.sentSel = null; drawTable({}); }
+      if (r.last) closeQuestion(false);
       $('qcard').classList.add('fb-open');
       fb.innerHTML = '<div class="fb wrong">' + head(false) + '<div class="fb-line slip" data-help="reason">' + esc(r.slip) + '</div>' +
         '<div class="fb-work">' + (r.working || []).map(function (l) { return '<div class="w">' + esc(l) + '</div>'; }).join('') + '</div><div class="fb-next"></div></div>';
-      MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance });
+      MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: r.last ? advance : carryOn });
+      if (r.last) whatIf(fb);
     }
   }
-  function revealAll() {
-    var keys = allKeys();
-    keys.forEach(function (k) { R.known[k] = true; });
-    R.sel = null;
-    drawTable({});
-    Array.prototype.forEach.call($('tableHost').querySelectorAll('button'), function (b) { b.disabled = true; });
+  function carryOn() {
+    if (state !== 'wrong') return;
+    if (window.MaffsNext) MaffsNext.clear($('feedback'));
+    $('feedback').innerHTML = '';
+    $('qcard').classList.remove('fb-open');
+    renderStep();
   }
+  // The game fills the one box of the step just marked, and no other.
+  function give(key) { R.known[key] = true; R.hl = key; }
   function closeQuestion(ok) {
     if (!qOpen) return;
     qOpen = false;
@@ -590,7 +627,7 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
     if (res === 'correct') settle({ ok: true, last: true, reason: readHow() });
     else {
       var named = slipFor(Q.slips, Number(raw), null);
-      settle({ ok: false, slip: named || 'The answer is ' + Q.answer + '.', working: [readHow()] });
+      settle({ ok: false, slip: named || 'The answer is ' + Q.answer + '.', working: [readHow()], last: true });
     }
   }
 
@@ -616,7 +653,8 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
     } else {
       var all = Q.slips[key] || {}, v = Number(raw), why = null;
       Object.keys(all).forEach(function (nmx) { if (!why) why = slipFor(all[nmx], v, null); });
-      settle({ ok: false, slip: why || 'That is not the number for ' + nm(Q.table, key) + '.', working: [gapReason(key, ln)] });
+      settle({ ok: false, slip: why || 'That is not the number for ' + nm(Q.table, key) + '.', working: [gapReason(key, ln)],
+        fix: function () { give(key); }, last: Q.gaps.every(function (g) { return g === key || R.known[g]; }) });
     }
   }
 
@@ -646,7 +684,9 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
         settle({ ok: true, last: false, reason: where + ' It is a fraction of ' + (s.ref === 'g' ? 'the total' : 'a row total') + ', so next work out the number.' });
       }
     } else {
-      settle({ ok: false, slip: placeSlip(s, cell), working: ['"' + s.text + '" goes in ' + nm(Q.table, sKey) + '.'] });
+      // the fact goes in its right box; a fraction or percentage still has its number to work out
+      settle({ ok: false, slip: placeSlip(s, cell), working: ['"' + s.text + '" goes in ' + nm(Q.table, sKey) + '.'],
+        fix: function () { R.placed[sKey] = true; if (s.form === 'number') give(sKey); else R.pending = sKey; } });
     }
   }
   function workReason(s) {
@@ -670,7 +710,7 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
       drawTable({});
       settle({ ok: true, last: false, reason: workReason(s) });
     } else {
-      settle({ ok: false, slip: whatToDo(s), working: [workReason(s)] });
+      settle({ ok: false, slip: whatToDo(s), working: [workReason(s)], fix: function () { R.pending = null; give(key); } });
     }
   }
 
@@ -690,8 +730,24 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
       settle({ ok: true, last: false, reason: whyTotal() + '.' });
     } else {
       settle({ ok: false, slip: whyTotal() + ', not ' + totalWords(key) + '.',
-        working: [Q.num + ' out of ' + Q.totalValue + (Q.percent ? '' : ' = ' + Q.answer[0] + '/' + Q.answer[1]) + (Q.percent ? ' = ' + Q.answer + '%' : '')] });
+        working: answerLines(false), fix: function () { R.picked = Q.total; } });
     }
+  }
+  // "19 evening trains ran late, out of 126 trains."
+  function countLine() {
+    var t = Q.table, row = t.rows[Q.row], col = t.cols[Q.col], who = Q.ctx === 'trains' ? 'trains' : 'students';
+    var pop = Q.intro.replace(/^Some /, '').replace(/ (were|are) .*$/, '');
+    if (Q.total === 'g') who = pop;
+    else if (Q.total.charAt(0) === 'r') who = row.noun;
+    else who = pop + ' ' + (Q.ctx === 'trains' ? 'that' : 'who') + ' ' + col.past;
+    return Q.num + ' ' + row.noun + ' ' + col.past + ', out of ' + Q.totalValue + ' ' + who + '.';
+  }
+  // The lines that give a Stage 4 answer. A right answer that cannot be simplified needs nothing more.
+  function answerLines(right) {
+    if (Q.percent) return [countLine(), Q.num + ' ' + DIV + ' ' + Q.totalValue + ' ' + TIMES + ' 100 = ' + Q.answer + '%.'];
+    var frac = Q.num + '/' + Q.totalValue;
+    if (Q.answer[1] !== Q.totalValue) return [countLine(), frac + ' = ' + ansText() + ' in its simplest form.'];
+    return right ? [countLine()] : [countLine(), 'So the fraction is ' + frac + '.'];
   }
   function ansText() { return Q.percent ? Q.answer + '%' : Q.answer[0] + '/' + Q.answer[1]; }
   function doTyped(raw) {
@@ -707,15 +763,14 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
       ok = v.num * Q.answer[1] === Q.answer[0] * v.den;
     }
     if (!MaffsLock.lock($('qarea'))) return;
-    var how = Q.num + ' out of ' + Q.totalValue + (Q.percent ? ' is ' + Q.num + ' ' + DIV + ' ' + Q.totalValue + ' ' + TIMES + ' 100 = ' + Q.answer + '%.' : ', which is ' + Q.num + '/' + Q.totalValue + (Q.answer[1] !== Q.totalValue ? ', and in lowest terms ' + ansText() : '') + '.');
-    if (ok) settle({ ok: true, last: true, reason: how });
+    if (ok) settle({ ok: true, last: true, reason: answerLines(true).join(' ') });
     else {
       var why = null;
       Q.slips.forEach(function (s) {
         if (why) return;
         if (Q.percent ? s.value === v : (v.num * s.value[1] === s.value[0] * v.den)) why = s.why;
       });
-      settle({ ok: false, slip: why || 'The ones we want go on top and the total goes underneath: ' + how, working: [how] });
+      settle({ ok: false, slip: why || 'The ones we want go on top and the total goes underneath.', working: answerLines(false), last: true });
     }
   }
 
@@ -772,7 +827,8 @@ body.accessible .tw{letter-spacing:0;word-spacing:0}
         }
         if (kind === 'place') {
           s = Q.sentences.filter(function (x) { return !R.placed[x.key]; })[0];
-          key = right ? s.key : allKeys().filter(function (k) { return k !== s.key && !R.known[k] && kp(k)[0] === (kp(s.key)[0] === 'c' ? 'g' : 'c'); })[0];
+          var others = allKeys().filter(function (k) { return k !== s.key && !R.known[k]; });
+          key = right ? s.key : others.filter(function (k) { return kp(k)[0] === (kp(s.key)[0] === 'c' ? 'g' : 'c'); })[0] || others[0];
           return doPlace(s.key, key);
         }
         if (kind === 'work') { s = sentOf(R.pending); return doWork(String(right ? s.value : s.value + 1)); }
