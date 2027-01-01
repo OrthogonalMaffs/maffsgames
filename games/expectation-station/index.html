@@ -201,11 +201,14 @@ body:has(#gameScreen.active) .header{flex-wrap:wrap;row-gap:0;column-gap:10px}
 }
 body:not(.accessible)[data-scene] #startScreen,body:not(.accessible)[data-scene] #resultsScreen{background:#fffdf6;border:3px solid #123c2e;border-radius:14px}
 body:not(.accessible)[data-scene] .context-card,body:not(.accessible)[data-scene] .prob-table-wrap,body:not(.accessible)[data-scene] .explanation-panel,body:not(.accessible)[data-scene] .ex-calc-wrap,body:not(.accessible)[data-scene] .ex-result{background:#fffdf6;border:3px solid #123c2e;border-radius:12px;box-shadow:0 6px 14px #0004}
-body:not(.accessible)[data-scene] .prob-table td,body:not(.accessible)[data-scene] .ex-slot{background:#fffdf6}
-body:not(.accessible)[data-scene] .tile{background:#fffdf6;border:3px solid #8c1f2b;box-shadow:0 3px 0 #8c1f2b;opacity:1}
+/* Keep the original state selectors in charge; translucent states and faded
+   controls sit over solid cream rather than the scene. */
+body:not(.accessible)[data-scene]{--cell-bg:#fffdf6;--teal-dim:color-mix(in srgb,var(--teal) 15%,#fffdf6);--green-dim:color-mix(in srgb,var(--correct) 12%,#fffdf6);--red-dim:color-mix(in srgb,var(--wrong) 12%,#fffdf6)}
+:where(body:not(.accessible)[data-scene]) .tile{background:#fffdf6;border:3px solid #8c1f2b;box-shadow:0 3px 0 #8c1f2b}
+body:not(.accessible)[data-scene] .tile-bank,body:not(.accessible)[data-scene] .interp-cards{background:#fffdf6;border-radius:10px}
 body:not(.accessible)[data-scene] .check-btn{opacity:1}
 body:not(.accessible)[data-scene] .check-btn:disabled{background:#d8d0c0;color:#4a4236;border:2px solid #6a6158}
-body:not(.accessible)[data-scene] .interp-card,body:not(.accessible)[data-scene] .stage-feedback,body:not(.accessible)[data-scene] .sum-warning{background:#fffdf6;opacity:1}
+:where(body:not(.accessible)[data-scene]) .interp-card,:where(body:not(.accessible)[data-scene]) .stage-feedback,:where(body:not(.accessible)[data-scene]) .sum-warning{background:#fffdf6}
 </style>
 <link rel="stylesheet" href="/schools/assets/scene.css">
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
