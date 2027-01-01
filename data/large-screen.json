@@ -869,7 +869,7 @@
    }
   },
   "games/its-on-sale/index.html": {
-   "need": 458,
+   "need": 495,
    "need_aa": 660,
    "thresholds": [
     [
@@ -901,6 +901,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
