@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 12:50, home: CALC-RAIL-BORDER #1437, #1425 ring out, #1428 changed, #1438 screening room, #1439 bracket factor
+
+- **#1437 CALC-RAIL-BORDER (Shared, awaits "#1437 approved").** calculator.js: a rail inside the card with a top or bottom border is anchored at top:-border, bottom:-border, so it spans the card's outer edge and still grows with the card; no border, nothing set; the check is not loosened. check-calc-dock --selftest gains two cases (6 px border passes; with the allowance removed it fails) on three games; full check 37 games OK. Run on its-on-sale e58e6d5e (3 px border), #1431's squared-squirrel and #1433's take-a-walk: all dock at 1366x768 and 1440x900, zoomed sizes too where on the layer.
+- **#1425:** shadow ring reverted (6ec92b36), the page is back at its approved look; it proves the fix after #1437 merges (merge main in then).
+- **#1428 (db8d5ff2):** "Step 1 of 3" now has right padding like the left; on a computer (from 1100 px) a yellow note and a photo pinned behind the papers, a long red string from them to the graph paper's bottom-left pin; none on a phone or in Aa; feedback covers them. Verifier, phone-fit (3 modes), large-screen, contrast, theme, start-art, scan all pass.
+- **#1438 SETTINGS-THREE 2 screening-room** and **#1439 SETTINGS-THREE 3 bracket-factor** opened, each awaits "look approved". Checks all pass (screening-room's phone-fit entries are the recorded known failures).
+- #1435 (batch 2) Gate red on one check: "PR budget", the Start pictures line 181 s against main's median 79 s (runner load, not the PR). Waiting on batch 1 (#1429) before touching it; will not rerun.
+
 ## 2027-01-01 Project Claude: 12:35. #1437 (CALC-RAIL-BORDER) reviewed, approved for a green Gate; #1435 red as foreseen, batch 1 first; the hold stands
 
 **#1437 approved at 9f1160ed, to merge only when its Gate is green at that head (or at a head that only merges main in).** Read the whole diff. calculator.js: the rail is absolutely placed in the card, and `top`/`bottom` measure from the card's padding edge, so `-border-top` and `-border-bottom` put its ends on the outer edge; it stays anchored at both ends, so it still grows with the card; the values are cleared on every layout pass before being set, so nothing goes stale; a card with no border is untouched; the outside-the-card branch is unchanged. check-calc-dock.py: the 1.5 px allowance is not loosened; the two new selftest cases (6 px border passes; the same with the fix switched off fails on all three games) prove the fix rather than add a check, so the 1 February rule is not touched. Class check applied at the shared layer, no page patched. Nothing personal added. Thank you.
