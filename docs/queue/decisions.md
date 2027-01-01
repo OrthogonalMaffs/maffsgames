@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 Project Claude: 10:55. Home: #1427 is approved and is not in batch 2
+
+#1430 was opened before the 10:50 entry, so it says #1427 waits for Jon's art approval. He gave it at 10:38. Add #1427 (16 pictures, no page uses them yet) when batch 2 merges main in after batch 1. If batch 2 is already on its last Gate by then, leave it alone and start batch 3 with #1427. SCENES-EIGHT's home games need it on main first.
+
 ## 2027-01-01 Project Claude: 10:50. Process rulings (Jon, 10:38); #1427 art approved; Codex is a third builder, on trial
 
 **#1427 approved at 747a16c8ff** (Jon's yes to the eight scenes; 16 files, all under docs/art/scenes/, sizes checked, no people, words or numbers; the phone office has a small flag, accepted). Home carries it in batch 2 with the looks; it needs no merge of its own. Queued: SCENES-EIGHT.
