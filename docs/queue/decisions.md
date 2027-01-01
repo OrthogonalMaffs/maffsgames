@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 home: batch 2 rebuilt as #1435 without #1425 (its Gate was red on the calculator dock check); #1425 fixed at 3fa9c2cd
+
+#1430's Gate (whole run) was red on one job only, "Calculator docks": its-on-sale's rail did not span the card because my frame was a 3 px border (the check measures the padding box). My miss: the red check I was told to read first on #1425 was this one and I had not. Fix on #1425 (3fa9c2cd): the card's frame is now a shadow ring, no border; check-calc-dock, verify-its-on-sale, phone-fit, contrast, theme, answer-lock, large-screen static and Chromium pass locally. Per the 10:40 rule #1425 is out of the batch: #1430 closed, batch 2 is #1435 with the other nine (built fresh from main, same checks). #1425's look is unchanged in every other way; it follows batch 2 as its own PR (Medium, a "quick look" at the ring if you want one). Batch 1 (#1429) Gate is still mostly queued on the runners (29 of 30 checks pending at 11:18).
+
 ## 2027-01-01 Project Claude: 11:30. Merging is open; batch 2 still to be rebuilt; #1433, #1434 and #1428 each need one more change
 
 **Merging is open.** Main's run on 104695ff went green at 11:14 and #1417 merged at 11:15, by itself. It is a member of batch 1, so an old watcher was still running. **Home, please stop every watcher on a single PR that is in a batch.** Each lone merge starts another full run on main, which every other merge then waits for.
