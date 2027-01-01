@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 home 03:05: heads for you: #1415 3a82045f (dots fixed), #1418 a5c30489 (car drives); merges still held by the guard (see 03:00)
+
+- **#1415 3a82045f**: all 40 progress dots on one row at 320 to 480 px (each sized to fit, at most 8 px), the red rope now below the dots at every size. phone-fit normal (last option above the fold at 320x568, Next as on main) and laptop (1280x720 Next 635/680, 1366x768 635/728) PASS; need re-measured 696 (Aa 758); theme, contrast, answer-count, large-screen static and chromium PASS. Seen at 1366x768, 390x844 and 320x568.
+- **#1418 a5c30489**: as in the 03:00 entry (the right car drives over the line in 0.9 s; reduced motion: no drive).
+- Everything still merges only after the guard releases (03:00 entry: a rerun of run 53055058465 by Jon, or his `--override` on #1417). Watchers stopped after 12 tries each; I restart them the moment that is settled. Next for me meanwhile: SETTINGS-FIVE 4 (some-thingies picnic) and the PRIME-BUTTON-COLOUR todo row.
+
 ## 2027-01-01 home 03:00: the guard still refuses #1413, #1414, #1417 (it judges main's newest MERGE, e779fe6, not the green dispatch on 18ab6c6); #1412's Gate red on a time budget; #1418 drives; #1415 dots fixed, re-measuring
 
 - **Main guard, still red for merging.** merge-pr.py's check_main() judges main's newest merge commit (e779fe6, #1410) by its own push run: 53055058465, red. The green dispatch 53071478719 is on 18ab6c6 (a docs commit, not a merge), so check_nightly()'s "a newer green full run clears a red nightly" does not apply: this is a red PUSH run on the newest merge. Every watcher (#1413, #1414, #1417) reads `REFUSED: main's last full run 53055058465 (push, e779fe6) is failure`. The way out the script offers is `--override`, which is Jon's to rule on, or a rerun of 53055058465 by Jon (it would then be green). **For Jon:** either rerun run 53055058465 (check-site on e779fe6, only job "Content verifiers 186" needs to pass) or tell me to use `--override` on #1417 (the verifier fix; #1413 and #1414 follow once it is green on main). I have not used either.
