@@ -626,7 +626,7 @@
    }
   },
   "games/its-just-base-60-bruv/index.html": {
-   "need": 698,
+   "need": 710,
    "need_aa": 716,
    "thresholds": [
     [
@@ -658,6 +658,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
