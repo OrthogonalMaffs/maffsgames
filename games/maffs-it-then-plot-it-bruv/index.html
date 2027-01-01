@@ -179,6 +179,14 @@ body:not(.accessible) .btn.solid{opacity:1}
 body:not(.accessible) #checkBtn[disabled],body:not(.accessible) #checkBtn[aria-disabled=true]{background:var(--cb-off);color:var(--cb-off-ink)}
 body:not(.accessible) #menu.active,body:not(.accessible) #results.active{background:var(--cb-paper);border-radius:2px;padding:.4rem 1rem;margin-top:.8rem;margin-bottom:1rem;box-shadow:0 8px 16px color-mix(in srgb,var(--cb-ink) 45%,transparent)}
 body:not(.accessible) .stage-exit-row a.back-link,body:not(.accessible) .stage-exit-row .stage-exit-stages{background:var(--cb-paper);border-radius:8px;padding:0 .7rem;color:var(--text)}
+/* The papers' padding, and from 1100 px (two papers side by side) the pins go to the papers' inner top corners, clear of the words and the y axis, with red string
+   between them over the gap only (cork, never a word, the table or the graph); none on a phone or when the papers stack. */
+body:not(.accessible) .qmain{padding-left:.8rem}
+@media (min-width:1100px){
+  body:not(.accessible) .qmain::before{left:auto;right:-6px;margin-left:0}
+  body:not(.accessible) .figure::before{left:-6px;margin-left:0}
+  body:not(.accessible) .qmain::after{content:"";position:absolute;top:0;left:calc(100% - 4px);width:calc(1.2rem + 8px);height:4px;border-radius:2px;background:var(--cb-pin);box-shadow:0 2px 2px color-mix(in srgb,var(--cb-ink) 40%,transparent);pointer-events:none;z-index:1}
+}
 @media (max-width:600px){
   body:not(.accessible) .qcard{background:repeating-linear-gradient(var(--cb-paper) 0 29px,var(--cb-line) 29px 30px);box-shadow:0 8px 16px color-mix(in srgb,var(--cb-ink) 45%,transparent);margin-top:20px;padding-top:24px;border-radius:2px}
   body:not(.accessible) .qmain{background:none;box-shadow:none;border-left:0}
