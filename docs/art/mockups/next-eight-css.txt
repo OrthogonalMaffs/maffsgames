@@ -1,0 +1,11 @@
+S='.qcard{background:#fffdf6!important;border:3px solid %s!important;box-shadow:0 9px 20px #0006}.hud{border:3px solid %s!important}.badge-row .calc-badge{background:#fffdf6!important}'
+CHK='#checkBtn{opacity:1!important}#checkBtn:disabled,#checkBtn[aria-disabled=true]{background:#d8d0c0!important;color:#4a4236!important}'
+CSS={
+'as-you-can-see':'''.hud{border:2px solid #221c18!important;border-radius:0!important}.qcard{background:#fffdf6!important;border:2px solid #221c18!important;border-radius:0!important;margin-top:88px!important}@media(max-width:600px){.qcard{margin-top:62px!important}}'''+CHK,
+'y-so-steep':'''.hud{border:3px solid #5b4a33!important}.qcard{margin-top:34px!important}@media(min-width:900px){.qcard{background:none!important;border-color:transparent!important;box-shadow:none!important;align-items:start}.qmain,.figure{background:#fffdf6;border:3px solid #5b4a33;border-radius:12px;padding:14px!important;box-shadow:0 8px 18px #0005;box-sizing:border-box}}@media(max-width:600px){.qcard{background:#fffdf6!important;border:3px solid #5b4a33!important}}'''+CHK,
+'who-ate-all-the-pies':S%('#f3e2b8','#f3e2b8')+CHK,
+'expectation-station':'''#gameScreen{padding-top:72px!important}.context-card,.prob-table-wrap,.explanation-panel{border:3px solid #123c2e!important;box-shadow:0 6px 14px #0004}.prob-table,.prob-table td{background-color:#fffdf6}.tile{border:3px solid #8c1f2b!important;box-shadow:0 3px 0 #8c1f2b}.check-btn{opacity:1!important}.check-btn:disabled,.check-btn[disabled],.check-btn[aria-disabled=true]{background:#d8d0c0!important;color:#4a4236!important;border:2px solid #6a6158!important}''',
+'free-daily-pizza':S%('#4a1f12','#4a1f12')+'#gameHeader h1{color:#fffdf6!important}.opt{border:3px solid #a8401f!important;background:#fff2dc!important}',
+'take-a-walk':S%('#235a2c','#235a2c'),
+'squared-squirrel':S%('#4a2c12','#4a2c12'),
+'terrible-advice':'''.character-card,.option-card{border:3px solid #3b2413!important;box-shadow:0 6px 12px #0004}.progress-label{background:#fffdf6;width:fit-content;margin-left:auto;padding:0 8px;border-radius:4px}'''}
