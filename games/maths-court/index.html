@@ -172,6 +172,16 @@ body:has(#gameScreen.active) .header{flex-wrap:wrap;row-gap:0;column-gap:10px}
 .stage-exit-row.stage-exit-inline a.back-link{font-size:13px;min-width:0}
 }
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* THE SCENE (SCENES-THREE): a courtroom behind play. Every line a student reads is on a cream paper with a dark wood edge. */
+body:not(.accessible)[data-scene] #startScreen.active,body:not(.accessible)[data-scene] #resultsScreen.active{background:var(--surface);border:3px solid var(--scene-edge);border-radius:16px;box-shadow:0 4px 0 var(--scene-brass-dark);margin-top:1.2rem;margin-bottom:1.2rem;max-width:640px}
+body:not(.accessible)[data-scene] .problem-card{background:var(--surface);border:3px solid var(--scene-edge);box-shadow:0 4px 0 var(--scene-brass-dark)}
+body:not(.accessible)[data-scene] .argument-card{border-width:3px;border-color:var(--scene-edge);box-shadow:0 4px 0 var(--scene-brass-dark)}
+body:not(.accessible)[data-scene] .judges-summary{background:var(--surface);border:3px solid var(--scene-edge);box-shadow:0 4px 0 var(--scene-brass-dark)}
+body:not(.accessible)[data-scene] .next-btn{border:3px solid var(--scene-edge);box-shadow:0 4px 0 var(--scene-brass-dark)}
+/* "← Exit game" sat on the navy bar in the page's muted grey, 1.54 to 1: the bar's own light text, for hover and the armed second tap too. */
+.header .stage-exit-stages{color:color-mix(in srgb,var(--on-navy) 85%,var(--navy))}
+.header .stage-exit-stages:hover,.header .stage-exit-stages.stage-exit-armed{color:var(--on-navy)}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -195,9 +205,10 @@ body:has(#gameScreen.active) .header{flex-wrap:wrap;row-gap:0;column-gap:10px}
 <script src="../../schools/assets/stage-exit.js" data-game="#gameScreen" data-leave="exitGame" data-confirm="second-tap" data-label="← Exit game"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
+<link rel="stylesheet" href="/schools/assets/scene.css">
 <script src="/schools/assets/large-screen.js" data-need="765" data-need-aa="798" data-pointer="none"></script>
 </head>
-<body>
+<body data-scene="maths-court">
 
 <!-- HEADER -->
 <div class="header" id="gameHeader" style="display:none">
