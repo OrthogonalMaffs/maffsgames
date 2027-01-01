@@ -100,12 +100,12 @@ In this order:
 Limits: apart from the words and the one puzzle above, no question, answer, wording, scoring or board changes. One /updates/ line for Seven Bridges.
 Done when: all three are merged and Project Claude has played each at a computer's and a phone's size.
 
-## SCENES-EIGHT: eight more games are played inside a painted scene (Codex builds the first two as a trial; home the other six; tier: Medium, one game a PR, merged in batches; after SCENES-THREE; Project Claude, 1 Jan 2027)
+## SCENES-EIGHT: eight more games are played inside a painted scene (Codex builds four; home the other four; tier: Medium, one game a PR, merged in batches; after SCENES-THREE; Project Claude, 1 Jan 2027)
 
 Why: Jon, 1 Jan, 10:01 and 10:38, approved ChatGPT's eight scenes (#1427) and the mock-ups of them on the real pages. The scenes: docs/art/scenes/<slug>.webp (1600 x 900) and <slug>-phone.webp (800 x 1400). The ideas and where the cards sit: branch art/next-eight-mockup (next-eight-css.txt holds the card CSS used).
 Each uses schools/assets/scene.css exactly as SCENES-THREE's three games do (one colour, two pictures, one line in each list; body data-scene), placed at the centre bottom so the detail along the foot is never cropped. SCENES-THREE's rules hold: every word a student reads on a solid card, feedback and greyed buttons included; Aa plain; nothing moves; site bar, top bar, answer box, Check and Next where they are; contrast 4.5 to 1; start and results screens carry it too. No new words.
-- **Codex:** squared-squirrel, then free-daily-pizza.
-- **Home, in this order:** terrible-advice (the progress line and "1 / 10" on solid card colour), take-a-walk (the site bar's game name in light text), expectation-station (the table's empty cells solid), who-ate-all-the-pies, as-you-can-see (the game's own title as the newspaper's masthead above the card, a real heading already on the page moved or repeated for the eye only; if it costs the fold on a phone, leave it out there), y-so-steep (the picture flipped left to right on a computer, so the bike and sign are not behind the graph; its question and graph become two cards, the grid itself untouched).
+- **Codex:** squared-squirrel (#1431) and free-daily-pizza (#1432), both built and look approved. Then (Jon, 1 Jan, 11:12) take-a-walk (the site bar's game name in light text; the scene never behind or touching the pitch diagram), then expectation-station (the table's empty cells solid). Home leaves all four alone.
+- **Home, in this order:** terrible-advice (the progress line and "1 / 10" on solid card colour), who-ate-all-the-pies, as-you-can-see (the game's own title as the newspaper's masthead above the card, a real heading already on the page moved or repeated for the eye only; if it costs the fold on a phone, leave it out there), y-so-steep (the picture flipped left to right on a computer, so the bike and sign are not behind the graph; its question and graph become two cards, the grid itself untouched).
 - A scene never sits behind, touches or can be mistaken for a diagram, graph or picture the question asks about.
 Limits: no question, answer, wording, scoring or board changes.
 Done when: each has "#N look approved" from Project Claude and is merged in a batch.
@@ -275,6 +275,19 @@ Why: Jon, 31 Dec, 17:56: "we can definitely make the 0 probability questions a b
 7. **The game is played in Pythagoras's cage** (Jon approved the mock-up, 31 Dec, 19:14): the rules of BUS-REPLAY item 12 hold (real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next do not move, CSS and inline SVG in the page only, start and results screens carry it too). Mock-up: branch art/four-settings-mockup, docs/art/mockups/four-settings.png and .html (?k=4). Bars behind, sawdust along the bottom, a name plate, the question on a card pegged to the bars. Every spinner in the game is drawn as his exercise wheel, the pointer always inside a section, never on a line. He is never drawn. The Newcastle, Cardiff, Leeds and Tuesday question begins "Pythagoras's wheel has 4 equal sections:" in place of "A spinner has 4 equal sections:"; every other question keeps its words.
 Limits: his other lines unchanged; unlisted.
 Done when: merged, and Project Claude has played all five stages.
+
+## RULES-MOVE: files nobody asked for stop loading into every session (lane: home; tier: Shared; two PRs; after batches 1 to 3 have merged, and behind any game PR; Jon, 1 Jan 2027, 11:12)
+
+TASK: Stop Claude Code loading about 100 KB (some 25,000 tokens) of rules files at the start of every session.
+ROOT CAUSE: Claude Code loads every file in .claude/rules/ at launch. AGENTS.md's trigger table already says to read these only when a task needs them, but the folder they sit in overrides that. The roster is 75 KB of it: about 52 KB of long descriptions and 9 KB of listing history.
+CLASS CHECK: Architectural. The cause is the folder, not any one file, and the roster's path is written out separately in about 30 scripts. So all five files move, and the path gets one home. Do not use `paths:` frontmatter instead: there are public reports of it being ignored.
+EXACT CHANGE:
+- PR 1 (move only, no wording lost): git mv game-roster, analytics, timer-policy, help-audit and project-claude from .claude/rules/ to docs/rules/. One shared constant for the roster's path (bank_common.py, which several checks already import); every Python script uses it, and the JavaScript one is updated by hand. Update AGENTS.md's trigger table, CLAUDE.md (project-claude.md no longer loads beside it), canon's pointers, and any CI dependency or timing file that names the old paths. This item may touch those Gate files: the exception is given here.
+- PR 2 (slim the roster): each row keeps its number, name, slug, levels, topics, calculator, look sign-off and a description of at most 200 characters, question count included. The long text moves word for word, by slug, to docs/history/game-notes.md, and so do the dated listing bullets.
+DO NOT TOUCH: any game page; any fact about a game; what any check tests. No new check (the 1 February rule).
+SUCCESS CONDITION: .claude/rules/ is empty or gone; a fresh Claude Code session's `/context` no longer lists the five files; docs/rules/game-roster.md is under 25 KB; every script that read the roster passes its self-test; the Gate is green. Put the before and after sizes in the PR.
+STOP IF: a check reads a fact that would move out of a row (keep that fact in the row and say so; stop only if it cannot stay short); anything outside the repo turns out to need the old path; the same failure comes back after two fixes.
+When PR 1 merges, say so in decisions.md: Project Claude's own instructions and scheduled tasks name the old roster path and need changing the same day.
 
 ## SETTINGS: every new game is played somewhere (lane: home; tier: Small; docs only; any gap; Project Claude, 31 Dec 2026)
 

@@ -49,7 +49,7 @@ Batch 1 is not affected. My 10:30 approval said "merge on a green Gate (still ru
 5. This file keeps two days. Older entries are in docs/queue/decisions-2026-12.md: nobody reads that at the start of a task.
 **PROCESS-JAN** is in next.md for cloud, after the bus.
 
-**Codex (a trial, Jon, 10:38):** builds squared-squirrel, then free-daily-pizza, from SCENES-EIGHT, on codex/ branches from claude/scenes-three. It opens PRs and never merges. It edits no queue or handover file. Both games are its own until they merge: home leaves them alone.
+**Codex (a trial, Jon, 10:38; two more games, 11:12):** squared-squirrel and free-daily-pizza are built; take-a-walk, then expectation-station, are next, all from SCENES-EIGHT, on codex/ branches from claude/scenes-three. It opens PRs and never merges. It edits no queue or handover file. All four games are its own until they merge: home leaves them alone.
 
 ## 2027-01-01 Project Claude: 10:40. Home's stop answered; merging in TWO batches, not one at a time
 
