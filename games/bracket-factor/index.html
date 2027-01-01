@@ -151,7 +151,8 @@ body:not(.accessible) .scene{display:block;position:fixed;inset:0;z-index:-1;poi
 body:not(.accessible) .hud{border:3px solid var(--stage-edge)}
 body:not(.accessible) .qcard{border:3px solid var(--stage-edge);box-shadow:0 12px 30px color-mix(in srgb,var(--stage-edge) 53%,transparent)}
 body:not(.accessible) .judges{padding:.7rem 1rem;gap:1rem}
-body:not(.accessible) .judges .judge{max-width:11rem;height:46px;font-size:1rem;color:var(--bfs-d9cff2);border-color:var(--bfs-8f7cc0)}
+body:not(.accessible) .judges .judge{max-width:11rem;height:46px;font-size:1rem}
+body:not(.accessible) .judges .judge:not(.lit){color:var(--bfs-d9cff2);border-color:var(--bfs-8f7cc0)}
 @media (max-width:600px),(max-height:620px){body:not(.accessible) .judges{padding:.4rem .6rem;gap:.4rem}body:not(.accessible) .judges .judge{height:36px;font-size:.85rem}}
 body:not(.accessible) #menu.active,body:not(.accessible) #results.active{background:var(--surface);border:3px solid var(--stage-edge);border-radius:14px;padding:.4rem 1rem;margin-top:.8rem;margin-bottom:1rem}
 body:not(.accessible) .stage-exit-row a.back-link,body:not(.accessible) .stage-exit-row .stage-exit-stages{background:var(--surface);border-radius:8px;padding:0 .7rem;color:var(--text)}
