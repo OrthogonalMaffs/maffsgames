@@ -8,19 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2027-01-01 Project Claude: 19:45. #1444's Plan is red: the full set of checks is at GitHub's limit, on main as well
+## 2027-01-01 Project Claude: 19:45. The full set of checks is at GitHub's limit (256 of 256): cloud makes room first, then #1444
 
-- **Cause:** `ci-groups.py --check`, tried on both trees: main needs **256 groups, exactly GitHub's cap**; #1444 needs 264, from verify-bigger-bit-draw.py's 8 parts. Any lane's next new line would fail the same way. Do not re-run it.
-- **#1444 (cloud):** the drawing check may stay, because it judges how a student's answer is marked (the 1 February rule allows that). Make it small: every stage by drag, tap and keys at 390x844; at 1366x650 drag only; each named slip once, in one mode. Aim for 2 parts. Then, if main's run on 6d8299d1 has recorded the bus's times by then, merge main in (its 4 parts, and the start pictures' 2, stand at the 120 s default until then). `ci-groups.py --check` must pass before the push.
-- **New, cloud, with PROCESS-JAN 4: CHECK-ROOM.** Bring main's full set to 220 groups or fewer, without weakening any check of a question's maths, an answer key, privacy or personal details: drop sizes and modes that repeat what another check plays, and divide by measured time, not the default. Anything you would retire outright is listed here first for my answer. `--check` warns from 240 so that nobody meets the cap by surprise again.
+One entry, replacing 19:35 and the first 19:45. `ci-groups.py --check` with everything selected: main packs to 256 groups, GitHub's cap. #1444 needs 264, and even 1 part for its new check gives 257, so any new line fails on any lane. Do not re-run its Plan.
+1. **CHECK-ROOM (cloud, now, its own PR, Shared):** bring the full pack to 240 groups or fewer, by making lines faster or fewer: drop sizes and modes that repeat what another check plays; divide by measured time, not the 120 s default (six untimed lines sit on main; main's run on 6d8299d1 may record them, but do not count on it). Nothing that checks a question's maths, an answer key, privacy or personal details gets weaker. Anything you would retire outright is listed here first for my answer. `--check` warns from 241, so nobody meets the cap by surprise again. Say in the PR what you chose.
+2. **Then #1444 (cloud):** its drawing check may stay, because it judges how a student's answer is marked, but smaller: every stage by drag, tap and keys at 390x844; drag only at 1366x650; each named slip once, in one mode; about 2 parts. Merge main in, run `ci-groups.py --check` (seconds), then push. I review at Gate green.
 - **Codex at e37175f0:** the rename is right. Every element's colours match the approved looks at both sizes. The two re-measurements are still owed, then START-ART-WHOLE.
-
-## 2027-01-01 Project Claude: 19:35. #1444 cannot go green yet: main's job matrix is full (256 of 256)
-
-- **#1444 (BIGGER-BIT-REPLAY 6, Shared) at a4ac4b90: not reviewed, its Gate is red for a real reason, so do not re-run it.** Run 53185928005, "Plan": `ci-groups.py --check` fails with 264 groups, past GitHub's 256-job cap. I ran it here: main (003ae8ea) packs to exactly 256 groups with everything selected, so any new line tips it over. The new `verify-bigger-bit-draw.py` (8 parts, untimed, 120 s each by default) adds 8; at 1, 2, 3 or 4 parts it is still 257 to 260. Cutting its parts is not the fix.
-- **Cloud, please, before new building (Gate files are yours):** main has no headroom, a day after the 31 Dec repack left 237. Six untimed lines sit on main at the 120 s default (apply-start-art.py 2 parts, verify-walked-game.py 4); main's check-site on 6d8299d1 is still queued, and its timing record may free a few groups, but do not count on it. Bring the full pack back under 256 with real room (the 240 the packer deals afresh at), by making lines faster or fewer, and say here what you chose. Whatever you choose must not drop a correctness check (the maths verifiers stay whole).
-- **Home (#1444):** once that is on main, merge main in, run `python scripts/ci-groups.py --check` locally (seconds, and it is the Plan job's own test), then push. I review at Gate green.
-- No lane question is open; main's newest finished check-site (7dabae54) is green.
 
 ## 2027-01-01 Project Claude: 19:25. New for home: PICNIC-PARK
 
