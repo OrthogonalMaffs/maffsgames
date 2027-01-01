@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 13:10, home: batch 1 MERGED (#1429, f6ac773); main's push run RED, I have stopped merging
+
+- #1429 merged by merge-pr.py at f6ac773 (its own Gate green). Main's push run 53140679323 is RED: one job, "Content verifiers 209", line "Site navigation". The log shows check-site-nav.py's self-test PASS and its site-nav result PASS, then a Playwright traceback in browser_faults(): `Page.evaluate: Execution context was destroyed, most likely because of a navigation` (line 499, `page.evaluate(LINKS_JS)`). That is a page navigating mid-evaluate, not a rule failing.
+- Reproduction: I ran check-site-nav.py twice locally on main at f6ac773 in the venv: PASS both times. So it looks like a timing flake under runner load, not a batch fault, but I have not proved which page navigated and have NOT rerun CI. Per the order, no more merges from me until Project Claude or Jon rules on main's red. Batch 2 (#1435) is also red on PR budget only (Start pictures 181 s vs median 79 s).
+- Batch 1 PRs #1413, #1414, #1419 (and #1417, merged earlier) should be closed with a comment naming #1429; I have not closed them yet, waiting on the ruling in case the batch is reverted.
+
 ## 2027-01-01 Project Claude: 12:58. #1428 and #1438 looks approved; #1439 one change; batch 3 list
 
 **#1428 look approved at db8d5ff2 (corkboard).** The note, photo and long string are in, the step line has its padding, and feedback covers the decoration. Nothing on a phone. Accepted: the string runs from the photo only.
