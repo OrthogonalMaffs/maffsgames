@@ -750,6 +750,22 @@ async def open_page(browser, base, slug, url, page_html=None, before_goto=None, 
     return ctx, page, errs
 
 
+async def type_ready_look(page, d, slug):
+    """TYPE-READY: one look at whether a step waiting for typing has the cursor in a box (first four looks per game)."""
+    if len(TYPE_READY.get(slug, [])) >= 4:
+        return
+    await d.until('() => __lockSettled()')
+    await page.wait_for_timeout(250)
+    tr = await d.ev(TYPE_READY_JS)
+    for _ in range(15):                      # the page may put the cursor there a moment after the box appears
+        if not tr or tr['ok']:
+            break
+        await page.wait_for_timeout(100)
+        tr = await d.ev(TYPE_READY_JS)
+    if tr:
+        TYPE_READY.setdefault(slug, []).append(tr)
+
+
 async def play(browser, base, slug, level, page_html, engine='chromium'):
     """[fault] for one game, played in `browser`, whose engine is `engine` (Chromium unless a caller says otherwise:
     contract WEBKIT-SMOKE; nothing in the play depends on it today, and this check passes 'chromium')."""
@@ -865,16 +881,8 @@ async def play(browser, base, slug, level, page_html, engine='chromium'):
                 break
             await page.wait_for_timeout(50)
         await d.until('() => __lockSettled()')   # past MaffsLock's fresh window on what just rendered
-        if len(TYPE_READY.get(slug, [])) < 4:    # TYPE-READY: a step waiting for typing has the cursor in a box
-            await page.wait_for_timeout(250)
-            tr = await d.ev(TYPE_READY_JS)
-            for _ in range(15):                  # the page may put the cursor there a moment after the box appears
-                if not tr or tr['ok']:
-                    break
-                await page.wait_for_timeout(100)
-                tr = await d.ev(TYPE_READY_JS)
-            if tr:
-                TYPE_READY.setdefault(slug, []).append(tr)
+        if not TYPE_READY.get(slug):               # the first question's look; later ones are taken right after the continue
+            await type_ready_look(page, d, slug)
         if hint.get('each'):
             await d.ev('() => { %s }' % hint['each'])
         s = await d.snap()
@@ -892,6 +900,7 @@ async def play(browser, base, slug, level, page_html, engine='chromium'):
             await page.keyboard.press('Enter')
             if (await d.ev('() => !!(__lockContEl && __lockContEl.isConnected && __lockContEl.offsetParent && !__lockContEl.disabled)')):
                 await page.mouse.dblclick(c['rect']['x'], c['rect']['y'])     # Enter did not reach it: click
+            await type_ready_look(page, d, slug)    # the cursor, right after the continue and before anything else is clicked
         await page.wait_for_timeout(60)
     tapped = await d.ev('(m) => __lockEvents.slice(m).filter(r => r.e === "question_answered").length', mark)
     TAP_ANSWERS[slug] = max(TAP_ANSWERS.get(slug, 0), tapped)
@@ -1028,7 +1037,6 @@ SCREEN_REPORTED = {}   # slug -> the not-fresh fault, for a game on SCREEN_NOT_Y
 # enabled text box is waiting. TYPE_READY_NOT_YET (may only shrink; a listed game that passes fails, so the list cannot go
 # stale): games not yet doing it, each fixed in TYPE-READY PR 2 and then taken off.
 TYPE_READY_NOT_YET = set('''
-simultaneous-solver stat-attack growth-and-decay fermi-lab factor-theorem graph-sketcher walked-on-the-bus
 '''.split())
 TYPE_READY = {}        # slug -> [{'ok': bool, 'n': boxes waiting, 'ids': their ids}], from the desktop tap-through
 TYPE_READY_JS = '''() => {
