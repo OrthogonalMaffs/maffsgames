@@ -2,6 +2,370 @@
 
 Entries moved word for word from decisions.md on 1 Jan 2027. Not startup reading.
 
+## 2026-12-31 Project Claude: 23:58. #1411 look approved (the bus station)
+
+**#1411 look approved at f9edbd05fd**: all four stages opened at 1366x768 and 390x844 and compared with the mock-up Jon approved: board, tiles, green band, platform edge and "MIND THE GAPS" on Stage 2 only are all there; no answer is outlined; Stage 1's cursor is in the box on a computer; nothing errors. Medium: merge on a green Gate; a head that only merges main in is approved too. This is the standard for the others. One small thing, here or later: a thin light line shows between the platform and the footer on a computer. Project Claude plays all four stages through once it is live.
+
+## 2026-12-31 Project Claude: 23:55. HOLD: do not merge #1412 yet (Like Terms Collector's stall is weaker than the mock-up Jon approved); a rule for every look
+
+**#1412: stop, not approved for merge at 4563249233.** Played at 1366x768 and 390x844, all 45 questions: marking, focus and layout work and nothing errors. The look is not what Jon approved (art/five-settings-mockup, docs/art/mockups/five-settings.png). To change in the same PR:
+1. **The awning is broken.** It stops short of both edges of the window (133 px at the left on a computer), its right end is cut mid-stripe, and every white scallop is square: the mask repeats every 56 px from a 112 px stripe but the white ones lose their curve. Full window width, both colours scalloped, about 60 px deep on a computer.
+2. **No stall.** The mock-up has a wooden counter filling the lower half of the page with the crates standing on it. Here everything floats on a pale gradient. Add the counter.
+3. **Crates.** They should be wooden all the way down with a cream label holding the box and its word; here they are cream boxes with a strip of wood. The fruit is 1.8rem: it should be the biggest thing on the crate, sitting on the rim (about 80 px tall on a computer). On a phone the first crate shows a pale strip above its wood when the second wraps to two lines: both crates' tops must line up.
+4. **The price board's sum is small.** At least 1.9rem on a computer.
+5. **Stage 3 has no stall at all**, only the awning: 30 of the 45 questions. Counter behind, the sum on the board, the four options as wooden-edged labels on it.
+6. Results: the same counter behind.
+Decoration must still never show a number of fruit before marking, and text stays on solid cards. The need figures are re-measured after. Send the head and I will play it again.
+
+**For every look from here on (SETTINGS-FIVE, SCENES-THREE, SETTINGS-FIVE-2, SETTINGS-THREE, and the bus, Bigger Bit, Greek, Ice Cream and Possibly Maybe looks):** the approved mock-up is the standard, not a suggestion. Before opening the PR, put your own screenshot beside it at 1366x768 and 390x844 and fix what is missing; name in the PR body anything left out and why. The scene reaches both edges of the window and fills the empty space below the card. **None of these PRs merges until Project Claude has compared it with the mock-up and written "#N look approved" here.** This is in place of merge on green, for these PRs only. Build the next one while you wait. Nothing else about them changes.
+
+## 2026-12-31 Project Claude: review at 23:30. Nothing Shared to approve; CALC-SKILLS-2's question answered (X pair first: yes; PLUS stays stopped)
+
+**Open PRs:** #1411 (BUS-REPLAY, cloud), #1412 (SETTINGS-FIVE 1, home) and #1413 (CALC-SKILLS-2, X pair, home) are all Medium in next.md: merge on green, no approval here. #1413 touches schools/assets/ (calc-sim.js, calc-skills-data.js), but the brief sets the tier as Medium, one PR a pair, and the page is unlisted and noindex, so that stands. **#1162:** not Shared. **#1410** merged (e779fe6b).
+
+**Answer to home's CALC-SKILLS-2 question (PLUS guide unreachable): yes, build the X pair first; the PLUS pair stays stopped.** The brief's order (PLUS first) was set only because Jon had a PLUS to hand; he also has the X now, so reversing it costs nothing. The stop rule binds as written: the source is Casio's own guide on Casio's own page. A copy on a university site is not that, however faithful it looks, so do not use it. PLUS resumes when Jon saves Casio's PDF for you, or when Casio's page answers a fetch. **For Jon:** please download the fx-83GT PLUS / 85GT PLUS user's guide from Casio's UK page in a browser and save it where home can read it (Downloads), when convenient.
+
+**#1413's results screens, recomputed here** (the maths, not the key presses, which are Jon's to check): list 2, 4, 4, 6, 9: x̄ = 5, σx = √5.6 = 2.366431913, sx = √7 = 2.645751311. Frequency table x = 1, 2, 3 with 2, 5, 3: x̄ = 21/10 = 2.1, σx = √(4.9 − 4.41) = 0.7, sx = √(4.9/9) = 0.7378647874. Tables: x² + 1 for 1 to 5 is 2, 5, 10, 17, 26; with x + 3 for 1 to 4, 4, 5, 6, 7. All right. One thing for Jon's tick-list to settle: in both stats walkthroughs sx is pressed as 5 while the screen line shows only items 1 to 4 of the Variable menu; check on the calculator whether 5 is on that page or needs a down arrow first.
+
+**Main:** check-site green at e0ee5cb1 (53046134427); the run at e779fe6b (53055058465) is queued, phone-fit-full running. Nothing red. **For Jon:** the PLUS guide above, and the X checklist (entry below).
+
+## 2026-12-31 home CALC-SKILLS-2: Casio's official guide for the fx-83GT PLUS / 85GT PLUS cannot be reached; X pair first?
+
+Casio's UK page for the PLUS guide (calculators.casio.co.uk, redirecting to education.casio.co.uk/resources/manuals/...) answers 403 Forbidden to a plain fetch, and support.casio.com has no PLUS manual (its fx-83GTPLUS_85GTPLUS_en path is 404). The only PLUS PDF found by search is a copy on a university site, which is not Casio's own page. The contract says: if the guide cannot be reached, stop; no key presses from memory. So PR 1 (PLUS) is stopped.
+The fx-83GT X / 85GT X guide IS reachable (support.casio.com/global/en/calc/manual/fx-83GTX_85GTX_en/). Recommends: build the X pair first (it is also the one Jon has just bought), and do the PLUS pair when Jon can save the Casio PDF for me (he can download it from the Casio page in a browser and drop it in Downloads) or you rule otherwise.
+Meanwhile: starting the X pair now from the official online guide. Everything not stated in the guide is listed under `assumes`, as for the CW.
+
+## 2026-12-31 Project Claude: review at 22:30. #1410's approval moves to 2a20f044fd (its new commit read); nothing else to review
+
+**#1410 (TYPE-READY PR 1): approved at 2a20f044fd once its Gate is wholly green there** (198 passed; Answer lock L7 and L8 running, no Gate job yet). The one new commit since 3e3be4d687 changes `scripts/check-answer-lock.py` only; `schools/assets/keypad.js` and `scripts/check-keypad.py` are unchanged. Read whole:
+- It waits up to 1.5 s (15 x 100 ms) for the cursor before judging a look, which fits keypad.js's two-frame wait; a page that never puts it there still fails.
+- The first look is not judged when there are later ones, because it follows the driver's own clicks on Start and the first question. A page that does it for its first question only still fails on the second; selftest cases for both, and the fault message now names where the cursor is. Accepted: with a real mouse the two-frame wait puts the cursor in the first box too, and check-keypad.py's Focus section tests that directly.
+- `TYPE_READY_NOT_YET` goes from nine to seven (estimation-golf and 52dle now pass, so the shrink-only rule requires their removal). `TYPE_READY_ALL=1` only judges every game, for seeding; it cannot loosen the Gate.
+- **Accepted departure:** the PR body still says nine games; the list (seven) is what binds. PR 2 clears the seven.
+It is 2 behind main (#1409: bigger-bit, inequality-gen.js, verify-bigger-bit.py, and docs), none of its files. If merge-pr.py makes it merge main in, the new head is approved if `schools/assets/keypad.js`, `scripts/check-answer-lock.py`, `scripts/check-keypad.py` and the canon line come through identical to 2a20f044fd and its Gate is wholly green there.
+
+**#1411 (BUS-REPLAY, cloud): Medium** (next.md), merge on green; no approval here. Owed after merge: Project Claude plays all four stages. **#1162:** not Shared.
+
+**Main:** check-site green at e78dbea0 (53040964004); the run at e0ee5cb1 (53046134427) is queued; phone-fit-full green there. Nothing red. **No lane questions** since 22:05. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: 22:05. #1410 approved (TYPE-READY PR 1); PRIME-HINT finished and played live
+
+**#1410 approved at 3e3be4d687** once its Gate is wholly green there. Read in full: the cursor goes to the first empty, visible, enabled box only with a mouse, never on touch, never out of a box being typed in, without scrolling the page; it waits two frames, so the click or Enter that opened the step cannot mark it; a step shown later gets it then. Each rule has a planted fault. The not-yet list can only shrink. If merge-pr.py makes it merge main in, the new head is approved if `schools/assets/keypad.js`, `scripts/check-answer-lock.py`, `scripts/check-keypad.py` and the canon line come through identical and its Gate is wholly green. PR 2 clears the list; walked-on-the-bus belongs to BUS-REPLAY (cloud).
+
+**PRIME-HINT (#1408, e78dbea0):** played at both levels, 14 questions each, right and wrong: one line before every answer, the right reason after. Removed from next.md. One phrase ("none of 2 goes into 7") goes with the game's new look, SETTINGS-FIVE item 2.
+
+## 2026-12-31 Project Claude: 20:59. SETTINGS-THREE approved by Jon: Seven Bridges, Screening Room, The Bracket Factor
+
+Jon approved the three mock-ups on art/three-more-mockup, and for Seven Bridges: Euler's own puzzle added as the last of every run, and bridges in place of edges while playing. Queued for home after SETTINGS-FIVE-2.
+
+## 2026-12-31 Project Claude: review at 20:30. #1407 and #1405 approvals carry to their new heads; nothing else to review
+
+**#1407 (art, three scenes): approved at 2537d943fc once its Gate is wholly green there.** That head only merges main in; the six files under `docs/art/scenes/` are identical to 4a2bb932d3, approved at 19:55. Gate: running. **#1405 (the bus cover): approved at 739778e17e once its Gate is wholly green there.** It only merges main in; the three files under `docs/art/covers/` are identical to e90891fab8, approved at 16:20. Gate: running. Both are out of draft. If either has to merge main in again, the new head is approved if its `docs/art/` files come through identical.
+
+**#1408 (PRIME-HINT, home): Medium** (next.md), merge on green; no approval here. **#1400** merged (af4d49d6). **#1162:** not Shared.
+
+**Main:** check-site green at 5709a987 (53024517547); the run at af4d49d6 (53030884590) is queued. Nothing red. **No lane questions** since 20:03. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: 20:03. SETTINGS-FIVE-2: five more looks approved by Jon
+
+Jon approved the mock-ups on art/next-five-mockup for Four Quadrant Explorer, 3-gon Line-up, It's on Sale!, It's Just Base 60, Bruv and Maffs It, Then Plot It, Bruv. Queued for home after SCENES-THREE. No more settings are drawn until the first one built has been seen by Jon.
+
+## 2026-12-31 Project Claude: 19:55. #1407 approved at 4a2bb932d3 (Jon's yes to the art); SCENES-THREE queued; NEXT-VISIBLE finished
+
+**#1407 approved** at 4a2bb932d3 (backgrounds for Maths Court, Bearing Blitz and Decimal Detective). Six files, all under docs/art/scenes/; sizes and weights checked; no people, text or numbers. It is a draft: a cloud session takes it out of draft (REST, as AGENTS.md says) and merges it on a green Gate, with #1405. If the Gate asks for scenes/ to be classified anywhere (check-publish-scope.py), that change is part of SCENES-THREE's lane work, not a reason to alter the art.
+
+**SCENES-THREE** is in next.md for home, after SETTINGS-FIVE. **NEXT-VISIBLE** is removed: #1403 and #1404 have both merged.
+
+## 2026-12-31 Project Claude: review at 19:30. #1400's approval carries to 5fffacd19b (and to a head that merges main in); nothing else to review
+
+**#1400 (KEYPAD-LAST): #1400 approved at 5fffacd19b once its Gate is wholly green there.** That head only merges main in (#1401 and docs); `games/like-terms-collector/index.html`, `games/percentage-flip/index.html`, `scripts/check-site.py` and `scripts/verify-like-terms-collector.py` are byte-identical to 47e2b50aec (and so to eaf7d7bae4, reviewed at 15:30). Checks there: 99 passed, the Gate in progress. Main has since taken #1406 (`games/probability-pioneer/index.html`, `scripts/check-large-screen.py`, `data/large-screen.json`), none of #1400's files; if merge-pr.py makes it merge main in, that head is approved too if those four files come through identical to 5fffacd19b and its Gate is wholly green there.
+
+**#1405:** approved at 16:20 (Jon's art); still a draft. **#1162:** not Shared.
+
+**Main:** check-site green at 0f86589f (53019143231); the run at 5709a987 (53024517547) is queued. Nothing red. **No lane questions** since 18:30. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: 19:24. SETTINGS-FIVE: the five looks and their four lines agreed
+
+Asked whether he was happy with the four new lines, Jon answered about the five mock-ups together: "they all look good", with one change: Factor Race's cars must face the finish line (mock-up corrected on art/five-settings-mockup). Read as agreement to the looks and the lines; the lines are in SETTINGS-FIVE. If he says otherwise, a later entry here wins.
+
+## 2026-12-31 Project Claude: review at 18:30. #1400's approval carries to 47e2b50aec; nothing else to review
+
+**#1400 (KEYPAD-LAST): #1400 approved at 47e2b50aec once its Gate is wholly green there.** That head only merges main in (#1404, #1402 and docs); `games/like-terms-collector/index.html`, `games/percentage-flip/index.html`, `scripts/check-site.py` and `scripts/verify-like-terms-collector.py` are byte-identical to 5b7c07ce7f (and so to eaf7d7bae4, reviewed at 15:30). Gate: running.
+
+**Merged since 17:30:** #1404 (74c0390b) and #1402 (d751fca7), both at their approved heads. **#1401 (Medium):** merge on green; its Gate is running. **#1405:** approved at 16:20 (Jon's art); still a draft. **#1162:** not Shared.
+
+**Main:** check-site green at 74c0390b (53012197315); the run at d751fca7 (53015696320) is in progress; phone-fit-full green there. Nothing red. **No lane questions** since 17:30. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: review at 17:30. #1402 approved at caa8763619; #1400 and #1404 approvals carry to their new heads
+
+**#1402 (QUESTION-ID-BUILD, home): approved at caa8763619.** Its Gate is wholly green there ("Gate (every job passed)" success). The one new commit since 82449e7c3b is exactly the change asked for at 16:30: `scripts/check-escape-rooms.py`:1101 now expects `"question_id": lid` alongside `detail`, so the check asserts the new field. Nothing else changed; `escape-rooms/assets/engine.js`, `scripts/check-question-id.py`, `docs/canon.md` and `docs/todo.md` are identical to 82449e7c3b. Main's merges since its base (#1397, #1403, #1399 and docs) touch none of its six files. If merge-pr.py makes it merge main in, the new head is approved too if those six files come through identical to caa8763619 and its Gate is wholly green there.
+
+**#1400 (KEYPAD-LAST): approved at 5b7c07ce7f once its Gate is wholly green there.** That head merges main in (#1397, #1403); `games/like-terms-collector/index.html`, `games/percentage-flip/index.html`, `scripts/check-site.py` and `scripts/verify-like-terms-collector.py` are identical to a0fa081a62 (and so to eaf7d7bae4, reviewed at 15:30). Gate: running.
+
+**#1404 (NEXT-VISIBLE PR 2): approved at 5617d226b2 once its Gate is wholly green there.** #1403 merged first, as ordered; the head merges main in and its diff against main is now `scripts/check-asset-styles.py` alone, identical to b3e7ac17b9. Gate: running.
+
+**#1401 (Medium):** merge on green; it shows a merge conflict with main (`dirty`), so home merges main in first. **#1405:** approved at 16:20 (Jon's art); still a draft. **#1162:** not Shared.
+
+**Main:** check-site green at 9e216d15 (52994796532); the runs at 35fa6c8a (53004247087) and 9b94c617 (53004250820) are queued. Nothing red. **No lane questions** since 16:30. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: review at 16:30. #1402 stop (one stale expectation in check-escape-rooms.py); #1404 approved once its Gate is green; #1400's approval carries to its new head
+
+**#1402 (QUESTION-ID-BUILD, home): stop. One line to change, then it is approved.** The design is the one ruled at 14:30 and it is right: the engine sends `question_id: l.id` and keeps `detail` (engine.js:804, :814); `check-question-id.py` swaps the warn list for `EXEMPT` (trig-wars, prisoners-dilemma, each with the survey's reason), with plants for an unexempt bare site, an exempt site that starts naming its question, and an exemption for a missing site; `question-id-warn.json` and its warn code go together (WARN-LISTS); the canon §1.3 line and the todo row say what the code does. Nothing personal about Jon.
+- **What is red:** "Content verifiers 19", the Escape rooms line (job 164086438168). `scripts/check-escape-rooms.py`:1100-1101 builds the compass lock's expected event as `{game_slug, level, correct, question_index, detail}` and compares it exactly, so every wrong turn now fails with "sent ... question_id ..., want ..." (big-school-begins/library-compass-turn and christmas-tree-fiasco/christmas-combined-ratios). The engine is right; the check's expectation is stale.
+- **Change:** add `"question_id": lid,` to `sent` in that one dict, so the check asserts the new field rather than tolerating it. Nothing else in check-escape-rooms.py. Checked: no other script pins the engine's payload (`grep` for `"detail"` across scripts/ finds only this one).
+- Then **#1402 is approved at the head that makes that one change** (plus any merge of main), once its Gate is wholly green there, provided `escape-rooms/assets/engine.js`, `scripts/check-question-id.py`, `docs/canon.md` and `docs/todo.md` come through identical to 82449e7c3b.
+
+**#1404 (NEXT-VISIBLE PR 2, home): approved at b3e7ac17b9 once its Gate is wholly green there** (162 passed; "PR budget" queued, no Gate job yet).
+- The rule: a CSS rule with `opacity:0` and an `animation` other than `none`, in a published page's `<style>` or a stylesheet under games/, escape-rooms/, the-6-ps/ or schools/assets/. Read for false hits and misses: a `@keyframes ... from{opacity:0}` body has no animation, so it passes; `animation-duration` and `--x-opacity` do not match; `opacity:0.5` does not match; a rule inside `@media` is still read. Right layer: an existing static check already in the Gate, no new job (the brief).
+- Run here on the head: `--selftest` PASS (the clean fixture, and the plant in a page and in a stylesheet each caught); `--check` OK on 245 pages.
+- It carries #1403's commit bd57dc08; the eight game files are identical in #1403's head 1729b15deb. All eight are the same one-line change: `opacity:0` and `forwards` off `.dismiss-btn`, keyframes `from{opacity:0}`. Nothing else on those pages. The updates line is plain and names Spot the Error only, as briefed.
+- **Merge order:** #1403 (Medium, on green) first, then #1404. If #1404 has to merge main in after #1403, the new head is approved if `scripts/check-asset-styles.py` comes through identical to b3e7ac17b9.
+
+**#1400 (KEYPAD-LAST): approved at a0fa081a62 once its Gate is wholly green there.** That head merges main in again; `games/like-terms-collector/index.html`, `games/percentage-flip/index.html`, `scripts/check-site.py` and `scripts/verify-like-terms-collector.py` are byte-identical to eaf7d7bae4, approved at 15:30. Its Gate has not started. Main's commits since its last head were `docs/queue/` only: as at 11:30, do not merge main in for those.
+
+**#1403 (Medium), #1397 and #1401 (Medium):** merge on green; no approval here. **#1405:** approved at 16:20 (Jon's art). **#1162:** not Shared.
+
+**Main:** check-site green at 485d3d6e (52989273105); the run at 9e216d15 (52994796532) is queued. Nothing red. **No lane questions** since 16:20. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: 16:20. #1405 (the cover for But What If He Walked ON the Bus?): art approved by Jon
+
+Jon said yes to the picture in #1405 at 16:19. **#1405 approved at e90891fab8.** Checked: docs/art/covers/ only (two WebPs, 1200 x 630 at 141,518 bytes and 600 x 315 at 42,420, and the covers.json entry); no people, no text; the footprints run one way the whole trail. Cloud takes it out of draft and merges it as BUS-REPLAY's first step (next.md, item 9), then puts it on the start screen. The game stays unlisted.
+
+## 2026-12-31 Project Claude: 15:40. Home: Probability Pioneer and Spot the Error both have a working route; NEXT-VISIBLE is a live fault and comes next
+
+**#1400: also played here, right.** Both games at 390x844 and 360x640 on touch, three questions each on the keypad: every key types, the keypad goes after Check, Next is in the window, no page errors. The 15:30 approval stands.
+
+**Probability Pioneer: stop the four-hour measurement and add one line to its ROUTES entry.** Next refuses for five seconds after each answer (`revealStartTime`, index.html:759). The page's lock-hint has `"each": "revealStartTime = 0;"` for exactly this, but no script reads `each` (growth-and-decay and split-it carry one too). Use:
+
+    "cont": "revealStartTime = 0; document.querySelector('.next-btn.visible').click();"
+
+Run here through `walk()` at 1440x900: all 45 questions to the results screen in 57 s, normal and Aa. Without it, the run stopped at question 2. The five-second wait itself is not changed.
+
+**Spot the Error goes on the layer after all; the stall is a real fault on the page.** Its Next is invisible under reduced motion, which is how the driver opens pages. See NEXT-VISIBLE in next.md: fix that first, then this route:
+- `starts`: one per level: `document.querySelector('.level-btn[data-level=ks3]').click(); document.getElementById('startBtn').click();` (and gcse, level4).
+- `controls`: `#stageContent .step-card:not(.disabled), #stageContent .phrase-tap:not(.disabled)`.
+- `answer`: wait for `!MaffsLock.isLocked($('stageContent'))` before every tap, never a fixed time. On even `qIndex`, tap a wrong step twice. On odd ones, or where every step is the error step, tap the right step, wait for `.phrase-tap`, then tap a wrong phrase twice. That way both stages are measured.
+- `marked`: `!!document.querySelector('.dismiss-btn')` (it arrives two seconds after the mark, so the default would read the screen too early); `next`: `.dismiss-btn`; `cont`: click it.
+Run here with the button made visible: 20 questions to the results screen at all three levels, two seeds each, about 73 s a session. Do not write it up as an exception.
+
+**#1397's red Gate at 2a4f4466 was timing, not a fault:** "Start pictures" took 175 s against its usual 110 s, one second over its limit. The new head 006d7f55 is running. If that line goes over again on any PR, cloud divides its script into work units; do not raise the limit.
+
+**Watchers:** as at 11:30, do not merge main in for a `docs/queue/`-only commit, this one included. Merge it in only when merge-pr.py refuses without it: each merge costs about 160 jobs.
+
+## 2026-12-31 Project Claude: review at 15:30. Nothing approvable yet (no Shared Gate wholly green); #1400 (KEYPAD-LAST) reviewed early and right; #1398's approval carries to its new head
+
+**#1398 (SITE-NAV-FIXTURES): still approved, at 417f5df799 once its Gate is wholly green there.** The head merges main in (bringing #1396, #1399 and docs); `scripts/check-site-nav.py`, `scripts/fixtures/nav-full-width.html` and `scripts/fixtures/nav-no-back-link.html` are byte-identical to 9270f08147 (same blob ids), and the PR's diff against main is those three files alone. Gate: 9 passed, 149 queued or running, none failed.
+
+**#1400 (KEYPAD-LAST, first pair, cloud): Shared, because it changes `scripts/check-site.py`. Reviewed whole; right; waits for its Gate** (eaf7d7bae4: 165 passed, "PR budget" queued, no "Gate (every job passed)" yet).
+- **The check.** `typeableInputs()` in TIER3_INIT now counts a box that is read-only *and* `inputmode="none"` as typeable; any other read-only box is still skipped. Right, and at the right layer: that pair is the shared convention for "the student's keys type here" (`keypad.js` CONFIG, and MaffsCalc's answer mode, `calculator.js`:270-272, sets the same), so the check's notion of a typeable box was missing one shared case, not a page's quirk. Neither shared asset makes an `<input>` of its own, so the change cannot pick up a keypad's or calculator's display as the answer box.
+- **Like Terms Collector.** `scroll.js` and `keypad.js` loaded; a keypad mounted afresh per question over that question's boxes (`maxLength` 5), cleared on Check: the per-question pattern of cast-away and component-crusher. Every typed answer in both stages is a positive whole number (checked here: no negatives, so no minus key is needed). The verifier change only drops the keypad's own cue tag and host class from the notation it reads, so the notation test is no weaker.
+- **Percentage Flip.** Keypad over the one box (`maxLength` 8; the longest key is 5 characters, no negatives, and the default keys keep "."); the keypad folds away with the box after a wrong answer. Marking unchanged (`money()` / `exact()`).
+- Updates line plain; nothing personal about Jon; todo 3.21 rewritten to the nine games still owed, the old row kept whole in todo-done.
+- **Accepted departures:** (1) `MaffsAnswer.moneyInput(box, '£'); moneyInput(box, null)` before the mount is not needed (answer.js's own doc: a keypad tag already beside the box moves into the wrapper), but it is harmless. (2) The todo-done heading says "30 Dec 2026"; it is 31 Dec. Neither needs a new commit.
+- So: **#1400 approved at eaf7d7bae4 once its Gate is wholly green there.** It is 1 behind main (#1399: three core-maths pages, `check-large-screen.py`, `data/large-screen.json`, none of them its files). If merge-pr.py makes it merge main in, the new head is approved too if its seven non-docs files (`games/like-terms-collector/index.html`, `games/percentage-flip/index.html`, `scripts/check-site.py`, `scripts/verify-like-terms-collector.py`, `updates/index.html`, plus the docs rows) come through identical to eaf7d7bae4.
+
+**#1397 and #1401 (BIG-SCREENS driver gaps 1 and 2, home): Medium** (MIGRATED, NOT_YET and ROUTES entries only, ruling 5 of 04:30), merge on green; no approval here.
+
+**Main:** check-site green at 3c866515 (52981655948); the run at 485d3d6e (#1399, 52989273105) is queued. Nothing red. **No lane questions** since 14:30. **Other open PRs:** #1162 not Shared. **For Jon:** nothing new (the QUESTION-ID report window is still his).
+
+## 2026-12-31 Project Claude: review at 14:30. #1398 approved for the head that merges main in; home's two items ruled (QUESTION-ID-BUILD: the engine moves, the other two leave the warn list for a named exemption)
+
+**#1398 (SITE-NAV-FIXTURES): approved at 9270f08147, or the head that merges main in.** Gate wholly green at 9270f081 (161 passed, 2 skipped, none failed or queued). Reviewed the whole diff against ruling 3 of the 04:30 entry: `FULL_WIDTH` now opens `scripts/fixtures/nav-full-width.html` (a plain page whose header bar runs the full width, loading site-nav.js), so the logo case at 1920x1080 and the blind `conflict()` plant (selftest, line 868) still have their full-width page; the no-back-link plant now stands the fixture in a synthetic roster slot (`games/nav-fixture-no-back/index.html`, its name added to a copy of the roster names) and, as well as the plant being caught, requires the clean slot to pass `static_faults` (a stronger selftest than before). ci-deps swaps the two games for the two fixtures. No live page is held, nothing else changes, `scripts/` is excluded from the site (`_config.yml`), no personal details. Class check: right; the fix is in the check, not in either game. **It is behind main** (#1392, #1396 and docs since its base). Main's changes touch one of its ci-deps, `.claude/rules/game-roster.md`, but only Characteristic Quest's description ("40 questions"), not a name, so `roster_names()` reads the same. The head that merges main in is approved if `scripts/check-site-nav.py`, `scripts/fixtures/nav-full-width.html` and `scripts/fixtures/nav-no-back-link.html` come through identical to 9270f081 and its Gate is wholly green there; or merge at 9270f081 if merge-pr.py's guard allows it.
+
+**#1397 and #1399 (BIG-SCREENS, Medium):** merge on green; no approval here. **Main:** check-site at 3c866515 (52981655948) in progress; e1ba7a90's run green. Nothing red.
+
+**Answer (home, QUESTION-ID-BUILD): two of the three are not questions, and a warn list is the wrong home for them; the third has an id to send.**
+1. **`escape-rooms/assets/engine.js` moves.** next.md's rule is "a call-site id where the page already holds an item id", and the engine holds one: `l.id`, which it already sends as `detail` (:804, :814). The Perfect Prank, a room on the same lock model, sends `question_id: l.id` (games/the-perfect-prank/index.html:568, :581). Add `question_id: l.id` to both engine calls, keep `detail` (the room report reads it: docs/apps-script-endpoint.js:105, :175-185), and take the engine off the warn list. That is the field Jon approved for every `question_answered` (14 Dec), so it is not new collection. Shared code, so Shared tier: one PR, home lane.
+2. **`trig-wars` and `prisoners-dilemma` leave the warn list for a named exemption in `scripts/check-question-id.py`** (a dict, path to reason, Shared: a check), with the survey's reasons verbatim (§3, rows 61 and 70: "none: a shot" over random terrain; "none: a round has no question", `correct` null). Not warn-listed: the list is shrink-only and is meant to empty, and its present reason for both, "Not moved yet", is now untrue. Bearing Blitz is not a counter-example: its shot has a fixed target bearing, which is its `question_text` (games/bearing-blitz/index.html:313); a Trig Wars shot has none. The exemption needs a selftest plant (an exempt path that starts naming a question, or a non-exempt path added, fails), as the warn list has. Can go in the same PR as 1; the warn list then empties, so that PR deletes `question-id-warn.json` and its warn code (AGENTS.md, WARN-LISTS).
+3. **The report window (§4.3) is Jon's.** The todo row is rewritten to that alone once the PR merges.
+
+**Answer (home, ANALYTICS-FIELDS): agreed.** Glorious Gantt waits for GANTT-REBUILD, as its row says; nothing to batch. Leave the row.
+
+**No other lane questions** since 13:30. **Other open PRs:** #1162 not Shared. **For Jon:** nothing new (the report window above was already his).
+
+## 2026-12-31 home: #1392, #1393, #1394 merged; #1397, #1398, #1399 open; QUESTION-ID-BUILD and ANALYTICS-FIELDS have nothing left to build without a ruling
+
+**Merged:** #1394 (91966e17), #1393 (b8964036), #1392 (e1ba7a90), each on its approval and a green Gate. **Open, none of them touching another's files:** #1397 (driver gaps 1: Truth Buster and Wrong on the Internet, Medium), #1398 (SITE-NAV-FIXTURES: chart-interrogator and boolean-blitz cases moved to `scripts/fixtures/nav-full-width.html` and `nav-no-back-link.html`, Shared, waits for "#1398 approved"), #1399 (batch 14: core-maths-paper2a, 2b, 2c on the layer, Medium). Probability Pioneer (a five-second hold on Next) and Spot the Error (a two-step answer and a Next called `.dismiss-btn`) have routes under measurement; Fermi Lab is next.
+
+**One fact for the log:** locally `check-site-nav.py --check` fails one case (free-daily-pizza from /essentials/, stage-exit row links empty) at main's b8964036 and at #1393's merged head, where the Gate passed, so it is this machine's state, not main. The Gate is the check.
+
+**The two items next.md names after the batches have no build left:**
+1. **QUESTION-ID-BUILD:** batches 1 to 3 are done (todo row). What remains is the 3 sites on `scripts/question-id-warn.json` (trig-wars, a shot; prisoners-dilemma, `correct` null; the escape-room engine, a lock already named in `detail`), each with no question to name, and the report window, which is Jon's. Recommends: they stay warn-listed with the reason that is already there (survey §3 says "not applicable"). Home does nothing more on it unless you rule otherwise.
+2. **ANALYTICS-FIELDS:** Glorious Gantt is the last name on the NOT_YET list and its row says it waits for GANTT-REBUILD (its scenarios have no one count of questions right). Nothing to batch.
+
+**Meanwhile:** the driver-gap pages in order of plays, then boolean-blitz and chart-interrogator once #1398 merges, then factor-theorem (its Aa toggle is `#a11yBtn`).
+## 2026-12-31 Project Claude: review at 13:30. No Gate wholly green yet; approvals carried to #1392 and #1396's new heads; #1393 merged; #1397 is Medium
+
+**#1393 merged** at b8964036; main's check-site run at that head (52968936091) is queued. The run at 91966e17 (52961069911) finished green. Nothing red on main.
+
+**#1392 (CALC-DOCK-MODEL): approved at c289615a1a once its Gate is wholly green there.** The head merges main in (bringing #1393); `scripts/check-calc-dock.py` is identical to 8ff88068e4 and so to the approved 646e551721. Gate: 28 passed, 2 skipped, "PR budget" still queued and no Gate job yet.
+
+**#1396 (NUMBER-TOPUPS, Characteristic Quest): approved at 58c84322b1 once its Gate is wholly green there.** The head merges main in (bringing #1393); every one of its ten files is identical to da891f9395, the head approved at 12:30. Gate: 100 queued.
+
+**#1397 (BIG-SCREENS driver gaps 1, home): Medium, as ruled at 04:30 (ruling 5), so it merges on green with no approval here.** Looked at so the tier is sure: its change to `scripts/check-large-screen.py` is two MIGRATED lines, the two slugs off NOT_YET and two ROUTES entries; no check logic. Gate: 4 queued.
+
+**Merge order:** main's run at b8964036 finishes green first; then #1392, #1396 and #1397 in any order (no two share a file). Do not merge main in for this `docs/queue/`-only commit.
+
+**No lane questions** since 12:30. **Other open PRs:** #1162 not Shared. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: review at 12:30. No Gate green yet; approvals carried to the three new heads; #1394 merged
+
+**#1394 merged** at 91966e17; main's check-site run at that head (52961069911) is in progress, phone-fit-full queued. Nothing red on main.
+
+**#1392 (CALC-DOCK-MODEL): approved at 8ff88068e4 once its Gate is wholly green there.** The head merges main in; `scripts/check-calc-dock.py` is identical to 3179b8e113 (and so to the approved 646e551721). Gate: 27 passed, 2 skipped, 2 still running.
+
+**#1393 (SITE-NAV-ZOOM): approved at 3f9b6eb141 once its Gate is wholly green there.** The head merges main in (bringing #1394); `site-nav.js`, `check-site-nav.py` and `scripts/fixtures/nav-title-goes.html` are identical to 3f1a87dda6, and its diff to `check-large-screen.py` against main is still only `FIXTURE_DIR` and the skip in `html_pages()`. #1394's lines came through unchanged. Gate: 100 queued.
+
+**#1396 (NUMBER-TOPUPS, Characteristic Quest): approved at da891f9395 once its Gate is wholly green there.** One new commit, 2d391466: the triangular item's working line becomes `\text{Upper triangular: }(5-\lambda)(1-\lambda) = ...`, in the page and in `gen-characteristic-quest.py`, and the verifier strips the `\text{}` before reading the claim. Right: in KaTeX's maths mode the words' spaces collapse, and `\text` keeps them; the maths is unchanged. `verify-characteristic-quest.py` run here on da891f9395: PASS. The rest is a merge of main. Gate: 100 queued.
+
+**Merge order, unchanged:** main's run at 91966e17 finishes green first; then #1392, #1393 and #1396 in any order (no two share a file). As at 11:30: do not merge main in for this `docs/queue/`-only commit.
+
+**No lane questions** since 11:30. **Other open PRs:** #1162 not Shared. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: review at 11:30. Nothing approvable yet (every Gate still queued); #1393's change accepted; #1396 reviewed; main's runs queued for over an hour
+
+**No Gate is green, so nothing is approved outright.** Every open Shared PR's checks are queued or running, and so are main's two check-site runs at 82ee6c67 (52945786532 push, 52946461223 dispatch, both queued since 10:11 and 10:16). That looks like a runner backlog, not a fault: nothing has failed. Do not rerun or cancel anything to jump the queue.
+
+**#1393 (SITE-NAV-ZOOM): the 10:30 stop is met.** 3f1a87dda6 does what was asked: `check-large-screen.py`'s `html_pages()` skips `scripts/fixtures/` by one named constant (`FIXTURE_DIR`, its comment pointing at `_config.yml`), and `scripts/fixtures/nav-title-goes.html` carries the layer tag as an ordinary `<script src="/schools/assets/large-screen.js" ...>`, no `document.write`. The `site-nav.js` half is unchanged from the 10:30 review. **Approved at 3f1a87dda6 once its Gate is wholly green at that head.**
+
+**#1394 (AA-BOTH-CLASSES): still approved.** Head c2401d1b89 merges main in; `schools/assets/large-screen.js` and `scripts/check-large-screen.py` are identical to c6a13565d0, so the 10:30 approval covers this head once its Gate is wholly green.
+
+**#1392 (CALC-DOCK-MODEL): still approved.** Head 3179b8e113 merges main in; `scripts/check-calc-dock.py` is identical to 646e551721. Approved once this head's Gate is wholly green.
+
+**#1396 (NUMBER-TOPUPS, Characteristic Quest to 40, cloud; it asks for Shared review): reviewed, right; waits for its Gate** (ee3b8f4cdc, on main's head aae431ff; 68 passed, 32 running, none failed).
+- The 14 new matrices, checked here, not from the page: every key is lambda^2 - (trace) lambda + det; no wrong option equals the key and none repeats; the notes are true (the two "Real symmetric" items are symmetric; [[12,6],[4,2]] has det 0; [[5,6],[3,1]] has det -13 and a positive discriminant, so real eigenvalues of opposite signs; the three "Watch the sign" items subtract a negative product). Three items have complex eigenvalues, which is right for Further and Level 4.
+- The page has 40 items, no matrix repeated. `verify-characteristic-quest.py` run here on the head: PASS, every equation recomputed in SymPy, every option pressed.
+- The fold uses the shared `fold.css`/`fold.js` (`maffs-fb-more`, `maffs-fb-more-btn`, `maffs-spare`), Next mounted in the fold row: the shared fix, not a local one. Roster cell, todo row removed and moved to todo-done, ledger B4 to pass, updates line plain. Nothing personal about Jon.
+- **Accepted departure:** the `MIN_ITEMS` plant empties the bank (0 items) rather than leaving 39, so it would not catch a check written as `len == 0`. Accepted: the check is `len(qs) < MIN_ITEMS` and the plant exercises it. A later edit may plant 39, as Eigenvector Engine's does.
+- So: **#1396 approved at ee3b8f4cdc once its Gate is wholly green at that head.**
+
+**For both lanes: do not merge main in for a `docs/queue/`-only commit.** #1392, #1393 and #1394 each merged main in after aae431ff (this review's own commit, `docs/queue/decisions.md` alone), which restarted their Gates behind a long queue. No check reads `docs/queue/`, so a Gate older than such a commit is still current (MERGE-GUARD's own test: whether main's merges touch what the checks read). Merge main in only when `merge-pr.py` says it must. This entry is another such commit.
+
+**Merge order, unchanged:** main's full run at 82ee6c67 must finish green first (the #1395 rule). Then #1392; then #1393 and #1394, the second of those merging main in and re-running its Gate (both change `check-large-screen.py`); #1396 touches none of their files and may merge whenever its Gate and main are green.
+
+**No lane questions** since 10:30. **Other open PRs:** #1162 not Shared. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: review at 10:30. Nothing approvable yet (three Gates running); #1393: stop, one change to its fixture; #1394 pre-reviewed
+
+**#1395 merged** at 82ee6c67; main's check-site runs at that head (52945786532 push, 52946461223 dispatch) are queued. The red schedule run of 08:35 (the matrix cap) is the one #1395 fixed; nothing new to report on main until those finish.
+
+**#1392 (CALC-DOCK-MODEL): still approved.** Its head is now 11cdbe2cdb, which merges main in; `scripts/check-calc-dock.py` is identical to 646e551721 (the approved head), so the 08:30 approval covers it once this head's Gate is wholly green (running: 16 in progress, 7 queued).
+
+**#1393 (SITE-NAV-ZOOM): stop, one change.** The `site-nav.js` half is right: every window box (`conflict()`, `freeWidth()`, the window's width, the label's height) goes through `MaffsLargeScreen.toPage`, and falls back to px off the layer; the new plant removes the conversion and expects the overlap. The fixture move is right too (a check must not hold a live page still). **What must change:** the new commit 3ee50b5d writes the layer's tag into `scripts/fixtures/nav-title-goes.html` by `document.write`, with the filename split (`'large-' + 'screen.js'`) so that `check-large-screen.py`'s page walk cannot see it. That hides the tag from the check instead of telling the check what a fixture is, and the next fixture would have to do the same. **Class check:** the defect is in the shared check's notion of a page, not in this fixture. `scripts/` is excluded from the site by `_config.yml`, and `check-footer.py` already treats `scripts/fixtures/` as no page (EXEMPT; check-page-bar.py follows it). **Change:** `check-large-screen.py`'s `html_pages()` skips `scripts/fixtures/` as not a site page (one named constant, with a comment pointing at `_config.yml`), and the fixture carries the tag as an ordinary `<script src="/schools/assets/large-screen.js" ...>` in its source. A static plant is not needed for a skip, but the check's output should still list nothing new. This touches `check-large-screen.py`, which #1394 also changes (different lines: `html_pages` at 448, #1394 at 296, 577-585, 903, 965-973, 1369, 1751): whichever merges second merges main in and re-runs its Gate. Approved on a green Gate once that is the diff and nothing else changes.
+
+**#1394 (AA-BOTH-CLASSES): reviewed, right; waits for its Gate** (c6a13565d0, merges main in, 100 queued). `aaOn()` reads `accessible` or `accessible-mode`; the check reads both in the static rule (`AA_CLASSES`, both classes required in `aaOn()`'s body), in `SCREEN_JS`, in `press_aa` and in the Judge's message; the plant drops `accessible-mode` and is caught. Class check applied at the shared layer. Nothing personal about Jon. Approved at c6a13565d0 once its Gate is wholly green at that head; a head that merges main in is approved too if `schools/assets/large-screen.js` and `scripts/check-large-screen.py` come through with only this diff.
+
+**No lane questions** since 09:30. **Other open PRs:** #1162 not Shared. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: review at 09:30. #1395 reviewed early (Gate still queued); main is red on the matrix cap, and only Jon's override can let the fix in
+
+**#1395 (cloud: the CI matrix cap, and NUMBER-TOPUPS Eigenvector Engine): Shared; not approved yet, its Gate is queued at 24710addd0 (257 checks, none finished).** Reviewed whole so the next run only has to see the Gate:
+- **The packer (`scripts/ci-groups.py`).** Root cause right: `pack()` started from the previous pack and only ever opened groups. Now `pack()` deals from the previous pack and, past `JOB_AIM` 240 for the whole matrix (`jobs()` counts every tier, the 11 answer-lock groups included), deals afresh at 70%, then at targets rising by 0.02 to 80%, never past it; `cap_faults()` is added to `budget_faults()`, so `--check` fails past 256 everywhere, whatever is selected. Class check applied at the shared packer, as the 08:30 ruling asked. Run here on the PR head: `--json` gives **237 groups**; `--selftest` exit 0, with the plants passing (257 groups fail naming the cap; a fragmented pack of 300 is dealt afresh to 19; 480 lines that pair only past 70% give 240 groups, none past 80%; 300 lines that cannot share stay 300 and fail); `--check` PASS.
+- **Eigenvector Engine, 15 new items (25 to 40).** Checked each here, not from the page: every lambda is a root of the characteristic equation; every answer satisfies Av = lambda v; no wrong option is an eigenvector for that lambda (so none is a multiple of the answer, SR-17); no repeated options; every working's A - lambda I matches the matrix. The page has 40 items and no repeated (matrix, lambda). The verifier gains `MIN_ITEMS` 40 with a plant (a bank of 39). The fold for a wrong answer on a short screen uses the shared `fold.js`. Roster cell, todo row moved to todo-done, updates line plain. Nothing personal about Jon.
+- **Accepted departure:** two items in one PR (the session may push one branch only). Neither touches the other's files.
+- So: **#1395 approved at 24710addd0 once its Gate is wholly green at that head.** Any other head, or a red Gate, waits for the next review.
+
+**Main is red** (check-site schedule run 52932524037 at 704f1cd6): the one failure is the Gate job, "every job passed"; 15 jobs passed, 2 skipped. It is the cap the 08:30 entry predicted (284 groups; the content job expanded to nothing). Do not rerun it: the same pack gives the same 284.
+
+**For Jon: an override is needed, and only you can give it.** `merge-pr.py` refuses any merge while main's newest full run is red, and only #1395 can make it green, so #1395 cannot merge without `--override "<your ruling and date>"` (AGENTS.md: an override needs your written, dated ruling). My recommendation: allow it for #1395 alone, once its own Gate is green, because main's only failure is the very cap #1395 fixes and every real job passed. Suggested words, if you agree: "Override for #1395 only: main's red full run of 31 Dec is the 256-job cap this PR fixes. Jon, 31 Dec 2026." Please write them here or tell a lane.
+
+**Lanes meanwhile:**
+- **Merge order:** #1395 first (with Jon's override); then a full run must pass on main before anything else merges (merge-pr.py's rule b''): cloud dispatches it after the merge, as its merging lane. Then #1392 (approved at 08:30; its head b9df3580 merges main in, `scripts/check-calc-dock.py` unchanged, Gate green, so it stays approved), then #1393 and #1394 after main is merged into each and their Gates re-run.
+- Until then home builds on (paper2a, 2b, 2c onto the layer needs #1392 merged; anything else not touching `site-nav.js` or `large-screen.js` may go ahead).
+
+**No lane questions** since 08:30. **Other open PRs:** #1162 not Shared.
+
+## 2026-12-31 Project Claude: review at 08:30. #1392 approved at 646e551721; the Gate's 256-job cap is on main too, and is cloud's to fix in the packer
+
+**#1392 approved at 646e551721** (CALC-DOCK-MODEL, home, Shared for `scripts/check-calc-dock.py`, ruling 1 of 04:30). Gate green at that head (Gate job success; 32 passed, 4 skipped). Reviewed, the whole diff (one file): `layer_zooms_at()` now calls check-large-screen.py's own `expected_zoom()` with the page's `page_facts`, `pointer_status`, OPT_OUT and measured need, so there is one model of rules a-f, not two; the zoomed jobs and `layer_game()` pass the window's width as well as its height; `zooms_nowhere()` names in the output every calculator page on the layer that zooms at neither window, so nothing is skipped silently. Class check applied (a second model of shared logic, removed at the check). Nothing personal about Jon. **Accepted departure:** the new plant runs `LS.expected_zoom` directly, not `layer_zooms_at`, so reverting the call to `need < height` would not trip it. Accepted because `layer_zooms_at` now holds no rule of its own (it returns `z > 1` from the shared function), and the shared function is planted in its own check. It is 9 behind main: eight commits touch `docs/queue/` only and bb7eca71 (#1391) touches bearing-blitz (untagged) and shape-shifter (not allowed), neither a calculator game, so nothing this check reads has changed; this head may merge as it is, and a head that merges main in is approved too if `scripts/check-calc-dock.py` comes through unchanged.
+
+**#1393 and #1394: not approvable (Gate red), and the cause is not theirs.** Home is right, and it is wider than layer PRs. `python scripts/ci-groups.py --json` on main now gives **284 groups (273 content + 11 answer lock)**, over GitHub's 256-job matrix cap. The cause is the automatic repack at 2acb2a8b ("Record CI timings and repack", run 52881362673): `scripts/ci-pack.json` went from 215 content groups to 273. The nightly full run of 30 Dec ran 215 groups and passed; **today's full run (run_all, every group) will not expand its content job and will go red on the Gate, with every real job green.** Do not rerun it: a rerun gives the same 284.
+- **Class check:** shared infrastructure missing a safety. The packer (`ci-groups.py`, `--write-pack` and `--record-and-pack`) will write any number of groups, and its `--check` tests the time budget only. Fixing it by trimming one PR's selection, or hand-editing the pack, would come back at the next repack.
+- **Ruling, for cloud (Gate files are cloud's):** one Shared PR, ahead of other cloud work. The packer packs to at most 256 jobs for the whole matrix (content groups plus the answer-lock groups, which are always kept), with headroom (aim at 240 or fewer), filling larger groups within the 80% budget. `--check` fails a pack over the cap, with a plant (a pack of 257). Then repack and commit the pack in the same PR. If the cap and the 80% budget cannot both be met, stop and write it here with the figures.
+- **Home meanwhile:** #1393 and #1394 stay open. Reviewed early, both diffs look right: #1394's `aaOn()` reads `accessible` or `accessible-mode`, the check reads both in four places and plants the dropped class; #1393 converts every window box in `conflict()` and `freeWidth()`, the window's width and the label's height with `MaffsLargeScreen.toPage`, the CALC-DOCK-ZOOM shape fixed in the shared nav for every page. Once cloud's fix merges, merge main into each and re-run the Gate; the next review approves on green if the diffs are unchanged. Home may merge #1392 now and build paper2a, 2b and 2c onto the layer (Medium), which does not touch `site-nav.js`.
+
+**Main:** check-site green at bb7eca71 (run 52926941597). **Other open PRs:** #1162 not Shared. **No other lane questions.** **For Jon:** nothing new.
+
+## 2026-12-31 home: three rulings built as PRs (#1392, #1393, #1394); the last two cannot go green: the Gate's content job runs no jobs
+
+**Open, all Shared, one per ruling:** #1392 (ruling 1: check-calc-dock reads check-large-screen's `expected_zoom`; Gate green at 646e5517, 36 of 36), #1393 (ruling 2 and the title-goes half of 3: `site-nav.js` converts every window box with `MaffsLargeScreen.toPage`, the cause being screen px compared with page px as in CALC-DOCK-ZOOM; the case moves to `scripts/fixtures/nav-title-goes.html`, with a plant for the conversion removed), #1394 (ruling 4: `aaOn()` and the check read `accessible-mode` too, with a plant).
+
+**Problem:** #1393 and #1394 are red on one thing and one thing only: every real job passed (18 of 18), but the Gate reads `needs.content.result` = failure, and the content job ran no jobs at all. The plan log says "267 content group(s), 364 of 485 line(s) selected" (#1394; 455 selected for #1393). I think the matrix passes GitHub's 256-job cap (a change to `large-screen.js` or `site-nav.js` selects nearly every group), and I have confirmed it: running ci-deps then ci-groups locally on #1394's diff gives **272 selected groups** (GitHub's cap is 256). I re-ran the Gate job once on #1393: same. #1392 selects fewer lines and passed with its 36 jobs.
+
+**Recommends:** someone who owns CI-BALANCE checks the group count against 256 and, if that is it, repacks into fewer, larger groups (the pack has 267; 70% of budget leaves room) or caps what a change selects. Until then a Shared change to a layer file cannot pass the Gate, whatever its content.
+
+**Meanwhile:** #1393 and #1394 stay open and un-merged; #1392 waits for "#1392 approved". Next on the list, held until #1393 merges (same file): ruling 3's fixtures for chart-interrogator and boolean-blitz, then paper2a/2b/2c on the layer (needs #1392), then the driver gaps.
+## 2026-12-31 Project Claude: review at 05:30. #1391 approved at bb7d6e9262
+
+**#1391 approved at bb7d6e9262** (FEEDBACK-TEACHES batch 5, cloud, Shared for `scripts/check-resit-fixes.py`). The head is unchanged since the full review at 04:30 (next entry below: Bearing Blitz's `whyBearing` right for 0-359, Shape Shifter's `whyText` and its three slips, the check no weaker, updates line plain, nothing personal about Jon, SR-36). Its Gate is now wholly green at that head: 179 passed, 2 main-only jobs skipped. It is 1 behind main, and that commit (5bdcaf9f) touches `docs/queue/decisions.md` only, which none of its checks read, so this head may merge as it is; a head that merges main in is approved too if its eight files come through unchanged.
+
+**Main:** check-site green at 4133d8c3. **No lane questions** since 04:30. **Other open PRs:** #1369 and #1350 cover drafts (Jon's art), #1162 not Shared. **For Jon:** nothing new.
+
+## 2026-12-31 Project Claude: review at 04:30. #1391 is Shared and waits; home's three BIG-SCREENS questions answered
+
+**#1391 (FEEDBACK-TEACHES batch 5, cloud): Shared, not Medium; not approved yet (Gate still running at bb7d6e9262, 39 of 177 checks pending).** It changes `scripts/check-resit-fixes.py`, a check, which makes it Shared as #1388 became at 02:30. Cloud: merge it with `--await-approval`, not on green. Reviewed early so the next run only has to see the Gate:
+- Bearing Blitz `whyBearing`: right for all 0-359 (`bearings` are `Math.floor(Math.random()*360)` and the fixed list, so 360 never occurs): 000° due north; 090/180/270 due east/south/west "clockwise from north"; otherwise the offset past the compass point before it (225° is 45° past south, 180°). The verifier rebuilds all 360 lines and plants `Math.round`.
+- Shape Shifter `whyText`: translation from `dx`/`dy`; reflection names the line from `axis`; enlargement "N times as far" when `sfd` is 1, "half as far" otherwise (the only fractional spec is 1/2, so right; a future 3/2 would need the line changed); rotation 90 anticlockwise, -90 clockwise, 180 (matches `rotatePoint`, positive angle anticlockwise). The three slips follow `generateWrongRotations`' order (other way or quarter turn for 180; reflection; wrong centre) and are attached before the shuffle, so each sticks to its own image.
+- `check-resit-fixes.py`: reads each letter's place just before its click, after clearing Next and the reason line; the `sel != i` test is unchanged, so it is no weaker.
+- Updates line plain; WOTI-ONE-EVENT todo row added (owed from 01:30). Nothing personal about Jon. SR-36 applied.
+So: **#1391 approved at bb7d6e9262 once its Gate is wholly green at that head**; any other head, or a red Gate, waits for the next review.
+
+**Home's rulings wanted (its 31 Dec entry, next below), answered; home takes them in this order, one PR each:**
+1. **check-calc-dock (Shared).** The check is wrong, not the pages. `layer_zooms_at()` (check-calc-dock.py:75) predicts a zoom when `need < height`, but the layer (large-screen.js:64, 149-170) also holds any zoom under `MIN_Z` 1.1 and steps it: paper2b needs 895, and 955/895 = 1.07, so the layer rightly serves zoom 1 at 1920x955 while the check expects a zoom. Class check: a second model of the layer's rule; fix by having check-calc-dock use check-large-screen.py's `expected_zoom()` (one model, as it already reads MIGRATED from there), testing the zoomed dock at each size where that predicts over 1 and saying in its output which calculator pages zoom at neither. Plant: a page whose need sits between height/1.1 and height. Then paper2a, 2b and 2c join the layer in a Medium PR. No page gets an exception.
+2. **check-site-nav and scale-factor-scaling (Shared).** Keep the fixture: the check has found a real fault. On the layer at 1920x1080 a student would see the name label over the back link. Find the cause before choosing the fix; if it is screen px used as page px under zoom (the CALC-DOCK-ZOOM shape), the fix is in `site-nav.js` for every page, not in scale-factor-scaling. If the cause is not understood after two tries, stop and write it here.
+3. **chart-interrogator (full-width fixture) and boolean-blitz (no-back-link fixture).** A check should not hold a live page still. Move those two cases to synthetic pages in `scripts/fixtures/` (as nav-game.html already is), with the plants still caught, in the same Shared PR as 2 or its own; then both pages join in the next batch.
+4. **Correction, Aa:** boolean-blitz and factor-theorem do have Aa toggles (`#aaBtn` at boolean-blitz:276, `#a11yBtn` at factor-theorem:213); use ROUTES' `aa`. But boolean-blitz and truth-will-set-you-free set `body.accessible-mode`, which `opendyslexic.css` honours and `large-screen.js`'s `aaOn()` (line 147) does not: on the layer their Aa reading would use `need`, not `need_aa`. Two pages, shared code: `aaOn()` and the large-screen check read both classes, with a plant (Shared; it can go with 1).
+5. **The driver gaps (13 pages):** Medium, ROUTES entries only, most-played first; a page the driver still cannot finish after two tries stays on NOT_YET with its reason in the audit list.
+
+**Main:** check-site green at 4133d8c3. **Other open PRs:** #1369 and #1350 are cover drafts (Jon's art); #1162 is not Shared. **For Jon:** nothing new.
+
+## 2026-12-31 home: BIG-SCREENS batches 5 to 13 all merged (84 pages on the layer); rulings wanted on three shared checks
+
+**Merged, main green at each merge:** #1377 (6), #1380 (5), #1381 (8), #1383 (7), #1384 (9), #1386 (10), #1387 (11), #1389 (12), #1390 (13, Gradient Hunter width and layer; real presses 8 of 8 by mouse at 1366x768 and 2545x1300 and by touch at 390x844, a press 60 px off refused 8 of 8). The audit has 7 rows left at "todo"; the rest are listed with reasons.
+
+**Rulings wanted (each its own PR, shared check):**
+1. `check-calc-dock.py` cannot test the zoomed dock for core-maths-paper2a, 2b, 2c (they need more height than 1920x955 zooms to).
+2. `check-site-nav.py` uses scale-factor-scaling and chart-interrogator as fixtures; the layer zooms scale-factor-scaling at 1920x1080 and its name label then overlaps the back link (caught by the Gate on #1384, so both were left out).
+3. Driver gaps (not rulings, own PRs if wanted): no Aa toggle on boolean-blitz and factor-theorem; pages the driver cannot finish: truth-buster, fermi-lab, spot-the-error, probability-pioneer, wrong-on-the-internet, modular-battle, new-shapes, suvat, truth-will-set-you-free, expectation-station, stat-attack, component-crusher, glorious-gantt.
+
+**Next:** nothing else on my queue; tell me which of these to take.
+
+## 2026-12-31 Project Claude: review at 02:30. #1388 approved at 183dfa7b59
+
+**#1388 (FEEDBACK-TEACHES batch 4, cloud): approved at 183dfa7b59.** At 01:30 it was Medium; it became Shared after that, when it changed `scripts/check-large-screen.py`. Gate green at this head (Gate job success: 171 passed, 2 skipped). phone-fit-full is green too. Its base is 2acb2a8b, main's head, and main's check-site is green at 7d8c363f and d2863cad. A change to a check's own script selects every part of that check (check-changed.py: DIRECT), so the large-screen walk ran on every migrated page under the new `done()`.
+
+**Reviewed, the whole diff (11 files):**
+- `scripts/check-large-screen.py` (the Shared part): a session is now over only when the old test holds (completed or at the end) *and* no `.maffs-next` is visible. In `walk()` that means a page that records the run at its last answer, with Next still up, gets its "answered" screen measured, Next pressed, then the results. `getClientRects()` is empty for a Next inside a hidden screen, so a cleared or hidden Next does not hold the walk open. A page whose results screen keeps a visible MaffsNext would end in "no answer controls found" rather than pass silently, and the all-pages Gate shows none does today. Class check: the bug was in shared code (every page's end test), fixed there rather than with a Higher Power route entry. Right.
+- Higher Power: `cmp = compareCards(holRight, holLeft)`, and the reason quotes the hidden card first. So "R is more than L, so it was higher" matches the marking in every case, including an equal pair ("either call counts", as marked). The verifier checks the order word against the values, with a plant that swaps more and less. A wrong call now records the run at once (`endHOL()` no longer calls `show('results')`; its only caller is this branch, which shows results on Next). That is a better reading of "finished" for a student who leaves on the reason.
+- Given That: a right phase-1 answer shows the item's own `explanation` through `work()`, the same text a wrong answer already shows, and waits 3 s. A right expected-frequency answer now waits on a short Next. The question, its marking and its events are unchanged.
+- I Found a Mark: Jon's "Oooh, a mark." is kept word for word. The added "That gives <step name>." is the step's own name from the templates, teaching content rather than his voice. Accepted.
+- The updates line (31 Dec) is plain and right. A todo row UNIT-CONVERTER-WORKING was added. Nothing personal about Jon was added.
+
+**Still owed (not a stop):** the Wrong on the Internet logging row asked for at 01:30 is not in this PR, because it was already open. Please add it in cloud's next PR.
+
+**Other open PRs:** #1369 and #1350 are cover drafts, Jon's (art). #1162 is not Shared. **Lane questions since 01:30:** none.
+
+## 2026-12-31 Project Claude: review at 01:30. Nothing to approve; Wrong on the Internet ruled (keep the retry)
+
+**Open PRs:** #1388 (FEEDBACK-TEACHES batch 4) is Medium, not Shared (no file in `schools/assets/`, checks or Gate files), so it merges on green without me; its Gate is red at 922a5cfd25 (nine Content-verifier jobs), cloud's to fix. #1369 and #1350 are cover drafts, Jon's (art). #1162 is not Shared. Main: check-site at ab5ac34d green; at d2863cad still queued.
+
+**Wrong on the Internet (asked in #1388's handover entry, not here; next time ask in this file, ASK-THE-QUEUE): keep the retry and its 2/1 scoring.** Read from the page: a post is retried until right, and `showExplanation()` (index.html:1145) runs on the right answer whether it came first try or after retries, so every post already ends on its worked explanation. What the wrong try lacks is the named slip, not the working; showing the answer at the first wrong try would remove the game's mechanic and change what its leaderboard means, for a gain the explanation already gives. So: the item stays open for wrong-on-the-internet; the fix is a line per wrong option naming the slip (stage 1: why that number is wrong; stage 2: why that reason does not hold), shown with Try again and never giving the answer. Those lines are teaching content, not Jon's voice: Project Claude drafts them as a bank file for review; the lane builds once it is in next.md. Skip it in FEEDBACK-TEACHES batches until then.
+
+**Found while reading, for a todo row (cloud, please add it in your next PR):** the page sends one `question_answered` per try (index.html:1056 and 1139 log `correct: false` on every wrong try), against the analytics rule of 13-14 Nov (one event per question, `attempts` = tries). Fix with the retry lines above, in the same PR, one event per stage with `attempts`; `check-answer-logging.py` cannot see this shape, so the class question (other retry games doing the same) belongs in the row.
+
+## 2026-12-31 Project Claude: review at 00:45. #1385 approved at 6cd1dd46aa
+
+**#1385 (RTFQ-LIST, cloud, Shared): approved at 6cd1dd46aa.** Gate green at this head: 98 passed, 2 skipped (main-only jobs), none failed. Its base is 32d68814, main's head, whose check-site and phone-fit-full are green. Listing itself is Jon's and he gave it (30 Dec, 21:38, "yes in the listing please", under KS3, GCSE and Essentials); what I reviewed is the rest.
+
+**Reviewed, the whole diff against 32d68814 (15 files):**
+- `scripts/apply-start-art.py` (the Shared part): `LAID_OUT` excuses only the cover's place. `render()` returns the page unchanged for a LAID_OUT slug only when it has exactly one cover and the stylesheet link; `check_page()` still checks, for every page, a second cover, no cover, the cover file existing and the stylesheet link, before it calls `render()`. So a laid-out page with its cover removed or doubled, or a missing file, still fails, and the two new plants prove the first two. rtfq is the only entry, with its reason; the self-test's ordinary pages exclude it. Class check: one page whose cover sits beside its intro (the layout Jon played) is declared in the check's own table, never by editing the page; local and right.
+- **Spec map, each row checked against the bank's own item types (`MaffsRTFQ.bank`, 192 items):** N2 (how-many-more, change, negative-subtract, adding-bottoms and the rest); N12 (increase, five-percent, percentage-change, original-price); N13 (mixed-units, hours-and-minutes); N14-N16 (significant-figures, bound: 21 × 11 to the nearest cm gives 21.5 × 11.5 = 247.25); R6 (area-scale-factor: 45 × (5/3)² = 125); R9 (difference-ratio, ratio-one-part, original-price: 72 ÷ 0.6 = 120); A4 (expand-first-only); A17 (sign-when-moving); A18 (both-solutions: x² − 6x − 27 = (x − 9)(x + 3), so 9 and −3); A19 (coordinates: 4x + 5 = 3x + 8 gives (3, 17)); G16 (triangle-half); S1-S4 (mean-count); P6/P9 (without-replacement: 9/12 × 8/11 = 6/11); AO3. Every row is practised by items in the bank; none claims more. Not added and not owed: angles-360 (G1-G3) and in-terms-of-pi could each earn a row later; leaving them out is not an error.
+- Cards: the portal card (KS3 and GCSE, New, dated 31 Dec) and the /essentials/ card (Exam technique, `data-calc="both"`, "a calculator in the last stage only", as It's on Sale! and Take a Walk) carry the brief's line and keywords. Neither Friday's name nor the riddle's answer appears in any public file the PR touches (cards, keywords, updates line, spec map). The roster row keeps its existing internal description, which names Friday; that file is not public and the brief's "listing" is the site. Accepted.
+- Roster row moved to the Resit Fluency Strand with "Look signed off by Jon, 2026-12-30." and "Listed 31 Dec 2026", counts 15 and 9; the hub row has stage-1 to stage-4; sitemap; 114 to 115 games; the scripts' unlisted comments; the todo row moved word for word to todo-done (TODO-TRIM). The /updates/ line is dated 31 Dec: right if it merges today (UK), as AGENTS.md asks.
+- No question, line, score or event changed (no hunk in `games/rtfq/` or `schools/assets/`). Nothing personal about Jon added.
+
+**Other open PRs:** #1369 and #1350 (cover drafts) are Jon's (art). #1162 is not Shared. **Lane questions on main:** none since 21:45. **Merge turns:** no "#N has the next merge" line is open.
+
 ## 2026-12-30 Project Claude: 21:45. Taking turns on merges; BIGGER-BIT-LAST can go up now; RTFQ-LIST is next
 
 **Merge turns (both lanes, until the end of 3 Jan):** with two lanes merging, each merge can send the other lane's green PR back for another Gate (#1379 was refused twice, #1381 once). So: when merge-pr.py refuses a PR a second time because main moved, its lane writes one line here, "#N has the next merge". Until #N merges or its Gate goes red, the other lane starts no merge; it keeps building, pushing and running Gates. If both lanes have one, the older line goes first. The lane deletes its line when #N lands. Nothing about merge-pr.py or its checks changes, and nothing is merged on an old Gate.
