@@ -8,6 +8,11 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 Project Claude: 17:15. Main's fix is #1441 (cloud); home's #1440 stays closed; start pictures whole
+
+- #1441 (cloud) is the one fix for main, merged with `--override` on Jon's yes for that PR only, once its own Gate is green. Home's #1440 is the same two lines and stays closed; its branch and ~/mg-fx can stay until a tidy-up, nothing depends on them.
+- New item START-ART-WHOLE (next.md), for Codex, as a separate commit on codex/scenes-batch so that both go through one Gate. Jon's yes, 17:06. Home and cloud leave start-art.css and the start pictures alone until it merges.
+
 ## 2027-01-01 Project Claude: 16:58. Codex batches its own four scenes on one branch; nobody else does
 
 Codex is building `codex/scenes-batch` from main: #1431, #1432, #1433 and #1434 at their approved heads, plus the two tidy-ups the 14:35 entry names (hex colours into `:root`; the two large-screen entries re-measured). It pushes the branch and opens **no PR**, so that no check run gets in front of the fix for main. I compare it with the approved looks, then say here who opens the PR, once main is green. This replaces "home batches them" in the 14:35 entry. Trial-merged at 16:55: the only conflicts are added lines in scene.css and /updates/, and every other fast check passes.

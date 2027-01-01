@@ -111,6 +111,17 @@ Each uses schools/assets/scene.css exactly as SCENES-THREE's three games do (one
 Limits: no question, answer, wording, scoring or board changes.
 Done when: each has "#N look approved" from Project Claude and is merged in a batch.
 
+## START-ART-WHOLE: a start picture is shown whole, never cropped (Codex; tier: Shared; its own commit on codex/scenes-batch, after the four scenes; Project Claude, 1 Jan 2027)
+
+Why: Jon, 1 Jan, 16:51: Prime or Composite's 12 oranges lose their top row, and the picture is the maths (5 in one row, 12 in 3 by 4). Yes to this change 17:06; it replaces the "cropped from the centre" half of his 12 Dec ruling, and the height caps stay. Cause: the picture fills the full width under a height cap, and object-fit: cover trims the rest. Measured at 1905x914: 90 of 110 games cropped, many to under half. The wider column on big screens made it worse.
+- schools/assets/start-art.css: in the main .start-art rule, width:100% becomes width:auto, object-fit and object-position go, and justify-self:center;align-self:center are added. In the phone and short-screen rules, object-fit and object-position go and max-height stays. Correct the header comments.
+- The same change in the 14 games with their own copy of the rule, short-screen line included: 3-gon-line-up, estimation-golf, factor-race, formula-forge, free-daily-pizza, i-dropped-my-ice-cream, its-a-sine, its-just-base-60-bruv, just-pythag-it-bruv, like-terms-collector, six-sevens-bruv, squared-squirrel, sums-in-disguise, take-a-walk (free-daily-pizza's laptop rule crops too). Change only a rule that says object-fit: cover; leave contain rules alone.
+- scripts/apply-start-art.py --check fails on object-fit: cover in any .start-art rule, in start-art.css or a game page, with a planted fault in its --selftest.
+- Canon 7.5.4's start-picture paragraph: one sentence, shown whole, never cropped (Jon, 1 Jan 2027).
+- One /updates/ line under Changed.
+Limits: no height cap raised, no picture file changed, Start and everything else on the start screen stay where they are.
+Done when: at 1905x914, 1366x768, 1280x600 and 390x844 every start picture shows whole and undistorted, none taller than before. Tried on a copy by Project Claude: the shared rule alone does it for every game without its own copy.
+
 ## BIG-SCREENS: every remaining game uses the shared width and the classroom-screen layer (lane: home; tier: Shared for the first PR, then Medium, about 8 games a PR; after TERRIBLE-ADVICE-CORE, in turn with BIGGER-BIT; Project Claude, 28 Dec 2026)
 
 Priority: as FEEDBACK-TEACHES. What: two half-finished rollouts done together, one visit per game: GAME-WIDTH below (43 pages have no `data-game-width` on 28 Dec) and docs/todo.md row LARGE-SCREEN-ROLLOUT (24 of the 123 game folders load large-screen.js). It replaces the rest of GAME-WIDTH's PR 2 onward; GAME-WIDTH's rules and its list of surveyed exceptions still bind.
