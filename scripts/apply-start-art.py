@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Start pictures (every listed game opens with its own start art or its cover from docs/art/covers/, written once into its start container; the file present, one picture, the shared stylesheet linked; planted faults caught) | --selftest && --check
+# ci-shards: Start pictures (every listed game opens with its own start art or its cover from docs/art/covers/, written once into its start container; the file present, one picture, the shared stylesheet linked; planted faults caught) | --ci | 2
 # ci-deps: games/ docs/art/covers/ schools/assets/start-art.css .claude/rules/game-roster.md scripts/check-meta.py
 # ci-deps: per-page
 """Write every game's start-screen cover, and check them (contract START-PICTURES, 11 Dec 2026).
@@ -38,6 +38,8 @@ import json
 import pathlib
 import re
 import sys
+
+import bank_common as bc
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
 COVERS = "docs/art/covers"
@@ -386,11 +388,34 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--ci", action="store_true", help="CI: the self-test, each page's check and the list checks as work units (--shard i/k)")
+    bc.shard_args(ap)
     a = ap.parse_args()
     if a.selftest:
         return selftest()
     exists, listed = file_exists(BASE), load_listed(BASE)
     covers = load_covers(BASE)
+    if a.ci:
+        shard = bc.Shard(__file__, a)
+        mine = shard.pick(["selftest", "lists"] + ["page: " + s for s in listed])
+        errors, bad = [], 0
+        if "selftest" in mine:
+            with shard.unit("selftest"):
+                bad = selftest()
+        if "lists" in mine:
+            with shard.unit("lists"):
+                errors += [("%s: listed with no covers.json entry" % s) for s in listed if s not in covers and s not in PARKED]
+                errors += ["%s: in OWN_ART_SELECTOR but not in OWN_ART" % s for s in OWN_ART_SELECTOR if s not in OWN_ART]
+                errors += ["%s: in PARKED but not listed" % s for s in PARKED if s not in listed]
+        for s in listed:
+            if "page: " + s in mine:
+                with shard.unit("page: " + s):
+                    errors += check_page(s, page(s).read_text(encoding="utf-8"), exists)
+                    errors += selector_errors(s, page(s).read_text(encoding="utf-8"))
+        for e in errors:
+            print("FAIL: " + e)
+        print("%s: %d of %d units (%d listed games, %d parked)" % ("FAILED" if errors or bad else "OK", len(mine), len(listed) + 2, len(listed), len(PARKED)))
+        return 1 if errors or bad else 0
     if a.check:
         errors = [("%s: listed with no covers.json entry" % s) for s in listed if s not in covers and s not in PARKED]
         for s in listed:

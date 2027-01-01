@@ -2341,7 +2341,7 @@ def plant_game_slot_stays(src):
 
 
 def plant_game_example_not_drawn(src):
-    a = "      exampleLine(it, it.answer.ineq);\n"
+    a = "      exampleLine(it, it.answer.ineq).sweep();\n"
     assert src.count(a) == 1
     return src.replace(a, "")
 

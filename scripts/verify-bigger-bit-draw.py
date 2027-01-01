@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Bigger Bit drawing (every number line a student draws in stages 2 to 4 and all of Stage 6, answered by real pointer drags, by tapping alone and by the keyboard alone at 390x844 and 1366x650, right and with each named slip; a drag from the wrong number and an arrow kept as a second end are planted) | | 8
+# ci-shards: Bigger Bit drawing (every number line a student draws in stages 2 to 4 and all of Stage 6 answered at 390x844 by drags, by tapping and by the keyboard, and at 1366x650 by drags; each named slip once, by tapping at 390x844; a drag from the wrong number and an arrow kept as a second end are planted) | | 2
 # ci-deps: schools/assets/inequality-gen.js schools/assets/inequality-line.js games/bigger-bit/index.html schools/assets/plot.js
 """Drawing the answer in "But They've Got a Bigger Bit!" (next.md, BIGGER-BIT-REPLAY item 6).
 
@@ -17,8 +17,10 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 import bank_common as bc  # noqa: E402
 
 PAGE = '/games/bigger-bit/index.html'
-SIZES = ((390, 844), (1366, 650))
-MODES = ('drag', 'tap', 'keys')
+RUNS = (((390, 844), 'drag'), ((390, 844), 'tap'), ((390, 844), 'keys'), ((1366, 650), 'drag'))
+# Each named slip is drawn once, on the first item that has it, in this run only (CHECK-ROOM, 1 Jan 2027). Tapping: it can
+# make every drawing the line can carry, so no slip is left undrawable.
+SLIPS = ((390, 844), 'tap')
 STAGES = (2, 3, 4, 6)
 
 
@@ -198,9 +200,9 @@ def line_cases(item, mode):
     return cases
 
 
-def play(browser, base, size, mode, stages=STAGES, only=None, page_edit=None):
+def play(browser, base, size, mode, stages=STAGES, only=None, page_edit=None, slips=False):
     g = Game(browser, base, size, page_edit)
-    fails, done = [], 0
+    fails, done, seen = [], 0, set()
     for stage in stages:
         items = g.ev('(s) => BB.gen.bank(s)', stage)
         for item in items:
@@ -211,7 +213,9 @@ def play(browser, base, size, mode, stages=STAGES, only=None, page_edit=None):
                 r0, r1 = item['roots']
                 filled = item['sym'] in ('le', 'ge')
                 right = [1] if item['between'] else [0, 2]
-                for parts, ok in ((right, True), ([0, 2] if item['between'] else [1], False)):
+                wrong = slips and (item['between'], filled) not in seen      # wrong parts and ends: once per shape
+                seen.add((item['between'], filled))
+                for parts, ok in ((right, True), ([0, 2] if item['between'] else [1], False))[:2 if wrong else 1]:
                     if not g.open(6, item['key'], 'parts'):
                         fails.append(tag + ': the drawing step is never reached')
                         break
@@ -219,7 +223,7 @@ def play(browser, base, size, mode, stages=STAGES, only=None, page_edit=None):
                     marked = g.check(mode) and g.marked()
                     if not marked or (marked[0] == 'right') != ok:
                         fails.append('%s: parts %s drawn were marked %s' % (tag, parts, marked))
-                for choice, ok in ((filled, True), (not filled, False)):
+                for choice, ok in ((filled, True), (not filled, False))[:2 if wrong else 1]:
                     if not g.open(6, item['key'], 'ends'):
                         fails.append(tag + ': the ends step is never reached')
                         break
@@ -241,7 +245,10 @@ def play(browser, base, size, mode, stages=STAGES, only=None, page_edit=None):
             lo, hi = item['window']
             if not drawable(key_of(item), item, mode):
                 fails.append(tag + ': the answer cannot be drawn on its own line this way')
-            for q, ok, why in line_cases(item, mode):
+            cases = line_cases(item, mode)
+            cases = cases[:1] + [c for c in cases[1:] if slips and (stage, c[2]) not in seen]
+            seen.update((stage, c[2]) for c in cases[1:])
+            for q, ok, why in cases:
                 if not g.open(stage, item['key'], 'draw'):
                     fails.append(tag + ': the drawing step is never reached')
                     break
@@ -278,7 +285,7 @@ def main():
     bc.shard_args(ap)
     args = ap.parse_args()
     from playwright.sync_api import sync_playwright
-    units = ['%dx%d %s' % (s[0], s[1], m) for s in SIZES for m in MODES]
+    units = ['%dx%d %s' % (s[0], s[1], m) for s, m in RUNS]
     if not args.no_selftest:
         units += ['plant: ' + n for n in PLANTS]
     shard = bc.Shard(__file__, args)
@@ -288,17 +295,16 @@ def main():
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
-            for s in SIZES:
-                for m in MODES:
-                    name = '%dx%d %s' % (s[0], s[1], m)
-                    if name in mine:
-                        with shard.unit(name):
-                            fails += play(browser, base, s, m)
-                            print('  drawn %s: done' % name, flush=True)
+            for s, m in RUNS:
+                name = '%dx%d %s' % (s[0], s[1], m)
+                if name in mine:
+                    with shard.unit(name):
+                        fails += play(browser, base, s, m, slips=(s, m) == SLIPS)
+                        print('  drawn %s: done' % name, flush=True)
             for n, edit in PLANTS.items():
                 if 'plant: ' + n in mine:
                     with shard.unit('plant: ' + n):
-                        hit = play(browser, base, SIZES[0], 'drag', stages=(2, 3), only=4, page_edit=edit)
+                        hit = play(browser, base, RUNS[0][0], 'drag', stages=(2, 3), only=4, page_edit=edit)
                         ok = ok and bool(hit)
                         print('  self-test %-40s %s' % (n, ('caught: ' + hit[0][:100]) if hit else '*** MISSED ***'))
     finally:

@@ -15,14 +15,6 @@ First (Jon, 29 Dec 2026): if a cloud session is already working, the run stops a
 
 ## In progress (home)
 
-## PRIME-HINT: Prime or Composite's hint gives the answer (lane: home, by exception; tier: Medium; NEXT, a live correctness fault, before anything not already open; Project Claude, 31 Dec 2026)
-
-Fault, seen live today: `#number-hint` shows from the moment the number appears (index.html:399), and its wording sorts the numbers. Primes get "Two digits", "Three digits", "Smallest prime"; composites get "Divisible by 3?", "Think: 7²", "7 × 13 = ?", and 6 says "2 × 3: it breaks apart". A student can score full marks by reading the hint. All 66 bank numbers and the generated Foundation ones (:337) do it. The game has 2,446 answers since 1 September.
-Fix: before the answer, one line, the same for every number at both levels: "Try dividing by 2, 3, 5, 7, 11..." After the answer, right or wrong, the reason for that number: a factor pair for a composite ("91 = 7 × 13"), and for a prime which primes were enough to try ("None of 2, 3, 5 or 7 goes into 97, and 11 × 11 is already more than 97"). No em dashes. The page's own explanation may already say it; then the hints simply go and nothing is said twice.
-Check: scripts/verify-prime-or-composite.py fails if anything on screen before the answer, other than the number and the counters, differs between two numbers; a plant.
-Limits: numbers, answers, timer, scoring and boards unchanged. An /updates/ line, plain and honest.
-Done when: merged.
-
 ## TYPE-READY: when it is time to type, the cursor is already in the box (lane: home; tier: Shared for PR 1, Medium for PR 2; before CALC-SKILLS-2; Project Claude, 31 Dec 2026)
 
 Why: Jon, playing RTFQ (listed), 31 Dec, 16:20: "having to click into the answer box for part 2 of a question is not required. this should automatically happen"; the same in But What If He Walked ON the Bus? at 16:04. On a computer, a typed step appears and nothing is focused, so the student has to click before typing.
@@ -42,12 +34,12 @@ For Jon, with each PR: a short plain checklist, one line per press and what the 
 Limits: unlisted; no Casio logo, photo or casing; no fx-991 models; the CW walkthroughs unchanged.
 Done when: both are merged, the checklists are in docs/queue/decisions.md, and the todo row says what is left (Jon's checks, then listing).
 
-## SETTINGS-FIVE: the five most-played plain games get a place of their own (lane: home, by exception; tier: Medium, one game a PR; after CALC-SKILLS-2's first PR and before GREEK-LINES; Project Claude, 31 Dec 2026)
+## SETTINGS-FIVE: the five most-played plain games get a place of their own (lane: home, by exception; tier: Medium, one game a PR; its first game, like-terms-collector, straight after TYPE-READY so Jon can judge a finished one; the other four after CALC-SKILLS-2's first PR and before GREEK-LINES; the driver-gap batches fill gaps and never go ahead of any of these; Project Claude, 31 Dec 2026)
 
 Why: Jon, 31 Dec, 19:20: "alot of the stuff that is played by the core audience needs a feel of its own please ... lets build it please". Mock-ups: branch art/five-settings-mockup, docs/art/mockups/five-settings.png and .html (?k=1 to 5); reference only. BUS-REPLAY item 12's rules hold for each: real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next in place, CSS and inline SVG in the page, start and results screens carry it too.
 In this order:
 1. **like-terms-collector: a market stall** (?k=1). Green awning, chalk sign, the sum on a price board, a crate for each kind with its answer box on the label. Before the answer a crate shows one fruit only, so nobody can count or be misled by a drawing; after a right answer it may fill with the true number. In the later stages the crates carry the letters.
-2. **prime-or-composite: the door of a members' club** (?k=2), after PRIME-HINT has merged. A neon sign, an arched door, the number on it, a red rope, two big buttons that still say PRIME and COMPOSITE. No alcohol, no people, nothing about age.
+2. **prime-or-composite: the door of a members' club** (?k=2). A neon sign, an arched door, the number on it, a red rope, two big buttons that still say PRIME and COMPOSITE. No alcohol, no people, nothing about age. Also one line of wording left by #1408: with one prime tried (5 and 7) it reads "none of 2 goes into 7"; make it "2 does not go into 7, and 3 × 3 is already more than 7".
 3. **factor-race: a race track** (?k=3). Two lanes, two cars of the same size and shape carrying the numbers, start and finish, both cars facing the finish line (Jon, 31 Dec, 19:24); the timer is a row of start lights that go out, with its text alternative kept. After the answer the right car crosses the line, under a second. Before it, nothing about the cars differs but colour and number.
 4. **some-thingies: the picnic** (?k=4). Grass, a tartan rug, plates; the real thingies, not the mock-up's. Plates never wrap under each other's edges at phone size; Stages 2 to 4 sit on the same rug. The kid look (#kids) keeps its own colours and gets the same rug.
 5. **whose-side-are-you-on: a skate park wall** (?k=5). Brick, a pale painted panel, the triangle in thick spray-paint strokes with the same colours and the same solid, dashed and dotted lines, a skateboard below. No drips or extra marks on the triangle.
@@ -69,6 +61,19 @@ The games:
 Limits: no question, answer, wording, scoring or board changes. The two scene files a game uses add at most 150 KB to a visit.
 Done when: merged, and Project Claude has played all three at a computer's and a phone's size.
 
+## BEARING-RETRY: a missed ship comes back later, and the answer cannot be copied (lane: home; tier: Small; after #1422 has merged; Project Claude, 1 Jan 2027)
+
+Why: Jon, 1 Jan, playing Bearing Blitz: after a miss the true line shows, the needle can be dragged onto it, and the same ship is next, so a copied shot is right. Confirmed: a copied shot scored 200 ("0° off", the GOAT line), more than an honest shot 2° off (100), and logged correct:true. He agreed the version below (09:18).
+Root cause: the needle takes drags whenever the game screen is up, and nextTarget() reads `bearings[sunkCount]`, so a miss repeats the same target at once. Local: no other game sets an answer by dragging over its own revealed answer (say in the PR if you find one).
+What:
+1. From Fire until the next ship is on screen the needle does not move (mouse, touch, and a drag already begun before Fire).
+2. A miss costs its life as now. The missed bearing goes back in the line-up, three ships later, or last if fewer than three are left. If it is the only one left it is next, by rule 3.
+3. After a miss the needle goes back to north. On every ship, if the needle would start within 15° of the target it starts at south or north instead, whichever is further away, so no ship is hit without aiming.
+4. A returned ship is a shot like any other: full points, its own `question_answered`, no change to fields. 20 ships still finish the game; a missed one is not counted until it is hit.
+5. Start screen: "After a miss you get the same target again." becomes "Miss one and it comes back later." (Jon agreed the words.)
+Done when: a test misses on purpose, drags during the feedback (needle unmoved), meets a different ship next with the needle at north, and meets the missed one three ships later; each of the three rules has a plant; one /updates/ line; merged.
+Limits: no change to tolerance, points, lives, boards or the reasons.
+
 ## SETTINGS-FIVE-2: five more games get a place of their own (lane: home, by exception; tier: Medium, one game a PR; after SCENES-THREE; Project Claude, 31 Dec 2026)
 
 Why: Jon approved the mock-ups, 31 Dec, 20:03: branch art/next-five-mockup, docs/art/mockups/next-five.png, with the drawing code and CSS used beside it (next-five-scenes.txt, next-five-css.txt); reference only, never merge. They were drawn over the real pages, so sizes are close, not exact. BUS-REPLAY item 12's rules hold for each: real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next in place, CSS and inline SVG in the page, start and results screens carry it too. No words sit straight on the scene; the scene is hidden from screen readers and never takes a tap. No new words on any screen.
@@ -81,103 +86,81 @@ In this order:
 Limits: no question, answer, wording, scoring or board changes.
 Done when: all five are merged and Project Claude has played each at a computer's and a phone's size.
 
-## HOME-NIGHT: ruled home items that need nobody awake (lane: home; tier: as marked; after GAME-WIDTH PR 15; Project Claude, 27 Dec 2026)
+## SETTINGS-THREE: real bridges, a cinema and a talent show (lane: home, by exception; tier: Medium, one game a PR; after SETTINGS-FIVE-2; Project Claude, 31 Dec 2026)
 
-What: each is a docs/todo.md row, ruled or purely mechanical. Read the row first and check it is still true today; if it is already done, trim the row and move on. One PR per line, in this order, never two that touch the same file:
-0. **Shared announcer (Shared; Project Claude, 28 Dec 2026, SR-ANNOUNCE in decisions.md), next after the item in hand:** `schools/assets/announce.js` with `MaffsSay(text)`, and check-screen-reader.py counting a page that loads it as passing (a), with a plant. No game page changes in this PR.
-1. **Portal (Small):** PORTAL-RESET-TRIGGER (Jon ruled 29 Sep 2026: a cleared search fires `reset`). No new field; analytics.md stops calling it reserved.
-2. **Escape-room teacher pages (Shared, escape-rooms/assets/):** SCROLL-BOX-FOCUS and TEST-ESCAPE-RATING-UNHIDE, with KILN-FOLLOW-UPS (1) and (2) (Jon ruled 29 Sep 2026; plain wording, no jokes).
-3. **Kiln lock (Medium):** KILN-FOLLOW-UPS (3), the floor on `a` in gen-escape-variants.py. Only that lock's variants may change; the room's verifier recomputes every answer. If the floor would change another room, stop and write decisions.md.
-4. **Checks (Shared):** ROSTER-CELLS, CHECK-BANKS-ESCAPE, LEDGER-LINE-DRIFT and EXTRACT-BANKS-MISREAD. Each has a self-test plant. No check gets weaker: if a corrected count shows a real gap, it becomes a todo row, not an exception.
-5. **Canon and rules text (Shared, docs only):** CANON-SEARCH-RULE, CANON-ROOM-ESCAPED, CANON-MONEY-ANSWERS, ANSWER-BOX-CANON, WHOSE-SIDE-TIMER-LINE, and AGENTS.md's start-up line gains the cancelled checkout once CHECKOUT-STALL has merged. Write what the code does today, checked against it.
-Limits: no game's questions, marking or wording change; nothing Jon has not ruled.
-Done when: each PR is merged and its todo rows are trimmed. Then see "When a lane's list is empty".
+Why: Jon, 31 Dec, 20:11 ("7 bridges needs to actually be bridges not just boring lines") and 20:59, approving the mock-ups: branch art/three-more-mockup, docs/art/mockups/three-more.png, drawing code beside it (three-more-drawing.txt); reference only, never merge. BUS-REPLAY item 12's rules hold for each: real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next in place, CSS and inline SVG in the page, start and results screens carry it too. The scene is hidden from screen readers and takes no taps.
+In this order:
+1. **seven-bridges: islands and bridges.** Water behind, a bank with houses down each side on a wide screen. Every vertex is an island (its letter stays on a disc, the current one gold), every edge a bridge; a crossed bridge turns gold with footprints, so colour is not the only sign. The vertex buttons, their keyboard use and the edge clicks stay as they are.
+   - **The picture must not lie.** Where two bridges cross on the drawing, one passes whole over the other: no join, no corner, nothing that looks like a turning. An island never covers or touches a bridge that does not stop there. Some GCSE and A-Level layouts bring an edge within 28 px of a vertex it does not join (4 and 7 puzzles under 64 px), so the island's size comes from the puzzle's own clearances, never one fixed size; verify-seven-bridges.py measures the island and the bridge's full width, with a plant. If an island would be too small to tap (44 px), move that layout's vertices, never its edges.
+   - **After marking, the map becomes the graph:** islands shrink to dots and bridges to lines, in place, under a second (at once under reduced motion), and the reason is read beside that. It is Euler's idea: only the connections matter. The solution shown after a wrong "Impossible" is drawn on the graph.
+   - **Words.** While playing: bridges and islands ("3 of 7 bridges" for "3/7 edges"; the how-to; Hint 1: "Count the bridges at each island. How many islands have an odd number?"; Hint 2 the same words). After marking and in Hint 3: edges, vertices and degree, as now. Screen-reader names follow the same split. Hint 1 today says "Count the lines".
+   - **Euler's own puzzle is missing.** None of the 75 is Koenigsberg (one vertex of degree 5, three of degree 3; seven edges: A-C twice, B-C twice, C-D, A-D, B-D; four odd vertices, so impossible). Add it to each level's bank and deal it as the tenth and last puzzle of every run (nine shuffled from the rest). It has its own line after marking, in plain words: "These are the seven bridges of Königsberg. In 1736 Euler proved nobody could cross them all exactly once." The verifier recomputes it and checks it is dealt last.
+2. **screening-room: a small cinema.** The whole game is on the big screen: curtains at the sides, rows of seats below, dark room; no people. Nothing medical in the scene: about half the GCSE questions are not medical and some A-Level ones are about serious illness. The icon grid and working are on the same screen. On a phone the screen's frame is thin and the seats show only below the content.
+3. **bracket-factor: the stage.** Small. The start screen's curtains, two spotlights and a microphone behind the play and results screens, and a taller judges' panel (it may not push the answer box, Check or Next off a phone; if it would, the panel keeps today's height there). Jon's lines, the judges, the YES cards and the keys are untouched.
+Limits: apart from the words and the one puzzle above, no question, answer, wording, scoring or board changes. One /updates/ line for Seven Bridges.
+Done when: all three are merged and Project Claude has played each at a computer's and a phone's size.
 
+## SCENES-EIGHT: eight more games are played inside a painted scene (Codex builds four; home the other four; tier: Medium, one game a PR, merged in batches; after SCENES-THREE; Project Claude, 1 Jan 2027)
+
+Why: Jon, 1 Jan, 10:01 and 10:38, approved ChatGPT's eight scenes (#1427) and the mock-ups of them on the real pages. The scenes: docs/art/scenes/<slug>.webp (1600 x 900) and <slug>-phone.webp (800 x 1400). The ideas and where the cards sit: branch art/next-eight-mockup (next-eight-css.txt holds the card CSS used).
+Each uses schools/assets/scene.css exactly as SCENES-THREE's three games do (one colour, two pictures, one line in each list; body data-scene), placed at the centre bottom so the detail along the foot is never cropped. SCENES-THREE's rules hold: every word a student reads on a solid card, feedback and greyed buttons included; Aa plain; nothing moves; site bar, top bar, answer box, Check and Next where they are; contrast 4.5 to 1; start and results screens carry it too. No new words.
+- **Codex:** squared-squirrel (#1431) and free-daily-pizza (#1432), both built and look approved. Then (Jon, 1 Jan, 11:12) take-a-walk (the site bar's game name in light text; the scene never behind or touching the pitch diagram), then expectation-station (the table's empty cells solid). Home leaves all four alone.
+- **Home, in this order:** terrible-advice (the progress line and "1 / 10" on solid card colour), who-ate-all-the-pies, as-you-can-see (the game's own title as the newspaper's masthead above the card, a real heading already on the page moved or repeated for the eye only; if it costs the fold on a phone, leave it out there), y-so-steep (the picture flipped left to right on a computer, so the bike and sign are not behind the graph; its question and graph become two cards, the grid itself untouched).
+- A card's new style never overrides a right, wrong, chosen, used or greyed state: each shows as it does on main (1 Jan, #1434).
+- A scene never sits behind, touches or can be mistaken for a diagram, graph or picture the question asks about.
+Limits: no question, answer, wording, scoring or board changes.
+Done when: each has "#N look approved" from Project Claude and is merged in a batch.
+
+## START-ART-WHOLE: a start picture is shown whole, never cropped (Codex; tier: Shared; its own commit on codex/scenes-batch, after the four scenes; Project Claude, 1 Jan 2027)
+
+Why: Jon, 1 Jan, 16:51: Prime or Composite's 12 oranges lose their top row, and the picture is the maths (5 in one row, 12 in 3 by 4). Yes to this change 17:06; it replaces the "cropped from the centre" half of his 12 Dec ruling, and the height caps stay. Cause: the picture fills the full width under a height cap, and object-fit: cover trims the rest. Measured at 1905x914: 90 of 110 games cropped, many to under half. The wider column on big screens made it worse.
+- schools/assets/start-art.css: in the main .start-art rule, width:100% becomes width:auto, object-fit and object-position go, and justify-self:center;align-self:center are added. In the phone and short-screen rules, object-fit and object-position go and max-height stays. Correct the header comments.
+- The same change in the 14 games with their own copy of the rule, short-screen line included: 3-gon-line-up, estimation-golf, factor-race, formula-forge, free-daily-pizza, i-dropped-my-ice-cream, its-a-sine, its-just-base-60-bruv, just-pythag-it-bruv, like-terms-collector, six-sevens-bruv, squared-squirrel, sums-in-disguise, take-a-walk (free-daily-pizza's laptop rule crops too). Change only a rule that says object-fit: cover; leave contain rules alone.
+- scripts/apply-start-art.py --check fails on object-fit: cover in any .start-art rule, in start-art.css or a game page, with a planted fault in its --selftest.
+- Canon 7.5.4's start-picture paragraph: one sentence, shown whole, never cropped (Jon, 1 Jan 2027).
+- One /updates/ line under Changed.
+Limits: no height cap raised, no picture file changed, Start and everything else on the start screen stay where they are.
+Done when: at 1905x914, 1366x768, 1280x600 and 390x844 every start picture shows whole and undistorted, none taller than before. Tried on a copy by Project Claude: the shared rule alone does it for every game without its own copy.
 
 ## BIG-SCREENS: every remaining game uses the shared width and the classroom-screen layer (lane: home; tier: Shared for the first PR, then Medium, about 8 games a PR; after TERRIBLE-ADVICE-CORE, in turn with BIGGER-BIT; Project Claude, 28 Dec 2026)
 
 Priority: as FEEDBACK-TEACHES. What: two half-finished rollouts done together, one visit per game: GAME-WIDTH below (43 pages have no `data-game-width` on 28 Dec) and docs/todo.md row LARGE-SCREEN-ROLLOUT (24 of the 123 game folders load large-screen.js). It replaces the rest of GAME-WIDTH's PR 2 onward; GAME-WIDTH's rules and its list of surveyed exceptions still bind.
 - First PR: the list. For each game: width yes or no, layer yes or no, and why not (pointer-placed pages stay held under LARGE-SCREEN-POINTER; retired, withdrawn and forwarding pages are out). Order by answers since September, most played first.
+- **take-a-walk and expectation-station lead the next batch** (Project Claude, 1 Jan 2027, 20:40): with their new scenes, at Jon's full screen (2553x1270) the game is a small card in a very large field, because neither page has the layer. After codex/scenes-batch has merged.
 - Then batches. Skip a game named in an open FEEDBACK-TEACHES claim or PR; come back to it after that merges, so it is measured once.
 - Ruling on the row's open point: a measurement is current only for the layout it measured. A PR that changes a page's layout re-measures that page in the same PR.
 - Both needs measured (normal and Aa), every stage that starts, by measure-large-screen.py; never typed by hand.
 Limits: no game's questions, marking or behaviour. A page that breaks at the wider width in a way its own CSS cannot absorb stays as it is and is listed.
 Done when: check-large-screen.py's NOT_YET holds only listed exceptions.
 
-## PLOT-MIGRATE: Graph Transformer and Gradient Hunter draw with the shared plotter (lane: home; tier: Medium, one game a PR; after BIGGER-BIT PR 1, which changes plot.js; Project Claude, 28 Dec 2026)
+## GAME-WIDTH: the width rules that BIG-SCREENS still works to (not an item to take)
 
-What: docs/todo.md row PLOT-MIGRATE (Jon, 27 Nov 2026): where these pages only draw, they draw with schools/assets/plot.js; tapping and dragging stay in the page. y-so-steep is already on it; graph-sketcher waits for its redesign (Sept 2027).
-Limits: every graph shows the same curve, window and marks as before: the verifier compares the drawn curve with the item's own function at 20 points on every item. If plot.js lacks something, it is added to plot.js, not worked round in the page.
-Done when: both are merged and neither has its own axis or curve drawing.
-
-## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
-
-What: Jon, 16 Dec 2026, 19:22-19:24, playing The HC Factor: "needs to use more screen space"; asked for every game at once.
-
-```
-GAME-WIDTH. Home lane, Shared tier (shared stylesheet; every game page): PRs as below, each stopping at Gate green for Project Claude's review in decisions.md. After MN-CORE. From Project Claude, 16 Dec 2026; Jon approved 19:24 ("Every game at once"). Model: Sonnet, effort high.
-
-TASK: Make every game use the width of the screen it is on, from one shared rule, instead of each page's own narrow column.
-
-ROOT CAUSE: Each game page sets its own column width (.container max-width: 37 pages 760px, 21 pages 720px, others 560-1240px; many with an inner .panel capped at 600px, e.g. games/hc-factor/index.html:32,41), and schools/assets/large-screen.js zooms a page only when the window is at least 1500px wide (its rule a). So on laptops, classroom screens under 1500px and tablets in landscape a game sits in a strip about half the screen wide.
-
-CLASS CHECK: Architectural: the column width is the same decision made separately in about 75 pages. One rule in schools/assets/theme.css decides it; the pages' own width overrides go. Reading text keeps a comfortable measure (at most about 70ch) inside the wider column.
-
-EXACT CHANGE:
-1. Survey first (in the first PR's body): every game page's container and panel widths, which pages override, and any page whose layout depends on its fixed width (canvas sizes, absolute positions, drag code reading widths). Those are listed and left on their own width, with the reason.
-2. schools/assets/theme.css: one game column rule (a token such as --game-width, about min(1100px, 100% - 2rem)) for the page container, inner panels filling it, paragraphs of reading text capped near 70ch, answer buttons and grids allowed the full column.
-3. PR 1: the rule, and The HC Factor adopting it (its .container and .panel width overrides removed) as the pilot. Jon looks at it before PR 2.
-4. PR 2 onward: the migrated games (MIGRATED in scripts/check-theme.py) drop their own width overrides, about 15 a PR. Games still in NOT_YET take the shared width inside their NEW-LOOK-REST batch (the cloud lane is told in its queue item; this contract does not touch them).
-5. Each PR: phone-fit (on the PR) and the large-screen measurement re-run for the pages it changes; data/large-screen.json refreshed by scripts/measure-large-screen.py, never by hand; a /updates/ line ("Games now use more of the screen on laptops and classroom screens.") on PR 2 only.
-6. Canon §7.5 one paragraph (the width rule) and §12 GAME-WIDTH.
-
-DO NOT TOUCH: any game's questions, marking, logging or behaviour; large-screen.js's zoom rules (only its measured data); the cloud lane's in-flight NEW-LOOK-REST pages; canon §0.
-
-SUCCESS CONDITION: one width rule in theme.css; no migrated game keeps its own width override except the surveyed exceptions; phone-fit and large-screen green for every changed page; Jon has seen the HC Factor pilot.
-
-STOP IF: a page's layout breaks at the wider width in a way its own CSS can't absorb without changing behaviour (list it, leave it on its width); phone-fit or large-screen fails for a reason not understood after a second fix; a push is refused.
-```
+One column rule in schools/assets/theme.css decides a game's width; a page's own width override goes. Reading text stays near 70ch; answer buttons and grids may use the full column. No questions, marking, logging or behaviour change. data/large-screen.json is written by scripts/measure-large-screen.py, never by hand. A page that breaks at the wider width in a way its own CSS cannot absorb stays as it is and is listed.
 
 Left on their own width so far (surveyed exceptions, 24 Dec 2026): Given That (its tree-diagram labels are SVG text that scales with the column, `.tree-branch-label` 12px; its short-laptop `#gameScreen` is 1200px, wider than the shared 1100px. Project Claude: no page-level override of the token; when its turn comes the labels stay at 11px or more on the shared column, measured by verify-given-that.py at 1366x768 and 1280x720, normal and Aa). core-maths-paper1 joined the column in #1281 (after the measure fix, #1276) and core-maths-paper2c is in #1284 (its unsteady card was its own `.screen` shrinking to the question; fixed on the page). Still on their own width: seven-bridges (todo GAME-WIDTH-SEVEN-BRIDGES), take-a-walk (todo GAME-WIDTH-TAKE-A-WALK), curling-friction (no theme.css), and as-you-can-see, possibly-maybe and who-ate-all-the-pies (their charts cap at 340px by reading the container).
 
-## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
+## CLOUD ORDER (Project Claude, 1 Jan 2027, 11:10)
 
-What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
-
-
-## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
-
-What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026-12-04.md §5. Jon approved (14 Dec 2026). First PR: the 12 high-volume pages (§5.2). A call-site id where the page already holds an item id; a marked stem (data-maffs-stem) read by analytics.js where not. Each game comes off scripts/question-id-warn.json. No new field beyond question_id (the privacy page already lists "which question was asked"). Then the rest in batches as later items.
-
-## CLOUD ORDER (Project Claude, 29 Dec 2026, 08:20; replaces every "after ..." in the cloud items below until 3 Jan)
-
-1 RTFQ PR 1 (the bank); 2 GATE-CHECKOUT-TIMEOUT, its PR opened only once #1343 has merged; 3 FEEDBACK-TEACHES batches while a PR waits; 4 RTFQ PR 2; 5 ICE-CREAM-GCSE; 6 ITS-ALL-GREEK; 7 NUMBER-TOPUPS; 8 KEYPAD-LAST; 9 SCREEN-READER and EXIT-CONTROL. New games first: they are what has to be finished by 3 Jan. SCREEN-READER keeps for January.
+The bus (#1411), then PROCESS-JAN, then the items below in the order their titles give. FEEDBACK-TEACHES batches while a PR waits; then NUMBER-TOPUPS, KEYPAD-LAST, EXIT-CONTROL. SCREEN-READER keeps for January.
 
 ## In progress (cloud)
 
 
 
+## PROCESS-JAN: fewer waits and fewer false stops (lane: cloud, Gate files; tier: Shared; straight after BUS-REPLAY merges, before BIGGER-BIT-LOOK; one PR for 1 to 3, a second for 4; Project Claude, 1 Jan 2027)
+
+Why: Jon, 1 Jan, 09:58 and 10:38. Measured 21 Dec to 1 Jan: 193 merges each waited for a 19-minute main run (about 61 hours); of 50 re-run check-site runs 41 passed unchanged; about 63 of 145 failed or re-run runs were not a fault in the work; on the night of 31 Dec one racing self-test and then a guard nobody could satisfy stopped every merge from 23:24.
+1. **The guard's dead end.** newest_merge() passes over a skip-marker commit whose files are all under docs/ and not a published page or a file any check reads (today docs/queue/ only), and the refusal stops advising a manual run that can only run on main's head. Case: 6e4755c with queue-only commits on top.
+2. **A main run still going does not hold the next merge; a red one does.** check_main() answers "going" as allowed when the merge before it was itself judged green on its own Gate. check_fresh() and the overlap rule are unchanged, so a merge that touched what this PR's checks read still sends it back. At most 3 unjudged merges on main at once. When a main run goes red, merging stops for everyone as now, and the output names every merge since the last green.
+3. **One more try, inside the run.** A content verifier, answer-lock, site-wide or phone-fit line that fails is run once more in the same job. Passing the second time passes, with a ::warning and a line in the timings record (script, line, run). Failing twice fails. A planted fault must still fail. The nightly's summary lists the lines that needed a second try; the same line twice in seven days becomes a todo row, fixed before any new check is written. Never for a fault in a question's maths: those scripts are deterministic, so name them and leave them out (a second try that passes there is itself a fault).
+4. **Warnings, not reds:** a line or group over its time budget (PR budget, per-line limit, 80% rule) warns on a PR and is fixed from the nightly's list; a hard timeout still fails. Pinned fonts and KaTeX changed upstream: warn on the nightly and open one todo row; never red main.
+Limits: no check of a question's maths, an answer key, privacy or personal details gets weaker. STOP and ask in decisions.md if 2 cannot keep check_fresh's protection.
+Done when: merged, and the first week's figures (second tries, merges that did not wait) are in the handover.
+
 ## BIGGER-BIT-REPLAY: what Jon finds on his replay (lane: cloud; tier: Medium; next for cloud, after the branches already waiting to go up; one PR; re-read this entry before the final push, as he is still playing; Project Claude, 31 Dec 2026)
 
 games/bigger-bit/index.html, and for 3 the shared inequality-gen.js, whose only page is this game (check that first).
-1. **Stage 5, solid or dashed: the buttons give the answer** (Jon, 31 Dec, 07:57: "you're telling them the answer here"). They read "Solid: ≤ or ≥, included" and "Dashed: < or >, not included", so the step is matching symbols. The buttons become the drawn line with "Solid" or "Dashed" and nothing else, their accessible names too. The question becomes "Is this line solid or dashed?", said once: today the same sentence shows twice, in the step line and under "Line 1 of 2". The rule stays where it teaches: in the stage's worked example and in the reason after the answer, right or wrong.
-   Class check, done by reading every step of all six stages: no other control or instruction states the rule it is testing. verify-bigger-bit.py keeps it so: before a step is marked, no button or instruction for the open or filled, solid or dashed choices contains a symbol beside the choice, "included" or "not included" (plant: today's two labels).
-2. **Stage 6 still tells a screen reader about Stage 5's line** ("Your line: y = 1, right."). That hidden text is emptied whenever a question or stage starts.
-3. **Stage 5 is not easiest first** (Jon, 31 Dec, 07:59, given x ≥ 4 and 2x + 3y < 24 as question 2: "that's a tough one for Q2"). Root cause: in inequality-gen.js the item's difficulty is `lines.length + (originIn ? 0 : 0.5)`, so x ≥ 2 with y > 1 ranks the same as a line of gradient −2/3, and `session()` shuffles inside the two buckets. Over 2,000 deals, 56% put a line whose y is a fraction for most x in the first two questions. Give each item a level from its hardest line, and deal every session as this ramp, in this order:
-   | Questions | Items | In the bank |
-   |---|---|---|
-   | 1 and 2 | two lines, both x = a or y = b | 8 |
-   | 3 and 4 | two lines, the hardest y = mx + c or x + y = c (y whole for every whole x) | 7 |
-   | 5 | two lines, one or both ax + by = c with y whole only for some x | 9 |
-   | 6 and 7 | three lines, the sloping one as in 3 and 4 | 13 |
-   | 8 | three lines, the sloping one as in 5 | 11 |
-   The 48 items do not change. dealDeck's swap for the worked example keeps to the same level. verify-inequality (or the game's verifier) checks the ramp over 500 seeds, that every item but the example can be dealt, and a plant of today's ranking.
-4. **Say how to pick the points when not every x works.** For a line where y is whole only for some x (2x + 3y = 24: x = 3, 6, 9), "Pick an x, work out y, tap that point." becomes "Pick an x that makes y a whole number, then tap that point. Not every x will." Other sloping lines keep today's words.
-5. **Stage 6's x-axis is hardly numbered** (Jon, 31 Dec, 08:02: "what is going on with the x axis here ?"): x² + 5x + 4 ≥ 0 shows one number, −5, from −6 to 2. Most of the 48 graphs have one or two, and [−12, 12] has none. Root cause: `buildPlot` passes `grid: 1` for a graph whose y runs over 25 to 95 and x over 8 to 24. plot.js then uses one tick step for both axes, sized for y. The plotter is right and does not change: it already takes `grid: [gx, gy]` (Maffs It, Then Plot It uses it).
-   - `grid: [1, gy]`, gy the smallest of 1, 2, 5, 10, 20, 50 that gives y at most max(9, the x-span) squares.
-   - `quadWindow()`: two units either side of the roots in place of half the gap between them, so no x-span passes 18 (a wider one would fall back to 5s).
-   Tried on a copy, at 1681x768 and 390x844: every x-axis is then numbered in 1s up to a span of 9 and in 2s above it, and the labels fit on the phone.
-   The verifier reads the visible numbers of all 48: x in 1s or 2s only, at least two numbers on the y-axis, a grid line at each root, no label touching another. Plant: today's `grid: 1`. Re-measure the page for the large-screen layer if its need moves.
+Items 1 to 5 merged in #1409. Item 6 is what is left.
 6. **Draw the answer by dragging, in Stage 6 and on every number line** (off hold; replaces the earlier item 6). Jon, 31 Dec, 08:06, on Stage 6 step 2: "took me too long to figure this out, students won't figure it out at all"; 08:23: "why not click the point and drag, like they're doing an arrow? it's embedding the skills they need to draw on a number line". So the same move works in Stages 2, 3, 4 and 6. It may be its own PR after 1 to 5 (Shared, as it changes inequality-line.js; this game is that file's only page).
    **a. The number line (MaffsInequalityLine, draw mode).** Press on a number and drag. The circle lands on the number pressed; the bar follows the finger; let go at or past the last number and it is an arrow; let go on another number and that is the second end. Tapping, the buttons and the arrow keys all stay. A drag shorter than half a step is a tap. Stage instructions say it first: "Press on the number and drag the arrow the way it goes."
    **b. Stage 6 has one question a step, four steps** (roots; where; ends; write it), a mark each:
@@ -306,6 +289,29 @@ Why: Jon, 31 Dec, 17:56: "we can definitely make the 0 probability questions a b
 Limits: his other lines unchanged; unlisted.
 Done when: merged, and Project Claude has played all five stages.
 
+## PICNIC-PARK: Some Thingies' picnic gets a park, and bigger plates (lane: home, by exception; tier: Medium; after LIKE-TERMS-NEXT, before RULES-MOVE; one PR; Project Claude, 1 Jan 2027)
+
+Why: Jon, 1 Jan, 19:17, at his full screen (2553x1270) and half of it (1259x1222): "thats big ol' swath of green". Yes to the mock-up, 19:21: branch art/picnic-park, docs/art/mockups/picnic-park.png and picnic-park-svg.txt (rough; draw it better).
+1. **Plates.** In Stage 4 the thingies stop at 18 px (`FACT_FULL`) however much room there is. Let them grow to 44 px, by the window's width, still shrinking by the same loop so that Next stays above the fold. The crowd rule (the picture never changes the crowd's size) holds: check questions 11 and later.
+2. **The park.** Hills, trees, a fence, a path, a picnic basket and a football behind every stage and the start and results screens, as flat inline SVG fixed to the foot of the window above the footer, in the thingies' own style. Nothing in it can be counted as part of a question: no thingies, plates, fruit, or rows of one object.
+3. The horizon meets the hills at every shape of window, with no tree cut off by the sky (the mock-up has that fault). Objects never sit half behind a card's edge; on a phone or a short window, leave out those with no room.
+Limits: no question, option, word, mark, score or board changes. Text only on the cream cards. Nothing moves. Aa plain. #kids gets the same park. Colours in `:root`.
+Done when: played on all four stages, asked, right and wrong, at 2553x1270, 1259x1222, 1366x768 and 390x844, Next in view on each; check-large-screen --static passes; "#N look approved".
+**From now on a look is checked at 2553x1270 as well as 1366x768 and 390x844** (Jon's monitor; the picnic was approved without it).
+
+## RULES-MOVE: files nobody asked for stop loading into every session (lane: home; tier: Shared; two PRs; after batches 1 to 3 have merged, and behind any game PR; Jon, 1 Jan 2027, 11:12)
+
+TASK: Stop Claude Code loading about 100 KB (some 25,000 tokens) of rules files at the start of every session.
+ROOT CAUSE: Claude Code loads every file in .claude/rules/ at launch. AGENTS.md's trigger table already says to read these only when a task needs them, but the folder they sit in overrides that. The roster is 75 KB of it: about 52 KB of long descriptions and 9 KB of listing history.
+CLASS CHECK: Architectural. The cause is the folder, not any one file, and the roster's path is written out separately in about 30 scripts. So all five files move, and the path gets one home. Do not use `paths:` frontmatter instead: there are public reports of it being ignored.
+EXACT CHANGE:
+- PR 1 (move only, no wording lost): git mv game-roster, analytics, timer-policy, help-audit and project-claude from .claude/rules/ to docs/rules/. One shared constant for the roster's path (bank_common.py, which several checks already import); every Python script uses it, and the JavaScript one is updated by hand. Update AGENTS.md's trigger table, CLAUDE.md (project-claude.md no longer loads beside it), canon's pointers, and any CI dependency or timing file that names the old paths. This item may touch those Gate files: the exception is given here.
+- PR 2 (slim the roster): each row keeps its number, name, slug, levels, topics, calculator, look sign-off and a description of at most 200 characters, question count included. The long text moves word for word, by slug, to docs/history/game-notes.md, and so do the dated listing bullets.
+DO NOT TOUCH: any game page; any fact about a game; what any check tests. No new check (the 1 February rule).
+SUCCESS CONDITION: .claude/rules/ is empty or gone; a fresh Claude Code session's `/context` no longer lists the five files; docs/rules/game-roster.md is under 25 KB; every script that read the roster passes its self-test; the Gate is green. Put the before and after sizes in the PR.
+STOP IF: a check reads a fact that would move out of a row (keep that fact in the row and say so; stop only if it cannot stay short); anything outside the repo turns out to need the old path; the same failure comes back after two fixes.
+When PR 1 merges, say so in decisions.md: Project Claude's own instructions and scheduled tasks name the old roster path and need changing the same day.
+
 ## SETTINGS: every new game is played somewhere (lane: home; tier: Small; docs only; any gap; Project Claude, 31 Dec 2026)
 
 Why: Jon, 31 Dec, 17:52: the recent games are "all very samey looking"; 18:10: "we need to do something like this for the recent games which all look very generic." Sixteen games built since October, put side by side, share one cream page, white card and beige buttons; most have a start picture with a setting that disappears when play starts.
@@ -344,7 +350,7 @@ Done when: each game's LEDGER-B4 row is closed.
 
 ## KEYPAD-LAST: the last typed-answer games take the shared keypad (lane: cloud; tier: Medium, 2 games a PR; after FEEDBACK-TEACHES' first four batches; Project Claude, 28 Dec 2026)
 
-What: docs/todo.md row 3.21 (Jon, 4 Oct 2026: one shared keypad, MaffsKeypad). Checked 28 Dec: 8 of its games still do not load keypad.js: 52dle, chart-interrogator, factor-theorem, fermi-lab, given-that, like-terms-collector, percentage-flip, screening-room. (estimation-golf after its own item; glorious-gantt with its rebuild; tax-theft already loads it: check it is used, then take it off the row.)
+What: docs/todo.md row 3.21 (Jon, 4 Oct 2026: one shared keypad, MaffsKeypad). Checked 1 Jan: 6 of its games still do not load keypad.js: 52dle, chart-interrogator, factor-theorem, fermi-lab, given-that, screening-room. (estimation-golf after its own item; glorious-gantt with its rebuild; tax-theft already loads it: check it is used, then take it off the row.)
 Limits: marking stays with MaffsAnswer exactly as it is; a game whose boxes take something the keypad cannot type (an inequality, a word) says so in the PR and keeps its box for that. Phone fit measured with the keypad open, normal and Aa.
 Done when: the row lists only glorious-gantt.
 
@@ -355,15 +361,6 @@ Claim first (Jon's lanes collided twice, 24 Dec 2026): before building a batch, 
 ## SCREEN-READER: every game usable with a screen reader and a keyboard (lane: cloud; tier: Small batches)
 
 What: Jon, 18 Dec 2026, 16:50 (docs/todo.md row SCREEN-READER; canon 7.6.3). The check is in (scripts/check-screen-reader.py, warn list scripts/screen-reader-warn.json). Fix in batches of 5-8 games a Small PR, easiest first (start with the 31 pages that fail (b) or (c), then the live regions), removing each from the warn list; where games share the shape, fix the shared asset once. Limits: no spoken audio added; no visual change except focus outlines where missing; the maths is never simplified. Claim each batch first.
-
-## SCORE-KEY: the leaderboards page says what the ticker's colours mean (lane: home; tier: Small; bundle it with UPDATES-LINES (1); Project Claude, 29 Dec 2026)
-
-What: Jon, 29 Dec 2026, 08:48: nothing on the site explains HIGH SCORE and WEEKLY BEST. A short key at the top of leaderboards/index.html, above the game cards, in the ticker's own look (index.html's `.high-score` yellow and `.weekly-best` blue on the same dark band, so each colour passes contrast), as real text:
-- HIGH SCORE: the best score ever for that game and stage.
-- WEEKLY BEST: the best in the last 7 days, but not the best ever.
-- No badge: a recent score. "best" shows the one to beat.
-Limits: the ticker itself does not change; the colours come from one place if both pages can share them; nothing below the key moves off a phone's first screen more than the key's own height.
-Done when: merged, with an /updates/ line. BIG-FIRST applies: it goes in with other small work.
 
 ## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 

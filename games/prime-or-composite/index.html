@@ -20,6 +20,23 @@
 <link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 :root {
+  --door-1a1030:#1a1030;
+  --door-ffffff12:#ffffff12;
+  --door-ffd6f3:#ffd6f3;
+  --door-ff4fc3:#ff4fc3;
+  --door-d1169a:#d1169a;
+  --door-c89a3c:#c89a3c;
+  --door-120a22:#120a22;
+  --door-ece4f7:#ece4f7;
+  --door-d9cdeb:#d9cdeb;
+  --door-fffdf6:#fffdf6;
+  --door-166534:#166534;
+  --door-b91c1c:#b91c1c;
+  --door-3a2d57:#3a2d57;
+  --door-b3122f:#b3122f;
+  --door-ffd54a:#ffd54a;
+  --door-ffe07d:#ffe07d;
+  --door-fff3d6:#fff3d6;
   --accent: #1d4ed8;
   --on-accent: #fffdfa;
   --prime: #1e40af;
@@ -146,6 +163,39 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 .incorrect::after{content:' ✗';font-size:.85em;opacity:.8}
 /* Aa on a phone: the buttons and the status bar now follow Aa's wider font (theme.css); tighten them so nothing scrolls sideways. */
 @media (max-width:480px){body.accessible .ans-btn{font-size:1rem;padding:16px 6px;letter-spacing:0}body.accessible .si-lbl{letter-spacing:0;font-size:9px}body.accessible .status-bar{padding:12px 8px;gap:.3rem}body.accessible .number-arena{min-height:150px;gap:8px}body.accessible .page{gap:10px;padding-top:12px}}
+/* CLUB-DOOR (SETTINGS-FIVE 2, Jon, 1 Jan 2027): the game is the door of a club that lets primes in. From the approved mock-up. Decoration
+   only: the number, the hint, the two answers and the explanation are the page's own words on solid cards, nothing moves, and Aa
+   (body.accessible) gets the plain page as before. The sign is aria-hidden; the two small lines on the buttons are real text. */
+.club-sign,.door-note{display:none}
+html:has(body:not(.accessible)){background:var(--door-1a1030)}
+body:not(.accessible){background-color:var(--door-1a1030);background-image:repeating-linear-gradient(0deg,var(--door-ffffff12) 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,var(--door-ffffff12) 0 1px,transparent 1px 44px);background-attachment:fixed}
+body:not(.accessible) .club-sign{display:block;text-align:center;font-family:var(--font-num);font-weight:800;font-size:clamp(1.5rem,5vw,2.2rem);line-height:1.1;letter-spacing:.06em;color:var(--door-ffd6f3);text-shadow:0 0 6px var(--door-ff4fc3),0 0 18px var(--door-ff4fc3),0 0 34px var(--door-d1169a);margin:0 0 -6px}
+body:not(.accessible) .number-arena{width:min(360px,100%);align-self:center;min-height:0;border:8px solid var(--door-c89a3c);border-bottom:0;border-radius:180px 180px 0 0;background:var(--door-120a22);color:var(--door-ece4f7);padding:22px 16px 10px;gap:6px}
+body:not(.accessible) .round-label,body:not(.accessible) .number-hint{color:var(--door-d9cdeb)}
+body:not(.accessible) .big-number{background:var(--door-fffdf6);color:var(--door-1a1030);border-radius:12px;padding:.02em .45em;font-size:clamp(2.6rem,12vw,4.2rem);line-height:1.1}
+body:not(.accessible) .big-number .n-comp,body:not(.accessible) .big-number .n-prime{color:inherit}
+body:not(.accessible) .big-number.flash-correct{color:var(--door-166534)}
+body:not(.accessible) .big-number.flash-wrong{color:var(--door-b91c1c)}
+body:not(.accessible) .timer-track{background:var(--door-3a2d57)}
+body:not(.accessible) .answer-btns{border-top:6px solid var(--door-b3122f);padding-top:10px;margin-top:0}
+body:not(.accessible) .ans-btn{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:1.3rem;line-height:1.1;border-width:3px}
+body:not(.accessible) .ans-prime{background:var(--door-ffd54a);border-color:var(--door-ffd54a);color:var(--door-1a1030)}
+body:not(.accessible) .ans-prime:hover{background:var(--door-ffe07d)}
+body:not(.accessible) .ans-composite{background:var(--door-fffdf6);border-color:var(--door-fffdf6);color:var(--door-1a1030)}
+body:not(.accessible) .ans-composite:hover{background:var(--door-fff3d6)}
+body:not(.accessible) .ans-btn.correct{background:var(--correct-tint);border-color:var(--correct);color:var(--correct)}
+body:not(.accessible) .ans-btn.wrong{background:var(--wrong-tint);border-color:var(--wrong);color:var(--wrong)}
+body:not(.accessible) .maffs-start-note:not(:empty),body:not(.accessible) .answer-updated:not(:empty){background:var(--door-fffdf6);color:var(--door-1a1030);border-radius:10px;padding:.4rem .9rem;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
+body:not(.accessible) .door-note{display:block;font-family:var(--font-text);font-size:.72rem;font-weight:500}
+@media(max-width:480px){
+/* all forty dots on one row down to 320 px: the row is the page width less its padding, shared by 40 dots and their gaps */
+body:not(.accessible) .streak-bar{gap:2px;flex-wrap:nowrap}
+body:not(.accessible) .streak-dot{width:min(8px,calc((100vw - 34px - 78px)/40));height:min(8px,calc((100vw - 34px - 78px)/40));flex:none}
+body:not(.accessible) .number-arena{border-radius:150px 150px 0 0;padding-top:20px}
+body:not(.accessible) .page{gap:8px;padding-top:12px}
+body:not(.accessible) .status-bar{padding:8px 12px}
+body:not(.accessible) .ans-btn{font-size:1.05rem;padding:16px 6px}
+}
 </style>
 <script src="../../schools/assets/announce.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -179,7 +229,7 @@ driver did, so the tap-through still meets right and wrong answers. -->
 <script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#arena"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
-<script src="/schools/assets/large-screen.js" data-need="630" data-need-aa="716" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="696" data-need-aa="758" data-pointer="none"></script>
 </head>
 <body>
 <div class="header">
@@ -196,6 +246,7 @@ driver did, so the tap-through still meets right and wrong answers. -->
     <div class="si"><span class="si-val" id="sv-acc">—</span><span class="si-lbl">Accuracy</span></div>
   </div>
 
+  <div class="club-sign" aria-hidden="true">PRIMES ONLY</div>
   <div class="number-arena" id="arena">
     <span class="round-label" id="round-label">Academic year 2026/27</span>
     <div class="big-number" id="big-number"><span class="n-comp">6</span> <span class="n-prime">7</span></div>
@@ -227,8 +278,8 @@ driver did, so the tap-through still meets right and wrong answers. -->
   <div class="streak-bar" id="streak-bar"></div>
 
   <div class="answer-btns" id="answer-btns">
-    <button class="ans-btn ans-prime" id="btn-prime" onclick="answer(true)" disabled>PRIME</button>
-    <button class="ans-btn ans-composite" id="btn-composite" onclick="answer(false)" disabled>COMPOSITE</button>
+    <button class="ans-btn ans-prime" id="btn-prime" onclick="answer(true)" disabled>PRIME<span class="door-note">On the list. Let it in.</span></button>
+    <button class="ans-btn ans-composite" id="btn-composite" onclick="answer(false)" disabled>COMPOSITE<span class="door-note">Not tonight.</span></button>
   </div>
 
   <div class="explain-box" id="explain-box"></div>
@@ -262,89 +313,81 @@ function getFactors(n){const f=[];for(let i=2;i<=n/2;i++)if(n%i===0)f.push(i);re
 
 const QUESTIONS=[
   // Easy — single digit, obvious
-  {n:2,    hint:"Smallest prime"},
-  {n:6,    hint:"2 × 3 — it breaks apart"},
-  {n:7,    hint:"Single digit"},
-  {n:9,    hint:"Think: 3 × 3"},
-  {n:11,   hint:"Two digits"},
-  {n:15,   hint:"Divisible by 3 and 5"},
-  {n:17,   hint:"Two digits, odd"},
-  {n:21,   hint:"Divisible by 3 and 7"},
-  {n:23,   hint:"Two digits"},
-  {n:24,   hint:"Even number"},
-  {n:29,   hint:"Two digits"},
+  {n:2 },
+  {n:6 },
+  {n:7 },
+  {n:9 },
+  {n:11 },
+  {n:15 },
+  {n:17 },
+  {n:21 },
+  {n:23 },
+  {n:24 },
+  {n:29 },
   // Medium — tricky squares, near-primes
-  {n:49,   hint:"Think: 7²"},
-  {n:51,   hint:"Divisible by 3?"},
-  {n:53,   hint:"Two digits"},
-  {n:57,   hint:"Divisible by 3?"},
-  {n:59,   hint:"Two digits"},
-  {n:61,   hint:"Two digits"},
-  {n:77,   hint:"7 × 11 = ?"},
-  {n:79,   hint:"Two digits"},
-  {n:83,   hint:"Two digits"},
-  {n:87,   hint:"Divisible by 3?"},
-  {n:91,   hint:"7 × 13 = ?"},
-  {n:97,   hint:"Largest two-digit prime?"},
-  {n:99,   hint:"9 × 11 = ?"},
+  {n:49 },
+  {n:51 },
+  {n:53 },
+  {n:57 },
+  {n:59 },
+  {n:61 },
+  {n:77 },
+  {n:79 },
+  {n:83 },
+  {n:87 },
+  {n:91 },
+  {n:97 },
+  {n:99 },
   // Hard — three digits, products of large primes
-  {n:101,  hint:"Three digits"},
-  {n:103,  hint:"Three digits"},
-  {n:111,  hint:"Divisible by 3?"},
-  {n:119,  hint:"7 × 17 = ?"},
-  {n:121,  hint:"Think: 11²"},
-  {n:127,  hint:"Mersenne prime"},
-  {n:131,  hint:"Three digits"},
-  {n:133,  hint:"7 × 19 = ?"},
-  {n:137,  hint:"Three digits"},
-  {n:143,  hint:"11 × 13 = ?"},
-  {n:149,  hint:"Three digits"},
-  {n:151,  hint:"Three digits"},
-  {n:157,  hint:"Three digits"},
-  {n:161,  hint:"7 × 23 = ?"},
-  {n:163,  hint:"Three digits"},
-  {n:169,  hint:"Think: 13²"},
-  {n:173,  hint:"Three digits"},
-  {n:177,  hint:"Divisible by 3?"},
-  {n:181,  hint:"Three digits"},
-  {n:187,  hint:"11 × 17 = ?"},
-  {n:191,  hint:"Three digits"},
-  {n:197,  hint:"Three digits"},
-  {n:199,  hint:"Three digits"},
-  {n:209,  hint:"11 × 19 = ?"},
-  {n:211,  hint:"Three digits"},
-  {n:221,  hint:"13 × 17 = ?"},
-  {n:223,  hint:"Three digits"},
-  {n:227,  hint:"Three digits"},
-  {n:229,  hint:"Three digits"},
-  {n:233,  hint:"Three digits"},
-  {n:239,  hint:"Three digits"},
-  {n:241,  hint:"Three digits"},
-  {n:247,  hint:"13 × 19 = ?"},
-  {n:251,  hint:"Three digits"},
-  {n:253,  hint:"11 × 23 = ?"},
-  {n:257,  hint:"Fermat prime"},
-  {n:289,  hint:"Think: 17²"},
+  {n:101 },
+  {n:103 },
+  {n:111 },
+  {n:119 },
+  {n:121 },
+  {n:127 },
+  {n:131 },
+  {n:133 },
+  {n:137 },
+  {n:143 },
+  {n:149 },
+  {n:151 },
+  {n:157 },
+  {n:161 },
+  {n:163 },
+  {n:169 },
+  {n:173 },
+  {n:177 },
+  {n:181 },
+  {n:187 },
+  {n:191 },
+  {n:197 },
+  {n:199 },
+  {n:209 },
+  {n:211 },
+  {n:221 },
+  {n:223 },
+  {n:227 },
+  {n:229 },
+  {n:233 },
+  {n:239 },
+  {n:241 },
+  {n:247 },
+  {n:251 },
+  {n:253 },
+  {n:257 },
+  {n:289 },
   // Expert — four digits
-  {n:1009, hint:"First four-digit prime?"},
-  {n:1021, hint:"Four digits"},
-  {n:1369, hint:"Think: 37²"},
-  {n:1681, hint:"Think: 41²"},
-  {n:9973, hint:"Largest four-digit prime?"},
+  {n:1009 },
+  {n:1021 },
+  {n:1369 },
+  {n:1681 },
+  {n:9973 },
 ];
 
 // Foundation (level key ks3, contract PRIME-OR-COMPOSITE-FOUNDATION): every whole number from 2 to 100, 40 dealt a game.
-// A number the full set already holds keeps its hint; the rest get one of the same shapes, computed from the number.
-function foundationHint(n){
-  const old=QUESTIONS.find(q=>q.n===n);if(old)return old.hint;
-  if(isPrime(n))return n<10?'Single digit':'Two digits';
-  const r=Math.round(Math.sqrt(n));if(r*r===n)return 'Think: '+r+'²';
-  if(n%2===0)return 'Even number';
-  if(n%3===0)return 'Divisible by 3?';
-  if(n%5===0)return 'Divisible by 5?';
-  let a=3;while(n%a)a+=2;return a+' × '+(n/a)+' = ?';
-}
-const FOUNDATION=Array.from({length:99},(_,i)=>({n:i+2,hint:foundationHint(i+2)}));
+// No number carries a hint: the line shown before the answer is the same for every number (PRIME-HINT, 31 Dec 2026).
+const FOUNDATION=Array.from({length:99},(_,i)=>({n:i+2}));
+const TRY_LINE='Try dividing by 2, 3, 5, 7, 11...';   // before the answer, the same for every number
 const FOUNDATION_DEAL=40;
 function dayStr(){const d=new Date();return`${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`}
 function seededRng(seed){let s=seed;return()=>{s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff}}
@@ -396,7 +439,7 @@ function nextQuestion(){
   document.getElementById('round-label').textContent=`Question ${qIdx+1} of ${questions.length}`;
   document.getElementById('big-number').textContent=q.n;
   document.getElementById('big-number').className='big-number';
-  document.getElementById('number-hint').textContent=q.hint;
+  document.getElementById('number-hint').textContent=TRY_LINE;
   document.getElementById('explain-box').style.display='none';
   document.getElementById('btn-prime').disabled=false;
   document.getElementById('btn-composite').disabled=false;
@@ -474,16 +517,24 @@ function highlightBtn(type,wasCorrect){
   btn.classList.add(wasCorrect?'correct':'wrong');
 }
 
+// After the answer, right or wrong: why this number is what it is. A composite shows a factor pair (its smallest prime
+// factor with the cofactor). A prime shows which primes were enough to try: every prime p with p x p not above n, and
+// the next prime, whose square is already more than n.
+function reasonFor(n){
+  if(!isPrime(n)){let a=2;while(n%a)a++;return `${n} = ${a} × ${n/a}`;}
+  const tried=[];let q=2;
+  while(q*q<=n){if(isPrime(q))tried.push(q);q++;}
+  while(!isPrime(q))q++;
+  if(!tried.length)return `${q} × ${q} is already more than ${n}, so only 1 and ${n} go into it`;
+  const list=tried.length===1?String(tried[0]):tried.slice(0,-1).join(', ')+' or '+tried[tried.length-1];
+  if(tried.length===1)return `${list} does not go into ${n}, and ${q} × ${q} is already more than ${n}`;
+  return `none of ${list} goes into ${n}, and ${q} × ${q} is already more than ${n}`;
+}
 function showExplanation(q,correct,timedOut){
   const box=document.getElementById('explain-box');
   const prime=isPrime(q.n);
   let txt=timedOut?'⏱ Too slow! ':(correct?'✓ Correct. ':'✗ Wrong. ');
-  if(prime){
-    txt+=`${q.n} is prime — no divisors other than 1 and itself.`;
-  } else {
-    const f=getFactors(q.n);
-    txt+=`${q.n} is composite — divisible by ${f.slice(0,3).join(', ')}${f.length>3?'…':''}.`;
-  }
+  txt+=`${q.n} is ${prime?'prime':'composite'}: ${reasonFor(q.n)}.`;
   box.textContent=txt;
   box.style.display='block';
 }

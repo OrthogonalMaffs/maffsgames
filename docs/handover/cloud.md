@@ -68,13 +68,52 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
-## 2026-12-31 (cloud): BIGGER-BIT-LOOK, the party table (Medium)
+## 2027-01-01 (cloud): BIGGER-BIT-LOOK, the party table (Medium)
 
 Gingham, bunting, a napkin for the question and working, and the student's number line iced on a cake (page CSS and inline SVG only; MaffsInequalityLine is unchanged, so no Shared part). Filled end: a cherry with a stalk; not included: a ring of icing. After a marked cake line, right or wrong, the plain exam line is drawn under it. Worked examples and Stages 5 and 6 keep the ordinary line and graph. Aa is plain. Bunting is left off screens 760 px tall or less. Owed: Project Claude plays all six stages.
 
+## 2027-01-01 (cloud): CHECK-ROOM, the full check set down from 256 jobs to 232 (Shared: Gate files)
+
+Main 6d8299d went red in "CI timings and pack": the pack came to 258 groups, past GitHub's 256. check-large-screen.py was
+46% of all check time; its whole sessions at 1366x650 and 390x844, where the layer must do nothing, are gone (the engine
+units still hold zoom 1 there on the start screen, a question and Next). Their unit times are pruned from ci-timings.json,
+the pack rewritten, and ci-groups.py --check warns from 241 groups. No maths, answer, privacy or details check changed.
+
+## 2027-01-01 (cloud): PROCESS-JAN items 1-3 (Gate files, Shared)
+
+Agent Claude Code; worktree /root/mg-pj, branch local/procjan (pushed as claude/fervent-babbage-hr203i once #1411 has merged).
+Done: (1) the guard passes over a skip-marker commit under docs/ that no check reads, and an unrun merge's refusal says to push
+an unmarked commit; (2) a main run still going no longer holds the next merge (green run behind it, green Gates, at most 3
+unjudged; a red run still stops all); (3) scripts/ci-retry.py: a failed browser line runs once more, noted as "retried"; a verify-* line only when the
+browser itself failed and no check said FAIL (Project Claude, 18:10).
+Noted: 6e4755c touched a handover, which the size check reads, so rule 1 does not pass over it; the message is what clears it.
+Close-outs: #1411 (BUS-REPLAY) merged as 7dabae5, route merge-pr, its main run follows it. #1441 (main's two red checks)
+merged as 832da08, route merge-pr --override on Jon's yes in chat, main run 53172192239 success.
+Next: item 4 (warnings, not reds) in a second PR. Owed: the first week's figures (second tries, merges that did not wait).
+
+## 2027-01-01 (cloud): OVERNIGHT run
+
+Stopped before building (decisions.md, 2027-01-01 cloud OVERNIGHT 03:41). No cloud session was already working (no Claude commit in the last 2 hours on any open PR, no merge in the last 2 hours, no In progress line), so the run claimed (0fe0f0db) and read the queue. Main's merge guard is still red: the push run on main's newest merge (53055058465, e779fe6b, #1410) failed, and merge-pr.py refuses every PR until Jon reruns it or rules `--override` for #1417. Merged: nothing. Waits: #1411 (BUS-REPLAY, after #1414, behind the guard). Stopped: FEEDBACK-TEACHES batch 3 not started (unit-converter, tax-theft, percentage-flip, seven-bridges), as any PR would be held. Claim line removed.
+
+Record: agent Claude Code; wall 0:15 (STOP); review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-31 (cloud): BUS-REPLAY, items 1 to 8 and 10 to 12 (Medium; game unlisted)
+
+- Nothing is outlined while answering; the chosen or pending box is the answer box (keypad types into it on a phone); Stages 1 and 4 start with the cursor in the answer box on a computer; the Stage 3 wrong number says what to do, then the sum; the picked-at-random reason quotes the question; one width for every number column.
+- New: `scripts/verify-walked-game.py` (four plants); `verify-two-way.py` checks every quoted `says` is in its own question (plant).
+- A wrong step now costs its mark only: its box is filled and Next carries on. Stage 4 writes no fraction twice; the what-ifs (Jon's, verbatim) show once a question ends, doubling the hold on a right answer so they can be read.
+- Item 12, the station: wall, band, platform and the departures board, question on a ticket, the what-if as a speech bubble; none of it in Aa; page CSS only. The mock-up's clock and green outline are left out (right and wrong stay a symbol and a word, never a colour).
+- Item 9, the start picture: the cover (#1405, merged e870ccf) below the stage list with its covers.json alt text, as bigger-bit carries its own. At listing, `apply-start-art.py` will write `alt=""` over it, as for any listed cover.
+- Owed: Project Claude plays all four stages.
+
+- #1409 close-out: merged as e0ee5cb15 on 31 Dec by merge-pr.py; main's run 53046134427. #1405 and #1407 (art) merged as e870ccf54 and 1cbf485ba (user's ask).
+
 ## 2026-12-31 (cloud): BIGGER-BIT-REPLAY item 6, drag to draw (Shared: inequality-line.js)
 
-Number lines (Stages 2 to 4) and Stage 6's x-axis are drawn by dragging; tapping and the keyboard do the same. Stage 6 is four steps (roots, where, open or filled, write it), so 32 marks a round, not 24; the seven part and end buttons are gone. The game is unlisted and has no public board. Worked examples draw their bars (still under reduced motion). Faults found and fixed on the way: the keyboard could not place a second end after "Second end" (shared line); a tap between roots one apart counted as a tap on a root. New: `scripts/verify-bigger-bit-draw.py` (every drawn item by drag, tap and keys at 390x844 and 1366x650; two plants).
+Close-out: #1445 (CHECK-ROOM, 256 jobs to 232) merged as 15f4735, route merge-pr --override on Jon's yes of 1 Jan (main red,
+run 53184893329). #1444 was closed for it; the drawing check is now 2 parts.
+
+Close-out: #1442 (PROCESS-JAN 1-3) merged as 6d8299d, route merge-pr --await-approval (approved at 9f2fd50).
 
 ## 2026-12-31 (cloud): BIGGER-BIT-REPLAY items 1 to 5
 
@@ -87,83 +126,3 @@ Brief: next.md, BIGGER-BIT-REPLAY. Solid or dashed shows the drawn line and its 
 Both take MaffsKeypad for their typed answers on touch screens; marking is unchanged (MaffsAnswer). Both now load scroll.js, which the keypad needs to keep itself on screen. `check-site.py`'s typing helper now types into the keypad's read-only boxes (shared check: without it the lock check cannot reach an answer by touch on any keypad game that has no hint). Left on row 3.21: 52dle, chart-interrogator, factor-theorem, fermi-lab, given-that, screening-room, estimation-golf, tax-theft, glorious-gantt.
 - #1396 close-out: approval carried to its head; merged as 3c866515a on 31 Dec by merge-pr.py; main's run 52981655948. #1395 close-out, addendum: main's runs at 82ee6c6 (52945786532, 52946461223) passed.
 
-## 2026-12-31 (cloud): CI matrix cap (in #1395)
-
-Ruling of 08:30, 31 Dec: the pack had drifted to 284 jobs, past GitHub's 256, so today's full run (52932524037) failed on the Gate with every real job green. Cause: `pack()` starts from the previous pack and only opens groups, never merges. Now a pack over 240 jobs is dealt afresh, at higher targets if needed (never past 80%); `--check` fails past 256; plants in the selftest. Repacked: 237 jobs at the 70% target. Added to #1395 (the lane's one pushable branch). Because main's newest full run is red, merge-pr.py refuses every merge: this one needs the owner's `--override`.
-- #1395 close-out: approved at 24710addd0; merged as 82ee6c6 on 31 Dec by merge-pr.py with the owner's --override (main's red full run was the cap it fixes); full run 52946461223 dispatched on main.
-
-## 2026-12-30 (cloud): NUMBER-TOPUPS, characteristic-quest to 40
-
-14 new matrices from `scripts/gen-characteristic-quest.py` (seed 20261230, `gen:true`), one bank for both levels; the verifier requires 40. LEDGER-B4 closed. Also fixed: after a wrong answer Next sat below a 320px phone's fold on 29 items (mostly original ones); all 40 now fit, normal and Aa. Shared tier: the PR prints the 14 and waits for "#N approved".
-
-## 2026-12-30 (cloud): NUMBER-TOPUPS Eigenvector Engine
-
-- #1391 (FEEDBACK batch 5) close-out: approved at bb7d6e9262; merged as bb7eca7 on 31 Dec, merge-pr.py route, on the owner's go-ahead after auto mode blocked the first attempt; main's check-site run 52926941597.
-
-15 generated items (`scripts/gen-eigenvector-engine.py`, seed 20261230) take the bank to 40; the verifier requires 40; LEDGER-B4 closed. Also fixed: after a wrong answer Next sat below a 320px phone's fold on every item; the page now adopts the shared fold components, and all 40 fit, normal and Aa. Shared tier: the PR prints the new items and waits for approval.
-
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-30 (cloud): RTFQ-PICTURE and RTFQ-FRIDAY
-
-## 2026-12-30 (cloud): FEEDBACK-TEACHES batch 4, part: given-that and higher-power
-
-- #1385 (RTFQ-LIST) close-out: "#1385 approved" at 00:45 on 31 Dec; merged as ab5ac34, merge-pr.py route; RTFQ is listed.
-
-SR-36. Given That: a right Phase 1 answer shows the item's own verified working (the step moves on after 3 s, was 1.2 s); the expected-frequency round waits on Next after a right answer. Higher Power (Higher or Lower): every call gives the two values and which way they compare, then waits on Next; the run is recorded at the wrong call, so leaving before "See results" still counts it. Both verifiers check this, with plants. I Found a Mark is in too: a right tap says what the step gives, with a verifier check and plant.
-Wrong on the Internet needs a ruling first: it gives a wrong try nothing but "try again", and showing the answer there would end the retry and change its scoring.
-Still to do from rank order: wrong-on-the-internet (and the ones set aside for their own PRs: tax-theft, trig-wars, standard-form-blitz, quadratic-factoriser, its-just-base-60-bruv). Pairs mode in Higher Power is unchanged.
-
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-Close-out: #1373 (RTFQ-PAPER) merged as adbe725 (Project Claude approved at ddef0142ae, 30 Dec 15:30), merge-pr.py; main's run 52782103674 green.
-
-## 2026-12-31 (cloud): FEEDBACK-TEACHES batch 5, part: shape-shifter and bearing-blitz
-
-- #1388 (batch 4) close-out: "#1388 approved" at 02:30 on 31 Dec; merged as df3d4f6, merge-pr.py route; main's check-site run 52887194290.
-- Added todo row WOTI-ONE-EVENT (asked for in that review).
-
-FEEDBACK-TEACHES claim 2026-12-31 01:30: shape-shifter, bearing-blitz
-
-SR-36. Every answer, right or wrong, shows a reason and waits on Next, which works at once after a right one: Shape Shifter gives the move's rule and one worked vertex (and names the slip on a wrong rotation option); Bearing Blitz gives the bearing as a turn clockwise from the compass point before it. Both verifiers check this, with plants.
-
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-30 (cloud): RTFQ-LIST: RTFQ: Read The Full Question listed (Shared, waits for "approved")
-
-- Portal card (KS3 and GCSE, New), /essentials/ card under Exam technique, sitemap, leaderboard hub, spec map, roster (#123, `by stage`, as the page already declared), updates line, todo.
-- Spec map, from the bank's own item types: N2, N12, N13, N14-N16, R6, R9, A4, A17, A18, A19, G16, S1-S4, P6/P9, AO3. For Project Claude to check.
-- `apply-start-art.py` gained `LAID_OUT` (a page that places its one cover itself; rtfq only) with two plants, so the layout Jon played is unchanged.
-- #1382 (BIGGER-BIT-LAST) close-out: merged as 83f0d60, merge-pr.py route, refused twice for main moving.
-
-## 2026-12-30 (cloud): BIGGER-BIT-LAST: five fixes before Jon plays it (Medium, `games/bigger-bit/index.html`)
-
-- A wrong step now says its right answer (and a solving step shows its working); the next step's heading says what the student has, after a right step too.
-- Stage 6 shows its finished inequality, with the parts and ends still marked (a right parts step now draws them itself).
-- Start screen: picture beside the text from 900px; under the title on a phone tall enough (660px) to keep Stage 1 visible; otherwise below, with Colin's line under it.
-- A formula stays whole with its comma or full stop; Carry on and Next are scrolled into view.
-- `verify-bigger-bit.py`: `check_carried` walks every item of Stages 3 to 6, wrong and right, with three plants.
-- #1379 (RTFQ-SUMS) close-out: merged as 779d3030, merge-pr.py route.
-
-## 2026-12-30 (cloud): RTFQ-SUMS, no hard sums in the non-calculator stages
-
-The eight items in the brief's table have new numbers and new keys (a `b` suffix); `verify-rtfq.py` now refuses a hard multiplication or division on any line of Stages 1 to 3, with a plant. It caught nothing outside the table.
-Close-out: #1378 (NUMBER-TOPUPS: Eigenvalue Extractor) merged as 545cc1b (approved for the merge-in head, 30 Dec 19:30); main run 52829345585 green after merge-pr's one re-run of Content verifiers 11 (died saving timings; a flake).
-
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-30 (cloud): NUMBER-TOPUPS, Eigenvalue Extractor reaches 40 a level
-
-15 new questions from `scripts/gen-eigenvalue-extractor.py` (fixed seed). After a wrong answer Next sat below a 320px phone's fold on many items; the page now adopts the shared fold components (fold.css, fold.js), and all fit, normal and Aa.
-Close-out: #1374 (Matrix Crunch) merged as 50b4b64 (approved at b241d184c4), main run 52815159741 green. #1373 (RTFQ-PAPER) merged as adbe725 (approved at ddef0142ae), main run 52782103674 green.
-
-## 2026-12-30 (cloud): NUMBER-TOPUPS, Matrix Crunch reaches 40 a level
-
-27 new questions from `scripts/gen-matrix-crunch.py` (fixed seed): existing shapes and contexts, each wrong option a named slip, prose in worked steps inside `\text{}`. The verifier now fails a section that asks the same matrix or system twice (the shared B3 rule does not see it: it passed a generated repeat). The B7 debt on the older steps (30 strings lose their spaces on screen) is untouched: LEDGER-B7-MATRIX-CRUNCH.
-
-## 2026-12-30 (cloud): RTFQ-PAPER, the student's working looks like an exam answer
-
-Close-out: #1372 (RTFQ-PICTURE, RTFQ-FRIDAY) merged by merge-pr.py as 6f30c5a; main run 52752789621 green.
-
-Built on RTFQ-PICTURE/FRIDAY (#1372). 48 Stage 3 items rewritten (new ids `s3b-...`); paper layout for Stages 2 to 4; red circle; Stage 4 `scientific`; six circle questions use 3 for pi (`diameter-3`); Patrick Hand vendored; `check-theme.py` allows that face on this page only. Shared tier: the PR prints all 48 and waits for "#N approved".
-Found: `scripts/fonts/fetch-fonts.py` run today drops 12 stylesheets from the manifest (no page asks for them now) but leaves their files, and `test-real-fonts.py` then fails. I kept the old manifest entries and added one; the script needs a todo row.
