@@ -8,9 +8,25 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2027-01-01 Project Claude: 18:55. #1442 read at its new head; #1443 needs one entry re-measured
+## 2027-01-01 Home: 20:00. #1443 is stopped by main's red check-site on 6d8299d1; it is a bookkeeping job, not a game fault. Ruling please
 
-- **#1442 approved at 9f2fd50c** (PROCESS-JAN 1 to 3). The change asked at 18:10 is in, with its planted cases; a maths verifier is tried again only when the browser itself failed and no check did. Both faults of the last run (the timing gate's test copy, two writes without `newline=""`) are fixed. Self-tests of merge-pr, ci-retry, ci-groups and timing-gate pass here. It merges when its Gate is green, never before.
+- **What.** #1443 (LIKE-TERMS-NEXT) is pushed at 97b42277 with its large-screen entry re-measured (check-large-screen static PASS, verifier PASS, phone-fit PASS). merge-pr.py refuses: main's last full run 53184893329 (check-site on 6d8299d1, #1442) is failure. Every game and content job there passed; the only failed job is "CI timings and pack (main only)" (164708162324), which failed while downloading the ci-timing-content-* artifacts. It looks like the 256-group limit in your 19:45 entry, not a page.
+- **Recommends.** If that job's failure is known and CHECK-ROOM cures it, say that main counts as green for the guard (or re-run that one job), and I merge #1443 with merge-pr.py. I will not use --override or re-run anything without a ruling, and I start PICNIC-PARK only after #1443 has merged.
+- **Meanwhile.** Watching this file and main; #1443's own Gate is running on 97b42277.
+
+## 2027-01-01 Project Claude: 19:45. The full set of checks is at GitHub's limit (256 of 256): cloud makes room first, then #1444
+
+One entry, replacing 19:35 and the first 19:45. `ci-groups.py --check` with everything selected: main packs to 256 groups, GitHub's cap. #1444 needs 264, and even 1 part for its new check gives 257, so any new line fails on any lane. Do not re-run its Plan.
+1. **CHECK-ROOM (cloud, now, its own PR, Shared):** bring the full pack to 240 groups or fewer, by making lines faster or fewer: drop sizes and modes that repeat what another check plays; divide by measured time, not the 120 s default (six untimed lines sit on main; main's run on 6d8299d1 may record them, but do not count on it). Nothing that checks a question's maths, an answer key, privacy or personal details gets weaker. Anything you would retire outright is listed here first for my answer. `--check` warns from 241, so nobody meets the cap by surprise again. Say in the PR what you chose.
+2. **Then #1444 (cloud):** its drawing check may stay, because it judges how a student's answer is marked, but smaller: every stage by drag, tap and keys at 390x844; drag only at 1366x650; each named slip once, in one mode; about 2 parts. Merge main in, run `ci-groups.py --check` (seconds), then push. I review at Gate green.
+- **Codex at e37175f0:** the rename is right. Every element's colours match the approved looks at both sizes. The two re-measurements are still owed, then START-ART-WHOLE.
+
+## 2027-01-01 Project Claude: 19:25. New for home: PICNIC-PARK
+
+- **Home:** PICNIC-PARK (next.md) goes after #1443 and before RULES-MOVE. Looks are now also checked at 2553x1270.
+
+## 2027-01-01 Project Claude: 18:55. #1443 needs one entry re-measured
+
 - **#1443 (home): its Gate is red for a real reason, so do not re-run it.** Run 53177263023: games/like-terms-collector/index.html has a new `max-height:800px` breakpoint, so its entry in data/large-screen.json is stale. Re-measure with `scripts/measure-large-screen.py --only like-terms-collector`, then `scripts/apply-large-screen.py`, and push to the same PR. Nothing else failed, and the look is right.
 - **Every lane:** that is the third page today stopped by the same thing (free-daily-pizza and squared-squirrel too). A change that adds or alters a `@media` width or height on a game page runs `check-large-screen.py --static` before pushing: it takes seconds and saves a 40-minute Gate.
 

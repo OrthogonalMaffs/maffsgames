@@ -13,15 +13,12 @@
  *   line.get()      draw mode: the inequality drawn, in the same shape, or null while it is incomplete (an end placed and
  *                   no arrow or second end chosen yet; or nothing placed)
  *   line.state()    {mode, ends: [{v, strict}], dir: 'left' | 'right' | 'two' | null, selected, complete} (for a verifier)
- *   line.set(ineq)  line.clear()  line.disable(true | false)  line.sweep()  line.destroy()
+ *   line.set(ineq)  line.clear()  line.disable(true | false)  line.destroy()
  *   MaffsInequalityLine.matches(drawn, target)   true when drawn is the same inequality as target, every end placed
  *                   through MaffsNumberLine.placementCorrect (number-line.js, snapped): there is no second marking rule
  *                   here, and no tolerance. The circle (open or filled) and the arrow's direction must match too.
  *
  * DRAWING (draw mode, nothing is marked until the page asks)
- *   0. Or drag: press on a number and drag the way the inequality goes. The circle lands on the number pressed and the bar
- *      follows; let go at or past the last number and it is an arrow, let go on another number and that is the second end. A drag
- *      shorter than half a step is a tap. No step needs a drag: everything below does the same.
  *   1. Tap the line to place an end: it snaps to the nearest step (a whole number, or a half with step 0.5). Tap it again to move the end there.
  *   2. Tap the circle, or press "Open / filled", to change it. Open (hollow) is for < and >, filled for ≤ and ≥.
  *   3. Choose "Arrow left", "Arrow right" or "Second end". A second end is placed by tapping again, and a bar joins them.
@@ -57,7 +54,6 @@
     st.textContent =
       '.maffs-ineqline{width:100%;max-width:560px;margin:0 auto;}' +
       '.maffs-ineqline-svg{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer;}' +
-      '.maffs-ineqline-svg[data-draw]{touch-action:none;}' +      // a sideways drag draws; the page still scrolls from anywhere else
       '.maffs-ineqline-svg:focus-visible{outline:3px solid var(--maffs-ineq-focus,currentColor);outline-offset:2px;}' +
       '.maffs-ineqline-axis{stroke:var(--maffs-ineq-ink,currentColor);stroke-width:2;}' +
       '.maffs-ineqline-tick{stroke:var(--maffs-ineq-ink,currentColor);stroke-width:1.4;}' +
@@ -107,7 +103,7 @@
     var id = 'maffs-ineqline-' + (++uid);
     var root = el('div', 'maffs-ineqline', null, mount);
     var s = svg('svg', { 'class': 'maffs-ineqline-svg', viewBox: '0 0 ' + VW + ' ' + VH, role: 'img', 'aria-label': opts.aria || 'A number line' }, root);
-    if (mode === 'draw') { s.setAttribute('tabindex', '0'); s.setAttribute('aria-roledescription', 'number line you can draw on'); s.setAttribute('data-draw', ''); }
+    if (mode === 'draw') { s.setAttribute('tabindex', '0'); s.setAttribute('aria-roledescription', 'number line you can draw on'); }
     var W = VW - 2 * PAD;
     function X(v) { return PAD + (v - min) / (max - min) * W; }
     function nearest(clientX) {
@@ -195,8 +191,6 @@
     }
     function nudge(d) {
       if (state.disabled || !state.ends.length) return;
-      // after "Second end" the first step left or right puts that end beside the first, so it can be drawn without tapping
-      if (state.awaitingSecond && state.ends.length === 1) { var w = state.ends[0].v + d * step; if (w >= min && w <= max) place(w); return; }
       var e = state.ends[state.selected], v = Math.max(min, Math.min(max, e.v + d * step)), other = state.ends[1 - state.selected];
       if (other && other.v === v) return;
       e.v = v; changed();
@@ -223,44 +217,6 @@
     }
 
     if (mode === 'draw') {
-      // Drag to draw. The pointer is captured only once it has moved half a step, so a tap (on the line or on a circle) is as it was.
-      var drag = null, dragged = false;
-      function steps(clientX) {       // where the pointer is, in the line's own numbers, not snapped
-        var r = s.getBoundingClientRect();
-        return min + ((clientX - r.left) / r.width * VW - PAD) / W * (max - min);
-      }
-      function snapshot() { return { ends: state.ends.map(function (e) { return { v: e.v, strict: e.strict }; }), dir: state.dir, selected: state.selected, awaitingSecond: state.awaitingSecond }; }
-      function restore(was) { state.ends = was.ends; state.dir = was.dir; state.selected = was.selected; state.awaitingSecond = was.awaitingSecond; }
-      s.addEventListener('pointerdown', function (ev) {
-        dragged = false;
-        if (state.disabled || ev.button > 0 || ev.isPrimary === false) return;
-        drag = { id: ev.pointerId, from: nearest(ev.clientX), x: steps(ev.clientX), was: snapshot() };
-      });
-      s.addEventListener('pointermove', function (ev) {
-        if (!drag || ev.pointerId !== drag.id || state.disabled) return;
-        if (!dragged) {
-          if (Math.abs(steps(ev.clientX) - drag.x) < step / 2) return;
-          dragged = true;
-          try { s.setPointerCapture(drag.id); } catch (e) { /* a pointer the browser no longer holds: the drag goes on without capture */ }
-        }
-        var from = drag.from, to = nearest(ev.clientX);
-        var had = drag.was.ends.filter(function (e) { return e.v === from; })[0], strict = had ? had.strict : true;
-        state.ends = [{ v: from, strict: strict }]; state.selected = 0; state.awaitingSecond = false; state.dir = null;
-        if (to !== from) {
-          if (to === max && to > from) state.dir = 'right';
-          else if (to === min && to < from) state.dir = 'left';
-          else { state.ends.push({ v: to, strict: strict }); state.selected = 1; state.dir = 'two'; }
-        }
-        changed();
-      });
-      s.addEventListener('pointerup', function (ev) { if (drag && ev.pointerId === drag.id) drag = null; });
-      s.addEventListener('pointercancel', function (ev) {
-        if (!drag || ev.pointerId !== drag.id) return;
-        if (dragged) { restore(drag.was); changed(); }
-        drag = null;
-      });
-      // the click that ends a drag places nothing and toggles nothing: caught on the way down, before a circle can hear it
-      s.addEventListener('click', function (ev) { if (dragged) { dragged = false; ev.stopImmediatePropagation(); } }, true);
       s.addEventListener('click', function (ev) { if (!state.disabled) place(nearest(ev.clientX)); });
       s.addEventListener('keydown', function (ev) {
         if (ev.key === 'ArrowLeft') { nudge(-1); ev.preventDefault(); }
@@ -292,15 +248,6 @@
       btn.clear.disabled = !any || state.disabled;
     }
 
-    function sweep() {
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      var bar = layer.querySelector('[data-part=bar]');
-      if (!bar || !bar.animate) return;
-      var from = +bar.getAttribute('x1'), to = +bar.getAttribute('x2'), arrow = layer.querySelector('[data-part=arrow]'), how = { duration: 900, easing: 'linear' };
-      bar.style.transformOrigin = from + 'px ' + AXIS + 'px';
-      bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], how);
-      if (arrow) arrow.animate([{ transform: 'translateX(' + (from - to) + 'px)' }, { transform: 'translateX(0px)' }], how);
-    }
     if (opts.ineq) setIneq(opts.ineq); else render();
     return {
       el: root, svg: s,
@@ -309,9 +256,6 @@
       // set(ineq, { endsOnly: true }) shows a one-ended inequality's circle alone, with no bar or arrow yet (a worked example's step)
       set: function (q, o) { setIneq(q); if (o && o.endsOnly && state.ends.length === 1) { state.dir = null; render(); } }, clear: clear,
       disable: function (on) { state.disabled = !!on; render(); },
-      // A worked example: the bar (and arrow) draw out from the first end, as a finger would drag them. Nothing moves under
-      // reduced motion, and the finished drawing is there either way.
-      sweep: sweep,
       destroy: function () { if (root.parentNode) root.parentNode.removeChild(root); }
     };
   }

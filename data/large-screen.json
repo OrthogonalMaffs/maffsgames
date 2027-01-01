@@ -2752,7 +2752,7 @@
     "tallest": {
      "what": "Next after an answer",
      "question": 5,
-     "seed": 3,
+     "seed": 2,
      "window": [
       1280,
       720

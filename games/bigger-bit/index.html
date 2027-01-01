@@ -146,19 +146,6 @@ a.back-link:hover{color:var(--text)}
 .opts{display:flex;flex-direction:column;gap:.45rem;width:100%;max-width:420px}
 .opt{min-height:48px;padding:.3rem .7rem;border-radius:10px;border:2px solid var(--border);background:var(--surface-alt);color:var(--text);font:inherit;cursor:pointer;text-align:center}
 .opt:hover:not(:disabled){border-color:var(--accent)}
-/* Stage 6 is drawn on the graph: a strip along the x-axis to drag on, a button on each root, and circles to tap (item 6). */
-.plotbox{position:relative}
-.xlayer{position:absolute;inset:0;pointer-events:none}
-.xlayer>*{position:absolute;pointer-events:auto;touch-action:none;transform:translate(0,-50%)}
-.xstrip{height:44px;cursor:ew-resize}
-.xlayer button{width:44px;height:44px;padding:0;border:0;background:transparent;border-radius:50%;cursor:pointer;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
-.xlayer button:focus-visible{outline:3px solid var(--maffs-plot-3);outline-offset:-3px}
-.xlayer .dot{width:14px;height:14px;border-radius:50%;background:var(--maffs-plot-3)}
-.xlayer .circ{width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:3px solid var(--maffs-plot-3);background:var(--surface);color:var(--maffs-plot-3);font:700 14px/16px sans-serif;text-align:center}
-.xlayer [data-fill="none"] .circ{border-style:dashed}
-.xlayer [data-fill="filled"] .circ{background:var(--maffs-plot-3)}
-.plotbox .maffs-plot-seg[data-segment^="B"]{stroke-width:9}
-.plotbox .maffs-plot-curve[data-curve^="W"]{stroke:var(--maffs-plot-3);stroke-width:7}
 .optrow{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}
 .tgl{min-height:44px;padding:.2rem .7rem;border-radius:10px;border:2px solid var(--border);background:var(--surface-alt);color:var(--text);font:inherit;cursor:pointer}
 .tgl[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -449,11 +436,11 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   var STEPS = { symbol: ['sym'], list: ['list'], read: ['read'], draw: ['draw'], solve: ['solve', 'draw'], twosided: ['type', 'draw', 'list'] };
   var STEP_NOTE = {
     sym: 'Choose the symbol.', list: 'Tap every whole number that fits.', read: 'Type the inequality the line shows.',
-    draw: 'Press on the number and drag the arrow the way it goes. Then press Check.', solve: 'Solve it: choose the symbol and type the number.',
+    draw: 'Draw it on the line, then press Check.', solve: 'Solve it: choose the symbol and type the number.',
     type: 'Solve it: type the two ends and choose the symbols.', listfinal: 'Tap every whole number that fits.',
     line: 'Tap two points on the line, then press Check.', dash: 'Is this line solid or dashed?',
     region: 'Tap the part of the graph where every inequality is true, or choose its letter. Then press Confirm.',
-    roots: 'Type the two roots, where the curve crosses the x-axis, then press Check. The curve and its roots appear.', parts: 'The curve is above the axis where it is positive, below where it is negative.', ends: 'Tap each circle: open or filled. Then press Check.', pick: 'Choose the way of writing the answer.'
+    roots: 'Type the two roots, where the curve crosses the x-axis, then press Check. The curve and its roots appear.', parts: 'Tap the part or parts of the x-axis you want (the shading appears), then choose open or filled for each root and press Check.', pick: 'Choose the way of writing the answer.'
   };
   function keyIneq(Q) {
     if (Q.kind === 'solve') return symToIneq(Q.answer.sym, Q.answer.value);
@@ -469,7 +456,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       out.push({ k: 'region' });
       return out;
     }
-    if (Q.kind === 'quadratic') return [{ k: 'roots' }, { k: 'parts' }, { k: 'ends' }, { k: 'pick' }];
+    if (Q.kind === 'quadratic') return [{ k: 'roots' }, { k: 'parts' }, { k: 'pick' }];
     return STEPS[Q.kind].map(function (k) { return { k: Q.kind === 'twosided' && k === 'list' ? 'listfinal' : k }; });
   }
   function stepKind(Q, i) { return stepsOf(Q)[i].k; }
@@ -509,8 +496,6 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     return kind === 'draw' ? drawSlip(a.ineq, key) : null;
   }
   function reqParts() { return Q.between ? [1] : [0, 2]; }
-  function filledEnds() { return Q.sym === 'le' || Q.sym === 'ge'; }
-  function optWhy(id) { return (Q.options.filter(function (o) { return o.id === id; })[0] || {}).why; }
   function regionOf(letter) { return Q.regions.filter(function (r) { return r.letter === letter; })[0]; }
   function judgeHigher(kind, a) {
     var st = stepAt(Q, si), L = st.li != null ? Q.lines[st.li] : null, ok, slip = null;
@@ -532,11 +517,13 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
         slip = slip || 'The roots are where the expression is zero: ' + Q.roots.map(minus).join(' and ') + '.';
       }
     } else if (kind === 'parts') {
-      ok = sameList(a.parts.slice().sort(), reqParts());
-      if (!ok) slip = optWhy('reverse') || 'That is the wrong part of the axis: check where the curve is above or below it.';
-    } else if (kind === 'ends') {
-      ok = a.ends.every(function (f) { return f === filledEnds(); });
-      if (!ok) slip = optWhy('strictswap') || 'The open and filled ends are the wrong way round.';
+      var want = reqParts(), filled = Q.sym === 'le' || Q.sym === 'ge';
+      var partsOk = sameList(a.parts.slice().sort(), want), endsOk = a.ends.every(function (f) { return f === filled; });
+      ok = partsOk && endsOk;
+      if (!ok) {
+        var opt = function (id) { return (Q.options.filter(function (o) { return o.id === id; })[0] || {}).why; };
+        slip = !partsOk ? (opt('reverse') || 'That is the wrong part of the axis: check where the curve is above or below it.') : (opt('strictswap') || 'The open and filled ends are the wrong way round.');
+      }
     } else {
       var o = Q.options.filter(function (x) { return x.id === a.id; })[0];
       ok = a.id === 'key'; slip = ok ? null : o.why;
@@ -562,8 +549,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (kind === 'dash') { var d = Q.lines[stepAt(Q, si).li].dashed; return d ? '< and > mean the points on the line are not included, so the line is dashed.' : '\u2264 and \u2265 mean the points on the line are included, so the line is solid.'; }
     if (kind === 'region') return 'In this part every inequality is true, so it is the region R.';
     if (kind === 'roots') return 'The curve crosses the x-axis at the roots.';
-    if (kind === 'parts') return 'The curve is ' + ((Q.sym === 'lt' || Q.sym === 'le') === (Q.lead > 0) ? 'below' : 'above') + ' the x-axis ' + (Q.between ? 'between the roots' : 'outside the roots') + '.';
-    if (kind === 'ends') return filledEnds() ? '\u2264 and \u2265 give filled ends: the roots are part of the answer.' : '< and > give open ends: the roots are not part of the answer.';
+    if (kind === 'parts') return 'The curve is ' + ((Q.sym === 'lt' || Q.sym === 'le') === (Q.lead > 0) ? 'below' : 'above') + ' the x-axis ' + (Q.between ? 'between the roots' : 'outside the roots') + ', and ' + (Q.sym === 'le' || Q.sym === 'ge' ? '\u2264 and \u2265 give filled ends.' : '< and > give open ends.');
     if (kind === 'pick') return 'That is the region written as inequalities.';
     var q = keyIneq(Q), ends = [q.lo, q.hi].filter(Boolean);
     var circles = ends.map(function (e) { return pstr(e.v) + (e.strict ? ' is open: not included' : ' is filled: included'); }).join('; ');
@@ -780,7 +766,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (k !== 1) out.push({ h: ln('Divide both sides by ' + minus(k) + (k < 0 ? ': the sign turns round.' : '.') + '<br>' + tex('x ' + SYMTEX[a.sym] + ' ' + a.value[0])) });
     out.push({ h: ln(esc(endWords(e))), run: function () { if (mkLine) mkLine(); exLine.set(key, { endsOnly: true }); } });
     out.push({ h: ln('The arrow points ' + (key.lo ? 'right' : 'left') + ', because x is ' + (key.lo ? 'greater' : 'less') + ' than ' + (e.strict ? '' : 'or equal to ') + pstr(e.v) + '.'),
-               run: function () { exLine.set(key); exLine.sweep(); } });
+               run: function () { exLine.set(key); } });
     return out;
   }
   function exampleFor(n) {
@@ -795,7 +781,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
         { h: ln(tex(it.variable + ' ' + SYMTEX[it.answer.sym] + ' ' + it.n)) }];
     } else if (n === 2) {
       ask = 'Read this number line and write the inequality.';
-      exampleLine(it, it.answer.ineq).sweep();
+      exampleLine(it, it.answer.ineq);
       steps = [{ h: ln('The end is at ' + pstr((it.answer.ineq.lo || it.answer.ineq.hi).v) + '. ' + esc(reasonFor(it, 'read'))) }, { h: ln(texIneq(it.answer.ineq)) }];
     } else if (n === 3) {
       var B = its[1];
@@ -817,7 +803,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       if (it.b !== 0) steps.push({ h: ln((it.b > 0 ? 'Take ' + it.b + ' from every part.' : 'Add ' + (-it.b) + ' to every part.') + '<br>' + tex((it.lowE - it.b) + ' ' + sy4(it.lowStrict) + ' ' + coefT(it.a) + ' ' + sy4(it.highStrict) + ' ' + (it.highE - it.b))) });
       if (it.a !== 1) steps.push({ h: ln('Divide every part by ' + it.a + '.<br>' + texIneq(q)) });
       steps.push({ h: ln(esc(endWords(q.lo, 'lower'))), run: function () { exLine.set({ lo: q.lo, hi: null }, { endsOnly: true }); } });
-      steps.push({ h: ln(esc(endWords(q.hi, 'upper') + ' Join the two circles with a line.')), run: function () { exLine.set(q); exLine.sweep(); } });
+      steps.push({ h: ln(esc(endWords(q.hi, 'upper') + ' Join the two circles with a line.')), run: function () { exLine.set(q); } });
       steps.push({ h: ln('The whole numbers on the line: ' + it.answer.list.map(minus).join(', ') + '.'), run: function () {
         var d = document.createElement('div'); d.className = 'strip'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Whole numbers on the line');
         for (var v = q.lo.v[0] - 2; v <= q.hi.v[0] + 2; v++) {
@@ -851,12 +837,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       ask = 'Solve ' + tex(it.tex) + ' using its graph.';
       examplePlot(it);
       P.plot.add('f', quadF, { tone: 1 });
-      moveTicks();
       steps = [{ h: ln('<b>Type the two roots</b>, where the curve crosses the x-axis: make it equal to zero. The curve and its roots appear.<br>' + wl[1]), run: function () { Q.roots.forEach(function (r, i) { P.plot.point('Z' + i, r, 0, { tone: 3, hollow: false }); }); } },
-        { h: ln('<b>Press on a root and drag along the x-axis.</b> The curve is ' + (it.lead > 0 ? 'a U shape' : 'an n shape') + ', and it is ' + ((it.sym === 'lt' || it.sym === 'le') === (it.lead > 0) ? 'below' : 'above') + ' the x-axis ' + (it.between ? 'between the roots' : 'outside the roots') + '.'),
-          run: function () { sweepParts(reqParts()); } },
-        { h: ln('<b>Tap each circle: open or filled.</b> ' + (filled ? '\u2264 and \u2265 give filled ends.' : '< and > give open ends.')),
-          run: function () { showEnds([filled, filled]); } },
+        { h: ln('<b>Tap the part or parts of the x-axis you want</b> (the shading appears), then choose open or filled for each root. The curve is ' + (it.lead > 0 ? 'a U shape' : 'an n shape') + ', and it is ' + ((it.sym === 'lt' || it.sym === 'le') === (it.lead > 0) ? 'below' : 'above') + ' the x-axis ' + (it.between ? 'between the roots' : 'outside the roots') + '. ' + (filled ? '\u2264 and \u2265 give filled ends.' : '< and > give open ends.')),
+          run: function () { shadeParts(reqParts()); showEnds([filled, filled]); } },
         { h: ln(wl[3]) }];
     }
     $('example').classList.toggle('no-fig', !fig.firstChild);
@@ -1158,60 +1141,13 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       it.placed = true;
     });
   }
-  function drawCurve() { if (P) { P.plot.add('f', quadF, { tone: 1 }); Q.roots.forEach(function (r, i) { P.plot.point('Z' + i, r, 0, { tone: 3, hollow: false }); }); moveTicks(); } }
-  // A number on the x-axis that the curve runs through goes above the axis instead, where that side is clear of the curve.
-  function moveTicks() {
-    var st = P.plot.state(), vb = st.viewBox, bx = st.box, w = P.win, root = P.root.getBoundingClientRect();
-    if (!root.width) return;
-    var k = root.width / vb[0], ux = bx[2] * k / (w.x[1] - w.x[0]), uy = bx[3] * k / (w.y[1] - w.y[0]);
-    var left = root.left + bx[0] * k, axis = root.top + bx[1] * k + w.y[1] * uy;
-    var hit = function (r) {
-      for (var px = r.left; px <= r.right; px += 1.5) { var y = axis - quadF(w.x[0] + (px - left) / ux) * uy; if (y > r.top && y < r.bottom) return true; }
-      return false;
-    };
-    P.root.querySelectorAll('.maffs-plot-tick-x').forEach(function (t) {
-      t.style.transform = '';
-      var r = t.getBoundingClientRect();
-      if (!r.height || !hit(r)) return;
-      // above the axis, then just beside the tick, below or above: the first place the curve does not cross
-      var up = -(r.height + 2 * (r.top - axis)) / r.height * 100;
-      if (![[-50, up], [6, 0], [-106, 0], [6, up], [-106, up]].some(function (c) {
-        t.style.transform = 'translate(' + c[0] + '%,' + c[1] + '%)';
-        return !hit(t.getBoundingClientRect());
-      })) t.style.transform = '';
-    });
-  }
-  /* The bars on the x-axis (item 6). A span is [from, to, part]: part 0 is left of the first root, 1 between, 2 right of the
-     second. A bar to the window's edge is an arrow, and the curve above or below a bar thickens with it. */
-  function partSpan(k) { var x = P.win.x; return [[x[0], Q.roots[0]], [Q.roots[0], Q.roots[1]], [Q.roots[1], x[1]]][k].concat(k); }
-  function drawSpans(spans) {
+  function drawCurve() { if (P) { P.plot.add('f', quadF, { tone: 1 }); Q.roots.forEach(function (r, i) { P.plot.point('Z' + i, r, 0, { tone: 3, hollow: false }); }); } }
+  function shadeParts(list) {
     if (!P) return;
-    P.plot.state().marks.forEach(function (m) { if (/^[BH]\d/.test(m.id)) P.plot.remove(m.id); });
-    [0, 1, 2].forEach(function (k) { P.plot.remove('W' + k); });
-    var x = P.win.x, y = P.win.y, dx = (x[1] - x[0]) * 0.03, dy = (y[1] - y[0]) * 0.035;
-    spans.forEach(function (sp, i) {
-      var a = sp[0], b = sp[1], k = sp[2];
-      if (!(b > a)) return;
-      P.plot.segment('B' + k, [a, 0], [b, 0], { tone: 3 });
-      var tip = k === 0 && a <= x[0] + 1e-9 ? a : k === 2 && b >= x[1] - 1e-9 ? b : null;
-      if (tip !== null) [1, -1].forEach(function (up, j) { P.plot.segment('H' + k + j, [tip, 0], [tip + (k === 0 ? dx : -dx), up * dy], { tone: 3 }); });
-      P.plot.add('W' + k, function (v) { return v >= a && v <= b ? quadF(v) : NaN; }, { tone: 1 });
-    });
-  }
-  function shadeParts(list) { if (P) drawSpans(list.map(partSpan)); }
-  // A worked example draws its bars out from the root, as a finger would; with reduced motion they are simply there.
-  function sweepParts(list) {
-    if (!P) return;
-    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, plot = P.plot, t0 = null;
-    if (still || !window.requestAnimationFrame) { shadeParts(list); return; }
-    var step = function (now) {
-      if (!P || P.plot !== plot) return;
-      if (t0 === null) t0 = now;
-      var t = Math.min(1, (now - t0) / 900);
-      drawSpans(list.map(function (k) { var sp = partSpan(k); return k === 0 ? [sp[1] - (sp[1] - sp[0]) * t, sp[1], k] : [sp[0], sp[0] + (sp[1] - sp[0]) * t, k]; }));
-      if (t < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+    [0, 1, 2].forEach(function (k) { P.plot.remove('P' + k); });
+    var r0 = Q.roots[0], r1 = Q.roots[1], xs = P.win.x, ys = P.win.y, h = (ys[1] - ys[0]) * 0.035;
+    var bounds = [[xs[0], r0], [r0, r1], [r1, xs[1]]];
+    list.forEach(function (k) { var b = bounds[k]; P.plot.shade('P' + k, [[b[0], -h], [b[1], -h], [b[1], h], [b[0], h]], { tone: 3, pattern: 'hatch' }); });
   }
   function showEnds(ends) {
     if (!P) return;
@@ -1230,8 +1166,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       }
     } else {
       if (P.plot.state().curves.length === 0) drawCurve();
-      if (kind === 'parts') shadeParts(reqParts());
-      else if (kind !== 'roots') { shadeParts(reqParts()); showEnds([filledEnds(), filledEnds()]); }
+      if (kind !== 'roots') { shadeParts(reqParts()); showEnds([Q.sym === 'le' || Q.sym === 'ge', Q.sym === 'le' || Q.sym === 'ge']); }
     }
   }
   // After a right step: what the step puts on the graph.
@@ -1241,8 +1176,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     else if (kind === 'dash') { P.plot.remove('F' + stepAt(Q, si).li); drawLine(stepAt(Q, si).li); }
     else if (kind === 'region') { showR(true); }
     else if (kind === 'roots') { drawCurve(); }
-    else if (kind === 'parts') { shadeParts(reqParts()); }   // the chosen part stays marked (BIGGER-BIT-LAST 2)
-    else if (kind === 'ends') { shadeParts(reqParts()); showEnds([filledEnds(), filledEnds()]); }
+    else if (kind === 'parts') { var f = Q.sym === 'le' || Q.sym === 'ge'; shadeParts(reqParts()); showEnds([f, f]); }   // the chosen part stays marked (BIGGER-BIT-LAST 2)
   }
 
   function disposeControl() { if (control && control.destroy) control.destroy(); control = null; }
@@ -1252,9 +1186,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var kind = stepKind(Q, si), work = $('work');
     work.innerHTML = '';
     var total = stepsOf(Q).length, many = total > 1;
-    var asks = kind === 'parts' ? 'Where is ' + tex(Q.tex) + '? Press on a root and drag along the x-axis.<br>'
-      : kind === 'ends' ? esc('Are ' + minus(Q.roots[0]) + ' and ' + minus(Q.roots[1]) + ' part of the answer? ') : '';
-    $('stepNote').innerHTML = (many ? 'Step ' + (si + 1) + ' of ' + total + ': ' : '') + (si > 0 ? had : '') + asks + esc(kind === 'region' && Q.lines.length === 3 ? STEP_NOTE[kind].replace('every inequality is true', 'all three are true') : kind === 'region' ? STEP_NOTE[kind].replace('every inequality is true', 'both are true') : STEP_NOTE[kind]);
+    $('stepNote').innerHTML = (many ? 'Step ' + (si + 1) + ' of ' + total + ': ' : '') + (si > 0 ? had : '') + esc(kind === 'region' && Q.lines.length === 3 ? STEP_NOTE[kind].replace('every inequality is true', 'all three are true') : kind === 'region' ? STEP_NOTE[kind].replace('every inequality is true', 'both are true') : STEP_NOTE[kind]);
     glue($('ask')); glue($('stepNote'));
     if (kind === 'read') {
       var lh = document.createElement('div'); lh.style.width = '100%'; work.appendChild(lh);
@@ -1279,7 +1211,6 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     else if (kind === 'region') control = regionControl(work);
     else if (kind === 'roots') control = rootsControl(work);
     else if (kind === 'parts') control = partsControl(work);
-    else if (kind === 'ends') control = endsControl(work);
     else if (kind === 'pick') control = pickControl(work);
     else control = drawControl(work);
     glue($('work'));
@@ -1607,117 +1538,35 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     });
     return { answer: function () { var v = tb.read(); return v ? { roots: v } : null; }, check: tb.check };
   }
-  // A layer over the graph, beside the plot's own picture (which a screen reader takes as one image), placed in the plot's terms.
-  function axisLayer() {
-    var layer = document.createElement('div'); layer.className = 'xlayer';
-    P.root.parentNode.appendChild(layer);
-    var st = P.plot.state(), vb = st.viewBox, bx = st.box, w = P.win;
-    var pct = function (x) { return (bx[0] + (x - w.x[0]) / (w.x[1] - w.x[0]) * bx[2]) / vb[0] * 100; };
-    var axis = (bx[1] + w.y[1] / (w.y[1] - w.y[0]) * bx[3]) / vb[1] * 100;
-    return {
-      el: layer, pct: pct,
-      at: function (e, x) { e.style.left = pct(x) + '%'; e.style.top = axis + '%'; layer.appendChild(e); return e; },
-      xAt: function (clientX) { var r = P.root.getBoundingClientRect(); return w.x[0] + ((clientX - r.left) / r.width * vb[0] - bx[0]) / bx[2] * (w.x[1] - w.x[0]); },
-      pxPerUnit: function () { return P.root.getBoundingClientRect().width / vb[0] * bx[2] / (w.x[1] - w.x[0]); },
-      remove: function () { if (layer.parentNode) layer.parentNode.removeChild(layer); }
-    };
-  }
   function partsControl(mount) {
-    var parts = [false, false, false], drag = null, chk, lay = axisLayer(), r0 = Q.roots[0], r1 = Q.roots[1];
-    var live = document.createElement('div'); live.className = 'sr-only'; live.setAttribute('aria-live', 'polite'); mount.appendChild(live);
-    var chosen = function () { return [0, 1, 2].filter(function (k) { return parts[k]; }); };
-    function say(k) {
-      var what = k === 1 ? 'bar from ' + minus(r0) + ' to ' + minus(r1) : k === 0 ? 'arrow left from ' + minus(r0) : 'arrow right from ' + minus(r1);
-      live.textContent = (parts[k] ? 'Drawn: ' : 'Taken off: ') + what + '.';
+    var parts = [false, false, false], ends = [null, null], chk;
+    var r0 = Q.roots[0], r1 = Q.roots[1];
+    var names = ['x below ' + minus(r0), 'between ' + minus(r0) + ' and ' + minus(r1), 'x above ' + minus(r1)];
+    var prow = document.createElement('div'); prow.className = 'optrow'; prow.setAttribute('role', 'group'); prow.setAttribute('aria-label', 'Parts of the x-axis');
+    function refresh() {
+      Array.prototype.forEach.call(prow.querySelectorAll('.tgl'), function (b) { b.setAttribute('aria-pressed', String(parts[+b.dataset.part])); });
+      Array.prototype.forEach.call(mount.querySelectorAll('.tgl[data-end]'), function (b) { b.setAttribute('aria-pressed', String(ends[+b.dataset.end] === (b.dataset.fill === '1'))); });
+      shadeParts([0, 1, 2].filter(function (k) { return parts[k]; }));
+      showEnds(ends.map(function (e) { return e; }));
+      chk.disabled = !(parts.some(Boolean) && ends[0] !== null && ends[1] !== null);
     }
-    function refresh() { shadeParts(chosen()); chk.disabled = !chosen().length; }
-    function toggle(k) { parts[k] = !parts[k]; refresh(); say(k); }
-    var strip = document.createElement('div'); strip.className = 'xstrip';
-    strip.style.width = (lay.pct(P.win.x[1]) - lay.pct(P.win.x[0])) + '%';
-    lay.at(strip, P.win.x[0]);
-    [r0, r1].forEach(function (r, i) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'xroot'; b.dataset.root = i;
-      b.setAttribute('aria-label', 'root ' + minus(r) + ', use the left and right arrow keys to draw from it');
-      b.innerHTML = '<span class="dot"></span>';
-      b.addEventListener('keydown', function (e) {
-        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-        e.preventDefault(); e.stopPropagation();
-        var left = e.key === 'ArrowLeft';
-        toggle(i === 0 ? (left ? 0 : 1) : (left ? 1 : 2));
+    function toggle(k) { parts[k] = !parts[k]; refresh(); }
+    names.forEach(function (n, k) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tgl'; b.dataset.part = k; b.textContent = n; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { toggle(k); }); prow.appendChild(b);
+    });
+    mount.appendChild(prow);
+    var erow = document.createElement('div'); erow.className = 'optrow';
+    [0, 1].forEach(function (i) {
+      [['open \u25cb', 0], ['filled \u25cf', 1]].forEach(function (o) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'tgl'; b.dataset.end = i; b.dataset.fill = o[1]; b.textContent = minus(Q.roots[i]) + ' ' + o[0];
+        b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', function () { ends[i] = o[1] === 1; refresh(); }); erow.appendChild(b);
       });
-      lay.at(b, r);
     });
-    // What a drag from root i to x draws: inwards joins the other root, and carried on past it is an arrow as well.
-    function reach(i, x) {
-      var r = Q.roots[i], past = 0.5, out = [];
-      if (x < r) { if (i === 0) out.push(0); else { out.push(1); if (x < r0 - past) out.push(0); } }
-      else if (x > r) { if (i === 1) out.push(2); else { out.push(1); if (x > r1 + past) out.push(2); } }
-      return out;
-    }
-    function rootAt(clientX) {
-      var px = lay.pxPerUnit(), x = lay.xAt(clientX), d0 = Math.abs(x - r0) * px, d1 = Math.abs(x - r1) * px;
-      var i = d0 <= d1 ? 0 : 1;
-      // between roots that are close, a root's reach shrinks so the stretch between them can still be tapped
-      var reach22 = x > r0 && x < r1 ? Math.min(22, (r1 - r0) * px * 0.3) : 22;
-      return Math.min(d0, d1) <= reach22 ? i : null;
-    }
-    lay.el.addEventListener('pointerdown', function (e) {
-      if (drag || e.button > 0) return;
-      drag = { id: e.pointerId, root: rootAt(e.clientX), from: e.clientX, moved: false, x: 0 };
-      try { e.target.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic pointer */ }
-      e.preventDefault();
-    });
-    lay.el.addEventListener('pointermove', function (e) {
-      if (!drag || e.pointerId !== drag.id || drag.root === null) return;
-      if (!drag.moved && Math.abs(e.clientX - drag.from) < Math.max(8, lay.pxPerUnit() / 2)) return;
-      drag.moved = true;
-      drag.x = Math.max(P.win.x[0], Math.min(P.win.x[1], lay.xAt(e.clientX)));
-      var r = Q.roots[drag.root], lo = Math.min(r, drag.x), hi = Math.max(r, drag.x), live = {};
-      chosen().forEach(function (k) { live[k] = partSpan(k); });
-      reach(drag.root, drag.x).forEach(function (k) {
-        var sp = partSpan(k), a = Math.max(sp[0], lo), b = Math.min(sp[1], hi);
-        if (!parts[k]) live[k] = [a, b, k];
-      });
-      drawSpans(Object.keys(live).map(function (k) { return live[k]; }));
-    });
-    lay.el.addEventListener('pointerup', function (e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      var d = drag; drag = null;
-      if (d.moved) {
-        var add = reach(d.root, d.x);
-        add.forEach(function (k) { parts[k] = true; });
-        refresh();
-        if (add.length) say(add[add.length - 1]);
-      } else if (d.root === null) {
-        var x = lay.xAt(e.clientX);
-        toggle(x < r0 ? 0 : x < r1 ? 1 : 2);
-      } else live.textContent = 'Root ' + minus(Q.roots[d.root]) + '. Now tap the side the answer is on.';
-    });
-    lay.el.addEventListener('pointercancel', function () { drag = null; refresh(); });
+    mount.appendChild(erow);
     chk = checkButton(mount, function () { return false; });
-    var clear = document.createElement('button'); clear.type = 'button'; clear.className = 'btn'; clear.id = 'clearBtn'; clear.textContent = 'Clear';
-    clear.addEventListener('click', function () { parts = [false, false, false]; refresh(); live.textContent = 'All taken off.'; });
-    chk.parentNode.insertBefore(clear, chk);
-    return { answer: function () { return chosen().length ? { parts: chosen() } : null; }, check: chk, settle: function () { lay.remove(); }, destroy: function () { lay.remove(); } };
-  }
-  function endsControl(mount) {
-    var ends = [null, null], chk, lay = axisLayer();
-    shadeParts(reqParts());
-    ['Z0', 'Z1'].forEach(function (id) { P.plot.remove(id); });    // nothing is filled before the student chooses
-    Q.roots.forEach(function (r, i) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'xend'; b.dataset.end = i;
-      function paint() {
-        var f = ends[i] === null ? 'none' : ends[i] ? 'filled' : 'open';
-        b.dataset.fill = f;
-        b.setAttribute('aria-label', minus(r) + ': ' + (f === 'none' ? 'not chosen. Press to choose open or filled' : f + ' circle. Press to change'));
-        b.innerHTML = '<span class="circ" aria-hidden="true">' + (f === 'none' ? '?' : '') + '</span>';
-      }
-      paint();
-      b.addEventListener('click', function () { ends[i] = ends[i] === null ? false : !ends[i]; paint(); chk.disabled = ends[0] === null || ends[1] === null; });
-      lay.at(b, r);
-    });
-    chk = checkButton(mount, function () { return false; });
-    return { answer: function () { return ends[0] !== null && ends[1] !== null ? { ends: ends.slice() } : null; }, check: chk, settle: function () { lay.remove(); }, destroy: function () { lay.remove(); } };
+    if (P) P.tap = function (x) { toggle(x < r0 ? 0 : x < r1 ? 1 : 2); };
+    return { answer: function () { return parts.some(Boolean) && ends[0] !== null && ends[1] !== null ? { parts: [0, 1, 2].filter(function (k) { return parts[k]; }), ends: ends.slice() } : null; }, check: chk, destroy: function () { if (P) P.tap = null; } };
   }
   function pickControl(mount) {
     var d = document.createElement('div'); d.className = 'opts'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Ways of writing the answer');
@@ -1749,7 +1598,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function slipText(r, kind) {
     if (r.slip) return esc(r.slip);
     if (kind === 'roots') return esc('The roots are ' + Q.roots.map(minus).join(' and ') + '.');
-    if (kind === 'parts' || kind === 'ends') return esc(reasonFor(Q, kind));
+    if (kind === 'parts') return esc(reasonFor(Q, 'parts'));
     if (Q.kind === 'region' || Q.kind === 'quadratic') return 'Check the working below.';
     return 'The answer is ' + (kind === 'sym' ? esc(SYMS[Q.answer.sym][0]) : kind === 'list' || kind === 'listfinal' ? esc('the whole numbers ' + Q.answer.list.map(minus).join(', ')) : kind === 'solve' ? texIneq(symToIneq(Q.answer.sym, Q.answer.value)) : esc(plainIneq(keyIneq(Q)))) + '.';
   }
@@ -1766,14 +1615,17 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 
   // The right answer to the step on screen (BIGGER-BIT-LAST 1): a wrong step shows it, and the next step's heading carries it.
   function stepAnswer(kind) {
+    var parts = function () {
+      var filled = Q.sym === 'le' || Q.sym === 'ge', r = Q.roots.map(minus);
+      return (Q.between ? 'x between ' + r[0] + ' and ' + r[1] : 'x below ' + r[0] + ' and x above ' + r[1]) + ', with ' + (filled ? 'filled' : 'open') + ' ends';
+    };
     if (kind === 'sym') return { say: 'The right symbol is ', have: 'the symbol ', what: '<b class="ans-sym">' + esc(SYMS[Q.answer.sym][0]) + '</b>' };
     if (kind === 'list' || kind === 'listfinal') return { say: 'The whole numbers are ', have: 'the whole numbers ', what: esc(Q.answer.list.map(minus).join(', ')) };
     if (kind === 'solve' || kind === 'type' || kind === 'read' || kind === 'draw') return { say: 'The answer is ', have: '', what: texIneq(keyIneq(Q)) };
     if (kind === 'line') return { say: 'The right line is ', have: 'the line ', what: tex(Q.lines[stepAt(Q, si).li].eq) };
     if (kind === 'dash') { var d = Q.lines[stepAt(Q, si).li].dashed; return { say: 'The boundary is ', have: 'a ', what: (d ? 'dashed' : 'solid') + ' line' }; }
     if (kind === 'roots') return { say: 'The roots are ', have: 'the roots ', what: esc(Q.roots.map(minus).join(' and ')) };
-    if (kind === 'parts') return { say: 'The part wanted is ', have: '', what: esc(Q.between ? 'x between ' + minus(Q.roots[0]) + ' and ' + minus(Q.roots[1]) : 'x below ' + minus(Q.roots[0]) + ' and x above ' + minus(Q.roots[1])) };
-    if (kind === 'ends') return { say: 'The right choice is ', have: '', what: filledEnds() ? 'filled ends' : 'open ends' };
+    if (kind === 'parts') return { say: 'The part wanted is ', have: '', what: esc(parts()) };
     return null;
   }
   var had = '';   // the step just finished, said at the head of the next one
@@ -1916,8 +1768,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (kind === 'dash') return { dashed: Q.lines[stepAt(Q, si).li].dashed };
     if (kind === 'region') return { letter: Q.answer.region };
     if (kind === 'roots') return { roots: Q.roots.slice() };
-    if (kind === 'parts') return { parts: reqParts() };
-    if (kind === 'ends') return { ends: [filledEnds(), filledEnds()] };
+    if (kind === 'parts') return { parts: reqParts(), ends: [Q.sym === 'le' || Q.sym === 'ge', Q.sym === 'le' || Q.sym === 'ge'] };
     if (kind === 'pick') return { id: 'key' };
     if (kind === 'list' || kind === 'listfinal') return { list: Q.answer.list.slice() };
     if (kind === 'solve') return { sym: Q.answer.sym, value: Q.answer.value.slice() };
@@ -1928,8 +1779,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (kind === 'dash') return { dashed: !Q.lines[stepAt(Q, si).li].dashed };
     if (kind === 'region') return { letter: Q.regions.filter(function (r) { return r.letter !== Q.answer.region; })[0].letter };
     if (kind === 'roots') return { roots: [Q.roots[0] + 1, Q.roots[1] + 1] };
-    if (kind === 'parts') return { parts: Q.between ? [0, 2] : [1] };
-    if (kind === 'ends') return { ends: [!filledEnds(), !filledEnds()] };
+    if (kind === 'parts') return { parts: Q.between ? [0, 2] : [1], ends: [true, true] };
     if (kind === 'pick') return { id: Q.options.filter(function (o) { return o.id !== 'key'; })[0].id };
     if (kind === 'sym') return { sym: Q.options.filter(function (s) { return s !== Q.answer.sym; })[0] };
     if (kind === 'list' || kind === 'listfinal') { var l = Q.answer.list.slice(1); return { list: l.length ? l : [Q.answer.list[0] + 100] }; }
