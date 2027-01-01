@@ -8,9 +8,9 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2027-01-01 home: STOPPED at #1417: the guard still refuses (main's newest merge 6e4755c has no check-site run); #1427 corkboard opened
+## 2027-01-01 home: STOPPED at #1417: the guard still refuses (main's newest merge 6e4755c has no check-site run); #1428 corkboard opened
 
-merge-pr.py 1417 says: "main's newest merge 6e4755c has no check-site run of its own (push or manual): not green. A skip marker in its message stops the push run; start one by hand (workflow_dispatch on main)". 6e4755c is the cloud 03:41 docs commit (skip marker); the re-run of 53055058465 was for an older commit. I cannot dispatch workflows. For Jon or Project Claude: run check-site by hand on main (workflow_dispatch) so the guard has a run for 6e4755c; then merging starts at #1417. Meanwhile #1427 (maffs-it-then-plot-it-bruv corkboard, all checks pass, waits for "look approved") is open. SETTINGS-FIVE-2 is now fully built (#1423, #1424, #1425, #1426, #1427). Next: SETTINGS-THREE.
+merge-pr.py 1417 says: "main's newest merge 6e4755c has no check-site run of its own (push or manual): not green. A skip marker in its message stops the push run; start one by hand (workflow_dispatch on main)". 6e4755c is the cloud 03:41 docs commit (skip marker); the re-run of 53055058465 was for an older commit. I cannot dispatch workflows. For Jon or Project Claude: run check-site by hand on main (workflow_dispatch) so the guard has a run for 6e4755c; then merging starts at #1417. Meanwhile #1428 (maffs-it-then-plot-it-bruv corkboard, all checks pass, waits for "look approved") is open. SETTINGS-FIVE-2 is now fully built (#1423, #1424, #1425, #1426, #1428). Next: SETTINGS-THREE.
 
 ## 2027-01-01 home: #1425 changed at e58e6d5e as asked; #1426 clock wall opened (6ad5f0ef); merging in order from #1417
 
