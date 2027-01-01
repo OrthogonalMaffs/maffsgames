@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 home: #1421 Whose Side skate wall (SETTINGS-FIVE 5) opened at 6e90f588; all five SETTINGS-FIVE looks are now open
+
+**#1421 is a look PR: it waits for "#1421 look approved".** Brick wall behind play and results (both window edges), kerb and skateboard along the bottom, triangle strokes a little thicker with the same colours and dash patterns; menu and Aa unchanged. Checked against the mock-up at 1366x768 and 390x844; named as left out in the PR body: at 1366x768 the card runs to the footer so kerb and board show only on taller windows and phones (shortening the card would change the figure size); no spray texture, as the brief bans drips and extra marks. Verifier, answer-lock, phone-fit, static checks pass.
+
+Open and waiting: #1412, #1415, #1418 (looks approved), #1420 (look, awaiting approval), #1421 (look, awaiting approval), #1413, #1414, #1416, #1417, #1419. Guard unchanged: needs Jon. Next for me: SCENES-THREE (after checking #1407's state).
+
 ## 2027-01-01 home: #1420 Some Thingies picnic (SETTINGS-FIVE 4) opened at be0f5f50; #1419 (Start pictures shards) is open and approved; the guard still needs Jon
 
 **#1420 is a look PR: it waits for "#1420 look approved".** Some Thingies as a picnic (sky and grass, gingham blanket, plates, cream cards, wooden-edged answers), decoration under `body:not(.accessible)`. Checked against the mock-up at 1366x768 and 390x844: sky, grass and the scene reaching both edges match. Left out, named in the PR body: Stage 3 array thingies stay at the page-set size (22 px at most) so arrays fit the fold; some plain grass stays below the card on large windows because the crowd and Next must stay above the fold. Verifier, answer-lock, phone-fit (normal and laptop), large-screen (re-measured) and the static checks all pass.
