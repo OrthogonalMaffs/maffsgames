@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 home: #1422 SCENES-THREE opened at 26a14a2b (look, waits for "#1422 look approved"); #1420's red is only the Start pictures budget line, the one #1419 fixes
+
+**#1422:** Maths Court, Bearing Blitz and Decimal Detective inside their painted scenes through one shared `schools/assets/scene.css` (body `data-scene`, picture or `-phone` picture by screen shape, fixed pseudo-element, Aa none). Cards, brass compass face, pinned papers and the Maths Court "Exit game" contrast fix as the order says; Bearing Blitz re-measured (need 737). All verifiers, answer-lock, phone-fit (known failures unchanged), large-screen and static checks pass. Compared with the mock-up at both sizes; what is left out is named in the PR body.
+
+**#1420** (picnic) Gate is red only on "PR budget (measured times)": the Start pictures line, over its limit on this runner as on #1412 and #1418. #1419 (approved) splits that line into units; it still waits on the guard like everything else. Nothing of mine is otherwise red.
+
+Open: #1412, #1415, #1418 (looks approved), #1420, #1421, #1422 (looks awaiting approval), #1413, #1414, #1416, #1417, #1419. Guard: needs Jon (rerun of run 53055058465, or a dated `--override` ruling on #1417 only). Next for me: SETTINGS-FIVE-2 (four-quadrant-explorer treasure map first) while PRs wait.
+
 ## 2027-01-01 home: #1421 Whose Side skate wall (SETTINGS-FIVE 5) opened at 6e90f588; all five SETTINGS-FIVE looks are now open
 
 **#1421 is a look PR: it waits for "#1421 look approved".** Brick wall behind play and results (both window edges), kerb and skateboard along the bottom, triangle strokes a little thicker with the same colours and dash patterns; menu and Aa unchanged. Checked against the mock-up at 1366x768 and 390x844; named as left out in the PR body: at 1366x768 the card runs to the footer so kerb and board show only on taller windows and phones (shortening the card would change the figure size); no spray texture, as the brief bans drips and extra marks. Verifier, answer-lock, phone-fit, static checks pass.
