@@ -842,6 +842,8 @@ FOCUS_FAULTS = [
     ("the cursor put in a box on touch", 'src', "if (opts.focus === false || enabled() || document.hidden) return false;", "if (opts.focus === false || document.hidden) return false;"),
     ("the cursor taken from a box being typed in", 'src', "if (typingElsewhere() || ", "if ("),
     ("the page scrolled to the box", 'src', "t.focus({ preventScroll: true });", "t.focus();"),
+    ("MaffsKeypad.focusBox on touch", 'src', "if (window.matchMedia && window.matchMedia(CONFIG.query).matches) return;\n", ""),
+    ("MaffsKeypad.focusBox taking the cursor", 'src', "if (a && a !== t && a !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;\n", ""),
     ("a box that holds text focused", 'src', "t.disabled || orig[targets.indexOf(t)].readOnly || t.value !== '' || t.hidden", "t.disabled || orig[targets.indexOf(t)].readOnly || t.hidden"),
 ]
 
@@ -877,17 +879,27 @@ async def focus_check(browser, fault=None):
       const [e] = mk({}); e.focus(); const [g] = mk({}); MaffsKeypad.mount(null, { targets: [g], enabled: () => false }); await f(6);
       out.stolen = document.activeElement !== e; e.blur();
       const [h] = mk({}); MaffsKeypad.mount(null, { targets: [h], enabled: () => false, focus: false }); await f(6); out.optout = document.activeElement === h;
+      document.activeElement.blur();
+      const [m] = mk({}); MaffsKeypad.focusBox(m); await f(6); out.fb = document.activeElement === m; m.blur();
+      const [m2] = mk({ value: '3' }); MaffsKeypad.focusBox(m2); await f(6); out.fbFilled = document.activeElement === m2;
+      const [m3] = mk({}); m3.focus(); const [m4] = mk({}); MaffsKeypad.focusBox(m4); await f(6); out.fbStolen = document.activeElement !== m3; m3.blur();
       const [k] = mk({}); k.addEventListener('focus', () => { out.touch = true; }); out.touch = false;
       MaffsKeypad.mount(null, { targets: [k], enabled: () => true }); await f(6);
       return out; }""")
     if r['hiddenBefore'] or not r['hiddenAfter']:
         out.append('focus: a box hidden when mounted must get the cursor when shown, and not before (%r)' % r)
+    if not r['fb']:
+        out.append('focus: MaffsKeypad.focusBox did not put the cursor in a plain box (%r)' % r)
+    for key, what in (('fbFilled', 'focusBox: a box already holding text'), ('fbStolen', 'focusBox: a box the student was typing in')):
+        if r[key]:
+            out.append('focus: the cursor was put in / taken for %s' % what)
     for key, what in (('disabled', 'a disabled box'), ('readonly', 'a read-only box'), ('filled', 'a box already holding text'),
                       ('stolen', 'a box the student was typing in'), ('optout', '{focus: false}'), ('touch', 'a touch screen')):
         if r[key]:
             out.append('focus: the cursor was put in / taken for %s' % what)
     await ctx.close()
     ctx, page, _ = await open_page(browser, 390, 844, True, 2, fault)
+    await page.evaluate("(() => { const i = document.createElement('input'); i.type = 'text'; document.body.prepend(i); MaffsKeypad.focusBox(i); })()")   # a page's own box, no keypad on it
     await frames(page)
     v = await page.evaluate("[document.activeElement && document.activeElement.tagName]")
     if v[0] in ('INPUT', 'TEXTAREA'):
