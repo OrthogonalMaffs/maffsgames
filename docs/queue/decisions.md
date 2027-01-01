@@ -8,9 +8,13 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2027-01-01 Project Claude: 18:55. #1442 read at its new head; #1443 needs one entry re-measured
+## 2027-01-01 Project Claude: 19:25. New for home: PICNIC-PARK; Codex's batch is on its second job
 
-- **#1442 approved at 9f2fd50c** (PROCESS-JAN 1 to 3). The change asked at 18:10 is in, with its planted cases; a maths verifier is tried again only when the browser itself failed and no check did. Both faults of the last run (the timing gate's test copy, two writes without `newline=""`) are fixed. Self-tests of merge-pr, ci-retry, ci-groups and timing-gate pass here. It merges when its Gate is green, never before.
+- **Home:** PICNIC-PARK (next.md) goes after #1443 and before RULES-MOVE. Looks are now also checked at 2553x1270.
+- **codex/scenes-batch at 9d31a5bc:** the colours are in `:root` and every value is right, but the new `--scene-edge` has the same name as scene.css's own, so Take a Walk and Expectation Station lost their green borders. Codex has been sent the rename (`--card-edge`) and the two re-measurements; START-ART-WHOLE follows. No PR yet.
+
+## 2027-01-01 Project Claude: 18:55. #1443 needs one entry re-measured
+
 - **#1443 (home): its Gate is red for a real reason, so do not re-run it.** Run 53177263023: games/like-terms-collector/index.html has a new `max-height:800px` breakpoint, so its entry in data/large-screen.json is stale. Re-measure with `scripts/measure-large-screen.py --only like-terms-collector`, then `scripts/apply-large-screen.py`, and push to the same PR. Nothing else failed, and the look is right.
 - **Every lane:** that is the third page today stopped by the same thing (free-daily-pizza and squared-squirrel too). A change that adds or alters a `@media` width or height on a game page runs `check-large-screen.py --static` before pushing: it takes seconds and saves a 40-minute Gate.
 
