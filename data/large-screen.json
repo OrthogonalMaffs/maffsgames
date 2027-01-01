@@ -1331,13 +1331,23 @@
    }
   },
   "games/like-terms-collector/index.html": {
-   "need": 801,
-   "need_aa": 749,
+   "need": 767,
+   "need_aa": 723,
    "thresholds": [
     [
      "height",
      "le",
      600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "ge",
+     601.0
     ],
     [
      "width",
@@ -1370,12 +1380,12 @@
     "widths": [
      1280,
      1366,
-     1476,
-     1536,
-     1600
+     1600,
+     1669
     ],
     "heights": [
-     720
+     720,
+     801
     ],
     "seeds": [
      1,
@@ -1390,27 +1400,27 @@
      null
     ],
     "variants": [],
-    "sessions": 30,
-    "questions": 1350,
-    "answers": 1350,
-    "wrong_answers": 1070,
+    "sessions": 48,
+    "questions": 2160,
+    "answers": 2160,
+    "wrong_answers": 1712,
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
      "seed": 1,
      "window": [
       1280,
-      720
+      801
      ],
      "level": "year6",
      "variant": null,
      "start": null
     },
     "aa": {
-     "sessions": 30,
-     "questions": 1350,
-     "answers": 1350,
-     "wrong_answers": 1070,
+     "sessions": 48,
+     "questions": 2160,
+     "answers": 2160,
+     "wrong_answers": 1712,
      "tallest": {
       "what": "Next after an answer",
       "question": 36,
