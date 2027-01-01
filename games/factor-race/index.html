@@ -128,6 +128,61 @@ body.accessible .score-val,body.accessible .num-big,body.accessible .go-score{le
 .start-art{display:block;width:100%;max-width:100%;height:auto;margin:.4rem auto .7rem;border-radius:14px}
 /* Short screens (600 px tall or less): the picture capped at 120 px, cropped from the centre (Jon, 2 Nov 2026). */
 @media (max-height:600px){.start-art{max-height:120px;object-fit:cover;object-position:center}}
+/* TRACK-DAY (SETTINGS-FIVE 3, Jon, 1 Jan 2027): the game is a race track, from the approved mock-up. Decoration only: the two numbers,
+   the question, the factors and the marking are the page's own; the cars are drawn in CSS and carry no text (the number is the
+   button's own). Every word sits on a cream card or the number plate, nothing moves, Aa (body.accessible) keeps the plain page. */
+body:not(.accessible){background-color:#2c6b30;background-image:linear-gradient(#1c2a5e 0,#8a4d7a 26%,#f0a060 44%,#3d8a3c 44%,#2c6b30 100%);background-attachment:fixed;overflow-x:clip}
+body:not(.accessible) .question-text,body:not(.accessible) .question-sub,body:not(.accessible) .feedback:not(:empty),body:not(.accessible) .fb-why:not(:empty){background:#fffdf6;border-radius:10px;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
+body:not(.accessible) .question-text{font-size:1.25rem;padding:.4rem 1.6rem;margin-top:.5rem;border:2px solid #d9cdb4}
+body:not(.accessible) .question-sub{font-size:.8rem;padding:.15rem .9rem;margin-top:.3rem;margin-bottom:.5rem}
+body:not(.accessible) .feedback:not(:empty){padding:.25rem 1rem;margin-top:.5rem;min-height:0}
+body:not(.accessible) .fb-why:not(:empty){padding:.35rem 1rem;margin-top:.3rem}
+/* The start lights: ten dots that go out as the time runs down (the bar's own width is the timer). */
+body:not(.accessible) .timer-bar{width:224px;height:32px;margin:0 auto;padding:6px;border-radius:16px;background:#14162a;overflow:hidden;box-shadow:0 2px 0 #0006}
+body:not(.accessible) .timer-bar::before{content:"";display:block;position:absolute;width:200px;height:20px;background:radial-gradient(circle at 10px 10px,#343858 0 8px,transparent 9px) 0 0/20px 20px repeat-x}
+body:not(.accessible) .timer-bar{position:relative}
+body:not(.accessible) .timer-fill{position:relative;height:20px;max-width:200px;border-radius:0;background:radial-gradient(circle at 10px 10px,#2ee66b 0 8px,transparent 9px) 0 0/20px 20px repeat-x}
+body:not(.accessible) .timer-fill.warn{background-image:radial-gradient(circle at 10px 10px,#ffd54a 0 8px,transparent 9px)}
+body:not(.accessible) .timer-fill.danger{background-image:radial-gradient(circle at 10px 10px,#ff4d4d 0 8px,transparent 9px)}
+/* The track: full window width, red and white kerbs, a dashed lane line, the chequered finish at the right. */
+body:not(.accessible) .game-area{gap:.6rem}
+body:not(.accessible) .cards-row{--cw:172px;position:relative;flex-direction:column;flex-wrap:nowrap;gap:0;justify-content:flex-start;width:100vw;margin-left:calc(50% - 50vw);background:#454857;border-block:10px solid;border-image:repeating-linear-gradient(90deg,#d62828 0 28px,#fff 28px 56px) 10;padding:0}
+body:not(.accessible) .cards-row::after{content:"";position:absolute;top:0;bottom:0;right:10%;width:36px;background:conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/18px 18px;pointer-events:none}
+body:not(.accessible) .num-card{position:relative;width:100%;height:calc(var(--cw)*.55);border:0;border-radius:0;background:transparent;display:block;transform:none;text-align:left}
+body:not(.accessible) .num-card+.num-card{border-top:3px dashed #ffffffb0}
+body:not(.accessible) .num-card:hover{background:#ffffff14;transform:none}
+body:not(.accessible) .num-card:active{transform:none}
+body:not(.accessible) .num-card::before{content:"";position:absolute;left:28px;top:50%;width:var(--cw);height:calc(var(--cw)*.45);transform:translateY(-50%);background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 90'><path d='M8 64Q8 46 30 43L56 40Q70 12 100 10L132 12Q154 16 164 40L186 46Q198 50 198 62L198 68L8 68Z' fill='%23d62828' stroke='%238f1414' stroke-width='2'/><path d='M62 40Q74 20 100 18L126 19Q142 22 150 40Z' fill='%23e6f1fb'/><rect x='186' y='50' width='10' height='8' rx='2' fill='%23ffe066'/><circle cx='48' cy='70' r='14' fill='%231b1b1f'/><circle cx='48' cy='70' r='6' fill='%23d9d9d9'/><circle cx='154' cy='70' r='14' fill='%231b1b1f'/><circle cx='154' cy='70' r='6' fill='%23d9d9d9'/></svg>") center/100% 100% no-repeat}
+body:not(.accessible) #cardB::before{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 90'><path d='M8 64Q8 46 30 43L56 40Q70 12 100 10L132 12Q154 16 164 40L186 46Q198 50 198 62L198 68L8 68Z' fill='%231d5fd1' stroke='%23113a85' stroke-width='2'/><path d='M62 40Q74 20 100 18L126 19Q142 22 150 40Z' fill='%23e6f1fb'/><rect x='186' y='50' width='10' height='8' rx='2' fill='%23ffe066'/><circle cx='48' cy='70' r='14' fill='%231b1b1f'/><circle cx='48' cy='70' r='6' fill='%23d9d9d9'/><circle cx='154' cy='70' r='14' fill='%231b1b1f'/><circle cx='154' cy='70' r='6' fill='%23d9d9d9'/></svg>")}
+body:not(.accessible) .num-card .num-big{position:absolute;left:calc(28px + var(--cw)*.31);top:calc(50% - var(--cw)*.15);width:calc(var(--cw)*.4);height:calc(var(--cw)*.15);display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.13);line-height:1;color:#1a1a2e;background:#fffdf6;border-radius:6px}
+body:not(.accessible) .num-card.correct,body:not(.accessible) .num-card.wrong,body:not(.accessible) .num-card.reveal{background:transparent;animation:none}
+body:not(.accessible) .num-card.correct .num-big{background:var(--correct);color:#fff}
+body:not(.accessible) .num-card.wrong .num-big{background:var(--wrong);color:#fff}
+body:not(.accessible) .num-card.correct .factors-reveal,body:not(.accessible) .num-card.wrong .factors-reveal{color:#1a1a2e}
+body:not(.accessible) .num-card .factors-reveal{position:absolute;left:calc(28px + var(--cw) + 16px);top:50%;transform:translateY(-50%);max-width:calc(100% - var(--cw) - 64px - 12%);margin:0;padding:.3rem .7rem;background:#fffdf6;color:#1a1a2e;border-radius:8px;font-size:.85rem;text-align:left}
+body:not(.accessible) .num-card.correct::after,body:not(.accessible) .num-card.wrong::after{content:none}
+body:not(.accessible) .num-card.correct .factors-reveal::before{content:'\2713\00a0';color:var(--correct)}
+body:not(.accessible) .num-card.wrong .factors-reveal::before{content:'\2717\00a0';color:var(--wrong)}
+body:not(.accessible) .header .back,body:not(.accessible) .header .title,body:not(.accessible) .header .stage-exit-row a,body:not(.accessible) .header .stage-exit-row button:not(.a11y-toggle){background:#fffdf6;border-radius:8px;padding-left:.7rem;padding-right:.7rem;margin-left:0;margin-right:0}
+body:not(.accessible) .header .title{margin-left:auto;margin-right:auto}
+body:not(.accessible) #nextMount:not(:empty){background:#fffdf6;border-radius:10px;width:fit-content;margin:.4rem auto 0;padding:.2rem .8rem}
+@media(max-width:480px){
+body:not(.accessible) .game-area{gap:.3rem}
+body:not(.accessible) .cards-row{--cw:126px;border-block-width:6px}
+body:not(.accessible) .feedback:not(:empty){margin-top:.3rem;padding:.15rem .8rem}
+body:not(.accessible) .fb-why:not(:empty){margin-top:.2rem;padding:.25rem .7rem}
+body:not(.accessible) #nextMount:not(:empty){margin-top:.25rem;padding:.15rem .6rem}
+body:not(.accessible) .timer-bar{height:26px;padding:3px 6px}
+body:not(.accessible) .question-sub{font-size:.7rem;margin-bottom:.3rem;padding:.05rem .8rem}
+body:not(.accessible) .question-text{margin-top:.3rem}
+body:not(.accessible) .cards-row::after{right:6%;width:24px;background-size:12px 12px}
+body:not(.accessible) .num-card::before,body:not(.accessible) .num-card .num-big{}
+body:not(.accessible) .num-card{flex:none;width:100%;height:calc(var(--cw)*.54)}
+body:not(.accessible) .num-card::before{left:14px}
+body:not(.accessible) .num-card .num-big{left:calc(14px + var(--cw)*.31);font-size:calc(var(--cw)*.15)}
+body:not(.accessible) .num-card .factors-reveal{left:calc(14px + var(--cw) + 8px);max-width:calc(100% - var(--cw) - 22px - 9%);font-size:.72rem;padding:.2rem .45rem}
+body:not(.accessible) .question-text{font-size:1rem;padding:.4rem 1rem}
+}
 </style>
 <!-- Google Analytics -->
 <script src="../../schools/assets/analytics.js"></script>
@@ -156,7 +211,7 @@ driver did, so the tap-through still meets right and wrong answers. -->
 <script src="/schools/assets/site-nav.js" data-game-name="Factor Race"></script>
 <script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#questionArea"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
-<script src="/schools/assets/large-screen.js" data-need="562" data-need-aa="599" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="696" data-need-aa="708" data-pointer="none"></script>
 </head>
 <body>
 <div class="header">

@@ -102,8 +102,8 @@
    }
   },
   "games/factor-race/index.html": {
-   "need": 562,
-   "need_aa": 599,
+   "need": 696,
+   "need_aa": 708,
    "thresholds": [
     [
      "height",
@@ -167,7 +167,7 @@
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
-     "seed": 1,
+     "seed": 2,
      "window": [
       1280,
       720
@@ -184,7 +184,7 @@
      "tallest": {
       "what": "Next after an answer",
       "question": 1,
-      "seed": 2,
+      "seed": 3,
       "window": [
        1280,
        720
