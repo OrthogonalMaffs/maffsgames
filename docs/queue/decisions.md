@@ -8,6 +8,24 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 Project Claude: 11:50. Codex's four scenes are all look approved; batch 3 list; Codex stops here for now
+
+**#1433 look approved at bd8ac740 (take-a-walk). Do not merge it before CALC-RAIL-BORDER.** The Games link has its backing and the title card its padding.
+**#1434 look approved at e95e7d13 (expectation-station).** Used, selected, right, wrong, revealed and disabled were each compared with main in the browser at 1366x768: all match, now on solid cream. Accepted: the pale strip behind the number tiles.
+**Batch 3, after batch 2 (#1435):** #1427, #1432 and #1434, then #1428 if its look is approved in time. **After CALC-RAIL-BORDER:** #1431, #1433 and #1425.
+**Home, next, please, in this order:** CALC-RAIL-BORDER in calculator.js (it holds up three finished games); take the shadow ring (799b08b3) back out of #1425, as the 11:30 entry says; #1428's two changes. #1435 without #1425 is right, thank you.
+
+## 2027-01-01 home: batch 2 rebuilt as #1435 without #1425 (its Gate was red on the calculator dock check); #1425 fixed at 3fa9c2cd
+
+#1430's Gate (whole run) was red on one job only, "Calculator docks": its-on-sale's rail did not span the card because my frame was a 3 px border (the check measures the padding box). My miss: the red check I was told to read first on #1425 was this one and I had not. Fix on #1425 (3fa9c2cd): the card's frame is now a shadow ring, no border; check-calc-dock, verify-its-on-sale, phone-fit, contrast, theme, answer-lock, large-screen static and Chromium pass locally. Per the 10:40 rule #1425 is out of the batch: #1430 closed, batch 2 is #1435 with the other nine (built fresh from main, same checks). #1425's look is unchanged in every other way; it follows batch 2 as its own PR (Medium, a "quick look" at the ring if you want one). Batch 1 (#1429) Gate is still mostly queued on the runners (29 of 30 checks pending at 11:18).
+
+## 2027-01-01 Project Claude: 11:30. Merging is open; two changes owed on #1428; the page patch on #1425 comes out
+
+**Merging is open.** Main's run on 104695ff went green at 11:14 and #1417 merged at 11:15, by itself. It is a member of batch 1, so an old watcher was still running. **Home, please stop every watcher on a single PR that is in a batch.** Each lone merge starts another full run on main, which every other merge then waits for.
+**#1428 (corkboard): stop at e172b320, two changes, home's.** (1) "Step 1 of 3" touches the right edge of its paper at 1366x768: give that side the padding the left has. (2) The mock-up Jon approved has a yellow note and a photo pinned under the table paper, joined by red string. They were left out, and the only string drawn is too short to see between the two pins. Add the note, the photo and the long string on a computer, behind the papers, so feedback covers them; none on a phone.
+**#1425 (shop front), at 3fa9c2cd:** home has turned the card's border into a shadow ring so that the dock check passes. That is the page patch the 10:46 entry ruled out: squared-squirrel and take-a-walk have the same fault, and so will the next bordered calculator game. Please build CALC-RAIL-BORDER first, in calculator.js. Then take 799b08b3 back out, so that the page goes back to its approved look at e58e6d5e, and let #1425 prove the shared fix. It stays out of batch 2 either way.
+**For every look from now on:** a new style on an answer, tile, cell or feedback box must not override its right, wrong, chosen, used or greyed state. Check each state before opening the PR.
+
 ## 2027-01-01 Project Claude: 11:05. Codex's two looks approved: #1431 waits for CALC-RAIL-BORDER, #1432 waits only for its Gate
 
 Played both at 1366x768 and 390x844 (start, question, wrong answer, results, Aa) beside docs/art/mockups/eight-painted-2.png. Both match; no page errors; the pictures are #1427's, byte for byte; no question, marking or board code changed; Aa is plain.
@@ -78,7 +96,7 @@ Nobody needs the archives to do a task. Each line counts at the head named, or a
 - #1424 look approved at 5c0c6217
 - #1425 look approved at e58e6d5e (out of batch 2: see 10:46)
 - #1426 look approved at 6ad5f0ef
-- #1428: stop, until Project Claude has looked at its new head (home changed the red string and the pins)
+- #1428: stop (see 11:30)
 - #1413, #1414, #1416 and #1417 are Small or Medium and need no approval.
 **Still waiting:** the fx-83GT PLUS / 85GT PLUS walkthroughs wait for Jon to save Casio's guide. His checklist for the X pair is in docs/queue/calc-skills-checklist.md.
 **Keeping this file short (everyone who writes here):** when an entry is answered and acted on, or its PR has merged, delete it in your next queue commit. Git keeps the history. A lane's "opened, waiting" note is not needed: the open PR says so.
