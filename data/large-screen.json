@@ -1812,9 +1812,19 @@
    }
   },
   "games/some-thingies/index.html": {
-   "need": 691,
+   "need": 688,
    "need_aa": 735,
    "thresholds": [
+    [
+     "height",
+     "ge",
+     640.0
+    ],
+    [
+     "height",
+     "ge",
+     760.0
+    ],
     [
      "height",
      "le",
@@ -1824,6 +1834,16 @@
      "height",
      "le",
      620.0
+    ],
+    [
+     "width",
+     "ge",
+     360.0
+    ],
+    [
+     "width",
+     "ge",
+     700.0
     ],
     [
      "width",
@@ -1856,12 +1876,12 @@
     "widths": [
      1280,
      1366,
-     1476,
      1536,
      1600
     ],
     "heights": [
-     720
+     720,
+     760
     ],
     "seeds": [
      1,
@@ -1884,13 +1904,13 @@
     "variants": [
      "kids"
     ],
-    "sessions": 240,
-    "questions": 2640,
-    "answers": 2640,
-    "wrong_answers": 2640,
+    "sessions": 384,
+    "questions": 4224,
+    "answers": 4224,
+    "wrong_answers": 4224,
     "tallest": {
      "what": "Next after an answer",
-     "question": 1,
+     "question": 4,
      "seed": 1,
      "window": [
       1280,
@@ -1898,13 +1918,13 @@
      ],
      "level": "year6",
      "variant": "kids",
-     "start": "ST.ui.start('pro-3')"
+     "start": "ST.ui.start('main-3')"
     },
     "aa": {
-     "sessions": 240,
-     "questions": 2640,
-     "answers": 2640,
-     "wrong_answers": 2640,
+     "sessions": 384,
+     "questions": 4224,
+     "answers": 4224,
+     "wrong_answers": 4224,
      "tallest": {
       "what": "Next after an answer",
       "question": 4,
