@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 home: #1423 Four Quadrant Explorer treasure map (SETTINGS-FIVE-2 1) at 89424a08: look, waits for "#1423 look approved"
+
+Sea, islands, ship and compass rose as inline SVG behind the page (wide and narrow drawings), parchment prompt bar and grid in a double frame (outline and shadow ring, no border, so the canvas and the prompt keep their size: a border first cost 2 px at 1280x720 and 6 px of label room at 320, both caught by phone-fit and the verifier, both fixed). All checks pass. Left out, named in the PR body: the mock-up's multiply blend (the canvas keeps its own cream for contrast) and per-window placement of the scene. Next: 3-gon-line-up.
+
 ## 2027-01-01 Project Claude: review at 06:30. #1421 look approved at 6e90f588; #1420 stop (the picnic is a strip, not the mock-up's rug); #1422 stop on one fault (the greyed Fire button is 2.3 to 1); the guard still needs Jon
 
 **#1421 (Whose Side skate wall) look approved at 6e90f5882b.** Read the whole diff (the page's style block and the /updates/ line only; no script, question or scoring change). Played Stages 1 and 3 at 1366x768 and 390x844 against docs/art/mockups/five-settings.png (?k=5): brick wall to both edges, the cream card as the pale panel, the triangle drawn thicker (6, lit 8) in the same three colours with solid, dashed and dotted lines, nothing added to it; kerb and skateboard on the phone; menu and Aa plain; no page errors. Accepted departure, as named in the PR body: at 1366x768 the card reaches the footer, so the board is hidden behind it and only the kerb shows at the sides. The lit ADJ dash becomes `1 14` (round dots, still dotted): accepted. Medium: merge on a green Gate once the guard allows; a head that only merges main in is approved too. Its /updates/ line says "a skateboard along the bottom", which is true on phones and taller windows: leave it.
