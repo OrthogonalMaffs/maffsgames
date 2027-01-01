@@ -133,6 +133,29 @@ def check_bank(fails, bk):
                                      % (w, e[0], e[1], d, vid))
 
 
+DEGREE_JS = """() => { const out = [];
+  // #1436 change 1: after marking, each vertex's degree is on a solid card, 4.5 to 1, clear of every island's letter, every bridge line and
+  // every other card, and at least 12 CSS px tall at this window (390 px wide).
+  const lum = c => { const m = c.match(/[\\d.]+/g).map(Number).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; };
+  for (const lv in PUZZLE_BANKS) PUZZLE_BANKS[lv].forEach(q => {
+    S.level = lv; startGame(); S.session = [q]; S.idx = 0; loadPuzzle(0); toGraph(); renderDegreeLabels();
+    const svg = document.querySelector('#svgWrap svg'), cards = [...svg.querySelectorAll('.degree-card')], sc = svg.getScreenCTM().a;
+    if (cards.length !== q.vertices.length) { out.push(q.id + ': ' + cards.length + ' cards for ' + q.vertices.length + ' vertices'); return; }
+    const rects = cards.map(c => { const r = c.querySelector('rect'); return { x: +r.getAttribute('x'), y: +r.getAttribute('y'), w: +r.getAttribute('width'), h: +r.getAttribute('height') }; });
+    cards.forEach((c, i) => {
+      const r = rects[i], t = c.querySelector('text'), tb = t.getBoundingClientRect();
+      const a = lum(getComputedStyle(c.querySelector('rect')).fill), b = lum(getComputedStyle(t).fill), ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+      if (ratio < 4.5) out.push(q.id + ': a degree card is ' + ratio.toFixed(1) + ' to 1');
+      const vbx = svg.viewBox.baseVal; if (r.x < vbx.x - .5 || r.y < vbx.y - .5 || r.x + r.w > vbx.x + vbx.width + .5 || r.y + r.h > vbx.y + vbx.height + .5) out.push(q.id + ': a degree card is outside the drawing');
+      if (tb.height < 12) out.push(q.id + ': the degree text is ' + tb.height.toFixed(1) + ' px tall');
+      q.vertices.forEach(v => { const dx = Math.max(r.x - v.x, 0, v.x - (r.x + r.w)), dy = Math.max(r.y - v.y, 0, v.y - (r.y + r.h)); if (Math.hypot(dx, dy) < 20) out.push(q.id + ': a degree card covers island ' + v.id); });
+      rects.forEach((o, j) => { if (j > i && r.x < o.x + o.w && o.x < r.x + r.w && r.y < o.y + o.h && o.y < r.y + r.h) out.push(q.id + ': two degree cards overlap'); });
+      svg.querySelectorAll('.edge-line').forEach(e => { const L = e.getTotalLength(); for (let k = 0; k <= 40; k++) { const pt = e.getPointAtLength(L * k / 40);
+        if (pt.x > r.x - 1 && pt.x < r.x + r.w + 1 && pt.y > r.y - 1 && pt.y < r.y + r.h + 1) { out.push(q.id + ': a degree card sits on a bridge line'); break; } } });
+    });
+  });
+  return [...new Set(out)]; }"""
+
 MAP_JS = """() => { const out = [];
   // SETTINGS-THREE 1: the picture must not lie. Every island (its drawn ground, radius r) keeps clear of every bridge that does not stop
   // there: the bridge's full width (deck 10 + its outline, 7.5 each side) and the island's radius, measured along the drawn paths;
@@ -256,6 +279,8 @@ def play(fails, html):
                 fails.append('SR-36: a solved puzzle gives no right reason: %s' % m)
             for m in page.evaluate(MAP_JS)[:12]:
                 fails.append('map: %s' % m)
+            for m in page.evaluate(DEGREE_JS)[:10]:
+                fails.append('degree cards: %s' % m)
             for m in page.evaluate(KOENIGSBERG_JS)[:8]:
                 fails.append('koenigsberg: %s' % m)
             browser.close()
@@ -283,6 +308,8 @@ PLANTS = [
     ('alevel al_21', "al_21's old vertices (K-O, B-W grazing B and O)", '[{"id":"K","x":100,"y":120},{"id":"B","x":220,"y":0},{"id":"O","x":390,"y":-20},{"id":"W","x":500,"y":110},{"id":"G","x":510,"y":220},{"id":"V","x":380,"y":330},{"id":"P","x":210,"y":340},{"id":"E","x":90,"y":250}]', '[{"id":"K","x":80,"y":100},{"id":"B","x":220,"y":60},{"id":"O","x":380,"y":60},{"id":"W","x":520,"y":100},{"id":"G","x":520,"y":280},{"id":"V","x":380,"y":340},{"id":"P","x":220,"y":340},{"id":"E","x":80,"y":280}]'),
     ('map', 'SETTINGS-THREE 1: every island one fixed size (covers a bridge it does not join)',
      'islandR[v.id] = Math.max(19, Math.min(38, c - BR_HW - BR_OUT - 1));', 'islandR[v.id] = 38;'),
+    ('degree cards', '#1436: a degree card with no contrast', ".deg-card{fill:var(--sb-paper)", ".deg-card{fill:var(--sb-ink)"),
+    ('degree cards', '#1436: degree cards on their islands', "rr = 40 + ring * 22", "rr = 0"),
     ('koenigsberg', "SETTINGS-THREE 1: Konigsberg not dealt last", ".concat(bank.filter(function(q) { return q.koenigsberg; }))", ""),
     ('ks3 (t4-001)', 't4-001: the animation on a raw setTimeout (before F1 batch 9)',
      '      MaffsLock.timer(nextStep, delay);\n    }\n  }\n\n  nextStep();',
