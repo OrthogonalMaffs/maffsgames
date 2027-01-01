@@ -392,6 +392,11 @@ def play(fails, against=None, planted=False, deferred=None, swap=None):
                 # earlier one-off failures after #89 and #109. The page's own focus is the signal, not a delay.
                 page.wait_for_function("() => document.activeElement && document.activeElement.id === 'ans0'",
                                        timeout=8000)
+                # TYPE-READY (#1410): MaffsKeypad puts the cursor in the first box two animation frames after it mounts,
+                # and the page's own 50 ms focus lands first, so ans0 can hold the cursor before the keypad's own focus
+                # has fired. Let four frames pass so that focus has settled, and take the cursor ourselves by clicking
+                # each box before its text goes in: a later keypad focus then finds a box being typed in and leaves it.
+                page.evaluate("() => new Promise(r => { let k = 0; (function f() { if (++k >= 4) r(); else requestAnimationFrame(f); })(); })")
                 return page
 
             bank = None
@@ -400,8 +405,8 @@ def play(fails, against=None, planted=False, deferred=None, swap=None):
                 page = fresh()
                 if bank is None:
                     bank = page.evaluate('() => ({STAGE1, STAGE2, STAGE3})')
-                page.fill('#ans0', typed[0])
-                page.fill('#ans1', typed[1])
+                page.click('#ans0'); page.fill('#ans0', typed[0])
+                page.click('#ans1'); page.fill('#ans1', typed[1])
                 if deferred is not None:
                     # Click and read in one task: the deferred mark cannot have landed yet, however slow the runner.
                     deferred.append(page.evaluate("() => { document.getElementById('checkBtn').click(); return MARK(); }"))
