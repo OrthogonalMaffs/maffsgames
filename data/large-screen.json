@@ -423,8 +423,8 @@
    }
   },
   "games/bearing-blitz/index.html": {
-   "need": 680,
-   "need_aa": 706,
+   "need": 737,
+   "need_aa": 733,
    "thresholds": [
     [
      "height",
@@ -450,6 +450,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
