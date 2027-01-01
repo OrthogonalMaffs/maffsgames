@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
 <link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
-:root{
+:root{--stall-0002:#0002;--stall-0004:#0004;--stall-bfe3f2:#bfe3f2;--stall-eaf6ee:#eaf6ee;--stall-c9b28c:#c9b28c;--stall-b89b70:#b89b70;--stall-2f8f5b:#2f8f5b;--stall-fff:#fff;--stall-000:#000;--stall-2a3a33:#2a3a33;--stall-fdfbf3:#fdfbf3;--stall-8b5a2b:#8b5a2b;--stall-fffdf6:#fffdf6;--stall-3b3226:#3b3226;--stall-0b5d56:#0b5d56;--stall-221c18:#221c18;--stall-6b4220:#6b4220;--stall-fff3d6:#fff3d6;--stall-c98f4c:#c98f4c;
 --indigo:#4e52ef;--on-indigo:#fffdfa;--teal:#0f766e;
 --indigo-dim:color-mix(in srgb,var(--indigo) 10%,var(--surface));
 --correct-tint:color-mix(in srgb,var(--correct) 10%,var(--surface));
@@ -155,41 +155,41 @@ body.accessible p,body.accessible .question-text,body.accessible .feedback-detai
    with an empty alternative, so a screen reader never reads it; before the answer a crate shows ONE fruit only, so no
    drawing can be counted or mislead. */
 .stall-sign{display:none}
-body:not(.accessible){background:linear-gradient(#bfe3f2 0,#eaf6ee 55%,#c9b28c 55%,#b89b70 100%) fixed;overflow-x:clip}
+body:not(.accessible){background:linear-gradient(var(--stall-bfe3f2) 0,var(--stall-eaf6ee) 55%,var(--stall-c9b28c) 55%,var(--stall-b89b70) 100%) fixed;overflow-x:clip}
 /* The awning: the full width of the window, both colours scalloped (a mask tile as wide as a stripe, its circle as wide as the tile). */
-body:not(.accessible) .screen::before{content:"";display:block;width:100vw;margin:-32px 0 18px calc(50% - 50vw);height:62px;background:repeating-linear-gradient(90deg,#2f8f5b 0 60px,#fff 60px 120px);-webkit-mask:radial-gradient(circle at 30px 32px,#000 30px,transparent 31px) 0 0/60px 62px,linear-gradient(#000 0 32px,transparent 32px);mask:radial-gradient(circle at 30px 32px,#000 30px,transparent 31px) 0 0/60px 62px,linear-gradient(#000 0 32px,transparent 32px)}
-body:not(.accessible) .stall-sign{display:block;background:#2a3a33;color:#fdfbf3;border:7px solid #8b5a2b;border-radius:8px;width:fit-content;max-width:100%;margin:0 auto 10px;padding:6px 26px;font-size:1.3rem;font-weight:600;line-height:1.35;text-align:center}
+body:not(.accessible) .screen::before{content:"";display:block;width:100vw;margin:-32px 0 18px calc(50% - 50vw);height:62px;background:repeating-linear-gradient(90deg,var(--stall-2f8f5b) 0 60px,var(--stall-fff) 60px 120px);-webkit-mask:radial-gradient(circle at 30px 32px,var(--stall-000) 30px,transparent 31px) 0 0/60px 62px,linear-gradient(var(--stall-000) 0 32px,transparent 32px);mask:radial-gradient(circle at 30px 32px,var(--stall-000) 30px,transparent 31px) 0 0/60px 62px,linear-gradient(var(--stall-000) 0 32px,transparent 32px)}
+body:not(.accessible) .stall-sign{display:block;background:var(--stall-2a3a33);color:var(--stall-fdfbf3);border:7px solid var(--stall-8b5a2b);border-radius:8px;width:fit-content;max-width:100%;margin:0 auto 10px;padding:6px 26px;font-size:1.3rem;font-weight:600;line-height:1.35;text-align:center}
 body:not(.accessible) .stall-sign[hidden]{display:none}
-body:not(.accessible) .start-title,body:not(.accessible) .results-title{background:#2a3a33;color:#fdfbf3;border:7px solid #8b5a2b;border-radius:8px;width:fit-content;max-width:100%;margin:0 auto 14px;padding:8px 24px}
-body:not(.accessible) .start-sub,body:not(.accessible) .results-sub,body:not(.accessible) .stage-transition,body:not(.accessible) .maffs-start-note:not(:empty){background:#fffdf6;border:2px solid #8b5a2b;border-radius:10px;padding:10px 16px;color:#3b3226}
+body:not(.accessible) .start-title,body:not(.accessible) .results-title{background:var(--stall-2a3a33);color:var(--stall-fdfbf3);border:7px solid var(--stall-8b5a2b);border-radius:8px;width:fit-content;max-width:100%;margin:0 auto 14px;padding:8px 24px}
+body:not(.accessible) .start-sub,body:not(.accessible) .results-sub,body:not(.accessible) .stage-transition,body:not(.accessible) .maffs-start-note:not(:empty){background:var(--stall-fffdf6);border:2px solid var(--stall-8b5a2b);border-radius:10px;padding:10px 16px;color:var(--stall-3b3226)}
 body:not(.accessible) .stage-transition{max-width:640px;margin:24px auto;padding:36px 20px}
-body:not(.accessible) .stage-transition .stage-label,body:not(.accessible) .stage-transition .stage-msg{color:#3b3226}
+body:not(.accessible) .stage-transition .stage-label,body:not(.accessible) .stage-transition .stage-msg{color:var(--stall-3b3226)}
 /* The links under the results sit on cream labels, not on the counter. */
-body:not(.accessible) #resultsScreen>div:has(>a[href="/leaderboards/"]),body:not(.accessible) #resultsScreen>a,body:not(.accessible) #teacherInvite:not(:empty){background:#fffdf6;border:2px solid #8b5a2b;border-radius:10px;padding:8px 16px;width:fit-content;max-width:100%;margin:12px auto!important;text-align:center;color:#3b3226!important}
-body:not(.accessible) #resultsScreen>div:has(>a[href="/leaderboards/"]) a,body:not(.accessible) #teacherInvite a{color:#0b5d56!important}
+body:not(.accessible) #resultsScreen>div:has(>a[href="/leaderboards/"]),body:not(.accessible) #resultsScreen>a,body:not(.accessible) #teacherInvite:not(:empty){background:var(--stall-fffdf6);border:2px solid var(--stall-8b5a2b);border-radius:10px;padding:8px 16px;width:fit-content;max-width:100%;margin:12px auto!important;text-align:center;color:var(--stall-3b3226)!important}
+body:not(.accessible) #resultsScreen>div:has(>a[href="/leaderboards/"]) a,body:not(.accessible) #teacherInvite a{color:var(--stall-0b5d56)!important}
 /* The price board: the sum, big. */
-body:not(.accessible) .question-card{background:#fffdf6;border:3px solid #8b5a2b;box-shadow:0 4px 0 #0002;padding:14px 28px;margin:10px 0;min-height:72px}
-body:not(.accessible) .question-card .question-text{color:#221c18;font-size:2rem;line-height:1.5}
+body:not(.accessible) .question-card{background:var(--stall-fffdf6);border:3px solid var(--stall-8b5a2b);box-shadow:0 4px 0 var(--stall-0002);padding:14px 28px;margin:10px 0;min-height:72px}
+body:not(.accessible) .question-card .question-text{color:var(--stall-221c18);font-size:2rem;line-height:1.5}
 body:not(.accessible) .question-card .question-text .fruit{font-size:2rem}
 /* Stage 3: the four options are wooden-edged labels on the counter. */
-body:not(.accessible) .mcq-btn{background:#fffdf6;color:#221c18;border:4px solid #8b5a2b;box-shadow:0 4px 0 #6b4220;font-size:17px}
-body:not(.accessible) .mcq-btn:hover:not(:disabled){background:#fff3d6;border-color:#8b5a2b}
+body:not(.accessible) .mcq-btn{background:var(--stall-fffdf6);color:var(--stall-221c18);border:4px solid var(--stall-8b5a2b);box-shadow:0 4px 0 var(--stall-6b4220);font-size:17px}
+body:not(.accessible) .mcq-btn:hover:not(:disabled){background:var(--stall-fff3d6);border-color:var(--stall-8b5a2b)}
 body:not(.accessible) .mcq-btn.selected-correct,body:not(.accessible) .mcq-btn.show-correct{background:var(--correct-tint);border-color:var(--correct);color:var(--correct)}
 body:not(.accessible) .mcq-btn.selected-wrong{background:var(--wrong-tint);border-color:var(--wrong);color:var(--wrong)}
 /* The crates: wooden all the way down, a cream label holding the box and its word, the fruit sitting on the rim. */
 body:not(.accessible) .input-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:stretch;margin:62px 0 14px}
-body:not(.accessible) .input-group{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;column-gap:6px;background:repeating-linear-gradient(#c98f4c 0 34px,#8b5a2b 34px 39px);border:6px solid #8b5a2b;border-radius:8px;padding:0 0 18px;box-shadow:0 8px 14px #0004;position:relative;min-height:150px}
+body:not(.accessible) .input-group{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;column-gap:6px;background:repeating-linear-gradient(var(--stall-c98f4c) 0 34px,var(--stall-8b5a2b) 34px 39px);border:6px solid var(--stall-8b5a2b);border-radius:8px;padding:0 0 18px;box-shadow:0 8px 14px var(--stall-0004);position:relative;min-height:150px}
 body:not(.accessible) .input-group::before{content:var(--crate,"");grid-row:1;grid-column:1/-1;height:4.8rem;margin-top:-2.9rem;text-align:center;font-size:4.8rem;line-height:1;pointer-events:none}
-body:not(.accessible) .input-group::after{content:"";grid-row:2;grid-column:2/5;align-self:stretch;background:#fffdf6;border-radius:8px;margin:-10px -12px;z-index:0}
+body:not(.accessible) .input-group::after{content:"";grid-row:2;grid-column:2/5;align-self:stretch;background:var(--stall-fffdf6);border-radius:8px;margin:-10px -12px;z-index:0}
 body:not(.accessible) .input-group>*{grid-row:2;position:relative;z-index:1;min-width:0}
 body:not(.accessible) .input-group .input-op{grid-column:2}
 body:not(.accessible) .input-group input{grid-column:3}
 body:not(.accessible) .input-group .input-label{grid-column:4}
-body:not(.accessible) .input-group .input-label,body:not(.accessible) .input-group .input-op{color:#221c18;font-size:1.3rem;font-weight:600}
+body:not(.accessible) .input-group .input-label,body:not(.accessible) .input-group .input-op{color:var(--stall-221c18);font-size:1.3rem;font-weight:600}
 body:not(.accessible) .input-group[data-crate=filled]::before{font-size:1.25rem;line-height:1.2;padding-top:2rem}
-body:not(.accessible) .input-group[data-crate=letter]::before{font-weight:800;font-family:var(--font-num);color:#2a3a33;font-size:4rem}
+body:not(.accessible) .input-group[data-crate=letter]::before{font-weight:800;font-family:var(--font-num);color:var(--stall-2a3a33);font-size:4rem}
 @media(max-width:480px){
-body:not(.accessible) .screen::before{height:42px;margin-bottom:12px;background:repeating-linear-gradient(90deg,#2f8f5b 0 40px,#fff 40px 80px);-webkit-mask:radial-gradient(circle at 20px 22px,#000 20px,transparent 21px) 0 0/40px 42px,linear-gradient(#000 0 22px,transparent 22px);mask:radial-gradient(circle at 20px 22px,#000 20px,transparent 21px) 0 0/40px 42px,linear-gradient(#000 0 22px,transparent 22px)}
+body:not(.accessible) .screen::before{height:42px;margin-bottom:12px;background:repeating-linear-gradient(90deg,var(--stall-2f8f5b) 0 40px,var(--stall-fff) 40px 80px);-webkit-mask:radial-gradient(circle at 20px 22px,var(--stall-000) 20px,transparent 21px) 0 0/40px 42px,linear-gradient(var(--stall-000) 0 22px,transparent 22px);mask:radial-gradient(circle at 20px 22px,var(--stall-000) 20px,transparent 21px) 0 0/40px 42px,linear-gradient(var(--stall-000) 0 22px,transparent 22px)}
 body:not(.accessible) .stall-sign{font-size:1rem;padding:5px 12px;border-width:5px;margin-bottom:8px}
 body:not(.accessible) .start-title,body:not(.accessible) .results-title{font-size:24px;padding:6px 14px;border-width:5px}
 body:not(.accessible) .question-card .question-text{font-size:1.5rem}
