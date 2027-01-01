@@ -75,6 +75,8 @@ Done: (1) the guard passes over a skip-marker commit under docs/ that no check r
 an unmarked commit; (2) a main run still going no longer holds the next merge (green run behind it, green Gates, at most 3
 unjudged; a red run still stops all); (3) scripts/ci-retry.py: a failed browser line runs once more, noted as "retried".
 Noted: 6e4755c touched a handover, which the size check reads, so rule 1 does not pass over it; the message is what clears it.
+Close-outs: #1411 (BUS-REPLAY) merged as 7dabae5, route merge-pr, its main run follows it. #1441 (main's two red checks)
+merged as 832da08, route merge-pr --override on Jon's yes in chat, main run 53172192239 success.
 Next: item 4 (warnings, not reds) in a second PR. Owed: the first week's figures (second tries, merges that did not wait).
 
 ## 2027-01-01 (cloud): OVERNIGHT run
