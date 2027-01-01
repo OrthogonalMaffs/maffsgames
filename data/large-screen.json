@@ -1530,7 +1530,7 @@
    }
   },
   "games/free-daily-pizza/index.html": {
-   "need": 649,
+   "need": 664,
    "need_aa": 745,
    "thresholds": [
     [
@@ -1557,6 +1557,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
@@ -5982,7 +5987,7 @@
    }
   },
   "games/squared-squirrel/index.html": {
-   "need": 462,
+   "need": 469,
    "need_aa": 566,
    "thresholds": [
     [
@@ -6008,6 +6013,11 @@
     [
      "width",
      "le",
+     700.0
+    ],
+    [
+     "width",
+     "le",
      809.0
     ]
    ],
@@ -6016,8 +6026,8 @@
     "widths": [
      1280,
      1366,
-     1920,
-     2560
+     1476,
+     1600
     ],
     "heights": [
      720
