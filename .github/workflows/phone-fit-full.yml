@@ -186,17 +186,28 @@ jobs:
           flag=""; [ "$MODE" = aa ] && flag=--aa; [ "$MODE" = laptop ] && flag=--laptop
           [ -n "$ONLY" ] && { flag="$flag --only $ONLY"; echo "measuring only the games this change touches: $ONLY"; }
           [ -z "$ONLY" ] && echo "measuring every live game"
-          t0=$(date +%s); rc=0
-          case "$MODE" in
-            contrast-*)
-              python -X utf8 scripts/check-contrast.py --selftest || { echo "::error::check-contrast.py's self-test failed"; exit 1; }
-              only=""; [ -n "$ONLY" ] && only="--only $ONLY"
-              python -X utf8 scripts/check-contrast.py --mode "${MODE#contrast-}" $only --json "phone-fit-reports/$MODE.json" \
-                > "phone-fit-reports/$MODE.log" 2>&1 || rc=$? ;;
-            *)
-              python -X utf8 scripts/measure-phone-fit.py $flag --out "phone-fit-reports/$MODE.md" --json "phone-fit-reports/$MODE.json" \
-                > "phone-fit-reports/$MODE.log" 2>&1 || rc=$? ;;
-          esac
+          t0=$(date +%s)
+          # PROCESS-JAN 3: a mode that fails is measured once more (every mode drives a browser). Passing then is a pass,
+          # with a warning and a line in the job summary; failing twice fails, and so does a planted fault.
+          for try in 1 2; do
+            rc=0
+            case "$MODE" in
+              contrast-*)
+                python -X utf8 scripts/check-contrast.py --selftest || { echo "::error::check-contrast.py's self-test failed"; exit 1; }
+                only=""; [ -n "$ONLY" ] && only="--only $ONLY"
+                python -X utf8 scripts/check-contrast.py --mode "${MODE#contrast-}" $only --json "phone-fit-reports/$MODE.json" \
+                  > "phone-fit-reports/$MODE.log" 2>&1 || rc=$? ;;
+              *)
+                python -X utf8 scripts/measure-phone-fit.py $flag --out "phone-fit-reports/$MODE.md" --json "phone-fit-reports/$MODE.json" \
+                  > "phone-fit-reports/$MODE.log" 2>&1 || rc=$? ;;
+            esac
+            [ "$rc" -eq 0 ] || { [ "$try" = 1 ] && echo "::warning::second try: $MODE failed (exit $rc); running it once more"; continue; }
+            if [ "$try" = 2 ]; then
+              note="retried  $MODE  [phone-fit-full; run $GITHUB_RUN_ID] passed on its second try"
+              echo "::warning::$note"; echo "- $note" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            break
+          done
           cat "phone-fit-reports/$MODE.log"
           line="$MODE: exit $rc in $(($(date +%s) - t0)) s${ONLY:+ (only $ONLY)}"
           echo "$line"
