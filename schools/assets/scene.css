@@ -11,7 +11,10 @@ body:not(.accessible)[data-scene]::before{content:"";position:fixed;inset:0;z-in
 body:not(.accessible)[data-scene="maths-court"]::before{background-color:var(--scene-mid-maths-court);background-image:url(/docs/art/scenes/maths-court.webp)}
 body:not(.accessible)[data-scene="bearing-blitz"]::before{background-color:var(--scene-mid-bearing-blitz);background-image:url(/docs/art/scenes/bearing-blitz.webp)}
 body:not(.accessible)[data-scene="decimal-detective"]::before{background-color:var(--scene-mid-decimal-detective);background-image:url(/docs/art/scenes/decimal-detective.webp)}
+:root{--scene-mid-take-a-walk:#4f9a4a}
+body:not(.accessible)[data-scene="take-a-walk"]::before{background-color:var(--scene-mid-take-a-walk);background-image:url(/docs/art/scenes/take-a-walk.webp);background-position:center bottom}
 @media (max-width:700px) and (max-aspect-ratio:1/1){
+  body:not(.accessible)[data-scene="take-a-walk"]::before{background-image:url(/docs/art/scenes/take-a-walk-phone.webp)}
   body:not(.accessible)[data-scene="maths-court"]::before{background-image:url(/docs/art/scenes/maths-court-phone.webp)}
   body:not(.accessible)[data-scene="bearing-blitz"]::before{background-image:url(/docs/art/scenes/bearing-blitz-phone.webp)}
   body:not(.accessible)[data-scene="decimal-detective"]::before{background-image:url(/docs/art/scenes/decimal-detective-phone.webp)}
