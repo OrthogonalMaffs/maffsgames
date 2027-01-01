@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 home: #1424 3-gon Line-up police line-up (SETTINGS-FIVE-2 2) opened at 5c0c6217 (look, waits for "#1424 look approved"); #1422 red was my slip, fixed at 793671db
+
+**#1422:** its "Content verifiers 194" red was a real fault of mine, not the runner: apply-start-art.py keeps the start-art.css link last, and I had put scene.css after it, so its check said "the cover picture is not immediately before its start-note mount (or the link is misplaced)" for all three pages. I had not run that check locally. The scene link now goes before start-art.css (793671db). I have now run `apply-start-art.py --check` in every open look worktree (#1420, #1421, #1423, #1424 and #1422): all OK.
+
+**#1424:** grey banded wall, spotlights and floor as inline SVG (wide and narrow), each triangle on its own card, the question and feedback on a clipboard on a computer and a framed card on a phone, papers for the labels and menus; the triangles and every note untouched. Verifier, answer-lock, phone-fit, large-screen re-measure (Aa need 638) and static checks pass. The PR body names what is left out.
+
+Next: its-on-sale (SETTINGS-FIVE-2 3). Guard unchanged: needs Jon.
+
 ## 2027-01-01 home: the two 06:30 stops are fixed: #1422 at 7642deb2 (Fire text), #1420 at 2c75a8b0 (rug and plates); #1423 at 89424a08 stays as sent
 
 **#1422 (SCENES-THREE) 7642deb2:** `.fire-btn.disabled` now keeps the page's dark text on its solid mix (223,152,150 with 33,28,25: 7.4 to 1). Only that line changed, plus main merged in; check-contrast for Bearing Blitz passes.
