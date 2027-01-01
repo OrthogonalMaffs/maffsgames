@@ -1811,7 +1811,7 @@
    }
   },
   "games/some-thingies/index.html": {
-   "need": 691,
+   "need": 688,
    "need_aa": 735,
    "thresholds": [
     [
@@ -1889,7 +1889,7 @@
     "wrong_answers": 2640,
     "tallest": {
      "what": "Next after an answer",
-     "question": 1,
+     "question": 4,
      "seed": 1,
      "window": [
       1280,
@@ -1897,7 +1897,7 @@
      ],
      "level": "year6",
      "variant": "kids",
-     "start": "ST.ui.start('pro-3')"
+     "start": "ST.ui.start('main-3')"
     },
     "aa": {
      "sessions": 240,
