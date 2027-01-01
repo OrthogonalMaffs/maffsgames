@@ -16,7 +16,7 @@ import copy, functools, http.server, json, math, os, re, socketserver, sys, thre
 from fractions import Fraction
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GUIDE = "https://support.casio.com/global/en/calc/manual/fx-83GTCW_85GTCW_en/"
+GUIDES = ("https://support.casio.com/global/en/calc/manual/fx-83GTCW_85GTCW_en/", "https://support.casio.com/global/en/calc/manual/fx-83GTX_85GTX_en/")
 FNS = {"sin": math.sin, "cos": math.cos, "tan": math.tan}
 RE_A = re.compile(r"^You press (sin|cos|tan)\((\d+)\) and the screen shows (-?[\d.]+)\. Which angle unit is the calculator using\?$")
 RE_B = re.compile(r"^The angle unit is (Degree|Radian)\. You press (sin|cos|tan)\((\d+)\) and EXE\. What does the screen show\? Give your answer to 4 decimal places\.$")
@@ -31,6 +31,7 @@ def val(fn, a, mode):
 
 
 def check_walkthroughs(ws, keys, listed):
+    # keys: {model id: [key ids on that model's drawn pad]}
     bad = []
     for wid, w in ws.items():
         if not w.get("steps"):
@@ -44,7 +45,7 @@ def check_walkthroughs(ws, keys, listed):
         if listed and w.get("verified") is not True:
             bad.append("%s: the page is listed but this walkthrough is unverified (Jon has not checked it on the calculator)" % wid)
         for n, s in enumerate(w.get("steps", []), 1):
-            if s.get("key") not in keys:
+            if s.get("key") not in keys.get(w.get("model"), []):
                 bad.append("%s step %d: key %r is not on the keypad" % (wid, n, s.get("key")))
             for f in ("say", "why"):
                 if not str(s.get(f, "")).strip():
@@ -169,6 +170,25 @@ def check_screens(ws):
             for want in stats(v, f):
                 if want not in last(w):
                     bad.append("%s: the results screen should show %r (recomputed from its data): %s" % (w, want, last(w)))
+    # fx-83GT X / 85GT X: the same data, shown to 10 digits as the calculator does
+    def x10(v):
+        return ("%.10g" % v)
+    for w, (v, f) in (("x-stats-list", ([2, 4, 4, 6, 9], [1] * 5)), ("x-stats-freq", ([1, 2, 3], [2, 5, 3]))):
+        if w in ws:
+            n = sum(f); sm = sum(a * b for a, b in zip(v, f)); mean = Fraction(sm, n)
+            ss = sum(b * (a - mean) ** 2 for a, b in zip(v, f))
+            shown = " | ".join(" | ".join(st["screen"]["lines"]) for st in ws[w]["steps"] if st["key"] == "exe" and st["screen"]["bar"] == "Math  D" and st["screen"]["lines"][0] in ("x\u0304", "\u03C3x", "sx"))
+            for want in (x10(float(mean)), x10(math.sqrt(float(ss / n))), x10(math.sqrt(float(ss / (n - 1))))):
+                if want not in shown:
+                    bad.append("%s: the answers screens should show %s (recomputed from its data): %s" % (w, want, shown))
+    if "x-table-f" in ws:
+        for x in range(1, 6):
+            if "%d      %d" % (x, x * x + 1) not in last("x-table-f"):
+                bad.append("x-table-f: the table row for x = %d should show f(x) = %d" % (x, x * x + 1))
+    if "x-table-fg" in ws:
+        for x in range(1, 5):
+            if "%d   %d" % (x, x * x + 1) not in last("x-table-fg") or "%d" % (x + 3) not in last("x-table-fg"):
+                bad.append("x-table-fg: the row for x = %d is wrong" % x)
     if "cw-table-f" in ws:
         for x in range(1, 6):
             if "%d      %d" % (x, x * x + 1) not in last("cw-table-f"):
@@ -185,7 +205,7 @@ def check_html(html, sources):
     if re.search(r"<img[^>]*casio|<svg[^>]*casio|casio[^\"' ]*\.(png|jpg|jpeg|webp|svg)", html + sources, re.I):
         bad.append("a Casio picture or logo file is referenced")
     for h in re.findall(r'href="(https?://[^"]*casio[^"]*)"', html + sources, re.I):
-        if h != GUIDE:
+        if h not in GUIDES:
             bad.append("a link to Casio that is not the official guide: " + h)
     return bad
 
@@ -210,70 +230,74 @@ def play(pw_port, problems):
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto("http://127.0.0.1:%d/calculator-skills/index.html" % pw_port)
         pg.evaluate("window.__ev=[];window.mfg=function(n,p){window.__ev.push([n,p])}")
-        data = pg.evaluate("({ws:MaffsCalcData.WALKTHROUGHS,topics:MaffsCalcData.MODELS[0].topics,banks:{setup:MaffsCalcData.bank('setup'),table:MaffsCalcData.bank('table'),stats:MaffsCalcData.bank('stats')},keys:[].concat.apply([],MaffsCalcSim.LAYOUT).map(function(k){return k.id})})")
-        pg.click("#modelList button")
-        for ti, topic in enumerate(data["topics"]):
-            if ti:
-                pg.click("#backTopics")
-            pg.click("#topicList button >> nth=%d" % ti)
-            if ti == 0:
-                small = pg.evaluate("Array.from(document.querySelectorAll('.cs-key')).filter(function(k){var r=k.getBoundingClientRect();return r.height<44||r.width<40}).map(function(k){return k.dataset.key})")
-                if small:
-                    problems.append("keys too small at 375 px: %s" % small)
-                if pg.evaluate("document.documentElement.scrollWidth>window.innerWidth"):
-                    problems.append("sideways scroll at 375 px")
-            for wid, w in data["ws"].items():
-                if w["topic"] != topic:
-                    continue
-                pg.evaluate("document.querySelectorAll('#walkList button').forEach(function(b){if(b.textContent===%s)b.click()})" % json.dumps(w["title"]))
-                wrong = next(k for k in data["keys"] if k != w["steps"][0]["key"])
-                pg.click("[data-key='%s']" % wrong)
-                if "Not that one: look for the key marked" not in pg.inner_text(".cs-warn"):
-                    problems.append("%s: a wrong key is not told where to look" % wid)
-                if not pg.evaluate('document.querySelector(\'[data-key="%s"]\').classList.contains("hint")' % w["steps"][0]["key"]):
-                    problems.append("%s: the right key is not highlighted after a wrong press" % wid)
-                if pg.evaluate("MaffsCalcSkills.sim().state().index") != 0:
-                    problems.append("%s: a wrong key moved the walkthrough on" % wid)
-                for st in w["steps"]:
-                    pg.click("[data-key='%s']" % st["key"])
-                if not pg.evaluate("MaffsCalcSkills.sim().state().done"):
-                    problems.append("%s: pressing every expected key did not finish it" % wid)
-                last = w["steps"][-1]["screen"]["lines"]
-                if "".join(pg.inner_text(".cs-lines").split()) != "".join("".join(last).split()):
-                    problems.append("%s: the last screen is not the step's screen" % wid)
-            pg.click("#tabPractice")
-            for rnd, right in ((0, True), (1, False)):
-                for n in range(10):
-                    q = pg.inner_text("#pQ")
-                    item = next((i for i in data["banks"][topic] if i["q"] == q), None)
-                    if item is None:
-                        problems.append("%s: a question on screen is not in the bank: %r" % (topic, q)); break
-                    kind, truth, dp = solve(topic, q)
-                    if kind == "mc":
-                        pick = truth if right else ("Radian" if truth == "Degree" else "Degree")
-                        pg.click("#pAnswer button:has-text('%s')" % pick)
-                    else:
-                        if n == 0 and rnd == 0:
-                            before = len(pg.evaluate("window.__ev"))
-                            bads = ["abc"] + (["%.5f" % (float(truth) + 0.00001)] if dp else [])
-                            for bad in bads:
-                                pg.fill(".cs-in", bad); pg.click("#pAnswer .cs-btn")
-                                if len(pg.evaluate("window.__ev")) != before:
-                                    problems.append("%s: an unreadable or wrongly formatted answer %r sent an event" % (topic, bad))
-                                if not pg.inner_text("#pFb").strip():
-                                    problems.append("%s: no message for the entry %r" % (topic, bad))
-                        t = float(truth)
-                        pg.fill(".cs-in", ("%g" % t) if right else ("%g" % (t + 1)))
-                        pg.click("#pAnswer .cs-btn")
-                    pg.click("#pNext")
-                summary = pg.inner_text("#pQ")
-                if "You got %d out of 10" % (10 if right else 0) not in summary:
-                    problems.append("%s round %d summary wrong: %r" % (topic, rnd, summary))
-                pg.click("#pNext")   # another round
+        data = pg.evaluate("({ws:MaffsCalcData.WALKTHROUGHS,models:MaffsCalcData.MODELS.map(function(m){return {id:m.id,topics:m.topics}}),banks:{setup:MaffsCalcData.bank('setup'),table:MaffsCalcData.bank('table'),stats:MaffsCalcData.bank('stats')},keys:(function(){var o={};Object.keys(MaffsCalcSim.LAYOUTS).forEach(function(m){o[m]=[].concat.apply([],MaffsCalcSim.LAYOUTS[m]).map(function(k){return k.id})});return o})()})")
+        for mi, model in enumerate(data["models"]):
+            mid = model["id"]
+            if mi:
+                pg.click("#backTopics"); pg.click("#backModels")
+            pg.click("#modelList button >> nth=%d" % mi)
+            for ti, topic in enumerate(model["topics"]):
+                if ti:
+                    pg.click("#backTopics")
+                pg.click("#topicList button >> nth=%d" % ti)
+                if ti == 0:
+                    small = pg.evaluate("Array.from(document.querySelectorAll('.cs-key')).filter(function(k){var r=k.getBoundingClientRect();return r.height<44||r.width<40}).map(function(k){return k.dataset.key})")
+                    if small:
+                        problems.append("keys too small at 375 px: %s" % small)
+                    if pg.evaluate("document.documentElement.scrollWidth>window.innerWidth"):
+                        problems.append("sideways scroll at 375 px")
+                for wid, w in data["ws"].items():
+                    if w["topic"] != topic or w["model"] != mid:
+                        continue
+                    pg.evaluate("document.querySelectorAll('#walkList button').forEach(function(b){if(b.textContent===%s)b.click()})" % json.dumps(w["title"]))
+                    wrong = next(k for k in data["keys"][mid] if k != w["steps"][0]["key"])
+                    pg.click("[data-key='%s']" % wrong)
+                    if "Not that one: look for the key marked" not in pg.inner_text(".cs-warn"):
+                        problems.append("%s: a wrong key is not told where to look" % wid)
+                    if not pg.evaluate('document.querySelector(\'[data-key="%s"]\').classList.contains("hint")' % w["steps"][0]["key"]):
+                        problems.append("%s: the right key is not highlighted after a wrong press" % wid)
+                    if pg.evaluate("MaffsCalcSkills.sim().state().index") != 0:
+                        problems.append("%s: a wrong key moved the walkthrough on" % wid)
+                    for st in w["steps"]:
+                        pg.click("[data-key='%s']" % st["key"])
+                    if not pg.evaluate("MaffsCalcSkills.sim().state().done"):
+                        problems.append("%s: pressing every expected key did not finish it" % wid)
+                    last = w["steps"][-1]["screen"]["lines"]
+                    if "".join(pg.inner_text(".cs-lines").split()) != "".join("".join(last).split()):
+                        problems.append("%s: the last screen is not the step's screen" % wid)
+                pg.click("#tabPractice")
+                for rnd, right in ((0, True), (1, False)):
+                    for n in range(10):
+                        q = pg.inner_text("#pQ")
+                        item = next((i for i in data["banks"][topic] if i["q"] == q), None)
+                        if item is None:
+                            problems.append("%s: a question on screen is not in the bank: %r" % (topic, q)); break
+                        kind, truth, dp = solve(topic, q)
+                        if kind == "mc":
+                            pick = truth if right else ("Radian" if truth == "Degree" else "Degree")
+                            pg.click("#pAnswer button:has-text('%s')" % pick)
+                        else:
+                            if n == 0 and rnd == 0:
+                                before = len(pg.evaluate("window.__ev"))
+                                bads = ["abc"] + (["%.5f" % (float(truth) + 0.00001)] if dp else [])
+                                for bad in bads:
+                                    pg.fill(".cs-in", bad); pg.click("#pAnswer .cs-btn")
+                                    if len(pg.evaluate("window.__ev")) != before:
+                                        problems.append("%s: an unreadable or wrongly formatted answer %r sent an event" % (topic, bad))
+                                    if not pg.inner_text("#pFb").strip():
+                                        problems.append("%s: no message for the entry %r" % (topic, bad))
+                            t = float(truth)
+                            pg.fill(".cs-in", ("%g" % t) if right else ("%g" % (t + 1)))
+                            pg.click("#pAnswer .cs-btn")
+                        pg.click("#pNext")
+                    summary = pg.inner_text("#pQ")
+                    if "You got %d out of 10" % (10 if right else 0) not in summary:
+                        problems.append("%s round %d summary wrong: %r" % (topic, rnd, summary))
+                    pg.click("#pNext")   # another round
         ev = pg.evaluate("window.__ev")
         qa = [e[1] for e in ev if e[0] == "question_answered"]
         gc = [e[1] for e in ev if e[0] == "game_completed"]
-        nt = len(data["topics"])
+        nt = sum(len(m["topics"]) for m in data["models"])
         if len(qa) != 20 * nt or len(gc) != 2 * nt:
             problems.append("events: %d question_answered, %d game_completed (needs %d and %d)" % (len(qa), len(gc), 20 * nt, 2 * nt))
         if [g["questions_correct"] for g in gc] != [10, 0] * nt:
@@ -305,7 +329,7 @@ def main():
     srv = serve()
     data = play(srv.server_address[1], problems)
     srv.shutdown()
-    keys = set(data["keys"])
+    keys = data["keys"]
     listed = listed_state()
     html = read("calculator-skills/index.html")
     srcs = "".join(read("schools/assets/" + f) for f in ("calc-sim.js", "calc-sim.css", "calc-skills-data.js", "calc-skills.js"))
@@ -334,6 +358,13 @@ def main():
     plants.append(("a printed rule that no longer matches its answer", check_bank("table", b4)))
     w5 = copy.deepcopy(data["ws"]); w5["cw-stats-list"]["steps"][-1]["screen"]["lines"][2] = "sample sd (sx) = 2.6459"
     plants.append(("a results screen with a wrong number", check_screens(w5)))
+    w6 = copy.deepcopy(data["ws"])
+    for st in w6["x-stats-list"]["steps"]:
+        if st["screen"]["lines"][0] == "\u03C3x" and st["screen"]["lines"][3].strip():
+            st["screen"]["lines"][3] = "            2.366431914"
+    plants.append(("an fx-83GT X results screen with a wrong digit", check_screens(w6)))
+    w7 = copy.deepcopy(data["ws"]); w7["x-reset"]["steps"][0]["key"] = "settings"
+    plants.append(("an fx-83GT X step uses a key that is only on the CW pad", check_walkthroughs(w7, keys, False)))
     plants.append(("a Casio logo picture on the page", check_html(html + '<img src="/x/casio-logo.png">', srcs)))
     for name, found in plants:
         print("PLANT %s: %s" % (name, "CAUGHT" if found else "MISSED"))

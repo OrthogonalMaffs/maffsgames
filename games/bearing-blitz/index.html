@@ -71,6 +71,14 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 .correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 /* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
 @media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
+
+/* THE SCENE (SCENES-THREE): a submarine's control room behind play. The compass gets a solid pale face with a brass rim outside its
+   marks (drawn on the canvas's own box, which is already round: its marks, needle and tap area are unchanged). */
+body:not(.accessible)[data-scene] #menu.active,body:not(.accessible)[data-scene] #results.active{background:var(--surface);border:3px solid var(--scene-edge);border-radius:16px;box-shadow:0 4px 0 var(--scene-brass-dark);margin-top:1.2rem;margin-bottom:1.2rem;padding:.6rem 1rem}
+body:not(.accessible)[data-scene] .hud,body:not(.accessible)[data-scene] .target-info{border:3px solid var(--scene-edge);box-shadow:0 4px 0 var(--scene-brass-dark)}
+body:not(.accessible)[data-scene] .compass-wrap canvas{background:radial-gradient(circle closest-side,var(--surface) 0 94%,var(--scene-brass) 94% 100%);box-shadow:0 0 0 3px var(--scene-brass-dark),0 6px 0 3px var(--scene-brass-dark)}
+body:not(.accessible)[data-scene] .message.show,body:not(.accessible)[data-scene] .why-line:not(:empty){background:var(--surface);border:3px solid var(--scene-edge);border-radius:8px;padding:.5rem .7rem}
+body:not(.accessible)[data-scene] .fire-btn.disabled{opacity:1;background:color-mix(in srgb,var(--wrong) 45%,var(--surface));color:var(--text)}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -95,10 +103,11 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="/schools/assets/site-nav.js" data-game-name="Bearing Blitz"></script>
 <script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
+<link rel="stylesheet" href="/schools/assets/scene.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
-<script src="/schools/assets/large-screen.js" data-need="680" data-need-aa="706" data-pointer="verified"></script>
+<script src="/schools/assets/large-screen.js" data-need="737" data-need-aa="733" data-pointer="verified"></script>
 </head>
-<body>
+<body data-scene="bearing-blitz">
 <div class="container" id="gameContainer">
 <a href="../../" class="back-link">← Back to Games</a>
 <div id="menu" class="screen active">

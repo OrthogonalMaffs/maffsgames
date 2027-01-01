@@ -363,7 +363,7 @@
       if (!cleanTable(t)) continue;
       var i = ri(rng, 0, nr - 1), j = ri(rng, 0, nc - 1), num = t.cells[i][j], den, tot, text, says, pct = kind.indexOf('Pct') > 0, byRow = kind.indexOf('row') === 0;
       var noun = c.pop === 'trains' ? 'trains' : 'people';
-      if (kind === 'prob') { den = t.grand; tot = 'g'; says = 'one is picked at random from everyone asked'; text = 'One of the ' + c.pop + ' is picked at random. What is the probability that this one is ' + an(t.rows[i].one) + ' ' + c.rel + ' ' + t.cols[j].ph3 + '?'; }
+      if (kind === 'prob') { den = t.grand; tot = 'g'; says = 'One of the ' + c.pop + ' is picked at random'; text = says + '. What is the probability that this one is ' + an(t.rows[i].one) + ' ' + c.rel + ' ' + t.cols[j].ph3 + '?'; }
       else if (byRow) { den = t.rowTot[i]; tot = 'r:' + i; says = 'of the ' + t.rows[i].noun; text = (pct ? 'What percentage' : 'What fraction') + ' of the ' + t.rows[i].noun + ' ' + t.cols[j].ph + '?'; }
       else { den = t.colTot[j]; tot = 'k:' + j; says = 'of the ' + noun + ' ' + c.rel + ' ' + t.cols[j].past; text = (pct ? 'What percentage' : 'What fraction') + ' of the ' + noun + ' ' + c.rel + ' ' + t.cols[j].past + ' ' + (c.rel === 'that' ? 'were' : 'were') + ' ' + t.rows[i].noun + '?'; }
       var frac = reduce(num, den), answer, slips = [], wrongTotal = {};

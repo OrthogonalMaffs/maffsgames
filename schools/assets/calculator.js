@@ -435,6 +435,12 @@
         // has the page for its containing block, so the rail would span the first window's height only and the
         // sticky panel would run out of rail when the page scrolls: span the card's own box instead.
         rail.style.top = rail.style.height = rail.style.bottom = '';
+        if (host.contains(rail)) {
+          // top:0 / bottom:0 measure from inside the card's border, so a thick border (a game's look) left the rail short by it at each end:
+          // span the card's outer edge, border included. It still grows with the card (anchored, not a fixed height). CALC-RAIL-BORDER.
+          var hcs = window.getComputedStyle(host), bt = parseFloat(hcs.borderTopWidth) || 0, bb = parseFloat(hcs.borderBottomWidth) || 0;
+          if (bt || bb) { rail.style.top = (-bt) + 'px'; rail.style.bottom = (-bb) + 'px'; }
+        }
         if (!host.contains(rail)) {
           rail.style.top = '0px'; rail.style.bottom = 'auto'; rail.style.height = '0px';
           var hr = host.getBoundingClientRect();

@@ -1,11 +1,11 @@
 {
- "as_of": "2026-12-31T22:50:24Z",
+ "as_of": "2027-01-01T13:56:31Z",
  "games": {
   "3-gon-line-up": 119,
   "52dle": 60,
   "angle-ace": 117,
   "as-you-can-see": 157,
-  "bearing-blitz": 130,
+  "bearing-blitz": 138,
   "better-value": 47,
   "bigger-bit": 39,
   "binomial-blaster": 21,
@@ -81,7 +81,7 @@
   "like-terms-collector": 3865,
   "linear-equation-solver": 166,
   "log-laws": 23,
-  "maffs-it-then-plot-it-bruv": 18,
+  "maffs-it-then-plot-it-bruv": 21,
   "maths-court": 149,
   "matrix-crunch": 44,
   "modular-battle": 53,
@@ -93,7 +93,7 @@
   "prime-factorisation": 212,
   "prime-or-composite": 2446,
   "prisoners-dilemma": 364,
-  "probability-paradox": 45,
+  "probability-paradox": 49,
   "probability-pioneer": 92,
   "proof-builder": 97,
   "proportion-blaster": 11,
@@ -123,7 +123,7 @@
   "the-perfect-prank": 12,
   "think-of-a-number": 1131,
   "trig-identity-duel": 11,
-  "trig-wars": 437,
+  "trig-wars": 451,
   "trig-worms": 7,
   "truth-buster": 146,
   "truth-will-set-you-free": 9,
@@ -137,5 +137,5 @@
   "y-so-steep": 61
  },
  "since": "2026-09-01",
- "total": 45764
+ "total": 45793
 }
