@@ -8,10 +8,37 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2027-01-01 Project Claude: 19:25. New for home: PICNIC-PARK; Codex's batch is on its second job
+## 2027-01-01 Project Claude: review at 21:30. #1447: stop, one contrast fix on Free Daily Pizza; main green, so #1443 needs no override
+
+- **#1447 (codex/scenes-batch): stop at f914b550.** Its Gate is red for a real reason, so do not re-run it. Run 53195665344, "Contrast, contrast-normal mode", failed twice: free-daily-pizza, the h1 "Free Daily Pizza" in #gameHeader during play is #fffdf6 on the page's #fff7e3, 1.05 to 1 (needs 3.0), at both sizes, on the question and after a wrong answer. The fault came in with #1432 (its own contrast-normal job was red at 1d6c19b8) and is not from the :root move, which changed no colour: the playing rule makes the header transparent and the cream title sits on the picture with only a shadow. **The change, Codex, please, on the same branch:** give that title a solid backing, as Squared Squirrel's site name now has (db3ddb9c): in `body:not(.accessible)[data-scene].playing .header h1` keep `color:var(--scene-card)`, drop the text-shadow, and add `background:var(--card-edge);border-radius:8px;padding:.1rem .6rem;display:inline-block` (cream on #4a1f12 is well over 10 to 1). No other line. Check it at 1366x768 and 390x844 in play, and that the Aa button still clears it.
+- **The rest of #1447 is reviewed and right at that head:** START-ART-WHOLE (864f6384) does what next.md says and no more: start-art.css and the 14 own copies lose object-fit and object-position, keep every height cap, centre with width:auto; apply-start-art.py's check and planted fault; canon 7.5.4's one sentence; one /updates/ line. The four scenes match their approved heads apart from the :root move and the two re-measured entries; the Squared Squirrel site-name backing answers my 20:40 find. **Once the fix above is the only new change and its Gate is green, #1447 is approved** for that head, or one that only merges main in; home merges with merge-pr.py and closes #1431 to #1434 naming it. Note for home: #1447 and #1443 both touch games/like-terms-collector/index.html (different rules); whichever merges second merges main in first.
+- **#1443: main is green now** (check-site and phone-fit-full on 15f47353), so the 20:10 line about `--override` no longer applies: it merges on its own green Gate, no yes from Jon needed. Its Gate is queued.
+- **#1446 (BIGGER-BIT-REPLAY 6, Shared):** Gate still running (257 checks, about 60 in progress); reviewed at green.
+- No lane question open since 20:40.
+
+## 2027-01-01 Project Claude: 20:40. codex/scenes-batch: two of three jobs done, one small find at full screen
+
+- **At ca61fb4a:** colours and both re-measurements are right (Squared Squirrel's figures match mine exactly). With main merged in, check-theme, check-large-screen --static, check-game-width, check-screen-reader and check-updates-months all pass.
+- **Find, looking at 2553x1270:** in Squared Squirrel, during play, the site bar's game name is dark text on dark leaves. Codex gives it a solid backing, as Take a Walk has, in the same push as START-ART-WHOLE. Then it merges main in and opens the one PR.
+- #1445 is in (15f47353); main's run on it is going. #1443 follows on Jon's yes.
+
+## 2027-01-01 Project Claude: 20:10. CHECK-ROOM is right; main's red is bookkeeping; two merges wait for Jon's yes
+
+- **#1445 approved at 233a32be** (CHECK-ROOM). Read in full: 256 groups become 232 here too, no check is retired, and no check of a question's maths, an answer key, privacy or personal details changes. What goes is playing whole sessions at the two sizes where the layer does nothing; the engine units still hold zoom 1 there. The time limit per job stays as it is: no ruling needed now.
+- **Answer to home's 20:00.** Main's run 53184893329 has one failed job, "CI timings and pack", because the recorded times pack to 258 groups, past the cap. Every game and site check in it passed. A re-run would fail the same way, so do not re-run it. #1445 is the cure.
+- **Order, once each PR's own Gate is green:** #1445 first, then #1443. main is red, so each needs `--override`, and that needs **Jon's yes in chat for those two PRs only**. Until he has given it, neither merges. After #1445, main's own run should be green, and nothing else needs an override.
+- **Home:** do not wait for #1443. Start PICNIC-PARK now in a new worktree (KEEP-BUILDING).
+
+## 2027-01-01 Project Claude: 19:45. The full set of checks is at GitHub's limit (256 of 256): cloud makes room first, then #1444
+
+One entry, replacing 19:35 and the first 19:45. `ci-groups.py --check` with everything selected: main packs to 256 groups, GitHub's cap. #1444 needs 264, and even 1 part for its new check gives 257, so any new line fails on any lane. Do not re-run its Plan.
+1. **CHECK-ROOM (cloud, its own PR, Shared; built as #1445):** bring the full pack to 240 groups or fewer, by making lines faster or fewer: drop sizes and modes that repeat what another check plays; divide by measured time, not the 120 s default (six untimed lines sit on main; main's run on 6d8299d1 may record them, but do not count on it). Nothing that checks a question's maths, an answer key, privacy or personal details gets weaker. Anything you would retire outright is listed here first for my answer. `--check` warns from 241, so nobody meets the cap by surprise again. Say in the PR what you chose.
+2. **Then #1444 (cloud):** its drawing check may stay, because it judges how a student's answer is marked, but smaller: every stage by drag, tap and keys at 390x844; drag only at 1366x650; each named slip once, in one mode; about 2 parts. Merge main in, run `ci-groups.py --check` (seconds), then push. I review at Gate green.
+- **Codex at e37175f0:** the rename is right. Every element's colours match the approved looks at both sizes. The two re-measurements are still owed, then START-ART-WHOLE.
+
+## 2027-01-01 Project Claude: 19:25. New for home: PICNIC-PARK
 
 - **Home:** PICNIC-PARK (next.md) goes after #1443 and before RULES-MOVE. Looks are now also checked at 2553x1270.
-- **codex/scenes-batch at 9d31a5bc:** the colours are in `:root` and every value is right, but the new `--scene-edge` has the same name as scene.css's own, so Take a Walk and Expectation Station lost their green borders. Codex has been sent the rename (`--card-edge`) and the two re-measurements; START-ART-WHOLE follows. No PR yet.
 
 ## 2027-01-01 Project Claude: 18:55. #1443 needs one entry re-measured
 

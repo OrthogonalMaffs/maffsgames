@@ -682,6 +682,14 @@ def time_findings(gs=None, timings=None, selected=(), listed=None, fresh=None):
             + group_faults(gs, timings, selected, listed, fresh)[0])
 
 
+def aim_warnings(gs):
+    """A warning from JOB_AIM + 1 groups, so the cap is not met by surprise (CHECK-ROOM, 1 Jan 2027: main reached 258)."""
+    if len(gs) <= JOB_AIM:
+        return []
+    return ["%d groups: the aim is %d and GitHub's matrix cap is %d. Make lines faster or fewer before the next check is added."
+            % (len(gs), JOB_AIM, JOB_CAP)]
+
+
 def cap_faults(gs):
     """A fault everywhere, whatever is selected: a full run cannot expand a matrix of more than JOB_CAP jobs."""
     if len(gs) <= JOB_CAP:
@@ -1467,6 +1475,8 @@ def selftest():
     check("no timing: the tier's default (%ds)" % TIERS["content"][3],
           estimate({"tier": "content", "lines": [("new", "")]}, T({}))[0] == 20 + TIERS["content"][3])
     hd = {"verify-x.py": parse("verify-x.py", "".join("# ci-line: %s | \n" % x for x in "abcde"))}
+    check("PLANT 241 groups warn and 240 do not; neither is a fault",
+          aim_warnings([0] * 241) and not aim_warnings([0] * 240) and not cap_faults([0] * 241))
     check("--check passes a packed tier", not time_findings(groups(hd, t, prev), t))
     plant = T(dict(t["lines"], a=400))  # PLANT: one inflated timing, a line too long for any group
     f = time_findings(groups(hd, plant, prev), plant)
@@ -2127,6 +2137,7 @@ def main():
                          else ((), "no line is over the per-line limit and no group past %d%%" % (FAIL * 100)))
         print("selection: " + how)
         listed = read_warn_list()
+        warn(aim_warnings(gs), "job cap")
         faults = cap_faults(gs) + warn_list_faults(base_warn_list(), listed, gs, timings)
         warn(line_faults(gs, timings, selected, listed)[1])
         warn(group_faults(gs, timings, selected, listed)[1] + time_findings(gs, timings, selected, listed), "over budget")
