@@ -208,6 +208,15 @@ body:not(.accessible) .input-group .input-label,body:not(.accessible) .input-gro
 body:not(.accessible) .input-group::after{grid-row:2/4}
 body:not(.accessible) .input-group .input-label{grid-row:3;grid-column:2/5;text-align:center;justify-self:center}
 }
+/* LIKE-TERMS-NEXT: after a wrong answer the whole of Next shows above the fixed footer at 1366x768; only gaps change. */
+.feedback-panel{padding:12px 20px;margin:8px 0}
+.next-btn{padding:11px 14px}
+@media (min-width:601px) and (max-height:800px){
+body:not(.accessible) .input-row{margin-bottom:6px}
+body:not(.accessible) .question-card{min-height:0}
+body:not(.accessible) .stall-sign{margin-bottom:6px}
+.screen{padding-bottom:16px}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -237,7 +246,7 @@ body:not(.accessible) .input-group .input-label{grid-row:3;grid-column:2/5;text-
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Like Terms Collector"></script>
 <script src="../../schools/assets/stage-exit.js" data-game="#gameScreen" data-leave="exitGame" data-confirm="second-tap" data-label="← Exit game"></script>
-<script src="/schools/assets/large-screen.js" data-need="801" data-need-aa="749" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="767" data-need-aa="723" data-pointer="none"></script>
 </head>
 <body>
 
