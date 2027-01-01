@@ -68,6 +68,18 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2027-01-01 (cloud): PROCESS-JAN items 1-3 (Gate files, Shared)
+
+Agent Claude Code; worktree /root/mg-pj, branch local/procjan (pushed as claude/fervent-babbage-hr203i once #1411 has merged).
+Done: (1) the guard passes over a skip-marker commit under docs/ that no check reads, and an unrun merge's refusal says to push
+an unmarked commit; (2) a main run still going no longer holds the next merge (green run behind it, green Gates, at most 3
+unjudged; a red run still stops all); (3) scripts/ci-retry.py: a failed browser line runs once more, noted as "retried"; a verify-* line only when the
+browser itself failed and no check said FAIL (Project Claude, 18:10).
+Noted: 6e4755c touched a handover, which the size check reads, so rule 1 does not pass over it; the message is what clears it.
+Close-outs: #1411 (BUS-REPLAY) merged as 7dabae5, route merge-pr, its main run follows it. #1441 (main's two red checks)
+merged as 832da08, route merge-pr --override on Jon's yes in chat, main run 53172192239 success.
+Next: item 4 (warnings, not reds) in a second PR. Owed: the first week's figures (second tries, merges that did not wait).
+
 ## 2027-01-01 (cloud): OVERNIGHT run
 
 Stopped before building (decisions.md, 2027-01-01 cloud OVERNIGHT 03:41). No cloud session was already working (no Claude commit in the last 2 hours on any open PR, no merge in the last 2 hours, no In progress line), so the run claimed (0fe0f0db) and read the queue. Main's merge guard is still red: the push run on main's newest merge (53055058465, e779fe6b, #1410) failed, and merge-pr.py refuses every PR until Jon reruns it or rules `--override` for #1417. Merged: nothing. Waits: #1411 (BUS-REPLAY, after #1414, behind the guard). Stopped: FEEDBACK-TEACHES batch 3 not started (unit-converter, tax-theft, percentage-flip, seven-bridges), as any PR would be held. Claim line removed.

@@ -45,14 +45,17 @@ The guard, from the GitHub REST API through `gh api` (the credentials the lanes 
       a day (daily.json, answer counts, CI timings, REGISTER, handover archives) and it would force a re-run after each.
   (b) main's check-site runs: the push run of the commit judged (b'), or its manual run on main only when it has no
       push run (MERGE-GUARD-NIGHT, 27 Dec 2026; a red or running full run beside a push run is (b'')'s to judge; a pull
-      request run is not main's run): none is queued or in progress, and the newest completed one is
-      a success, AND every job of that run has finished and none failed (a run can read "completed success" in the
+      request run is not main's run): the newest completed one is a success, AND every job of that run has finished and none failed (a run can read "completed success" in the
       list while GitHub's job records are still open, so the run's own status is not trusted alone): jobs are read
       from actions/runs/<id>/jobs, all pages, latest attempt; success, skipped and neutral pass; a job queued or in
       progress means "not finished" (--wait polls for it, and --wait is the ceiling: a job record GitHub never closes
       ends in a refusal naming the job, not a hang); failure, cancelled, timed_out, action_required or anything else is
-      red; no jobs at all, or a jobs call that fails, is a refusal. A run still going counts as NOT green; nothing
-      assumes it.
+      red; no jobs at all, or a jobs call that fails, is a refusal.
+      PROCESS-JAN 2 (1 Jan 2027): a run still going is not green, but it no longer holds the next merge. That merge goes
+      ahead when the newest finished run behind the going one is green, every merge still going is a PR's merge commit
+      whose head had a green Gate, and fewer than 3 are unjudged. A red run stops merging for everyone, also with newer
+      green merges on top that landed while it was going; a green merge made after the red run finished, or a re-run that
+      passes, clears it. (a'') is unchanged: a merge that touched what this PR's checks read still sends it back.
 
   (b') the run judged is main's newest MERGE's own (GATE-FIX, Jon 2 Nov 2026): the newest commit on main that is not a
       bot skip-marker commit (github-actions[bot]'s REGISTER, timings and answer-counts commits) must have its own
@@ -60,7 +63,8 @@ The guard, from the GitHub REST API through `gh api` (the credentials the lanes 
       message carried a skip marker, GitHub started no run on main, and the guard went on judging the run before it.
       MERGE-GUARD-QUEUE (14 Dec 2026): LANE-FLOW lets either lane commit to docs/queue/ on main with a skip marker, so
       such a commit by a person has no run either. (b') and (a'') pass over a skip-marker commit whose files, read from
-      commits/<sha>, are all under docs/queue/; a commit that touches any other path, one whose files cannot be read or
+      commits/<sha>, are all under docs/queue/, or under docs/ and named by no check's dependencies (scripts/ci-deps.py's
+      map, PROCESS-JAN 1); a commit that touches any other path, one whose files cannot be read or
       are cut off, and a person's skip-marker commit anywhere else are judged as before (no run: refused).
   (b'') the nightly (CI-SPEED, 15 Dec 2026, Amendment 1): a push to main now checks only what it changed, so the full run is
       the nightly (the 01:47 UTC schedule, and optionally a workflow_dispatch on main from Project Claude's scheduled task; each counts the
@@ -396,10 +400,34 @@ def _named(jobs):
 QUEUE_DIR = "docs/queue/"
 
 
+_DOCS_READ = None
+
+
+def unread_doc(path, deps=None):
+    """True for a path a skip-marker commit may touch and still need no run of its own (PROCESS-JAN 1): under docs/queue/,
+    or under docs/ and named by no check's dependencies (scripts/ci-deps.py's map; this script's own literals are not a
+    read of the file). Anything that cannot be worked out is False."""
+    global _DOCS_READ
+    if path.startswith(QUEUE_DIR):
+        return True
+    if not path.startswith("docs/"):
+        return False
+    try:
+        deps = ci_deps() if deps is None else deps
+        if _DOCS_READ is None:
+            _DOCS_READ = set()
+            for script, info in deps.dependency_map().items():
+                if not script.endswith("/merge-pr.py"):
+                    _DOCS_READ |= set(info["deps"])
+        return not deps.in_deps(path, _DOCS_READ)
+    except Exception:   # never passed over on a guess
+        return False
+
+
 def queue_only(api, sha):
-    """True when commits/<sha> lists its files and every one is under docs/queue/ (MERGE-GUARD-QUEUE). Unreadable, no
-    files listed, a list GitHub cut off (it lists 300 at most) or any other path is False: never passed over on a guess.
-    A Transient read is raised, for the guard to wait on."""
+    """True when commits/<sha> lists its files and every one is one unread_doc() allows (MERGE-GUARD-QUEUE, widened by
+    PROCESS-JAN 1). Unreadable, no files listed, a list GitHub cut off (it lists 300 at most) or any other path is False:
+    never passed over on a guess. A Transient read is raised, for the guard to wait on."""
     try:
         files = api("GET", "%s/commits/%s" % (R, sha)).get("files")
     except Transient:
@@ -408,71 +436,165 @@ def queue_only(api, sha):
         return False
     if not isinstance(files, list) or not files or len(files) >= 300:
         return False
-    return all(str(f.get("filename") or "").startswith(QUEUE_DIR) and
-               str(f.get("previous_filename") or QUEUE_DIR).startswith(QUEUE_DIR) for f in files)
+    return all(unread_doc(str(f.get("filename") or "")) and
+               (not f.get("previous_filename") or unread_doc(str(f["previous_filename"]))) for f in files)
 
 
-def newest_merge(api, runs=None, queue=True):
-    """(sha, why): the newest commit on main that is not a skip-marker commit with no run to judge, or (None, why) if none
-    can be read. Passed over: a bot's skip-marker commit (REGISTER, timings, answer counts), and (MERGE-GUARD-QUEUE, 14 Dec
-    2026) a person's skip-marker commit that touches only docs/queue/, which LANE-FLOW lets either lane push to main
-    directly. `queue=False` is the planted fault: the bots only."""
+def merges(api, queue=True):
+    """(commits, why): main's last 50 commits, newest first, without the skip-marker commits that have no run to judge;
+    (None, why) if they cannot be read. Passed over: a bot's skip-marker commit (REGISTER, timings, answer counts), and a
+    person's that touches only docs no check reads (queue_only()). `queue=False` is the planted fault: the bots only."""
     try:
         commits = api("GET", "%s/commits?sha=main&per_page=50" % R)
     except Transient:
         raise   # not "unreadable, so red": the guard waits on it (MERGE-PR-ROBUST)
     except Refused as e:
         return None, "main's commits could not be read (%s)" % e
-    for c in commits if isinstance(commits, list) else []:
-        login = (c.get("author") or {}).get("login") or ""
-        name = ((c.get("commit") or {}).get("author") or {}).get("name") or ""
-        if has_skip_marker((c.get("commit") or {}).get("message")):
-            if BOT in (login, name) or (queue and queue_only(api, c["sha"])):
-                continue
+    return (c for c in (commits if isinstance(commits, list) else [])
+            if not _passed_over(api, c, queue)), None
+
+
+def _passed_over(api, c, queue):
+    if not has_skip_marker((c.get("commit") or {}).get("message")):
+        return False
+    login = (c.get("author") or {}).get("login") or ""
+    name = ((c.get("commit") or {}).get("author") or {}).get("name") or ""
+    return BOT in (login, name) or (queue and queue_only(api, c["sha"]))
+
+
+def newest_merge(api, runs=None, queue=True):
+    """(sha, why): the newest of merges(), or (None, why)."""
+    found, why = merges(api, queue)
+    if found is None:
+        return None, why
+    for c in found:
         return c["sha"], None
     return None, "no commit on main in the last 50 that is not a bot skip-marker commit"
 
 
-def check_main(api, merge_of=newest_merge, jobs_of=run_jobs, push_first=True):
-    """(b) -> (ok, why, run). Never guesses: an unfinished run or job, or no run at all, is not green; nor is a merge
-    with no run of its own (b'). The merge is judged by its push run, and by a manual run only when it has none
-    (MERGE-GUARD-NIGHT: a red nightly on the same commit is check_nightly()'s, which a newer green full run clears).
-    A Transient read is raised, not judged: the guard counts it as not finished. push_first=False is the planted fault."""
-    sha, why = merge_of(api)
-    if sha is None:
-        return False, why, None
-    own = main_runs(api, sha)   # MERGE-RUNS-DIRECT: the runs on main's newest merge, from its check runs
-    if not own:
-        return False, ("main's newest merge %s has no check-site run of its own (push or manual): not green. A skip marker "
-                       "in its message stops the push run; start one by hand (workflow_dispatch on main)" % sha[:7]), None
-    if push_first:
-        own = [r for r in own if r["event"] == "push"] or own
-    going = [r for r in own if r["status"] != "completed"]
-    if going:
-        r = going[0]
-        return False, "main's run %s (%s, %s) is %s, not finished" % (r["id"], r["event"], r["head_sha"][:7], r["status"]), r
-    r = own[0]
+def _committed(c):
+    return _when(((c.get("commit") or {}).get("committer") or {}).get("date"))
+
+
+def judge_run(api, r, jobs_of=run_jobs):
+    """("green"|"going"|"red", why) for one of main's check-site runs: the run AND every job."""
+    if r["status"] != "completed":
+        return "going", "main's run %s (%s, %s) is %s, not finished" % (r["id"], r["event"], r["head_sha"][:7], r["status"])
     if r["conclusion"] != "success":
-        return False, "main's last full run %s (%s, %s, finished %s) is %s" % (
-            r["id"], r["event"], r["head_sha"][:7], r["updated_at"], r["conclusion"]), r
+        return "red", "main's last full run %s (%s, %s, finished %s) is %s" % (
+            r["id"], r["event"], r["head_sha"][:7], r["updated_at"], r["conclusion"])
     try:
         jobs = jobs_of(api, r["id"])
     except Transient:
         raise
     except Refused as e:
-        return False, "main's run %s reads success but its jobs could not be read (%s)" % (r["id"], e), r
+        return "red", "main's run %s reads success but its jobs could not be read (%s)" % (r["id"], e)
     if not jobs:
-        return False, "main's run %s reads success but lists no jobs" % r["id"], r
+        return "red", "main's run %s reads success but lists no jobs" % r["id"]
     open_ = [j for j in jobs if j["status"] != "completed"]
     if open_:
-        return False, ("main's run %s reads completed but %d of %d jobs are not finished: %s "
+        return "red", ("main's run %s reads completed but %d of %d jobs are not finished: %s "
                        "(GitHub can leave a job record open; --wait ends the wait, then rerun or --override)"
-                       % (r["id"], len(open_), len(jobs), _named(open_))), r
+                       % (r["id"], len(open_), len(jobs), _named(open_)))
     bad = [j for j in jobs if j["conclusion"] not in JOB_OK]
     if bad:
-        return False, "main's run %s reads success but %d of %d jobs did not pass: %s" % (r["id"], len(bad), len(jobs), _named(bad)), r
-    return True, "main's last full run %s is green: %d jobs, all finished, none failed (%s, finished %s)" % (
-        r["id"], len(jobs), r["head_sha"][:7], r["updated_at"]), r
+        return "red", "main's run %s reads success but %d of %d jobs did not pass: %s" % (
+            r["id"], len(bad), len(jobs), _named(bad))
+    return "green", "main's last full run %s is green: %d jobs, all finished, none failed (%s, finished %s)" % (
+        r["id"], len(jobs), r["head_sha"][:7], r["updated_at"])
+
+
+def merged_green(api, sha):
+    """True when `sha` on main is a PR's merge commit and that PR's head has a green Gate (PROCESS-JAN 2)."""
+    try:
+        prs = api("GET", "%s/commits/%s/pulls" % (R, sha))
+        own = [p for p in prs if p.get("merge_commit_sha") == sha and p.get("merged_at")]
+        return bool(own) and check_gate(api, own[0])[0]
+    except Transient:
+        raise
+    except Refused:
+        return False
+
+
+MAX_UNJUDGED = 3        # merges on main without a finished run, the one being made included (PROCESS-JAN 2)
+LOOK_BACK_S = 3 * 3600  # how far behind the newest merge a red run is still looked for
+LOOK_BACK_N = 10
+
+
+def check_main(api, merge_of=newest_merge, jobs_of=run_jobs, push_first=True, older=True, gate_of=merged_green,
+               clears_after_red=True):
+    """(b) -> (ok, why, run). Never guesses. Each merge is judged by its push run, and by a manual run only when it has
+    none (MERGE-GUARD-NIGHT: a red nightly on the same commit is check_nightly()'s, which a newer green full run clears).
+
+    PROCESS-JAN 2: a run still going no longer holds the next merge. It passes when the newest finished run behind it is
+    green, every merge still going was a PR merged on its own green Gate, and no more than MAX_UNJUDGED merges would then
+    be unjudged. A red run stops merging for everyone, also when newer merges that landed while it was going are green:
+    only a green merge made after the red run finished clears it. With nothing finished and green to stand on, a going run
+    is "not finished", as before. check_fresh() is unchanged.
+    A Transient read is raised, not judged: the guard counts it as not finished. Planted faults: push_first=False,
+    older=False (only the newest merge judged, a going one allowed), gate_of always True, clears_after_red=False."""
+    sha, why = merge_of(api)
+    if sha is None:
+        return False, why, None
+    found, why = merges(api)
+    if found is None:
+        return False, why, None
+    going, seen, green, newest_at = [], [], [], None
+    first = {"sha": sha}
+    for c in found:              # from merge_of's commit back
+        if first and c["sha"] != sha:
+            continue
+        first = None
+        own = main_runs(api, c["sha"])   # MERGE-RUNS-DIRECT: the runs on that merge, from its check runs
+        at = _committed(c)
+        if not seen:
+            newest_at = at
+            if not own:
+                return False, ("main's newest merge %s has no check-site run of its own (push or manual): not green. A skip "
+                               "marker in its message stops the push run, and a run started by hand goes on main's head only. "
+                               "Push an unmarked commit to main that touches a file outside docs/queue/ (a handover line): "
+                               "its push run is then the one judged" % sha[:7]), None
+        seen.append(c)
+        if push_first:
+            own = [r for r in own if r["event"] == "push"] or own
+        if own:
+            going_runs = [r for r in own if r["status"] != "completed"]
+            r = going_runs[0] if going_runs else own[0]
+            state, said = judge_run(api, r, jobs_of)
+            if state == "going":
+                going.append((c, r, said))
+            elif state == "red":
+                cleared = any(g_at is not None and _when(r.get("updated_at")) is not None
+                              and (g_at > _when(r["updated_at"]) or not clears_after_red) for g_at in green)
+                if not cleared:
+                    since = [x["sha"][:7] for x in seen]
+                    if len(since) > 1:
+                        said += "; merges on main since the last green run: %s" % ", ".join(since)
+                    return False, said, r
+            else:
+                green.append(at)
+                ok_why, ok_run = said, r
+        if green and (not older or at is None or newest_at is None or newest_at - at > LOOK_BACK_S):
+            break
+        if len(seen) >= LOOK_BACK_N:
+            break
+    if not seen:
+        return False, "main's newest merge %s is not among main's last 50 commits" % sha[:7], None
+    if not going:
+        if not green:
+            return False, "no check-site run on main's newest %d merge(s) could be judged" % len(seen), None
+        return True, ok_why, ok_run
+    c, r, said = going[0]
+    if not green:
+        return False, said, r
+    if len(going) >= MAX_UNJUDGED:
+        return False, "%s; %d merges on main are not finished, and no more than %d may be" % (
+            said, len(going), MAX_UNJUDGED), r
+    for x, xr, xsaid in going:
+        if not gate_of(api, x["sha"]):
+            return False, "%s, and %s was not merged from a PR with a green Gate" % (xsaid, x["sha"][:7]), xr
+    return True, "%s; %d newer merge(s) still running, each merged on a green Gate (%s)" % (
+        ok_why, len(going), ", ".join(x["sha"][:7] for x, _, _ in going)), ok_run
 
 
 def full_runs(api, event):
@@ -3183,8 +3305,71 @@ def _ticker():
     return clock
 
 
+def jan_cases(main=check_main):
+    """PROCESS-JAN 1 and 2: [(name, ok, detail)]. `main` is how the selftest plants faults. Merges A (oldest), B, C, D."""
+    out = []
+    T = {"A": "10:00", "B": "10:10", "C": "10:20", "D": "10:30"}
+    sha = {k: k.lower() * 40 for k in T}
+    def stamp(hm):
+        return "2027-01-01T%s:00Z" % hm
+    def run(k, concl="success", ended=None):
+        r = _run(1000 + ord(k), "push", "completed" if concl else "in_progress", concl, stamp(T[k]), sha=sha[k])
+        r["updated_at"] = stamp(ended or T[k])
+        return r
+    def gates(names):
+        return lambda api, x: x[0].upper() in names
+    def judge(runs, merged="ABCD", **kw):
+        commits = [_commit(sha[k], "Merge %s (#1)" % k, when=stamp(T[k])) for k in sorted({r["head_sha"][0].upper() for r in runs},
+                                                                                       reverse=True)]
+        kw.setdefault("gate_of", gates(merged))
+        return main(Fake(runs=runs, commits=commits), **kw)
+    def case(name, got, ok, *said):
+        out.append((name, got[0] is ok and all(x in got[1] for x in said), got[1]))
+    case("(JAN-2) a going run on a green one, its merge from a green Gate: does not hold the next merge",
+         judge([run("B", None), run("A")]), True, "still running", "bbbbbbb")
+    case("(JAN-2) two going on a green one: a third unjudged merge is allowed",
+         judge([run("C", None), run("B", None), run("A")]), True, "2 newer")
+    case("(JAN-2) three already unjudged: held, as not finished",
+         judge([run("D", None), run("C", None), run("B", None), run("A")]), False, "not finished", "no more than 3")
+    case("(JAN-2) a going merge that was not merged on a green Gate (a direct push): held",
+         judge([run("B", None), run("A")], merged="A"), False, "not finished", "green Gate")
+    case("(JAN-2) nothing finished to stand on: held", judge([run("B", None)]), False, "not finished")
+    case("(JAN-2) the run behind the going one is red: refused",
+         judge([run("B", None), run("A", "failure")]), False, "failure")
+    case("(JAN-2) an older merge went red after the newer one had landed, newer green: refused, naming every merge since",
+         judge([run("C"), run("B", "failure", ended="10:25"), run("A")]), False, "failure", "ccccccc, bbbbbbb")
+    case("(JAN-2) a green merge made after the red run finished clears it",
+         judge([run("D"), run("C", None), run("B", "failure", ended="10:25"), run("A")][:1]
+               + [run("B", "failure", ended="10:25"), run("A")]), True, "green")
+    case("(JAN-2) a red run with a going fix on top: refused",
+         judge([run("C", None), run("B", "failure", ended="10:15"), run("A")]), False, "failure")
+    # PROCESS-JAN 1: which skip-marker commits need no run of their own
+    def passed(files):
+        return queue_only(Fake(commits=[_commit("f" * 40, QUEUE_MSG, files=files)]), "f" * 40)
+    for name, files, want in (("a docs/ file no check reads", ["docs/queue/next.md", "docs/audits/notes-jan.md"], True),
+                              ("a handover, which the size check reads", ["docs/queue/next.md", "docs/handover/cloud.md"], False),
+                              ("docs/todo.md", ["docs/todo.md"], False),
+                              ("a file outside docs/", ["docs/queue/next.md", "AGENTS.md"], False)):
+        got = passed(files)
+        out.append(("(JAN-1) %s is %spassed over" % (name, "" if want else "not "), got is want, str(files)))
+    unrun = [_commit("f" * 40, "A note [skip ci]", files=["docs/handover/cloud.md"])]
+    got = main(Fake(runs=[run("A")], commits=unrun + [_commit(sha["A"], "Merge A (#1)", when=stamp(T["A"]))]))
+    case("(JAN-1) the refusal for an unrun merge says to push an unmarked commit, not only to run by hand",
+         got, False, "unmarked commit", "main's head only")
+    return out
+
+
 def selftest():
     bad = 0
+    for name, ok, detail in jan_cases():
+        print("  %s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "   -> " + detail))
+        bad += not ok
+    for label, kw in (("only the newest merge is judged", dict(older=False)),
+                      ("any going merge counts as judged on a green Gate", dict(gate_of=lambda a, x: True)),
+                      ("a merge landed while the run was going clears its red", dict(clears_after_red=False))):
+        failed = [n for n, ok, _ in jan_cases(main=lambda api, **k: check_main(api, **dict(k, **kw))) if not ok]
+        print("  %s  planted fault (%s): %d case(s) catch it" % ("PASS" if failed else "FAIL", label, len(failed)))
+        bad += not failed
     for name, ok, detail in cases():
         print("  %s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "   -> " + detail))
         bad += not ok
