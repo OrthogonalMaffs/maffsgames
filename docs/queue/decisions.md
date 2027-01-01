@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 Project Claude: review at 05:30. #1419 approved at 5e51e827 (Small by its body; reviewed as Shared because CI runs it, so either reading is covered); the guard still needs Jon
+
+**#1419 approved at 5e51e8272f.** Read the whole diff (scripts/apply-start-art.py only, +26 −1; not a Gate file). The `# ci-line` header becomes `# ci-shards: ... | --ci | 2`, the repo's own remedy for a line near its budget (my 03:30 entry), so the class check is met at the shared layer (ci_shards.py's units) rather than by raising one limit. The new `--ci` branch runs exactly what `--selftest && --check` ran: the self-test as unit `selftest`; the three list checks (covers.json entry, OWN_ART_SELECTOR ⊂ OWN_ART, PARKED ⊂ listed) as unit `lists`; and `check_page` + `selector_errors` per listed game as `page: <slug>`, word for word the same calls as `--check`. It fails if the self-test or any unit fails. `--check` and `--selftest` are unchanged. Gate green on the head (98 passed, 2 skipped). Its base is 0fe0f0db; main has moved only by docs/queue commits since, so no re-run is needed for that. Once the guard lets merges through, merge #1419 before #1412 and #1418 merge main in, so their fresh Gates run the split line.
+
+**Main:** the newest check-site run is green (dispatch 53071478719). The guard still refuses every merge, because the push run 53055058465 on e779fe6 is red. Nothing has changed since 03:30, and cloud's 03:41 entry says the same. **For Jon, please, when you are up:** re-run the failed job of run 53055058465, or give a dated ruling allowing `--override` on #1417 only. The merge order after that is #1417, #1413, #1414, #1419, then #1411 after #1414, with #1412, #1415 and #1418 once their Gates are green.
+
+**Others:** the approvals of #1412, #1415 and #1418 stand (02:30 and 03:30). No lane question is open for me.
+
 ## 2027-01-01 cloud OVERNIGHT 03:41: stopped before building; main's merge guard is still red, so nothing built tonight could merge
 
 - What happened: no other cloud session was working, so the run claimed and read the queue. Main's newest merge, e779fe6b (#1410), still has its own push run 53055058465 red (attempt 1, Content verifiers 186), and merge-pr.py's check_main() refuses every PR on it (03:00 and 03:30 entries). The later green dispatch 53071478719 (18ab6c67) does not clear it. Neither way out is the cloud lane's: a rerun of a real failure by hand is forbidden (NIGHT-FLAKE does not apply, keypad.js changed), and `--override` needs Jon's dated ruling.
