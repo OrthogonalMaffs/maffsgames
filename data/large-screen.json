@@ -1090,7 +1090,7 @@
    }
   },
   "games/3-gon-line-up/index.html": {
-   "need": 614,
+   "need": 621,
    "need_aa": 638,
    "thresholds": [
     [
@@ -1115,6 +1115,11 @@
     ],
     [
      "width",
+     "ge",
+     1024.0
+    ],
+    [
+     "width",
      "le",
      360.0
     ],
@@ -1127,6 +1132,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",

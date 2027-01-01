@@ -174,6 +174,35 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
 .start-art{display:block;width:100%;max-width:600px;height:auto;margin:.4rem auto .7rem;border-radius:14px}
 /* Short screens (600 px tall or less): the picture capped at 120 px, cropped from the centre (Jon, 2 Nov 2026). */
 @media (max-height:600px){.start-art{max-height:120px;object-fit:cover;object-position:center}}
+
+/* THE LINE-UP (SETTINGS-FIVE-2): a police identity parade. A grey banded wall lit by spotlights, a dark floor, drawn as inline SVG behind the page
+   (aria-hidden, fixed, no pointer events, nothing moving, no marks or numbers on it); each triangle is on its own card, the question and the
+   feedback on a clipboard. Decoration only: the triangles' drawings, the questions and every "not drawn accurately" note are the page's own.
+   Aa (body.accessible) keeps the plain page. */
+:root{--lu-wood:#7b4a24;--lu-ink:#1c222a;--lu-paper:#fffdf6;--lu-steel:#d6dbe2;--lu-d6dbe2:#d6dbe2;--lu-8b95a1:#8b95a1;--lu-3b434c:#3b434c;--lu-12161b:#12161b;--lu-1c222a:#1c222a;--lu-2d353f:#2d353f;--lu-2f3945:#2f3945;--lu-414c59:#414c59;--lu-5d6b7a:#5d6b7a;--lu-697889:#697889;--lu-ffe9a8:#ffe9a8}
+.scene{display:none}
+body:not(.accessible) .scene{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--lu-5d6b7a)}
+.scene svg{display:block;width:100%;height:100%}
+.scene-p{display:none!important}
+@media (max-width:700px) and (max-aspect-ratio:1/1){.scene-d{display:none!important}.scene-p{display:block!important}}
+body:not(.accessible) .hud{border:3px solid var(--lu-ink)}
+body:not(.accessible) .qcard{background:transparent;border-color:transparent}
+body:not(.accessible) .stage-label,body:not(.accessible) .nda{background:var(--lu-paper);width:fit-content;padding:.1rem .6rem;border-radius:4px}
+body:not(.accessible) .suspect{background:var(--lu-paper);border:3px solid var(--lu-ink);border-radius:4px;box-shadow:0 7px 14px color-mix(in srgb,var(--lu-ink) 40%,transparent)}
+body:not(.accessible) .suspect[aria-pressed="true"]{background:var(--sel-bg);border-color:var(--accent)}
+body:not(.accessible) .suspect.is-right{background:var(--right-bg);border-color:var(--correct)}
+body:not(.accessible) .suspect.is-wrong{background:var(--wrong-bg);border-color:var(--wrong)}
+body:not(.accessible) .lineup{background:none}
+body:not(.accessible) .pair figure svg{background:var(--lu-paper);border:3px solid var(--lu-ink);border-radius:4px}
+body:not(.accessible) .pair figcaption{background:var(--lu-paper);border-radius:4px;padding:0 .6rem}
+body:not(.accessible) .accuse:disabled{opacity:1;background:var(--lu-steel);color:var(--text);border:3px solid var(--lu-ink)}
+body:not(.accessible) .ask,body:not(.accessible) .feedback:not(:empty){background:var(--lu-paper);border:4px solid var(--lu-wood);border-radius:8px;padding:.4rem .6rem}
+@media (min-width:1024px){
+  body:not(.accessible) .side{position:relative;background:var(--lu-paper);border:10px solid var(--lu-wood);border-radius:10px;padding:26px 16px 18px;box-shadow:0 8px 18px color-mix(in srgb,var(--lu-ink) 40%,transparent)}
+  body:not(.accessible) .side::before{content:"";position:absolute;top:-22px;left:50%;margin-left:-44px;width:88px;height:26px;border-radius:6px 6px 0 0;background:linear-gradient(var(--lu-d6dbe2),var(--lu-8b95a1));border:2px solid var(--lu-3b434c);pointer-events:none}
+  body:not(.accessible) .ask,body:not(.accessible) .feedback:not(:empty){background:none;border:0;padding:0}
+}
+body:not(.accessible) #menu.active,body:not(.accessible) #results.active{background:var(--lu-paper);border:6px solid var(--lu-wood);border-radius:10px;padding:.6rem 1rem;margin-top:.8rem;margin-bottom:.8rem}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -197,9 +226,11 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
 -->
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
-<script src="/schools/assets/large-screen.js" data-need="614" data-need-aa="638" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="621" data-need-aa="638" data-pointer="none"></script>
 </head>
 <body>
+<div class="scene" aria-hidden="true"><svg class="scene-d" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" focusable="false"><defs><linearGradient id="lgd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--lu-ffe9a8)" stop-opacity=".38"/><stop offset="1" stop-color="var(--lu-ffe9a8)" stop-opacity="0"/></linearGradient></defs><rect width="1600" height="900" fill="var(--lu-5d6b7a)"/><rect y="0" width="1600" height="46" fill="var(--lu-697889)"/><rect y="92" width="1600" height="46" fill="var(--lu-697889)"/><rect y="184" width="1600" height="46" fill="var(--lu-697889)"/><rect y="276" width="1600" height="46" fill="var(--lu-697889)"/><rect y="368" width="1600" height="46" fill="var(--lu-697889)"/><rect y="460" width="1600" height="46" fill="var(--lu-697889)"/><rect y="552" width="1600" height="46" fill="var(--lu-697889)"/><rect y="644" width="1600" height="46" fill="var(--lu-697889)"/><rect y="736" width="1600" height="46" fill="var(--lu-697889)"/><rect y="828" width="1600" height="46" fill="var(--lu-697889)"/><g transform="translate(180 0)"><path d="M-14 0h28v16h-28z" fill="var(--lu-1c222a)"/><path d="M-34 44q0 -30 34 -30t34 30z" fill="var(--lu-2f3945)" stroke="var(--lu-12161b)" stroke-width="3"/><ellipse cy="44" rx="30" ry="6" fill="var(--lu-ffe9a8)"/><path d="M-30 46h60l120 900h-300z" fill="url(#lgd)"/></g><g transform="translate(800 0)"><path d="M-14 0h28v16h-28z" fill="var(--lu-1c222a)"/><path d="M-34 44q0 -30 34 -30t34 30z" fill="var(--lu-2f3945)" stroke="var(--lu-12161b)" stroke-width="3"/><ellipse cy="44" rx="30" ry="6" fill="var(--lu-ffe9a8)"/><path d="M-30 46h60l120 900h-300z" fill="url(#lgd)"/></g><g transform="translate(1420 0)"><path d="M-14 0h28v16h-28z" fill="var(--lu-1c222a)"/><path d="M-34 44q0 -30 34 -30t34 30z" fill="var(--lu-2f3945)" stroke="var(--lu-12161b)" stroke-width="3"/><ellipse cy="44" rx="30" ry="6" fill="var(--lu-ffe9a8)"/><path d="M-30 46h60l120 900h-300z" fill="url(#lgd)"/></g><rect y="824" width="1600" height="76" fill="var(--lu-2d353f)"/><rect y="816" width="1600" height="10" fill="var(--lu-1c222a)"/><path d="M75 826l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/><path d="M225 826l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/><path d="M375 826l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/><path d="M525 826l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/><path d="M675 826l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/><path d="M825 826l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/><path d="M975 826l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/><path d="M1125 826l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/><path d="M1275 826l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/><path d="M1425 826l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/><path d="M1575 826l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/></svg><svg class="scene-p" viewBox="0 0 800 1400" preserveAspectRatio="xMidYMid slice" focusable="false"><defs><linearGradient id="lgp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--lu-ffe9a8)" stop-opacity=".38"/><stop offset="1" stop-color="var(--lu-ffe9a8)" stop-opacity="0"/></linearGradient></defs><rect width="800" height="1400" fill="var(--lu-5d6b7a)"/><rect y="0" width="800" height="46" fill="var(--lu-697889)"/><rect y="92" width="800" height="46" fill="var(--lu-697889)"/><rect y="184" width="800" height="46" fill="var(--lu-697889)"/><rect y="276" width="800" height="46" fill="var(--lu-697889)"/><rect y="368" width="800" height="46" fill="var(--lu-697889)"/><rect y="460" width="800" height="46" fill="var(--lu-697889)"/><rect y="552" width="800" height="46" fill="var(--lu-697889)"/><rect y="644" width="800" height="46" fill="var(--lu-697889)"/><rect y="736" width="800" height="46" fill="var(--lu-697889)"/><rect y="828" width="800" height="46" fill="var(--lu-697889)"/><rect y="920" width="800" height="46" fill="var(--lu-697889)"/><rect y="1012" width="800" height="46" fill="var(--lu-697889)"/><rect y="1104" width="800" height="46" fill="var(--lu-697889)"/><rect y="1196" width="800" height="46" fill="var(--lu-697889)"/><rect y="1288" width="800" height="46" fill="var(--lu-697889)"/><rect y="1380" width="800" height="46" fill="var(--lu-697889)"/><g transform="translate(400 0)"><path d="M-14 0h28v16h-28z" fill="var(--lu-1c222a)"/><path d="M-34 44q0 -30 34 -30t34 30z" fill="var(--lu-2f3945)" stroke="var(--lu-12161b)" stroke-width="3"/><ellipse cy="44" rx="30" ry="6" fill="var(--lu-ffe9a8)"/><path d="M-30 46h60l120 1400h-300z" fill="url(#lgp)"/></g><rect y="1324" width="800" height="76" fill="var(--lu-2d353f)"/><rect y="1316" width="800" height="10" fill="var(--lu-1c222a)"/><path d="M75 1326l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/><path d="M225 1326l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/><path d="M375 1326l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/><path d="M525 1326l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/><path d="M675 1326l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/><path d="M825 1326l-22 76" stroke="var(--lu-414c59)" stroke-width="3"/></svg></div>
+
 <div class="container">
   <a href="../../" class="back-link">← Back to Games</a>
   <div id="menu" class="screen active">
