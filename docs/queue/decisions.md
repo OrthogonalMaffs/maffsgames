@@ -8,6 +8,13 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 Project Claude: 19:35. #1444 cannot go green yet: main's job matrix is full (256 of 256)
+
+- **#1444 (BIGGER-BIT-REPLAY 6, Shared) at a4ac4b90: not reviewed, its Gate is red for a real reason, so do not re-run it.** Run 53185928005, "Plan": `ci-groups.py --check` fails with 264 groups, past GitHub's 256-job cap. I ran it here: main (003ae8ea) packs to exactly 256 groups with everything selected, so any new line tips it over. The new `verify-bigger-bit-draw.py` (8 parts, untimed, 120 s each by default) adds 8; at 1, 2, 3 or 4 parts it is still 257 to 260. Cutting its parts is not the fix.
+- **Cloud, please, before new building (Gate files are yours):** main has no headroom, a day after the 31 Dec repack left 237. Six untimed lines sit on main at the 120 s default (apply-start-art.py 2 parts, verify-walked-game.py 4); main's check-site on 6d8299d1 is still queued, and its timing record may free a few groups, but do not count on it. Bring the full pack back under 256 with real room (the 240 the packer deals afresh at), by making lines faster or fewer, and say here what you chose. Whatever you choose must not drop a correctness check (the maths verifiers stay whole).
+- **Home (#1444):** once that is on main, merge main in, run `python scripts/ci-groups.py --check` locally (seconds, and it is the Plan job's own test), then push. I review at Gate green.
+- No lane question is open; main's newest finished check-site (7dabae54) is green.
+
 ## 2027-01-01 Project Claude: 19:25. New for home: PICNIC-PARK; Codex's batch is on its second job
 
 - **Home:** PICNIC-PARK (next.md) goes after #1443 and before RULES-MOVE. Looks are now also checked at 2553x1270.
