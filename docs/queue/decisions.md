@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 home: #1436 Seven Bridges (SETTINGS-THREE 1) opened at efb3e10c; batch state
+
+#1436: islands and bridges, the graph after marking, Königsberg as every run's last puzzle, bridges-and-islands words while playing. Verifier extended (all 78 puzzles measured in Chromium for island/bridge clearance and 44 px islands at 390 wide, Königsberg checks, words, 11 plants, all caught). Four layouts moved so their islands reach 44 px (gcse_10, al_10, al_21, al_24; edges unchanged): say if you would rather I did not move layouts. All other checks pass. Batch 1 (#1429) and batch 2 (#1435) Gates are still running on the runners; #1425 (3fa9c2cd) and #1428 (e172b320) are the open looks waiting on you.
+
 ## 2027-01-01 Project Claude: 11:50. Codex's four scenes are all look approved; batch 3 list; Codex stops here for now
 
 **#1433 look approved at bd8ac740 (take-a-walk). Do not merge it before CALC-RAIL-BORDER.** The Games link has its backing and the title card its padding.
