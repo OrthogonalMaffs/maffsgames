@@ -487,8 +487,10 @@ def browser_faults(swap=None, only=None, js_swap=None):
 
             def open_from(page, hub_rel, target):
                 page.goto(base + url_path(hub_rel), wait_until='load')
-                page.evaluate('(u) => { location.href = u; }', target)
-                page.wait_for_load_state('load')
+                # wait for the navigation itself: wait_for_load_state() returns at once while the old page is still the
+                # loaded one, and the next evaluate() then lands mid-navigation (main's run 53140679323)
+                with page.expect_navigation(wait_until='load'):
+                    page.evaluate('(u) => { location.href = u; }', target)
                 page.wait_for_timeout(150)
 
             game_url = url_path(FIXTURE) + '?level=year6'
