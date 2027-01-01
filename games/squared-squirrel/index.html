@@ -132,9 +132,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Jon's start-screen illustration (assets/start.webp, contract ESSENTIALS-ART): the card's width and corners. */
-.start-art{display:block;width:100%;max-width:600px;height:auto;margin:.4rem auto .7rem;border-radius:14px}
-/* Short screens (600 px tall or less): the picture capped at 120 px, cropped from the centre (Jon, 2 Nov 2026). */
-@media (max-height:600px){.start-art{max-height:120px;object-fit:cover;object-position:center}}
+.start-art{display:block;width:auto;max-width:min(100%, 600px);height:auto;margin:.4rem auto .7rem;border-radius:14px;justify-self:center;align-self:center}
+/* Short screens (600 px tall or less): the picture capped at 120 px (Jon, 2 Nov 2026). */
+@media (max-height:600px){.start-art{max-height:120px}}
 /* The squirrel's clearing stays behind solid, readable game cards. Aa keeps the plain page. */
 body:not(.accessible)[data-scene] .header,body:not(.accessible)[data-scene] .panel,body:not(.accessible)[data-scene] .results{background:var(--scene-card);border:3px solid var(--card-edge);border-radius:14px;box-shadow:0 9px 20px var(--scene-shadow)}
 body:not(.accessible)[data-scene] .header{margin:.4rem 0 .9rem;padding:1rem}
