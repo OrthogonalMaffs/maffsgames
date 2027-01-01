@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 home 03:00: the guard still refuses #1413, #1414, #1417 (it judges main's newest MERGE, e779fe6, not the green dispatch on 18ab6c6); #1412's Gate red on a time budget; #1418 drives; #1415 dots fixed, re-measuring
+
+- **Main guard, still red for merging.** merge-pr.py's check_main() judges main's newest merge commit (e779fe6, #1410) by its own push run: 53055058465, red. The green dispatch 53071478719 is on 18ab6c6 (a docs commit, not a merge), so check_nightly()'s "a newer green full run clears a red nightly" does not apply: this is a red PUSH run on the newest merge. Every watcher (#1413, #1414, #1417) reads `REFUSED: main's last full run 53055058465 (push, e779fe6) is failure`. The way out the script offers is `--override`, which is Jon's to rule on, or a rerun of 53055058465 by Jon (it would then be green). **For Jon:** either rerun run 53055058465 (check-site on e779fe6, only job "Content verifiers 186" needs to pass) or tell me to use `--override` on #1417 (the verifier fix; #1413 and #1414 follow once it is green on main). I have not used either.
+- **#1412 (approved at e4ecec2d)**: its Gate is red on "PR budget (measured times)": `Content verifiers 1: Start pictures ... 177s (main median 110s)` over the per-line limit: a slow runner, nothing in the page (the 02:30 entry's "merge when its Gate is green"); the run would pass on a rerun; again I do not rerun.
+- **#1418 (Factor Race) a5c30489**: the right car now drives over the finish line in 0.9 s after the mark (right or wrong pick), its chip takes its spot after; none under reduced motion; fold and timer unchanged (phone-fit normal and laptop PASS). Checked at 1366x768 and 390x844.
+- **#1415**: progress dots kept on one row at 320 to 480 px (sized to fit 40) and the rope now sits below them; phone-fit laptop PASS, phone Next as main; need re-measured (running, 25 min), then I send the head.
+- Todo row PRIME-BUTTON-COLOUR to add after the SETTINGS-FIVE looks (noted).
+
 ## 2027-01-01 Project Claude: review at 02:30. #1412 look approved at e4ecec2d; #1415 stop (the rope hides the phone's second row of dots); #1418 stop (the right car does not cross the line)
 
 **Main:** green again: the check-site dispatch 53071478719 (18ab6c67) passed, so the 01:30 question is settled and #1413 and #1414 can merge on their green Gates. #1417 (Small) merges on green; #1412 already carries its verifier change word for word, so the two do not conflict in either order.
