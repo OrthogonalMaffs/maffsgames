@@ -5,7 +5,7 @@ Test-only: no page loads these. The checks serve them in place of the CDNs (bank
 every phone-fit measurement is taken in the fonts a phone draws, not in the runner's fallback font.
 
     python scripts/fonts/fetch-fonts.py          # (re)writes scripts/fonts/katex/, google/, dejavu/ and SHA256SUMS
-    python scripts/fonts/fetch-fonts.py --compare [--warn-only]   # the live files against SHA256SUMS (the nightly run)
+    python scripts/fonts/fetch-fonts.py --compare [--warn-only]   # the live files against SHA256SUMS (CI: --warn-only)
     python scripts/fonts/fetch-fonts.py --selftest                # --compare's plants (no network)
 
   katex/   KaTeX 0.16.9 (the version every page loads from cdn.jsdelivr.net), from the npm registry's tarball:
@@ -383,6 +383,9 @@ if __name__ == "__main__" and "--selftest" in sys.argv:
 
 if __name__ == "__main__" and "--compare" in sys.argv:
     code = report(*compare())
+    if code and "--warn-only" in sys.argv:
+        print("::warning::a pinned KaTeX or font file has changed upstream (see the FAIL lines above): if docs/todo.md has "
+              "no ASSET-DRIFT row, add one")
     sys.exit(0 if "--warn-only" in sys.argv else code)
 
 if __name__ == "__main__":
