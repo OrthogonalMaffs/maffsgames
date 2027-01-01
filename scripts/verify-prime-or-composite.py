@@ -60,6 +60,8 @@ def reason(n):
     q = next(k for k in range(2, n + 2) if is_prime(k) and k * k > n)
     if not tried:
         return '%d × %d is already more than %d, so only 1 and %d go into it' % (q, q, n, n)
+    if len(tried) == 1:
+        return '%d does not go into %d, and %d × %d is already more than %d' % (tried[0], n, q, q, n)
     names = str(tried[0]) if len(tried) == 1 else ', '.join(map(str, tried[:-1])) + ' or %d' % tried[-1]
     return 'none of %s goes into %d, and %d × %d is already more than %d' % (names, n, q, q, n)
 
