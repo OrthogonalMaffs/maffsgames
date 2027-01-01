@@ -282,6 +282,16 @@ body:not(.accessible) .opt:hover:not(:disabled){background:var(--pk-fff3d6)}
 body:not(.accessible) .opt.is-right{background:var(--correct-tint,var(--pk-fffdf6))}
 body:not(.accessible) .results{background:var(--pk-fffdf6);border:2px solid var(--pk-d9cdb4);border-radius:14px;padding:1rem;margin-top:.8rem}
 @media(max-width:420px){body:not(.accessible) .pic:not(:empty){padding:3px 6px;border-inline-width:5px}}
+/* The picture is the centre of the screen (Project Claude, 1 Jan, 06:30): the thingies on the plates are drawn bigger and the rug is given room,
+   both sized from the window's WIDTH (so a shorter window does not change them: the crowd below still has to shrink to fit, which its check
+   relies on), never below what they were, and only where the fold has room: on Stage 1's plates only (the conga line and the rest size themselves
+   to the fold in the script), the thingies from 360 px wide and 760 px tall, the rug's height from 700 px wide. */
+:root{--pk-th:18px;--pk-rug:0px}
+@media(min-width:360px) and (min-height:760px){:root{--pk-th:28px}}
+@media(min-width:700px) and (min-height:640px){:root{--pk-th:clamp(32px,2.9vw,52px);--pk-rug:clamp(150px,19vw,300px)}}
+body:not(.accessible) .pic:not(.fact) .plate[style*="--pc"]{grid-template-columns:repeat(var(--pc),var(--pk-th))!important}
+body:not(.accessible) .pic:not(.fact) .plate .th{width:var(--pk-th);height:var(--pk-th)}
+body:not(.accessible) .pic:has(> .plate):not(.fact){min-height:var(--pk-rug)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -939,7 +949,7 @@ body:not(.accessible) .results{background:var(--pk-fffdf6);border:2px solid var(
   function plates(g, n) {
     var cols = n <= 5 ? n : Math.ceil(n / 2), h = '';
     for (var i = 0; i < g; i++) {
-      h += '<div class="plate' + (n > 5 ? ' tall' : '') + '" style="grid-template-columns:repeat(' + cols + ',18px)">' +
+      h += '<div class="plate' + (n > 5 ? ' tall' : '') + '" style="--pc:' + cols + ';grid-template-columns:repeat(' + cols + ',18px)">' +
         new Array(n + 1).join(thingy((i % 10) + 1)) + '</div>';
     }
     $('pic').innerHTML = h;
