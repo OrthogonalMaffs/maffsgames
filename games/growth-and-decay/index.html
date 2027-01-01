@@ -1300,6 +1300,7 @@ function loadSQ(q){
     panel.innerHTML=html;
   }
   if(sqNum!==2)MaffsAnswer.moneyInput($('sqInput'),sqCur(sq));   // a money answer: the £ inside its box (MONEY-ANSWERS)
+  if(window.MaffsKeypad)MaffsKeypad.focusBox($('sqInput'));   // TYPE-READY: the cursor is already in the box
   MaffsLock.fresh(panel);   // a new sub-question: a double-click on Check cannot answer it
 }
 
