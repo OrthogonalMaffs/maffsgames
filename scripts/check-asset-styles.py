@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Does every page that loads a shared script also load the stylesheet that script needs?
-(contract HALF-THE-SIZE-LOOK, 24 Nov 2026)
+"""Does every page that loads a shared script also load the stylesheet that script needs? And is no control hidden by
+an animation alone? (contract HALF-THE-SIZE-LOOK, 24 Nov 2026; NEXT-VISIBLE, 31 Dec 2026)
 
     python scripts/check-asset-styles.py              # CI: every published page
     python scripts/check-asset-styles.py --selftest   # planted faults on a copy of three real pages
@@ -20,6 +20,13 @@ itself on every run, never typed here, so removing an import there fails every p
 "Published page" is check-publish-scope.py's definition (a tracked .html file under a SITE path that _config.yml does not
 exclude), imported, never copied, as is its reference resolver. Only static tags are read: HTML comments are removed
 first, and a script added at run time by another script is not seen.
+
+SECOND RULE (NEXT-VISIBLE, 31 Dec 2026). No CSS rule, in a published page's <style> or in a stylesheet under games/,
+escape-rooms/, the-6-ps/ or schools/assets/, sets `opacity:0` and an `animation` together (`animation:none` does not
+count). Such a rule hides its element until the animation runs; a student whose device is set to reduce motion has the
+animation switched off, so a button revealed that way is there and works but is never seen (Spot the Error's Next did
+exactly that, and so did seven other pages). Write the visible state as the base style and let the keyframes start from
+the hidden one: `.x{animation:fade .3s ease}` with `@keyframes fade{from{opacity:0}}`.
 
 Adding a pair: a new schools/assets/*.js whose rules live in a schools/assets/*.css goes into SCRIPT_STYLES in the same
 PR. The table is checked too: every script and stylesheet it names must exist.
@@ -125,14 +132,50 @@ def problems(root, pages):
     return out
 
 
+RULE = re.compile(r"([^{}]*)\{([^{}]*)\}")
+OPACITY_0 = re.compile(r"(?<![-\w])opacity\s*:\s*0(?:\.0+)?\s*(?:;|!|$)")
+ANIMATION = re.compile(r"(?<![-\w])animation(?:-name)?\s*:\s*([^;]*)")
+STYLE_BLOCK = re.compile(r"<style\b[^>]*>(.*?)</style>", re.S | re.I)
+CSS_ROOTS = ("games/", "escape-rooms/", "the-6-ps/", "schools/assets/")
+
+
+def tracked_sheets(root):
+    out = subprocess.run(["git", "ls-files", "*.css"], cwd=root, capture_output=True, text=True, check=True).stdout
+    return [p for p in sorted(out.split()) if p.startswith(CSS_ROOTS)]
+
+
+def hidden_by_animation(css):
+    """The selectors of every rule in `css` that sets opacity:0 and an animation (other than none) together."""
+    out = []
+    for sel, body in RULE.findall(CSS_COMMENT.sub("", css)):
+        if not OPACITY_0.search(body):
+            continue
+        if any(not a.strip().lower().startswith("none") for a in ANIMATION.findall(body)):
+            out.append(" ".join(sel.split())[-60:] or "(rule)")
+    return out
+
+
+def animation_problems(root, pages, sheets):
+    out = []
+    for rel in list(pages) + list(sheets):
+        with open(os.path.join(root, rel), encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        css = "\n".join(STYLE_BLOCK.findall(COMMENT.sub("", text))) if rel.endswith(".html") else text
+        for sel in hidden_by_animation(css):
+            out.append(f"{rel}: `{sel}` sets opacity:0 and an animation together, so with reduced motion its element is "
+                       f"never seen; make the base style visible and start the keyframes from opacity:0")
+    return out
+
+
 def main():
-    found = problems(ROOT, tracked_pages(ROOT))
+    found = problems(ROOT, tracked_pages(ROOT)) + animation_problems(ROOT, tracked_pages(ROOT), tracked_sheets(ROOT))
     for line in found:
         print("FAIL  " + line)
     if found:
         print(f"\n{len(found)} problem(s). A shared script without its stylesheet renders as bare browser controls.")
         return 1
     n = len(tracked_pages(ROOT))
+    print(f"OK  no rule hides an element with opacity:0 and an animation together.")
     print(f"OK  {n} published pages: every page that loads one of {len(SCRIPT_STYLES)} shared scripts links its "
           f"stylesheet, directly or through theme.css (which imports {', '.join(sorted(os.path.basename(p) for p in theme_imports(ROOT)))}).")
     return 0
@@ -143,7 +186,12 @@ def main():
 # (NEW-LOOK-REST, 16 Dec 2026) made that fixture stale each time, so they no longer depend on any game's look.
 DIRECT = "games/fixture-direct/index.html"
 VIA_THEME = "games/fixture-via-theme/index.html"
+FADE = "games/fixture-fade/index.html"
+FADE_CSS = "games/fixture-fade/fade.css"
 FIXTURES = {
+    FADE: '<!DOCTYPE html><html><head><style>.next{animation:fadeBtn .3s ease}@keyframes fadeBtn{from{opacity:0}}\n'
+          '.gone{opacity:0;animation:none}</style></head><body></body></html>\n',
+    FADE_CSS: '.next{animation:fadeBtn .3s ease}@keyframes fadeBtn{from{opacity:0}}\n',
     DIRECT: '<!DOCTYPE html><html><head><link rel="stylesheet" href="../../schools/assets/calculator.css">\n'
             '<script src="../../schools/assets/calculator.js"></script></head><body></body></html>\n',
     VIA_THEME: '<!DOCTYPE html><html><head><link rel="stylesheet" href="/schools/assets/theme.css">\n'
@@ -230,6 +278,35 @@ def selftest():
         if not hit:
             failures.append(("commented link", got))
         write(VIA_THEME, page)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        for rel in ("_config.yml",):
+            shutil.copyfile(os.path.join(ROOT, rel), os.path.join(tmp, rel))
+        for rel, text in FIXTURES.items():
+            if rel in (FADE, FADE_CSS):
+                os.makedirs(os.path.dirname(os.path.join(tmp, rel)), exist_ok=True)
+                with open(os.path.join(tmp, rel), "w", encoding="utf-8", newline="") as f:
+                    f.write(text)
+        got = animation_problems(tmp, [FADE], [FADE_CSS])
+        print(("ok    " if not got else "MISS  ") + "a visible base style with from{opacity:0} keyframes, and animation:none, pass")
+        if got:
+            failures.append(("fade clean", got))
+        for rel, old, new, what in (
+                (FADE, ".next{animation:fadeBtn .3s ease}", ".next{opacity:0;animation:fadeBtn .3s ease forwards}", "in a page's <style>"),
+                (FADE_CSS, ".next{animation:fadeBtn .3s ease}", ".next{animation:fadeBtn .3s ease forwards;opacity: 0}", "in a stylesheet")):
+            path = os.path.join(tmp, rel)
+            with open(path, encoding="utf-8") as f:
+                orig = f.read()
+            assert old in orig
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(orig.replace(old, new))
+            got = animation_problems(tmp, [FADE], [FADE_CSS])
+            hit = len(got) == 1 and got[0].startswith(rel + ": ")
+            print(("ok    " if hit else "MISS  ") + f"opacity:0 with an animation {what}: caught")
+            if not hit:
+                failures.append((what, got))
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(orig)
 
     if failures:
         for name, got in failures:

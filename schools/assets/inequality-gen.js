@@ -556,7 +556,7 @@
       return { A: L.A, B: L.B, C: L.C, kind: L.kind, sym: syms[i], side: signs[i], dashed: isStrict(syms[i]), eq: lineEq(L),
                tex: lineForm(L, syms[i]), cross: lattice(L, win) };
     });
-    return { stage: 5, kind: 'region', key: key, bucket: bucket, d: lines.length + (originIn ? 0 : 0.5), win: win, lines: lineItems, regions: regions,
+    return { stage: 5, kind: 'region', key: key, bucket: level5(lines), d: lines.length + (originIn ? 0 : 0.5), win: win, lines: lineItems, regions: regions,
              answer: { region: regions.filter(function (r) { return r.required; })[0].letter } };
   }
   // The worked example: x > 1 and x + y <= 5 on the -6 to 6 grid, tested at (2, 1). Not an item of the bank.
@@ -670,6 +670,16 @@
     return items;
   }
 
+  // Stage 5's level, from its hardest line: 0 two lines, both x = a or y = b; 1 two lines, the hardest with y whole for every
+  // whole x; 2 two lines with y whole for only some x; 3 and 4 three lines, the sloping one as in 1 and as in 2.
+  function level5(lines) {
+    var hard = Math.max.apply(null, lines.map(function (L) {
+      return L.kind === 'x' || L.kind === 'y' ? 0 : L.A % L.B === 0 && L.C % L.B === 0 ? 1 : 2;
+    }));
+    return lines.length === 2 ? hard : hard + 2;
+  }
+  var RAMP5 = [0, 0, 1, 1, 2, 3, 3, 4];     // every Stage 5 session, question by question
+
   /* ---------- the banks and sessions ---------- */
   var STAGES = [
     { n: 1, mode: 'stage-1', name: "Which bit's bigger?", higher: false },
@@ -694,6 +704,10 @@
     items.forEach(function (it) { (buckets[it.bucket] = buckets[it.bucket] || []).push(it); });
     var ids = Object.keys(buckets).map(Number).sort(function (a, b) { return a - b; });
     ids.forEach(function (b) { buckets[b] = shuffle(rng, buckets[b]); });
+    if (stage === 5) {                        // a fixed ramp, not one of each in turn
+      var used = {};
+      return RAMP5.slice(0, count).map(function (b) { used[b] = (used[b] || 0) + 1; return buckets[b][used[b] - 1]; });
+    }
     var chosen = [], round = 0;
     while (chosen.length < count) {
       var added = false;

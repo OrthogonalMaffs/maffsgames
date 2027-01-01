@@ -240,6 +240,11 @@ MIGRATED = [
     "games/truth-buster/index.html",
     "games/wrong-on-the-internet/index.html",
     "games/spot-the-error/index.html",
+    # Contract BIG-SCREENS, driver gaps 2 (31 Dec 2026).
+    "games/fermi-lab/index.html",
+    "games/factor-theorem/index.html",
+    # Contract BIG-SCREENS, driver gaps 4 (31 Dec 2026).
+    "games/probability-pioneer/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -254,12 +259,12 @@ complex-converter component-crusher constructions-lab
 
 curling-friction decimal-detective
 estimation-golf expectation-station
-factor-theorem fermi-lab four-quadrant-explorer
+four-quadrant-explorer
 given-that glorious-gantt graph-sketcher
 i-found-a-mark
 just-pythag-it-bruv modular-battle
 new-shapes possibly-maybe
-prisoners-dilemma probability-pioneer
+prisoners-dilemma
 seven-bridges shape-shifter
 stat-attack suvat take-a-walk tax-theft
 trig-wars
@@ -687,11 +692,31 @@ ROUTES = {
     "games/spot-the-error/index.html": {
         "starts": ["return (async () => { document.querySelector('.level-btn[data-level=" + lv + "]').click(); for (let t = 0; t < 60 && document.getElementById('startBtn').disabled; t++) await new Promise(r => setTimeout(r, 50)); document.getElementById('startBtn').click(); })();"
                    for lv in ("ks3", "gcse", "level4")],
+        "start": "document.querySelector('.level-btn[data-level=ks3]').click(); await new Promise(r => setTimeout(r, 600)); document.getElementById('startBtn').click();",   # the check's one start (the first level)
         "controls": "#stageContent .step-card:not(.disabled), #stageContent .phrase-tap:not(.disabled)",
         "answer": "return (async () => { const real = ms => new Promise(r => { const t = performance.now(); (function f() { if (performance.now() - t >= ms) r(); else requestAnimationFrame(f); })(); }); const $ = id => document.getElementById(id); const ready = () => !MaffsLock.isLocked($('stageContent')) && document.querySelector('#stageContent .step-card:not(.disabled), #stageContent .phrase-tap:not(.disabled)'); for (let t = 0; t < 200 && !ready(); t++) await real(30); await real(300); const cards = [...document.querySelectorAll('#stageContent .step-card')]; const wrong = cards.find((c, k) => currentQ.steps[k] && currentQ.steps[k].id !== currentQ.errorStepId); if (cards.length && qIndex % 2 === 0 && wrong) { wrong.click(); await real(450); wrong.click(); return; } if (cards.length) { const right = cards.find((c, k) => currentQ.steps[k] && currentQ.steps[k].id === currentQ.errorStepId) || cards[0]; right.click(); for (let t = 0; t < 200 && !(document.querySelector('#stageContent .phrase-tap') && ready()); t++) await real(30); await real(300); } const p = [...document.querySelectorAll('#stageContent .phrase-tap')].find(e => e.dataset.error !== 'true'); if (p) { p.click(); await real(450); p.click(); } })();",
         "marked": "!!document.querySelector('.dismiss-btn')",
         "next": ".dismiss-btn",
         "cont": "document.querySelector('.dismiss-btn').click()",
+    },
+    # Next refuses for five seconds after each answer (revealStartTime); the page's own lock-hint "each" line clears it, so
+    # the driver does the same and clicks Next (BIG-SCREENS driver gaps, Project Claude 31 Dec 2026). The wait itself is
+    # not changed.
+    "games/probability-pioneer/index.html": {
+        "cont": "revealStartTime = 0; document.querySelector('.next-btn.visible').click();",
+    },
+    # Its Aa toggle has its own id (BIG-SCREENS driver gaps, 31 Dec 2026).
+    "games/factor-theorem/index.html": {
+        "aa": "#a11yBtn",
+    },
+    # A chain is typed and marked on the results screen; its Next goes to the follow-up (a direction, Continue, an
+    # explanation, Next) on the questions that have one, then the next question or the end screen (BIG-SCREENS driver gaps,
+    # 31 Dec 2026). The follow-up is pressed through whole so its screens are read as part of the session.
+    "games/fermi-lab/index.html": {
+        "marked": "document.getElementById('resultsScreen').classList.contains('active')",
+        "next": "#nextBtn",
+        "cont": "return (async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const on = id => document.getElementById(id).classList.contains('active'); document.getElementById('nextBtn').click(); await w(900); if (on('followScreen')) { document.querySelector('#fuDirBtns .fu-btn').click(); await w(900); document.getElementById('fuContBtn').click(); await w(900); document.querySelector('#fuExpBtns .fu-btn').click(); await w(900); document.getElementById('fuNextBtn').click(); await w(300); } })();",
+        "done": "document.getElementById('endScreen').classList.contains('active')",
     },
     # Two stages per post, each retried until right: a wrong attempt waits on Try again (MaffsNext), a right one in stage 1
     # moves on by itself, a right one in stage 2 shows the explanation and its Next. The measurement answers wrong then
@@ -1008,7 +1033,16 @@ async def press_aa(page, rel, on=True, wait=True):
         await page.click(sel, timeout=5000)
     except Exception as e:  # noqa: BLE001
         raise RuntimeError("Aa: the page's toggle %s could not be pressed (%s)" % (sel, str(e).split("\n")[0][:80]))
-    if bool(await page.evaluate("document.body.classList.contains('accessible') || document.body.classList.contains('accessible-mode')")) != on:
+    aa_now = "document.body.classList.contains('accessible') || document.body.classList.contains('accessible-mode')"
+    if bool(await page.evaluate(aa_now)) != on:
+        # A page that attaches its toggle's listener late (factor-theorem, once its content has loaded) can miss the
+        # first press on a slow runner: wait, and if nothing changed press once more (a press that did nothing leaves
+        # nothing to undo).
+        await page.wait_for_timeout(1500)
+        if bool(await page.evaluate(aa_now)) != on:
+            await page.click(sel, timeout=5000)
+            await page.wait_for_timeout(300)
+    if bool(await page.evaluate(aa_now)) != on:
         raise RuntimeError('Aa: pressing %s left <body> %s class "accessible" or "accessible-mode"' % (sel, "without" if on else "with"))
     try:
         await asyncio.wait_for(page.evaluate("document.fonts.ready.then(() => 1)"), timeout=8)

@@ -15,15 +15,6 @@ First (Jon, 29 Dec 2026): if a cloud session is already working, the run stops a
 
 ## In progress (home)
 
-## NEXT-VISIBLE: a button is never revealed by an animation alone (lane: home, by exception for the eight game pages; tier: Medium for PR 1, Shared for PR 2; NEXT for home, before more driver gaps; Project Claude, 31 Dec 2026)
-
-Why: a live fault. In Spot the Error, a student whose device is set to reduce motion never sees Next: `.dismiss-btn` starts at `opacity:0` and only its `fadeBtn` animation shows it (index.html:106), and the page's own reduced-motion rule turns every animation off (:120). The button is there and works, but it is invisible (computed opacity 0, measured 31 Dec; 1 without the setting). It is also why the large-screen driver stops at question 2: it opens pages with reduced motion.
-Class: the same `.dismiss-btn` rule is in eight pages: spot-the-error, expectation-station, stat-attack, growth-and-decay, split-it, test-the-claim, prime-factorisation, glorious-gantt. Only Spot the Error's reduced-motion rule reaches the button today; the other seven would break the day one is added. Fix the shape in all eight, not Spot the Error's rule.
-PR 1 (Medium): in each, take `opacity:0` and `forwards` off `.dismiss-btn`, and make the keyframes `from{opacity:0}`. The fade looks the same; with no animation the button is simply visible. Check each with Playwright at reduced_motion "reduce" and "no-preference": opacity 1 half a second after the button appears. An /updates/ line for Spot the Error only, in plain words.
-PR 2 (Shared): a check that fails any rule, in a game, room or shared stylesheet, that sets `opacity:0` and an `animation` together, with a plant. Put it in an existing static check, not a new job.
-Limits: nothing else on those pages; the two-second delay stays.
-Done when: both are merged.
-
 ## TYPE-READY: when it is time to type, the cursor is already in the box (lane: home; tier: Shared for PR 1, Medium for PR 2; before CALC-SKILLS-2; Project Claude, 31 Dec 2026)
 
 Why: Jon, playing RTFQ (listed), 31 Dec, 16:20: "having to click into the answer box for part 2 of a question is not required. this should automatically happen"; the same in But What If He Walked ON the Bus? at 16:04. On a computer, a typed step appears and nothing is focused, so the student has to click before typing.
@@ -34,7 +25,7 @@ Check (in PR 1): the answer-lock driver already plays every game; where a step i
 Limits: no marking, wording or layout changes. A box that is optional, or a table where the student chooses the box, is not focused for them.
 Done when: both are merged and the warn list is gone; an /updates/ line for the listed games.
 
-## CALC-SKILLS-2: Calculator Skills for the fx-83GT PLUS / 85GT PLUS and the fx-83GT X / 85GT X (lane: home; tier: Medium, one PR a pair; straight after NEXT-VISIBLE, before more driver gaps; Project Claude, 31 Dec 2026)
+## CALC-SKILLS-2: Calculator Skills for the fx-83GT PLUS / 85GT PLUS and the fx-83GT X / 85GT X (lane: home; tier: Medium, one PR a pair; after TYPE-READY, before more driver gaps; Project Claude, 31 Dec 2026)
 
 Why: a big build Jon asked for (20 Dec 2026) and phase 2 of docs/todo.md's CALC-SKILLS row. /calculator-skills/ is live but unlisted, and has only the CW pair, whose calculator is at college until term starts. Jon has the fx-85GT PLUS at home and has bought an fx-85GT X, so these are the ones he can check now.
 What: PR 1 the PLUS pair, PR 2 the X pair. Each gets its own entry in MODELS (schools/assets/calc-skills-data.js), its own drawn key layout in calc-sim.js (make LAYOUT per model, one simulator, never a second copy), and the same six walkthroughs as the CW: set-up check, clearing a previous user's settings, a table for f(x), f(x) with g(x), a list, a frequency table. If a model has no such feature, leave that walkthrough out and say so in the PR; never invent keys. The practice questions are shared, not copied.
@@ -42,6 +33,59 @@ Correctness: every press and screen follows Casio's official UK guide for that m
 For Jon, with each PR: a short plain checklist, one line per press and what the screen should show, that he can tick off at the calculator.
 Limits: unlisted; no Casio logo, photo or casing; no fx-991 models; the CW walkthroughs unchanged.
 Done when: both are merged, the checklists are in docs/queue/decisions.md, and the todo row says what is left (Jon's checks, then listing).
+
+## SETTINGS-FIVE: the five most-played plain games get a place of their own (lane: home, by exception; tier: Medium, one game a PR; its first game, like-terms-collector, straight after TYPE-READY so Jon can judge a finished one; the other four after CALC-SKILLS-2's first PR and before GREEK-LINES; the driver-gap batches fill gaps and never go ahead of any of these; Project Claude, 31 Dec 2026)
+
+Why: Jon, 31 Dec, 19:20: "alot of the stuff that is played by the core audience needs a feel of its own please ... lets build it please". Mock-ups: branch art/five-settings-mockup, docs/art/mockups/five-settings.png and .html (?k=1 to 5); reference only. BUS-REPLAY item 12's rules hold for each: real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next in place, CSS and inline SVG in the page, start and results screens carry it too.
+In this order:
+1. **like-terms-collector: a market stall** (?k=1). Green awning, chalk sign, the sum on a price board, a crate for each kind with its answer box on the label. Before the answer a crate shows one fruit only, so nobody can count or be misled by a drawing; after a right answer it may fill with the true number. In the later stages the crates carry the letters.
+2. **prime-or-composite: the door of a members' club** (?k=2). A neon sign, an arched door, the number on it, a red rope, two big buttons that still say PRIME and COMPOSITE. No alcohol, no people, nothing about age. Also one line of wording left by #1408: with one prime tried (5 and 7) it reads "none of 2 goes into 7"; make it "2 does not go into 7, and 3 × 3 is already more than 7".
+3. **factor-race: a race track** (?k=3). Two lanes, two cars of the same size and shape carrying the numbers, start and finish, both cars facing the finish line (Jon, 31 Dec, 19:24); the timer is a row of start lights that go out, with its text alternative kept. After the answer the right car crosses the line, under a second. Before it, nothing about the cars differs but colour and number.
+4. **some-thingies: the picnic** (?k=4). Grass, a tartan rug, plates; the real thingies, not the mock-up's. Plates never wrap under each other's edges at phone size; Stages 2 to 4 sit on the same rug. The kid look (#kids) keeps its own colours and gets the same rug.
+5. **whose-side-are-you-on: a skate park wall** (?k=5). Brick, a pale painted panel, the triangle in thick spray-paint strokes with the same colours and the same solid, dashed and dotted lines, a skateboard below. No drips or extra marks on the triangle.
+New words on screen, agreed by Jon (31 Dec, 19:24; decisions.md), verbatim: "Sort the stall. How many of each?" (Like Terms), "PRIMES ONLY" (the neon sign), "On the list. Let it in." (the prime button's second line), "Not tonight." (the composite button's). Any other new line goes to him first.
+Limits: no question, answer, scoring, timing or board changes.
+Done when: all five are merged and Project Claude has played each at a computer's and a phone's size.
+
+## SCENES-THREE: three games are played inside a painted scene (lane: home, by exception; tier: Medium; after SETTINGS-FIVE and once #1407 has merged; one PR; Project Claude, 31 Dec 2026)
+
+Why: Jon, 31 Dec, 19:55, approved the scenes and the mock-up of all three on the real pages: branch art/painted-scenes-mockup, docs/art/mockups/painted-scenes.png (reference only, never merge). The rules of BUS-REPLAY item 12 hold (real controls and headings kept, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next do not move, start and results screens carry it too), with one difference: the scene is a picture file, /docs/art/scenes/<slug>.webp (1600 x 900), and <slug>-phone.webp (800 x 1400) on a narrow, tall screen.
+The scene, one shared rule for all three (start-art.css's pattern: one small stylesheet in schools/assets/, the slug from the page), so a fourth game costs a line:
+- It fills the space between the top bar and the footer, fixed behind the page; the page scrolls over it. Only the file for that shape of screen is fetched. It is decoration: nothing for a screen reader, no wait for it before play, and a plain colour of the scene's middle behind it if it does not load.
+- No words sit straight on the picture: everything a student reads is on a solid card, feedback, reasons and a greyed button included (a see-through button on wood cannot be read).
+- Aa: no picture, the page as it is today.
+The games:
+1. **maths-court:** the dispute and the three arguments are cream papers with a dark wood edge on the judge's bench. Also a live fault to fix here: in play "← Exit game" is #5e5347 on the navy bar, 1.54 to 1 (stage-exit.css's muted colour). Local, not shared: all 112 pages that load stage-exit were measured on 31 Dec and this is the only one under 4.5, being the only dark bar. Set it to the bar's own light text colour, for hover too.
+2. **bearing-blitz:** a solid pale face behind the compass, with a brass rim outside its marks; the marks, needle and tap area are unchanged. The Fire button stays where it is.
+3. **decimal-detective:** the question and the suspects are papers held by a red pin; the pin is drawn, never part of the tap or drag area, and never touches a decimal point. All three question types and "Smallest to Largest" sit on paper.
+Limits: no question, answer, wording, scoring or board changes. The two scene files a game uses add at most 150 KB to a visit.
+Done when: merged, and Project Claude has played all three at a computer's and a phone's size.
+
+## SETTINGS-FIVE-2: five more games get a place of their own (lane: home, by exception; tier: Medium, one game a PR; after SCENES-THREE; Project Claude, 31 Dec 2026)
+
+Why: Jon approved the mock-ups, 31 Dec, 20:03: branch art/next-five-mockup, docs/art/mockups/next-five.png, with the drawing code and CSS used beside it (next-five-scenes.txt, next-five-css.txt); reference only, never merge. They were drawn over the real pages, so sizes are close, not exact. BUS-REPLAY item 12's rules hold for each: real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next in place, CSS and inline SVG in the page, start and results screens carry it too. No words sit straight on the scene; the scene is hidden from screen readers and never takes a tap. No new words on any screen.
+In this order:
+1. **four-quadrant-explorer: a treasure map at sea.** Parchment grid in a double border, sea with islands, a ship and a compass rose. Nothing is ever drawn on or touching the grid, where it could look like a point to tap; the canvas's own lines and labels keep their contrast on parchment.
+2. **3-gon-line-up: a police line-up.** Grey banded wall, spotlights, each triangle on its own card, the question and feedback on a clipboard. No height marks or numbers on the wall. The triangles' drawings do not change, nor does any stage's "not drawn accurately" note.
+3. **its-on-sale: Mr Dealz's shop front.** Awning, brick, green window frame; the four answers are price tags (the hole on the right, clear of the number); unsold stock on a shelf below with no prices or words. Stage 3's percentages sit on the same tags. The Non-calculator badge goes on the stage label's row, clear of the awning and the question.
+4. **its-just-base-60-bruv: a clockmaker's wall.** The question in a wooden frame. Every clock on the wall is stopped at ten past ten, in every question, so none can hint at an answer; if a question's own answer is 10:10 or 22:10 the wall clocks have no hands for it. The cuckoo clock and what it does are unchanged.
+5. **maffs-it-then-plot-it-bruv: the conspiracy corkboard.** Table and question on lined paper, graph on plain paper, red pins, red string from the table to the graph. String and pins never cross the words, the table, the axes or the plotting area, and never move with the pointer. On a phone, one paper with two pins.
+Limits: no question, answer, wording, scoring or board changes.
+Done when: all five are merged and Project Claude has played each at a computer's and a phone's size.
+
+## SETTINGS-THREE: real bridges, a cinema and a talent show (lane: home, by exception; tier: Medium, one game a PR; after SETTINGS-FIVE-2; Project Claude, 31 Dec 2026)
+
+Why: Jon, 31 Dec, 20:11 ("7 bridges needs to actually be bridges not just boring lines") and 20:59, approving the mock-ups: branch art/three-more-mockup, docs/art/mockups/three-more.png, drawing code beside it (three-more-drawing.txt); reference only, never merge. BUS-REPLAY item 12's rules hold for each: real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next in place, CSS and inline SVG in the page, start and results screens carry it too. The scene is hidden from screen readers and takes no taps.
+In this order:
+1. **seven-bridges: islands and bridges.** Water behind, a bank with houses down each side on a wide screen. Every vertex is an island (its letter stays on a disc, the current one gold), every edge a bridge; a crossed bridge turns gold with footprints, so colour is not the only sign. The vertex buttons, their keyboard use and the edge clicks stay as they are.
+   - **The picture must not lie.** Where two bridges cross on the drawing, one passes whole over the other: no join, no corner, nothing that looks like a turning. An island never covers or touches a bridge that does not stop there. Some GCSE and A-Level layouts bring an edge within 28 px of a vertex it does not join (4 and 7 puzzles under 64 px), so the island's size comes from the puzzle's own clearances, never one fixed size; verify-seven-bridges.py measures the island and the bridge's full width, with a plant. If an island would be too small to tap (44 px), move that layout's vertices, never its edges.
+   - **After marking, the map becomes the graph:** islands shrink to dots and bridges to lines, in place, under a second (at once under reduced motion), and the reason is read beside that. It is Euler's idea: only the connections matter. The solution shown after a wrong "Impossible" is drawn on the graph.
+   - **Words.** While playing: bridges and islands ("3 of 7 bridges" for "3/7 edges"; the how-to; Hint 1: "Count the bridges at each island. How many islands have an odd number?"; Hint 2 the same words). After marking and in Hint 3: edges, vertices and degree, as now. Screen-reader names follow the same split. Hint 1 today says "Count the lines".
+   - **Euler's own puzzle is missing.** None of the 75 is Koenigsberg (one vertex of degree 5, three of degree 3; seven edges: A-C twice, B-C twice, C-D, A-D, B-D; four odd vertices, so impossible). Add it to each level's bank and deal it as the tenth and last puzzle of every run (nine shuffled from the rest). It has its own line after marking, in plain words: "These are the seven bridges of Königsberg. In 1736 Euler proved nobody could cross them all exactly once." The verifier recomputes it and checks it is dealt last.
+2. **screening-room: a small cinema.** The whole game is on the big screen: curtains at the sides, rows of seats below, dark room; no people. Nothing medical in the scene: about half the GCSE questions are not medical and some A-Level ones are about serious illness. The icon grid and working are on the same screen. On a phone the screen's frame is thin and the seats show only below the content.
+3. **bracket-factor: the stage.** Small. The start screen's curtains, two spotlights and a microphone behind the play and results screens, and a taller judges' panel (it may not push the answer box, Check or Next off a phone; if it would, the panel keeps today's height there). Jon's lines, the judges, the YES cards and the keys are untouched.
+Limits: apart from the words and the one puzzle above, no question, answer, wording, scoring or board changes. One /updates/ line for Seven Bridges.
+Done when: all three are merged and Project Claude has played each at a computer's and a phone's size.
 
 ## HOME-NIGHT: ruled home items that need nobody awake (lane: home; tier: as marked; after GAME-WIDTH PR 15; Project Claude, 27 Dec 2026)
 
@@ -117,7 +161,6 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-- NUMBER-TOPUPS 5, matrix-crunch, #1374 (30 Dec 2026)
 
 
 ## BIGGER-BIT-REPLAY: what Jon finds on his replay (lane: cloud; tier: Medium; next for cloud, after the branches already waiting to go up; one PR; re-read this entry before the final push, as he is still playing; Project Claude, 31 Dec 2026)
@@ -183,10 +226,18 @@ Page: games/walked-on-the-bus/index.html. All seen live or in the code today.
    - Stage 4: after the wrong total, the student is told the right one and still gives the fraction or percentage.
    - No mark for a step got wrong, and no second try at it. One question_answered per question, sent at its end, correct only if every step was right first time. "Right first time" counts whole questions, as now.
    - The table is never filled in by the game beyond the step just marked. The verifier plays each stage with one wrong step first, in the middle and last, and checks the question still reaches its end, with a plant.
+12. **The game is played in a station** (Jon approved the mock-up, 31 Dec, 18:10: "this simple change actually makes the game individual"). The mock-up: branch art/bus-station-mockup, docs/art/mockups/bus-station.png and .html (?k=1, 2, 3); reference only, never merged. Its CSS may be reused.
+   - The wall is station tiles with a green band; the platform edge runs along the bottom, on Stage 2 with the words MIND THE GAPS.
+   - The table is a departures board hung from the ceiling: near-black, split-flap numbers, totals in yellow, its topic at the top left (TRAINS, LUNCH, PETS). It is still the real HTML table of item 2 with its headers. An empty box is a dashed yellow outline; the open one is white with dark figures. The clock in the mock-up's corner is decoration and could be read as data: leave it out.
+   - The question, the answer box, Check, the feedback and Next are on a train ticket under the board. The what-if is a speech bubble; the lad is never drawn.
+   - A number just filled in flips over once, under half a second; none under reduced motion, and the number is there without it (NEXT-VISIBLE).
+   - Stage 3's facts sit beside the board where there is room and under it on a phone, as tickets to tap; Stage 4's totals are tickets too. Same look on the start and results screens, Jon's picture kept. If Stage 3 cannot keep the board and its facts in reach of each other on a phone, stop and write decisions.md with a screenshot.
+   - Aa: no wall, flaps or ticket shapes, a plain table on a plain page. Text contrast at least 4.5 to 1 everywhere. The site bar, the top bar and Next's place do not move; phone-fit as now.
+   - CSS in the page only: no new image, font or shared file. Four more games get settings alongside it, each in its own page; home takes out what they share once all five are merged.
 Limits: no question, number or answer changes; no jokes beyond item 10's.
 Done when: merged, and Project Claude has played all four stages by mouse and keyboard and at phone size.
 
-## GREEK-LINES: the puns, and four faults, in It's All Greek to Me (lane: cloud; tier: Medium; straight after BUS-REPLAY; one PR; re-read before the final push, as Jon has not played it yet; Project Claude, 31 Dec 2026)
+## GREEK-LINES: the puns, and four faults, and the temple look, in It's All Greek to Me (lane: home, by exception; tier: Medium; after SETTINGS-FIVE; one PR; re-read before the final push, as Jon has not played it yet; Project Claude, 31 Dec 2026)
 
 Page: games/its-all-greek-to-me/index.html; bank from tools/its-all-greek-to-me/bank.py. Jon, 31 Dec, 16:44 to 16:46: puns on the Greek letters are the plan; he approved these.
 1. **`LINES`, verbatim, keyed by formula** (several rest on what the letter means there, so never by letter alone). At most one a question, after it is marked, right or wrong, apart from the maths feedback and shown as RTFQ shows Friday's; on a phone it steps aside before Next does (SR-35). No repeat in a round. A formula not listed has no line.
@@ -209,8 +260,63 @@ Page: games/its-all-greek-to-me/index.html; bank from tools/its-all-greek-to-me/
 3. **"Easiest first" ignores unit changes.** `HARD` ranks by formula alone, so a transistor question needing μA to mA can open Stage 1. A question with a `convert` counts one harder; the first two of a run never need a conversion, wherever the deck has two without.
 4. **The worked example shows an empty dashed box** at the top (`#formula` is emptied, not hidden). Hide it when empty.
 5. **The start screen at 1366 x 768 hides Stage 3 and half of Stage 2** below the alphabet. Keep the whole alphabet grid; all three stage buttons show without scrolling at that size (the letters eight across, or the stages in one row). Phones unchanged.
+6. **The game is played in a temple** (Jon approved the mock-up, 31 Dec, 19:14): the rules of BUS-REPLAY item 12 hold (real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next do not move, CSS and inline SVG in the page only, start and results screens carry it too). Mock-up: branch art/four-settings-mockup, docs/art/mockups/four-settings.png and .html (?k=3). The formula is carved on a stone tablet between two columns, under a pediment and a Greek key border, sky and sand behind; the question, the answer box, the feedback and Next are on the tablet, the pun under the working. The formula stays KaTeX, in stone colours, never a picture of one. The alphabet on the start screen is tiles of the same stone. The calculator opens where it does now.
 Limits: no question, value or answer changes; no start picture (Jon, 21 Dec: the alphabet is enough). The cursor in the answer box is TYPE-READY's.
 Done when: merged, and Project Claude has played all three stages.
+
+## BIGGER-BIT-LOOK: But They've Got a Bigger Bit! is played at the party table (lane: cloud; tier: Medium; after BIGGER-BIT-REPLAY has merged, item 6 included; one PR; Project Claude, 31 Dec 2026)
+
+Jon approved the mock-up, 31 Dec, 19:14: the rules of BUS-REPLAY item 12 hold (real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next do not move, CSS and inline SVG in the page only, start and results screens carry it too). Mock-up: branch art/four-settings-mockup, docs/art/mockups/four-settings.png and .html (?k=1).
+- A pale gingham cloth, bunting under the top bar, the question and working on a napkin.
+- In Stages 2 to 4 the number line the student uses is a cake: ticks in chocolate on the icing, the numbers on a plain white board under it, a filled cherry for "included", an empty ring of icing for "not included" (different in shape, not only colour), a jam arrow. This is a skin on MaffsInequalityLine: its dragging, tapping, keyboard, names and marking are unchanged. If the skin needs a hook in the shared file, that hook is its own Shared PR.
+- After every cake line is marked, right or wrong, the same answer is drawn as the plain exam number line beside or under it, with filled and open circles, so students know it in the exam.
+- Stages 5 and 6 keep the ordinary graph and x-axis, on the napkin.
+Limits: no question, answer or wording changes; Colin's lines and the picture kept.
+Done when: merged, and Project Claude has played all six stages.
+
+## ICE-CREAM-LOOK: I Dropped My Ice Cream is played in the parlour (lane: home, by exception; tier: Medium; after GREEK-LINES; one PR; Project Claude, 31 Dec 2026)
+
+Jon approved the mock-up, 31 Dec, 19:14: the rules of BUS-REPLAY item 12 hold (real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next do not move, CSS and inline SVG in the page only, start and results screens carry it too). Mock-up: branch art/four-settings-mockup, docs/art/mockups/four-settings.png and .html (?k=2).
+- A striped awning under the top bar, pale parlour stripes, a counter along the bottom; the question, diagram, formulas, answer box and feedback are on one chalkboard in a wooden frame, the formulas set out like a menu in KaTeX.
+- Every diagram redrawn in chalk colours from the same values and to the same true ratios. A cone that is an ice cream has its scoop and wafer; a pipe, tin or lampshade does not. Labels stay clear of the lines.
+Limits: no question, value, answer or wording changes; Jon's picture and lines kept. Which formulas show at which stage is unchanged.
+Done when: merged, and Project Claude has played every stage at both levels.
+
+## POSSIBLY-DAFT: sillier questions, and more of them, in Possibly, Maybe (lane: cloud; tier: Medium; after BIGGER-BIT-LOOK; one PR; Project Claude, 31 Dec 2026)
+
+Why: Jon, 31 Dec, 17:56: "we can definitely make the 0 probability questions a bit more fun"; he approved the questions and lines below at 17:59. Page games/possibly-maybe/, bank schools/assets/probability-generator.js. Unlisted.
+1. **Thirteen new Stage 1 questions, verbatim.** Two or three in every round of ten, never all with the answer 0: at least one of each round's is not 0. Typed, matched by value, so 0, 0/8 and 0% all count as 0.
+   Answer 0:
+   - "A spinner is spun in a classroom in Cardiff. What's the probability it lands in Newcastle?"
+   - "An ordinary dice is rolled. What's the probability it shows the king of hearts?"
+   - "A coin is flipped. What's the probability it lands on Wednesday?"
+   - "A bag has 5 red counters and 3 blue counters. What's the probability you pull out a badger?"
+   - "A month is picked at random. What's the probability it has 32 days?"
+   - "50 raffle tickets are sold. Dave forgot to buy one. What's the probability Dave wins?"
+   - "Two dice are rolled. What's the probability the total is 1?"
+   Answer 1:
+   - "A bag has 6 sausage rolls in it and nothing else. What's the probability you pull out a sausage roll?"
+   - "A day of the week is picked at random. What's the probability it ends in Y?"
+   - "An ordinary dice is rolled. What's the probability it shows less than 7?"
+   Neither:
+   - "A bag has 3 sausage rolls and 1 badger in it. You pull one out without looking. What's the probability it's the badger?" 1/4
+   - "A spinner has 4 equal sections: Newcastle, Cardiff, Leeds and Tuesday. What's the probability it lands on Newcastle?" 1/4
+   - "A card is picked from an ordinary pack of 52. What's the probability it's the king of hearts?" 1/52
+   Each has its own one-line reason in plain words ("There is no badger in the bag, so 0 out of 8: impossible."), and its dice, spinner, coin, card or bag drawn. The bags that hold no badger show none; nothing in a drawing gives the answer in words.
+2. **Pythagoras, verbatim, each only after its own question:** the Cardiff spinner, "I'd say 50/50. Either it's Newcastle or it isn't."; the badger that is in the bag, "I've met that badger. I'd say 100%."; the raffle, "Dave always wins. I'm Dave's accountant." They sit apart from the maths, which is always right.
+3. **Remove the event "The next baby born is a girl or a boy" (marked certain).** It is not certain: some babies are born intersex. Replace it in EVENTS with "A day of the week picked at random ends in Y", certain, and never deal that with its twin in item 1.
+4. **More questions.** The bank has 12 a stage and a round takes 10, so a second round is nearly the first again. At least 40 a stage from the generators that are there, every answer recomputed by scripts/verify-possibly-maybe.py.
+5. **The feedback teaches the question, not the stage.** After a slip with no named line, all of a stage's questions show the same general sentences (Stage 3: "List every outcome, counting 2 then 3 and 3 then 2 separately..." under "6 x 3 = 18"). Say the right answer first, then that question's own reason; the general sentences go.
+6. **Draw it.** A question about a dice, spinner, coin, bag or cards shows one in every stage, with alt text; a question about a bus or the weather need not.
+7. **The game is played in Pythagoras's cage** (Jon approved the mock-up, 31 Dec, 19:14): the rules of BUS-REPLAY item 12 hold (real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next do not move, CSS and inline SVG in the page only, start and results screens carry it too). Mock-up: branch art/four-settings-mockup, docs/art/mockups/four-settings.png and .html (?k=4). Bars behind, sawdust along the bottom, a name plate, the question on a card pegged to the bars. Every spinner in the game is drawn as his exercise wheel, the pointer always inside a section, never on a line. He is never drawn. The Newcastle, Cardiff, Leeds and Tuesday question begins "Pythagoras's wheel has 4 equal sections:" in place of "A spinner has 4 equal sections:"; every other question keeps its words.
+Limits: his other lines unchanged; unlisted.
+Done when: merged, and Project Claude has played all five stages.
+
+## SETTINGS: every new game is played somewhere (lane: home; tier: Small; docs only; any gap; Project Claude, 31 Dec 2026)
+
+Why: Jon, 31 Dec, 17:52: the recent games are "all very samey looking"; 18:10: "we need to do something like this for the recent games which all look very generic." Sixteen games built since October, put side by side, share one cream page, white card and beige buttons; most have a start picture with a setting that disappears when play starts.
+Change: canon §7.5 gains a rule: a game's brief names its setting (where it is played, normally its start picture's), the play screen carries it, and Jon approves a mock-up before the look is built. What never changes between games: the site bar, the top bar, the answer box, Check, Next and their places; Aa is plain; contrast 4.5 to 1. A todo row SETTINGS lists the games still to do; each waits for Jon's yes to its own mock-up from Project Claude. No lane designs a setting itself.
+Games: bigger-bit, i-dropped-my-ice-cream, its-all-greek-to-me, possibly-maybe, 3-gon-line-up, bracket-factor, who-ate-all-the-pies, its-on-sale, y-so-steep, maffs-it-then-plot-it-bruv, as-you-can-see, its-just-base-60-bruv, venn-diagrams-again, i-found-a-mark, cast-away, its-a-sine, d-by-dx-why, whose-side-are-you-on; rtfq Stage 1.
 
 ## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
 
