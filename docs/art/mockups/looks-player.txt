@@ -1,0 +1,36 @@
+import sys,asyncio,importlib.util
+sys.path[:0]=['scripts']
+sp=importlib.util.spec_from_file_location('cl','scripts/check-large-screen.py');cl=importlib.util.module_from_spec(sp);sp.loader.exec_module(cl)
+from pathlib import Path
+from playwright.async_api import async_playwright
+from PIL import Image
+bc=cl.mpf().bc
+class Done(Exception):pass
+async def main():
+  proc,base=bc.start_stub_server()
+  try:
+    async with async_playwright() as pw:
+      b=await pw.chromium.launch(executable_path='/opt/pw-browsers/chromium-1243/chrome-linux64/chrome',args=['--no-sandbox'])
+      for G in sys.argv[1:]:
+        R=f'games/{G}/index.html'
+        for w,h in((1366,768),(390,844)):
+          ctx,pg=await cl.open_page(b,base,R,(w,h),1,layer=False);seen={};er=[];pg.on('pageerror',lambda e:er.append(str(e)))
+          async def on(k,x,i):
+            seen[k]=seen.get(k,0)+1
+            if seen[k]==1:
+              await pg.wait_for_timeout(700);await pg.screenshot(path=f'/tmp/k-{G}-{w}-{k}.png')
+            if k=='answered' and seen[k]>=2:raise Done()
+          try:await asyncio.wait_for(cl.walk(pg,Path('.').resolve(),R,on),90)
+          except Done:pass
+          except Exception as e:print('ended',type(e).__name__,e)
+          print(G,w,seen,er);await ctx.close()
+        o=Image.new('RGB',(1386*3,768+10+620),'white')
+        for i,k in enumerate(('start','question','answered')):
+          try:
+            o.paste(Image.open(f'/tmp/k-{G}-1366-{k}.png').convert('RGB'),(i*1386,0))
+            m=Image.open(f'/tmp/k-{G}-390-{k}.png').convert('RGB');o.paste(m.resize((286,620)),(i*1386,778))
+          except FileNotFoundError as e:print(e)
+        o.resize((2079,699)).save(f'/tmp/k-{G}.png')
+      await b.close()
+  finally:proc.terminate()
+asyncio.run(main())
