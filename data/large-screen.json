@@ -1306,7 +1306,7 @@
    }
   },
   "games/like-terms-collector/index.html": {
-   "need": 686,
+   "need": 801,
    "need_aa": 749,
    "thresholds": [
     [
@@ -1345,9 +1345,9 @@
     "widths": [
      1280,
      1366,
+     1476,
      1536,
-     1600,
-     1669
+     1600
     ],
     "heights": [
      720
