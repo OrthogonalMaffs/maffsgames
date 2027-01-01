@@ -879,7 +879,7 @@
    }
   },
   "games/its-on-sale/index.html": {
-   "need": 458,
+   "need": 495,
    "need_aa": 660,
    "thresholds": [
     [
@@ -911,6 +911,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
@@ -2301,7 +2306,7 @@
    }
   },
   "games/bracket-factor/index.html": {
-   "need": 486,
+   "need": 517,
    "need_aa": 570,
    "thresholds": [
     [
@@ -2333,6 +2338,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
@@ -2525,7 +2535,7 @@
    }
   },
   "games/maffs-it-then-plot-it-bruv/index.html": {
-   "need": 690,
+   "need": 720,
    "need_aa": 1272,
    "thresholds": [
     [
@@ -2562,6 +2572,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
@@ -2611,7 +2626,7 @@
       1280,
       720
      ],
-     "level": "gcse",
+     "level": "ks3",
      "variant": null,
      "start": null
     },
@@ -8003,7 +8018,7 @@
    }
   },
   "games/screening-room/index.html": {
-   "need": 1177,
+   "need": 1201,
    "need_aa": 1606,
    "thresholds": [
     [
@@ -8039,6 +8054,11 @@
     [
      "width",
      "le",
+     700.0
+    ],
+    [
+     "width",
+     "le",
      809.0
     ]
    ],
@@ -8048,6 +8068,7 @@
      1280,
      1366,
      1920,
+     2327,
      2560
     ],
     "heights": [
@@ -8069,10 +8090,10 @@
      null
     ],
     "variants": [],
-    "sessions": 96,
-    "questions": 768,
-    "answers": 768,
-    "wrong_answers": 768,
+    "sessions": 120,
+    "questions": 960,
+    "answers": 960,
+    "wrong_answers": 960,
     "tallest": {
      "what": "Next after an answer",
      "question": 3,
@@ -8086,10 +8107,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 96,
-     "questions": 768,
-     "answers": 768,
-     "wrong_answers": 768,
+     "sessions": 120,
+     "questions": 960,
+     "answers": 960,
+     "wrong_answers": 960,
      "tallest": {
       "what": "Next after an answer",
       "question": 3,
