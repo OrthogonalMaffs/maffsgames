@@ -2484,7 +2484,7 @@
    }
   },
   "games/maffs-it-then-plot-it-bruv/index.html": {
-   "need": 690,
+   "need": 720,
    "need_aa": 1272,
    "thresholds": [
     [
@@ -2521,6 +2521,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
@@ -2570,7 +2575,7 @@
       1280,
       720
      ],
-     "level": "gcse",
+     "level": "ks3",
      "variant": null,
      "start": null
     },
