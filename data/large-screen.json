@@ -102,8 +102,8 @@
    }
   },
   "games/factor-race/index.html": {
-   "need": 562,
-   "need_aa": 599,
+   "need": 696,
+   "need_aa": 708,
    "thresholds": [
     [
      "height",
@@ -167,7 +167,7 @@
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
-     "seed": 1,
+     "seed": 2,
      "window": [
       1280,
       720
@@ -184,7 +184,7 @@
      "tallest": {
       "what": "Next after an answer",
       "question": 1,
-      "seed": 2,
+      "seed": 3,
       "window": [
        1280,
        720
@@ -423,8 +423,8 @@
    }
   },
   "games/bearing-blitz/index.html": {
-   "need": 680,
-   "need_aa": 706,
+   "need": 737,
+   "need_aa": 733,
    "thresholds": [
     [
      "height",
@@ -450,6 +450,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
@@ -621,7 +626,7 @@
    }
   },
   "games/its-just-base-60-bruv/index.html": {
-   "need": 698,
+   "need": 710,
    "need_aa": 716,
    "thresholds": [
     [
@@ -653,6 +658,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
@@ -869,7 +879,7 @@
    }
   },
   "games/its-on-sale/index.html": {
-   "need": 458,
+   "need": 495,
    "need_aa": 660,
    "thresholds": [
     [
@@ -901,6 +911,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
@@ -1090,7 +1105,7 @@
    }
   },
   "games/3-gon-line-up/index.html": {
-   "need": 614,
+   "need": 621,
    "need_aa": 638,
    "thresholds": [
     [
@@ -1115,6 +1130,11 @@
     ],
     [
      "width",
+     "ge",
+     1024.0
+    ],
+    [
+     "width",
      "le",
      360.0
     ],
@@ -1127,6 +1147,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
@@ -1306,8 +1331,8 @@
    }
   },
   "games/like-terms-collector/index.html": {
-   "need": 607,
-   "need_aa": 637,
+   "need": 801,
+   "need_aa": 749,
    "thresholds": [
     [
      "height",
@@ -1346,6 +1371,7 @@
      1280,
      1366,
      1476,
+     1536,
      1600
     ],
     "heights": [
@@ -1364,13 +1390,13 @@
      null
     ],
     "variants": [],
-    "sessions": 24,
-    "questions": 1080,
-    "answers": 1080,
-    "wrong_answers": 856,
+    "sessions": 30,
+    "questions": 1350,
+    "answers": 1350,
+    "wrong_answers": 1070,
     "tallest": {
      "what": "Next after an answer",
-     "question": 16,
+     "question": 1,
      "seed": 1,
      "window": [
       1280,
@@ -1381,13 +1407,13 @@
      "start": null
     },
     "aa": {
-     "sessions": 24,
-     "questions": 1080,
-     "answers": 1080,
-     "wrong_answers": 856,
+     "sessions": 30,
+     "questions": 1350,
+     "answers": 1350,
+     "wrong_answers": 1070,
      "tallest": {
       "what": "Next after an answer",
-      "question": 16,
+      "question": 36,
       "seed": 1,
       "window": [
        1280,
@@ -1402,7 +1428,7 @@
    }
   },
   "games/prime-or-composite/index.html": {
-   "need": 651,
+   "need": 696,
    "need_aa": 758,
    "thresholds": [
     [
@@ -1811,9 +1837,19 @@
    }
   },
   "games/some-thingies/index.html": {
-   "need": 691,
+   "need": 688,
    "need_aa": 735,
    "thresholds": [
+    [
+     "height",
+     "ge",
+     640.0
+    ],
+    [
+     "height",
+     "ge",
+     760.0
+    ],
     [
      "height",
      "le",
@@ -1823,6 +1859,16 @@
      "height",
      "le",
      620.0
+    ],
+    [
+     "width",
+     "ge",
+     360.0
+    ],
+    [
+     "width",
+     "ge",
+     700.0
     ],
     [
      "width",
@@ -1855,12 +1901,12 @@
     "widths": [
      1280,
      1366,
-     1476,
      1536,
      1600
     ],
     "heights": [
-     720
+     720,
+     760
     ],
     "seeds": [
      1,
@@ -1883,13 +1929,13 @@
     "variants": [
      "kids"
     ],
-    "sessions": 240,
-    "questions": 2640,
-    "answers": 2640,
-    "wrong_answers": 2640,
+    "sessions": 384,
+    "questions": 4224,
+    "answers": 4224,
+    "wrong_answers": 4224,
     "tallest": {
      "what": "Next after an answer",
-     "question": 1,
+     "question": 4,
      "seed": 1,
      "window": [
       1280,
@@ -1897,13 +1943,13 @@
      ],
      "level": "year6",
      "variant": "kids",
-     "start": "ST.ui.start('pro-3')"
+     "start": "ST.ui.start('main-3')"
     },
     "aa": {
-     "sessions": 240,
-     "questions": 2640,
-     "answers": 2640,
-     "wrong_answers": 2640,
+     "sessions": 384,
+     "questions": 4224,
+     "answers": 4224,
+     "wrong_answers": 4224,
      "tallest": {
       "what": "Next after an answer",
       "question": 4,
@@ -2260,7 +2306,7 @@
    }
   },
   "games/bracket-factor/index.html": {
-   "need": 486,
+   "need": 517,
    "need_aa": 570,
    "thresholds": [
     [
@@ -2292,6 +2338,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
@@ -2484,7 +2535,7 @@
    }
   },
   "games/maffs-it-then-plot-it-bruv/index.html": {
-   "need": 690,
+   "need": 720,
    "need_aa": 1272,
    "thresholds": [
     [
@@ -2521,6 +2572,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
@@ -2570,7 +2626,7 @@
       1280,
       720
      ],
-     "level": "gcse",
+     "level": "ks3",
      "variant": null,
      "start": null
     },
@@ -2847,8 +2903,8 @@
    }
   },
   "games/walked-on-the-bus/index.html": {
-   "need": 482,
-   "need_aa": 590,
+   "need": 678,
+   "need_aa": 672,
    "thresholds": [
     [
      "height",
@@ -2859,6 +2915,16 @@
      "height",
      "le",
      620.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "ge",
+     760.0
     ],
     [
      "width",
@@ -2886,11 +2952,12 @@
     "widths": [
      1280,
      1366,
-     1920,
-     2560
+     1600,
+     1669
     ],
     "heights": [
-     720
+     720,
+     801
     ],
     "seeds": [
      1,
@@ -2905,10 +2972,10 @@
      null
     ],
     "variants": [],
-    "sessions": 24,
-    "questions": 192,
-    "answers": 192,
-    "wrong_answers": 192,
+    "sessions": 48,
+    "questions": 384,
+    "answers": 384,
+    "wrong_answers": 384,
     "tallest": {
      "what": "Next after an answer",
      "question": 5,
@@ -2917,19 +2984,19 @@
       1280,
       720
      ],
-     "level": "ks3",
+     "level": "gcse",
      "variant": null,
      "start": null
     },
     "aa": {
-     "sessions": 24,
-     "questions": 192,
-     "answers": 192,
-     "wrong_answers": 192,
+     "sessions": 48,
+     "questions": 384,
+     "answers": 384,
+     "wrong_answers": 384,
      "tallest": {
       "what": "Next after an answer",
       "question": 2,
-      "seed": 3,
+      "seed": 1,
       "window": [
        1280,
        720
@@ -7951,7 +8018,7 @@
    }
   },
   "games/screening-room/index.html": {
-   "need": 1177,
+   "need": 1201,
    "need_aa": 1606,
    "thresholds": [
     [
@@ -7987,6 +8054,11 @@
     [
      "width",
      "le",
+     700.0
+    ],
+    [
+     "width",
+     "le",
      809.0
     ]
    ],
@@ -7996,6 +8068,7 @@
      1280,
      1366,
      1920,
+     2327,
      2560
     ],
     "heights": [
@@ -8017,10 +8090,10 @@
      null
     ],
     "variants": [],
-    "sessions": 96,
-    "questions": 768,
-    "answers": 768,
-    "wrong_answers": 768,
+    "sessions": 120,
+    "questions": 960,
+    "answers": 960,
+    "wrong_answers": 960,
     "tallest": {
      "what": "Next after an answer",
      "question": 3,
@@ -8034,10 +8107,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 96,
-     "questions": 768,
-     "answers": 768,
-     "wrong_answers": 768,
+     "sessions": 120,
+     "questions": 960,
+     "answers": 960,
+     "wrong_answers": 960,
      "tallest": {
       "what": "Next after an answer",
       "question": 3,

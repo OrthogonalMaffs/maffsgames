@@ -2200,6 +2200,7 @@ function renderModalQ(q,area){
     <button class="check-btn" onclick="checkModal()">Check</button>
     <div id="modalFb" aria-live="polite"></div>
   `;
+  if(window.MaffsKeypad)MaffsKeypad.focusBox($('modalInput'));   // TYPE-READY: the cursor is already in the box
 }
 
 function checkModal(){

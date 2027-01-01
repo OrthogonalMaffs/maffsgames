@@ -429,10 +429,13 @@ def check_look(look, out):
         for b in st[i + 1:]:
             if a['l'] < b['r'] and b['l'] < a['r'] and a['t'] < b['b'] and b['t'] < a['b']:
                 out.append('two stickers overlap: %r and %r' % (a['text'], b['text']))
-    for what, (before, after, even) in zip(('a price tag (.opt)', 'the answer tag (.ans-tag)'), look['pseudo']):
-        if before not in ('none', 'normal') or after not in ('none', 'normal'):
+    for i, (what, (before, after, even)) in enumerate(zip(('a price tag (.opt)', 'the answer tag (.ans-tag)'), look['pseudo'])):
+        # SETTINGS-FIVE-2 (1 Jan 2027): the shop-front look draws the price tag's hole on the RIGHT, as an ::after, clear of the number
+        # (padding on the right only); the old left-hand circle (a ::before, or left padding) stays gone, and the answer tag stays plain.
+        hole = i == 0
+        if before not in ('none', 'normal') or (after not in ('none', 'normal') and not hole):
             out.append('%s draws a circle (a ::before or ::after box: %s, %s)' % (what, before, after))
-        if not even:
+        if not even and not hole:
             out.append('%s keeps the left padding its circle needed' % what)
 
 # One slot on screen by itself, every option picked in turn (preview again before each), and the right one with its text swapped.
@@ -645,6 +648,9 @@ def check_static(html, art, out):
         m = re.search(r'\b%s="([^"]*)"' % attr, t)
         if not m or m.group(1) != want:
             out.append('the start picture\'s %s is %r, not %r' % (attr, m.group(1) if m else None, want[:60]))
+    # SETTINGS-FIVE-2 (1 Jan 2027): the shop-front wall is one decorative inline drawing, <div class="scene" aria-hidden="true">, fixed behind the page;
+    # it is the only svg allowed, and only inside that block.
+    html = re.sub(r'<div class="scene" aria-hidden="true">.*?</svg></div>', '', html, count=1, flags=re.S)
     if re.search(r'<svg\b|createElement\(\s*[\'"](img|svg|canvas|picture)|new Image\(|<canvas\b|<picture\b', html, re.I):
         out.append('the page draws a picture other than the start picture (svg, canvas or an image made in script)')
     menu = html[html.find('id="menu"'):html.find('id="example"')]

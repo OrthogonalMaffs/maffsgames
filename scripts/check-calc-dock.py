@@ -38,6 +38,7 @@ CI. A site-wide line of .github/workflows/check-site.yml, so it runs on every pu
 that joins MIGRATED is tested zoomed in the PR that adds it, with no dependency to declare.
 """
 import argparse
+import re
 import asyncio
 import importlib.util
 import json
@@ -302,6 +303,17 @@ def selftest():
         assert s.count(old) == 1, "planted fault: %r is not in %s exactly once" % (old, path.name)
         path.write_bytes(s.replace(old, new).encode("utf-8"))
 
+    def border_all(d):
+        # Give each game's docked card a thick border, by the selector its own MaffsCalc.mount names as the dock (CALC-RAIL-BORDER).
+        for slug in (ZOOMED, WIDE, NARROW):
+            pg = d / "games" / slug / "index.html"
+            html = pg.read_bytes().decode("utf-8")
+            m = re.search(r"dock:\s*(?:document\.getElementById|\$)\('([^']+)'\)", html)
+            m2 = re.search(r"dock:\s*document\.querySelector\('([^']+)'\)", html)
+            sel = ("#" + m.group(1)) if m else (m2.group(1) if m2 else None)
+            assert sel, "no dock selector in %s" % slug
+            edit(pg, "</head>", "<style>%s{border:6px solid #000!important}</style></head>" % sel)
+
     ZOOMED = layer_game()
     if not ZOOMED:
         print("selftest: FAILED: no calculator game is on the large-screen layer, so the zoomed dock has no plant")
@@ -321,6 +333,14 @@ def selftest():
         ("the rail no longer spans a card its mount sits outside (%s)" % OUTSIDE,
          lambda d: edit(d / "schools" / "assets" / "calculator.js", "if (!host.contains(rail)) {", "if (false) {"),
          (OUTSIDE + " ", ZOOMED + " ", NARROW + " ")),   # their calculators sit outside the card too
+        # CALC-RAIL-BORDER (1 Jan 2027): a look may give the card a thick border (its-on-sale's 3 px, squared-squirrel's, take-a-walk's).
+        # The rail must span the card's outer edge, border included, so the check stays exact (1.5 px) and nothing is patched per page.
+        ("a 6 px card border: the rails still span their cards (%s, %s, %s)" % (ZOOMED, WIDE, NARROW),
+         lambda d: border_all(d),
+         None),
+        ("a 6 px card border, the rail's border allowance removed (%s, %s, %s)" % (ZOOMED, WIDE, NARROW),
+         lambda d: (border_all(d), edit(d / "schools" / "assets" / "calculator.js", "if (bt || bb) {", "if (false) {")),
+         (ZOOMED + " ", WIDE + " ", NARROW + " ")),
         ("DOCK.colMin raised above %s's column" % WIDE,
          lambda d: edit(d / "schools" / "assets" / "calculator.js", "colMin: 640 }", "colMin: 5000 }"),
          # NARROW sits on the shared 1100 px column since GAME-WIDTH PR 5, which also needs the room made at 1366;

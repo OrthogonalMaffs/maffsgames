@@ -336,7 +336,7 @@ One row per failing rule-and-game group in `data/check-ledger.json` (B6 is one r
   window only (canon §8.2c) — not a platform sweep.
 - Certificates (Phase 1b), teacher portal (Phase 2).
 - XMAS-REMOVE (home, January 2027): delete the Christmas card on index.html, its date code and /christmas/ (and its check-publish-scope, ci-deps KNOWN_TOP and site-nav HUBS entries).
-- CALC-SKILLS (home, unlisted): /calculator-skills/ merged unlisted; every walkthrough is verified:false until Jon has checked it on his fx-85GT CW (January 2027), then set true and list (home page card, sitemap, /updates/ line). Table and Statistics are in (CALC-SKILLS 2); six walkthroughs to check. Owed: phase 2 models (fx-83GT X / 85GT X, then PLUS). Also check the drawn key layout and the SETTINGS key against the real calculator.
+- CALC-SKILLS (home, unlisted): /calculator-skills/ merged unlisted; every walkthrough is verified:false until Jon has checked it on his fx-85GT CW (January 2027), then set true and list (home page card, sitemap, /updates/ line). Table and Statistics are in (CALC-SKILLS 2); six walkthroughs to check. The fx-83GT X / 85GT X pair is in too (CALC-SKILLS-2 PR, 31 Dec 2026; six more to check, checklist in decisions.md; key names and press order from Casio's online guide, key places and screen drawings assumed). Owed: the fx-83GT PLUS / 85GT PLUS pair (Casio's guide could not be fetched; needs the PDF saved by Jon, see decisions.md). Also check the drawn key layouts, the CW's SETTINGS key and the X's MENU screen against the real calculators.
 
 ## 6. Jon — decisions and manual tasks
 

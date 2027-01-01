@@ -311,5 +311,18 @@
     };
   }
 
-  window.MaffsKeypad = { mount: mount, together: together, CONFIG: CONFIG, KEYS: KEYS, ALG: ALG, MAX: MAX };
+  // For a page that builds its own boxes and does not mount a keypad on them: the same rules as mount's focus (TYPE-READY).
+  function focusBox(t) {
+    if (!t) return;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (!t.isConnected || t.disabled || t.readOnly || t.value !== '' || document.hidden || !t.getClientRects().length) return;
+        if (window.matchMedia && window.matchMedia(CONFIG.query).matches) return;
+        var a = document.activeElement;
+        if (a && a !== t && a !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+        try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); }
+      });
+    });
+  }
+  window.MaffsKeypad = { focusBox: focusBox, mount: mount, together: together, CONFIG: CONFIG, KEYS: KEYS, ALG: ALG, MAX: MAX };
 })();

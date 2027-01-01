@@ -401,6 +401,8 @@ def check_stage4(bank):
                 fails.append('%s: the question "%s" does not name its column and row' % (k, it['text']))
         if it['total'] != tot or it['totalValue'] != den:
             fails.append('%s: the total it is out of is %s (%s), the question needs %s (%s)' % (k, it['total'], it['totalValue'], tot, den))
+        if it['says'].lower() not in it['text'].lower():
+            fails.append('%s: the feedback quotes "%s", which the question does not say' % (k, it['says']))
         btn = {b['key']: b['value'] for b in it['totals']}
         if btn != {'r:%d' % i: rt[i], 'k:%d' % j: ct[j], 'g': g}:
             fails.append('%s: the three total buttons show %s' % (k, btn))
@@ -510,7 +512,12 @@ def plant_s3_unread(b):
     return 3, 'a Stage 3 sentence that says something else'
 
 
-PLANTS = [plant_total_off, plant_two_completions, plant_wrong_total, plant_slip_equals_answer, plant_s3_unread]
+def plant_misquote(b):
+    next(i for i in b[4] if i['kind'] == 'prob')['says'] = 'one is picked at random from everyone asked'
+    return 4, 'a quotation the question does not say'
+
+
+PLANTS = [plant_total_off, plant_two_completions, plant_wrong_total, plant_slip_equals_answer, plant_s3_unread, plant_misquote]
 
 
 def main():

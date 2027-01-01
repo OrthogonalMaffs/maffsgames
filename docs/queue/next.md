@@ -106,9 +106,21 @@ Why: Jon, 1 Jan, 10:01 and 10:38, approved ChatGPT's eight scenes (#1427) and th
 Each uses schools/assets/scene.css exactly as SCENES-THREE's three games do (one colour, two pictures, one line in each list; body data-scene), placed at the centre bottom so the detail along the foot is never cropped. SCENES-THREE's rules hold: every word a student reads on a solid card, feedback and greyed buttons included; Aa plain; nothing moves; site bar, top bar, answer box, Check and Next where they are; contrast 4.5 to 1; start and results screens carry it too. No new words.
 - **Codex:** squared-squirrel (#1431) and free-daily-pizza (#1432), both built and look approved. Then (Jon, 1 Jan, 11:12) take-a-walk (the site bar's game name in light text; the scene never behind or touching the pitch diagram), then expectation-station (the table's empty cells solid). Home leaves all four alone.
 - **Home, in this order:** terrible-advice (the progress line and "1 / 10" on solid card colour), who-ate-all-the-pies, as-you-can-see (the game's own title as the newspaper's masthead above the card, a real heading already on the page moved or repeated for the eye only; if it costs the fold on a phone, leave it out there), y-so-steep (the picture flipped left to right on a computer, so the bike and sign are not behind the graph; its question and graph become two cards, the grid itself untouched).
+- A card's new style never overrides a right, wrong, chosen, used or greyed state: each shows as it does on main (1 Jan, #1434).
 - A scene never sits behind, touches or can be mistaken for a diagram, graph or picture the question asks about.
 Limits: no question, answer, wording, scoring or board changes.
 Done when: each has "#N look approved" from Project Claude and is merged in a batch.
+
+## START-ART-WHOLE: a start picture is shown whole, never cropped (Codex; tier: Shared; its own commit on codex/scenes-batch, after the four scenes; Project Claude, 1 Jan 2027)
+
+Why: Jon, 1 Jan, 16:51: Prime or Composite's 12 oranges lose their top row, and the picture is the maths (5 in one row, 12 in 3 by 4). Yes to this change 17:06; it replaces the "cropped from the centre" half of his 12 Dec ruling, and the height caps stay. Cause: the picture fills the full width under a height cap, and object-fit: cover trims the rest. Measured at 1905x914: 90 of 110 games cropped, many to under half. The wider column on big screens made it worse.
+- schools/assets/start-art.css: in the main .start-art rule, width:100% becomes width:auto, object-fit and object-position go, and justify-self:center;align-self:center are added. In the phone and short-screen rules, object-fit and object-position go and max-height stays. Correct the header comments.
+- The same change in the 14 games with their own copy of the rule, short-screen line included: 3-gon-line-up, estimation-golf, factor-race, formula-forge, free-daily-pizza, i-dropped-my-ice-cream, its-a-sine, its-just-base-60-bruv, just-pythag-it-bruv, like-terms-collector, six-sevens-bruv, squared-squirrel, sums-in-disguise, take-a-walk (free-daily-pizza's laptop rule crops too). Change only a rule that says object-fit: cover; leave contain rules alone.
+- scripts/apply-start-art.py --check fails on object-fit: cover in any .start-art rule, in start-art.css or a game page, with a planted fault in its --selftest.
+- Canon 7.5.4's start-picture paragraph: one sentence, shown whole, never cropped (Jon, 1 Jan 2027).
+- One /updates/ line under Changed.
+Limits: no height cap raised, no picture file changed, Start and everything else on the start screen stay where they are.
+Done when: at 1905x914, 1366x768, 1280x600 and 390x844 every start picture shows whole and undistorted, none taller than before. Tried on a copy by Project Claude: the shared rule alone does it for every game without its own copy.
 
 ## BIG-SCREENS: every remaining game uses the shared width and the classroom-screen layer (lane: home; tier: Shared for the first PR, then Medium, about 8 games a PR; after TERRIBLE-ADVICE-CORE, in turn with BIGGER-BIT; Project Claude, 28 Dec 2026)
 
