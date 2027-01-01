@@ -288,6 +288,16 @@ Why: Jon, 31 Dec, 17:56: "we can definitely make the 0 probability questions a b
 Limits: his other lines unchanged; unlisted.
 Done when: merged, and Project Claude has played all five stages.
 
+## PICNIC-PARK: Some Thingies' picnic gets a park, and bigger plates (lane: home, by exception; tier: Medium; after LIKE-TERMS-NEXT, before RULES-MOVE; one PR; Project Claude, 1 Jan 2027)
+
+Why: Jon, 1 Jan, 19:17, at his full screen (2553x1270) and half of it (1259x1222): "thats big ol' swath of green". Yes to the mock-up, 19:21: branch art/picnic-park, docs/art/mockups/picnic-park.png and picnic-park-svg.txt (rough; draw it better).
+1. **Plates.** In Stage 4 the thingies stop at 18 px (`FACT_FULL`) however much room there is. Let them grow to 44 px, by the window's width, still shrinking by the same loop so that Next stays above the fold. The crowd rule (the picture never changes the crowd's size) holds: check questions 11 and later.
+2. **The park.** Hills, trees, a fence, a path, a picnic basket and a football behind every stage and the start and results screens, as flat inline SVG fixed to the foot of the window above the footer, in the thingies' own style. Nothing in it can be counted as part of a question: no thingies, plates, fruit, or rows of one object.
+3. The horizon meets the hills at every shape of window, with no tree cut off by the sky (the mock-up has that fault). Objects never sit half behind a card's edge; on a phone or a short window, leave out those with no room.
+Limits: no question, option, word, mark, score or board changes. Text only on the cream cards. Nothing moves. Aa plain. #kids gets the same park. Colours in `:root`.
+Done when: played on all four stages, asked, right and wrong, at 2553x1270, 1259x1222, 1366x768 and 390x844, Next in view on each; check-large-screen --static passes; "#N look approved".
+**From now on a look is checked at 2553x1270 as well as 1366x768 and 390x844** (Jon's monitor; the picnic was approved without it).
+
 ## RULES-MOVE: files nobody asked for stop loading into every session (lane: home; tier: Shared; two PRs; after batches 1 to 3 have merged, and behind any game PR; Jon, 1 Jan 2027, 11:12)
 
 TASK: Stop Claude Code loading about 100 KB (some 25,000 tokens) of rules files at the start of every session.

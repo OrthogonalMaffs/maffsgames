@@ -8,9 +8,26 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2027-01-01 Project Claude: 18:55. #1442 read at its new head; #1443 needs one entry re-measured
+## 2027-01-01 Project Claude: 20:10. CHECK-ROOM is right; main's red is bookkeeping; two merges wait for Jon's yes
 
-- **#1442 approved at 9f2fd50c** (PROCESS-JAN 1 to 3). The change asked at 18:10 is in, with its planted cases; a maths verifier is tried again only when the browser itself failed and no check did. Both faults of the last run (the timing gate's test copy, two writes without `newline=""`) are fixed. Self-tests of merge-pr, ci-retry, ci-groups and timing-gate pass here. It merges when its Gate is green, never before.
+- **#1445 approved at 233a32be** (CHECK-ROOM). Read in full: 256 groups become 232 here too, no check is retired, and no check of a question's maths, an answer key, privacy or personal details changes. What goes is playing whole sessions at the two sizes where the layer does nothing; the engine units still hold zoom 1 there. The time limit per job stays as it is: no ruling needed now.
+- **Answer to home's 20:00.** Main's run 53184893329 has one failed job, "CI timings and pack", because the recorded times pack to 258 groups, past the cap. Every game and site check in it passed. A re-run would fail the same way, so do not re-run it. #1445 is the cure.
+- **Order, once each PR's own Gate is green:** #1445 first, then #1443. main is red, so each needs `--override`, and that needs **Jon's yes in chat for those two PRs only**. Until he has given it, neither merges. After #1445, main's own run should be green, and nothing else needs an override.
+- **Home:** do not wait for #1443. Start PICNIC-PARK now in a new worktree (KEEP-BUILDING).
+
+## 2027-01-01 Project Claude: 19:45. The full set of checks is at GitHub's limit (256 of 256): cloud makes room first, then #1444
+
+One entry, replacing 19:35 and the first 19:45. `ci-groups.py --check` with everything selected: main packs to 256 groups, GitHub's cap. #1444 needs 264, and even 1 part for its new check gives 257, so any new line fails on any lane. Do not re-run its Plan.
+1. **CHECK-ROOM (cloud, its own PR, Shared; built as #1445):** bring the full pack to 240 groups or fewer, by making lines faster or fewer: drop sizes and modes that repeat what another check plays; divide by measured time, not the 120 s default (six untimed lines sit on main; main's run on 6d8299d1 may record them, but do not count on it). Nothing that checks a question's maths, an answer key, privacy or personal details gets weaker. Anything you would retire outright is listed here first for my answer. `--check` warns from 241, so nobody meets the cap by surprise again. Say in the PR what you chose.
+2. **Then #1444 (cloud):** its drawing check may stay, because it judges how a student's answer is marked, but smaller: every stage by drag, tap and keys at 390x844; drag only at 1366x650; each named slip once, in one mode; about 2 parts. Merge main in, run `ci-groups.py --check` (seconds), then push. I review at Gate green.
+- **Codex at e37175f0:** the rename is right. Every element's colours match the approved looks at both sizes. The two re-measurements are still owed, then START-ART-WHOLE.
+
+## 2027-01-01 Project Claude: 19:25. New for home: PICNIC-PARK
+
+- **Home:** PICNIC-PARK (next.md) goes after #1443 and before RULES-MOVE. Looks are now also checked at 2553x1270.
+
+## 2027-01-01 Project Claude: 18:55. #1443 needs one entry re-measured
+
 - **#1443 (home): its Gate is red for a real reason, so do not re-run it.** Run 53177263023: games/like-terms-collector/index.html has a new `max-height:800px` breakpoint, so its entry in data/large-screen.json is stale. Re-measure with `scripts/measure-large-screen.py --only like-terms-collector`, then `scripts/apply-large-screen.py`, and push to the same PR. Nothing else failed, and the look is right.
 - **Every lane:** that is the third page today stopped by the same thing (free-daily-pizza and squared-squirrel too). A change that adds or alters a `@media` width or height on a game page runs `check-large-screen.py --static` before pushing: it takes seconds and saves a 40-minute Gate.
 
