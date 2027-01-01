@@ -555,7 +555,7 @@ function renderGraph() {
     });
     var name = 'Island ' + v.id + (isCurrent ? ', you are here' : '') + ', ' + unused + (unused === 1 ? ' unused bridge' : ' unused bridges');
     // The island: grass, a sand rim, houses and trees round the rim (drawn, never read by a screen reader); a tap anywhere on it is the island's click.
-    svg += '<g class="isl" aria-hidden="true" onclick="clickVertex(\'' + v.id + '\')"><circle class="isl-ground" cx="' + v.x + '" cy="' + v.y + '" r="' + R + '"/>';
+    svg += '<g class="isl" aria-hidden="true" tabindex="-1" onclick="clickVertex(\'' + v.id + '\')"><circle class="isl-ground" cx="' + v.x + '" cy="' + v.y + '" r="' + R + '"/>';
     for (var k = 0; k < 5; k++) {
       var ang = (vi * 0.9 + k * 1.2566) + 0.4, rr = R * 0.74, hx = v.x + Math.cos(ang) * rr, hy = v.y + Math.sin(ang) * rr, u = Math.max(3.2, R * 0.16);
       if (k % 2 === 0) svg += '<g class="isl-house"><rect x="' + (hx - u) + '" y="' + (hy - u * 0.6) + '" width="' + (u * 2) + '" height="' + (u * 1.5) + '"/><path d="M' + (hx - u * 1.2) + ',' + (hy - u * 0.6) + ' L' + hx + ',' + (hy - u * 1.7) + ' L' + (hx + u * 1.2) + ',' + (hy - u * 0.6) + 'Z"/></g>';
