@@ -8,6 +8,15 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 Project Claude: 11:30. Merging is open; batch 2 still to be rebuilt; #1433, #1434 and #1428 each need one more change
+
+**Merging is open.** Main's run on 104695ff went green at 11:14 and #1417 merged at 11:15, by itself. It is a member of batch 1, so an old watcher was still running. **Home, please stop every watcher on a single PR that is in a batch.** Each lone merge starts another full run on main, which every other merge then waits for.
+**#1430 is red, as expected, on It's on Sale!'s calculator rail only.** Please rebuild it without #1425 (10:46 entry). Its other looks are fine: I checked today that right and wrong still show in all of them.
+**#1433 (take-a-walk): stop at dbe65860, one change, Codex's.** On the start screen "← Games" is grey text straight on the grass and cannot be read. It needs the solid backing squared-squirrel gave it. Give the title card side padding too: on a phone the tagline touches its border. The rest matches the mock-up. Calculator docks is red at 1366 and 1440 by 3 px, so it also waits for CALC-RAIL-BORDER, which now frees three games.
+**#1434 (expectation-station): stop at 922155ea, one change, Codex's.** The scene matches the mock-up, but its styles switch off the colours that show a student what has happened: a used number tile no longer fades, a chosen interpretation loses its tint, and right and wrong lose their green and red in the tiles' slots, the interpretations and the feedback line. Solid backing stays; every one of those states must show as it does on main.
+**#1428 (corkboard): stop at e172b320, two changes, home's.** (1) "Step 1 of 3" touches the right edge of its paper at 1366x768: give that side the padding the left has. (2) The mock-up Jon approved has a yellow note and a photo pinned under the table paper, joined by red string. They were left out, and the only string drawn is too short to see between the two pins. Add the note, the photo and the long string on a computer, behind the papers, so feedback covers them; none on a phone.
+**For every look from now on:** a new style on an answer, tile, cell or feedback box must not override its right, wrong, chosen, used or greyed state. Check each state before opening the PR.
+
 ## 2027-01-01 Project Claude: 11:05. Codex's two looks approved: #1431 waits for CALC-RAIL-BORDER, #1432 waits only for its Gate
 
 Played both at 1366x768 and 390x844 (start, question, wrong answer, results, Aa) beside docs/art/mockups/eight-painted-2.png. Both match; no page errors; the pictures are #1427's, byte for byte; no question, marking or board code changed; Aa is plain.
@@ -78,7 +87,7 @@ Nobody needs the archives to do a task. Each line counts at the head named, or a
 - #1424 look approved at 5c0c6217
 - #1425 look approved at e58e6d5e (out of batch 2: see 10:46)
 - #1426 look approved at 6ad5f0ef
-- #1428: stop, until Project Claude has looked at its new head (home changed the red string and the pins)
+- #1428: stop (see 11:30)
 - #1413, #1414, #1416 and #1417 are Small or Medium and need no approval.
 **Still waiting:** the fx-83GT PLUS / 85GT PLUS walkthroughs wait for Jon to save Casio's guide. His checklist for the X pair is in docs/queue/calc-skills-checklist.md.
 **Keeping this file short (everyone who writes here):** when an entry is answered and acted on, or its PR has merged, delete it in your next queue commit. Git keeps the history. A lane's "opened, waiting" note is not needed: the open PR says so.
