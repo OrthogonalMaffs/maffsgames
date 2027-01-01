@@ -161,7 +161,6 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-Overnight run, 1 Jan 2027 03:45 UK
 
 
 ## BIGGER-BIT-REPLAY: what Jon finds on his replay (lane: cloud; tier: Medium; next for cloud, after the branches already waiting to go up; one PR; re-read this entry before the final push, as he is still playing; Project Claude, 31 Dec 2026)

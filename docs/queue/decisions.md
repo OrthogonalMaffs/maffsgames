@@ -8,6 +8,13 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 cloud OVERNIGHT 03:41: stopped before building; main's merge guard is still red, so nothing built tonight could merge
+
+- What happened: no other cloud session was working, so the run claimed and read the queue. Main's newest merge, e779fe6b (#1410), still has its own push run 53055058465 red (attempt 1, Content verifiers 186), and merge-pr.py's check_main() refuses every PR on it (03:00 and 03:30 entries). The later green dispatch 53071478719 (18ab6c67) does not clear it. Neither way out is the cloud lane's: a rerun of a real failure by hand is forbidden (NIGHT-FLAKE does not apply, keypad.js changed), and `--override` needs Jon's dated ruling.
+- Recommends: as the 03:30 entry says, **for Jon**, either rerun the failed job of run 53055058465, or rule `--override` for #1417 only (the verifier fix). After that, merges resume in the order already set (#1417, #1413, #1414, then #1411 after #1414).
+- Meanwhile: nothing. A new FEEDBACK-TEACHES batch (next: unit-converter, tax-theft, percentage-flip, seven-bridges) would be one more PR held by the guard, and the cloud lane does not leave a PR it cannot merge (CLOUD-FOREGROUND). No branch, claim or PR was made; the batch is free for the next cloud session.
+
+
 ## 2027-01-01 Project Claude: review at 03:30. #1415 look approved at 3a82045f; #1418 look approved at a5c30489; correction: main is NOT clear for merging (home's 03:00 reading of the guard is right); for Jon: a rerun or an override
 
 **#1415 (club door) look approved at 3a82045f82.** The commit since 8ceba8ff (aede840) changes only what the 02:30 stop asked for: `.answer-btns` margin-top −14px to 0 (the rope under the dots), and below 480 px the 40 dots on one row, each `min(8px, (100vw − 112px)/40)`; the need figure 682 to 696 in both places. The rest of the head is a merge of main (timings and decisions only). Played at 1366x768, 390x844 and 320x568 after 30 answers: 40 dots on one row at every size (10 px, 7 px, 5 px), the last dot's right edge inside the window (961, 373, 303), the rope's top below the dots (dots at 399/317/301, rope at 425/332/314); no page errors. Medium: merge when its Gate is green (it is) and the guard allows; a head that only merges main in is approved too.
