@@ -1306,8 +1306,8 @@
    }
   },
   "games/like-terms-collector/index.html": {
-   "need": 607,
-   "need_aa": 637,
+   "need": 801,
+   "need_aa": 749,
    "thresholds": [
     [
      "height",
@@ -1346,6 +1346,7 @@
      1280,
      1366,
      1476,
+     1536,
      1600
     ],
     "heights": [
@@ -1364,13 +1365,13 @@
      null
     ],
     "variants": [],
-    "sessions": 24,
-    "questions": 1080,
-    "answers": 1080,
-    "wrong_answers": 856,
+    "sessions": 30,
+    "questions": 1350,
+    "answers": 1350,
+    "wrong_answers": 1070,
     "tallest": {
      "what": "Next after an answer",
-     "question": 16,
+     "question": 1,
      "seed": 1,
      "window": [
       1280,
@@ -1381,13 +1382,13 @@
      "start": null
     },
     "aa": {
-     "sessions": 24,
-     "questions": 1080,
-     "answers": 1080,
-     "wrong_answers": 856,
+     "sessions": 30,
+     "questions": 1350,
+     "answers": 1350,
+     "wrong_answers": 1070,
      "tallest": {
       "what": "Next after an answer",
-      "question": 16,
+      "question": 36,
       "seed": 1,
       "window": [
        1280,
