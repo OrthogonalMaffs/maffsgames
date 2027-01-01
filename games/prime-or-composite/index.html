@@ -20,6 +20,23 @@
 <link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 :root {
+  --door-1a1030:#1a1030;
+  --door-ffffff12:#ffffff12;
+  --door-ffd6f3:#ffd6f3;
+  --door-ff4fc3:#ff4fc3;
+  --door-d1169a:#d1169a;
+  --door-c89a3c:#c89a3c;
+  --door-120a22:#120a22;
+  --door-ece4f7:#ece4f7;
+  --door-d9cdeb:#d9cdeb;
+  --door-fffdf6:#fffdf6;
+  --door-166534:#166534;
+  --door-b91c1c:#b91c1c;
+  --door-3a2d57:#3a2d57;
+  --door-b3122f:#b3122f;
+  --door-ffd54a:#ffd54a;
+  --door-ffe07d:#ffe07d;
+  --door-fff3d6:#fff3d6;
   --accent: #1d4ed8;
   --on-accent: #fffdfa;
   --prime: #1e40af;
@@ -150,27 +167,30 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
    only: the number, the hint, the two answers and the explanation are the page's own words on solid cards, nothing moves, and Aa
    (body.accessible) gets the plain page as before. The sign is aria-hidden; the two small lines on the buttons are real text. */
 .club-sign,.door-note{display:none}
-html:has(body:not(.accessible)){background:#1a1030}
-body:not(.accessible){background-color:#1a1030;background-image:repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,#ffffff12 0 1px,transparent 1px 44px);background-attachment:fixed}
-body:not(.accessible) .club-sign{display:block;text-align:center;font-family:var(--font-num);font-weight:800;font-size:clamp(1.9rem,6vw,3rem);letter-spacing:.06em;color:#ffd6f3;text-shadow:0 0 6px #ff4fc3,0 0 18px #ff4fc3,0 0 34px #d1169a;margin:4px 0 -4px}
-body:not(.accessible) .number-arena{width:min(420px,100%);align-self:center;min-height:260px;border:9px solid #c89a3c;border-bottom:0;border-radius:210px 210px 0 0;background:#120a22;color:#ece4f7;padding:34px 16px 14px;gap:10px}
-body:not(.accessible) .round-label,body:not(.accessible) .number-hint{color:#d9cdeb}
-body:not(.accessible) .big-number{background:#fffdf6;color:#1a1030;border-radius:12px;padding:.05em .45em;font-size:clamp(3.2rem,14vw,5.6rem);line-height:1.15}
+html:has(body:not(.accessible)){background:var(--door-1a1030)}
+body:not(.accessible){background-color:var(--door-1a1030);background-image:repeating-linear-gradient(0deg,var(--door-ffffff12) 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,var(--door-ffffff12) 0 1px,transparent 1px 44px);background-attachment:fixed}
+body:not(.accessible) .club-sign{display:block;text-align:center;font-family:var(--font-num);font-weight:800;font-size:clamp(1.5rem,5vw,2.2rem);line-height:1.1;letter-spacing:.06em;color:var(--door-ffd6f3);text-shadow:0 0 6px var(--door-ff4fc3),0 0 18px var(--door-ff4fc3),0 0 34px var(--door-d1169a);margin:0 0 -6px}
+body:not(.accessible) .number-arena{width:min(360px,100%);align-self:center;min-height:0;border:8px solid var(--door-c89a3c);border-bottom:0;border-radius:180px 180px 0 0;background:var(--door-120a22);color:var(--door-ece4f7);padding:22px 16px 10px;gap:6px}
+body:not(.accessible) .round-label,body:not(.accessible) .number-hint{color:var(--door-d9cdeb)}
+body:not(.accessible) .big-number{background:var(--door-fffdf6);color:var(--door-1a1030);border-radius:12px;padding:.02em .45em;font-size:clamp(2.6rem,12vw,4.2rem);line-height:1.1}
 body:not(.accessible) .big-number .n-comp,body:not(.accessible) .big-number .n-prime{color:inherit}
-body:not(.accessible) .big-number.flash-correct{color:#166534}
-body:not(.accessible) .big-number.flash-wrong{color:#b91c1c}
-body:not(.accessible) .timer-track{background:#3a2d57}
-body:not(.accessible) .answer-btns{border-top:7px solid #b3122f;padding-top:16px;margin-top:-16px}
+body:not(.accessible) .big-number.flash-correct{color:var(--door-166534)}
+body:not(.accessible) .big-number.flash-wrong{color:var(--door-b91c1c)}
+body:not(.accessible) .timer-track{background:var(--door-3a2d57)}
+body:not(.accessible) .answer-btns{border-top:6px solid var(--door-b3122f);padding-top:10px;margin-top:-14px}
 body:not(.accessible) .ans-btn{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:1.3rem;line-height:1.1;border-width:3px}
-body:not(.accessible) .ans-prime{background:#ffd54a;border-color:#ffd54a;color:#1a1030}
-body:not(.accessible) .ans-prime:hover{background:#ffe07d}
-body:not(.accessible) .ans-composite{background:#fffdf6;border-color:#fffdf6;color:#1a1030}
-body:not(.accessible) .ans-composite:hover{background:#fff3d6}
+body:not(.accessible) .ans-prime{background:var(--door-ffd54a);border-color:var(--door-ffd54a);color:var(--door-1a1030)}
+body:not(.accessible) .ans-prime:hover{background:var(--door-ffe07d)}
+body:not(.accessible) .ans-composite{background:var(--door-fffdf6);border-color:var(--door-fffdf6);color:var(--door-1a1030)}
+body:not(.accessible) .ans-composite:hover{background:var(--door-fff3d6)}
 body:not(.accessible) .ans-btn.correct{background:var(--correct-tint);border-color:var(--correct);color:var(--correct)}
 body:not(.accessible) .ans-btn.wrong{background:var(--wrong-tint);border-color:var(--wrong);color:var(--wrong)}
+body:not(.accessible) .maffs-start-note:not(:empty),body:not(.accessible) .answer-updated:not(:empty){background:var(--door-fffdf6);color:var(--door-1a1030);border-radius:10px;padding:.4rem .9rem;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
 body:not(.accessible) .door-note{display:block;font-family:var(--font-text);font-size:.72rem;font-weight:500}
 @media(max-width:480px){
-body:not(.accessible) .number-arena{border-radius:160px 160px 0 0;min-height:230px;padding-top:30px}
+body:not(.accessible) .number-arena{border-radius:150px 150px 0 0;padding-top:20px}
+body:not(.accessible) .page{gap:8px;padding-top:12px}
+body:not(.accessible) .status-bar{padding:8px 12px}
 body:not(.accessible) .ans-btn{font-size:1.05rem;padding:16px 6px}
 }
 </style>
@@ -206,7 +226,7 @@ driver did, so the tap-through still meets right and wrong answers. -->
 <script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#arena"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
-<script src="/schools/assets/large-screen.js" data-need="809" data-need-aa="758" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="682" data-need-aa="758" data-pointer="none"></script>
 </head>
 <body>
 <div class="header">
