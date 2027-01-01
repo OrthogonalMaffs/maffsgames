@@ -146,29 +146,41 @@ body:not(.accessible) .timer-fill.warn{background-image:radial-gradient(circle a
 body:not(.accessible) .timer-fill.danger{background-image:radial-gradient(circle at 10px 10px,var(--trk-ff4d4d) 0 8px,transparent 9px)}
 /* The track: full window width, red and white kerbs, a dashed lane line, the chequered finish at the right. */
 body:not(.accessible) .game-area{gap:.6rem}
-body:not(.accessible) .cards-row{--cw:172px;position:relative;flex-direction:column;flex-wrap:nowrap;gap:0;justify-content:flex-start;width:100vw;margin-left:calc(50% - 50vw);background:var(--trk-454857);border-block:10px solid;border-image:repeating-linear-gradient(90deg,var(--trk-d62828) 0 28px,var(--trk-fff) 28px 56px) 10;padding:0}
+body:not(.accessible) .cards-row{--cw:172px;--x0:28px;position:relative;flex-direction:column;flex-wrap:nowrap;gap:0;justify-content:flex-start;width:100vw;margin-left:calc(50% - 50vw);background:var(--trk-454857);border-block:10px solid;border-image:repeating-linear-gradient(90deg,var(--trk-d62828) 0 28px,var(--trk-fff) 28px 56px) 10;padding:0}
 body:not(.accessible) .cards-row::after{content:"";position:absolute;top:0;bottom:0;right:10%;width:36px;background:conic-gradient(var(--trk-111) 25%,var(--trk-fff) 0 50%,var(--trk-111) 0 75%,var(--trk-fff) 0) 0 0/18px 18px;pointer-events:none}
 body:not(.accessible) .num-card{position:relative;width:100%;height:calc(var(--cw)*.55);border:0;border-radius:0;background:transparent;display:block;transform:none;text-align:left}
 body:not(.accessible) .num-card+.num-card{border-top:3px dashed var(--trk-ffffffb0)}
 body:not(.accessible) .num-card:hover{background:var(--trk-ffffff14);transform:none}
 body:not(.accessible) .num-card:active{transform:none}
-body:not(.accessible) .num-card::before{content:"";position:absolute;left:28px;top:50%;width:var(--cw);height:calc(var(--cw)*.45);transform:translateY(-50%);background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 90'><path d='M8 64Q8 46 30 43L56 40Q70 12 100 10L132 12Q154 16 164 40L186 46Q198 50 198 62L198 68L8 68Z' fill='%23d62828' stroke='%238f1414' stroke-width='2'/><path d='M62 40Q74 20 100 18L126 19Q142 22 150 40Z' fill='%23e6f1fb'/><rect x='186' y='50' width='10' height='8' rx='2' fill='%23ffe066'/><circle cx='48' cy='70' r='14' fill='%231b1b1f'/><circle cx='48' cy='70' r='6' fill='%23d9d9d9'/><circle cx='154' cy='70' r='14' fill='%231b1b1f'/><circle cx='154' cy='70' r='6' fill='%23d9d9d9'/></svg>") center/100% 100% no-repeat}
+body:not(.accessible) .num-card::before{content:"";position:absolute;left:calc(var(--x0) + var(--dx));top:50%;width:var(--cw);height:calc(var(--cw)*.45);transform:translateY(-50%);background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 90'><path d='M8 64Q8 46 30 43L56 40Q70 12 100 10L132 12Q154 16 164 40L186 46Q198 50 198 62L198 68L8 68Z' fill='%23d62828' stroke='%238f1414' stroke-width='2'/><path d='M62 40Q74 20 100 18L126 19Q142 22 150 40Z' fill='%23e6f1fb'/><rect x='186' y='50' width='10' height='8' rx='2' fill='%23ffe066'/><circle cx='48' cy='70' r='14' fill='%231b1b1f'/><circle cx='48' cy='70' r='6' fill='%23d9d9d9'/><circle cx='154' cy='70' r='14' fill='%231b1b1f'/><circle cx='154' cy='70' r='6' fill='%23d9d9d9'/></svg>") center/100% 100% no-repeat}
 body:not(.accessible) #cardB::before{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 90'><path d='M8 64Q8 46 30 43L56 40Q70 12 100 10L132 12Q154 16 164 40L186 46Q198 50 198 62L198 68L8 68Z' fill='%231d5fd1' stroke='%23113a85' stroke-width='2'/><path d='M62 40Q74 20 100 18L126 19Q142 22 150 40Z' fill='%23e6f1fb'/><rect x='186' y='50' width='10' height='8' rx='2' fill='%23ffe066'/><circle cx='48' cy='70' r='14' fill='%231b1b1f'/><circle cx='48' cy='70' r='6' fill='%23d9d9d9'/><circle cx='154' cy='70' r='14' fill='%231b1b1f'/><circle cx='154' cy='70' r='6' fill='%23d9d9d9'/></svg>")}
-body:not(.accessible) .num-card .num-big{position:absolute;left:calc(28px + var(--cw)*.31);top:calc(50% - var(--cw)*.15);width:calc(var(--cw)*.4);height:calc(var(--cw)*.15);display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.13);line-height:1;color:var(--trk-1a1a2e);background:var(--trk-fffdf6);border-radius:6px}
+body:not(.accessible) .num-card .num-big{position:absolute;left:calc(var(--x0) + var(--cw)*.31 + var(--dx));top:calc(50% - var(--cw)*.15);width:calc(var(--cw)*.4);height:calc(var(--cw)*.15);display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.13);line-height:1;color:var(--trk-1a1a2e);background:var(--trk-fffdf6);border-radius:6px}
 body:not(.accessible) .num-card.correct,body:not(.accessible) .num-card.wrong,body:not(.accessible) .num-card.reveal{background:transparent;animation:none}
 body:not(.accessible) .num-card.correct .num-big{background:var(--correct);color:var(--trk-fff)}
 body:not(.accessible) .num-card.wrong .num-big{background:var(--wrong);color:var(--trk-fff)}
 body:not(.accessible) .num-card.correct .factors-reveal,body:not(.accessible) .num-card.wrong .factors-reveal{color:var(--trk-1a1a2e)}
-body:not(.accessible) .num-card .factors-reveal{position:absolute;left:calc(28px + var(--cw) + 16px);top:50%;transform:translateY(-50%);max-width:calc(100% - var(--cw) - 64px - 12%);margin:0;padding:.3rem .7rem;background:var(--trk-fffdf6);color:var(--trk-1a1a2e);border-radius:8px;font-size:.85rem;text-align:left}
+body:not(.accessible) .num-card .factors-reveal{position:absolute;left:calc(var(--x0) + var(--cw) + 16px);top:50%;transform:translateY(-50%);max-width:calc(100% - var(--cw) - 64px - 12%);margin:0;padding:.3rem .7rem;background:var(--trk-fffdf6);color:var(--trk-1a1a2e);border-radius:8px;font-size:.85rem;text-align:left}
 body:not(.accessible) .num-card.correct::after,body:not(.accessible) .num-card.wrong::after{content:none}
 body:not(.accessible) .num-card.correct .factors-reveal::before{content:'\2713\00a0';color:var(--correct)}
 body:not(.accessible) .num-card.wrong .factors-reveal::before{content:'\2717\00a0';color:var(--wrong)}
 body:not(.accessible) .header .back,body:not(.accessible) .header .title,body:not(.accessible) .header .stage-exit-row a,body:not(.accessible) .header .stage-exit-row button:not(.a11y-toggle){background:var(--trk-fffdf6);border-radius:8px;padding-left:.7rem;padding-right:.7rem;margin-left:0;margin-right:0}
 body:not(.accessible) .header .title{margin-left:auto;margin-right:auto}
 body:not(.accessible) #nextMount:not(:empty){background:var(--trk-fffdf6);border-radius:10px;width:fit-content;margin:.4rem auto 0;padding:.2rem .8rem}
+/* The drive: the car with more factors (the right answer, whichever was tapped) rolls to the end of its lane and past the finish line in under a second;
+   its chip then takes the spot it left. Not under reduced motion: the chips just show. */
+@property --dx{syntax:'<length-percentage>';inherits:true;initial-value:0px}
+body:not(.accessible) .num-card{--dx:0px;transition:--dx .9s cubic-bezier(.45,0,.75,.55)}
+body:not(.accessible) .num-card.correct{--dx:calc(100% - var(--cw) - var(--x0))}
+body:not(.accessible) .num-card.correct .factors-reveal{left:var(--x0);animation:chipIn .25s .8s both}
+@keyframes chipIn{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+body:not(.accessible) .num-card{transition:none}
+body:not(.accessible) .num-card.correct{--dx:0px}
+body:not(.accessible) .num-card.correct .factors-reveal{left:calc(var(--x0) + var(--cw) + 16px);animation:none}
+}
 @media(max-width:480px){
 body:not(.accessible) .game-area{gap:.3rem}
-body:not(.accessible) .cards-row{--cw:126px;border-block-width:6px}
+body:not(.accessible) .cards-row{--cw:126px;--x0:14px;border-block-width:6px}
 body:not(.accessible) .feedback:not(:empty){margin-top:.3rem;padding:.15rem .8rem}
 body:not(.accessible) .fb-why:not(:empty){margin-top:.2rem;padding:.25rem .7rem}
 body:not(.accessible) #nextMount:not(:empty){margin-top:.25rem;padding:.15rem .6rem}
@@ -178,9 +190,8 @@ body:not(.accessible) .question-text{margin-top:.3rem}
 body:not(.accessible) .cards-row::after{right:6%;width:24px;background-size:12px 12px}
 body:not(.accessible) .num-card::before,body:not(.accessible) .num-card .num-big{}
 body:not(.accessible) .num-card{flex:none;width:100%;height:calc(var(--cw)*.54)}
-body:not(.accessible) .num-card::before{left:14px}
-body:not(.accessible) .num-card .num-big{left:calc(14px + var(--cw)*.31);font-size:calc(var(--cw)*.15)}
-body:not(.accessible) .num-card .factors-reveal{left:calc(14px + var(--cw) + 8px);max-width:calc(100% - var(--cw) - 22px - 9%);font-size:.72rem;padding:.2rem .45rem}
+body:not(.accessible) .num-card .num-big{left:calc(var(--x0) + var(--cw)*.31 + var(--dx));font-size:calc(var(--cw)*.15)}
+body:not(.accessible) .num-card .factors-reveal{left:calc(var(--x0) + var(--cw) + 8px);max-width:calc(100% - var(--cw) - 22px - 9%);font-size:.72rem;padding:.2rem .45rem}
 body:not(.accessible) .question-text{font-size:1rem;padding:.4rem 1rem}
 }
 </style>
