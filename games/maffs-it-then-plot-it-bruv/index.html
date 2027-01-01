@@ -164,7 +164,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 /* THE CORKBOARD (SETTINGS-FIVE-2): the game is pinned to a corkboard: a cork wall in a wooden frame behind the page (inline SVG, aria-hidden, fixed, no
    pointer events, nothing moving). On a wide screen the question is one ruled paper and the graph another, each held by a red pin; on a phone the whole
    card is one paper with two pins. Decoration only; Aa keeps the plain page. Every word is on paper. */
-:root{--cb-ink:#3d220d;--cb-line:#c9dcec;--cb-margin:#e08a8a;--cb-paper:#fffdf6;--cb-fig:#fffdfa;--cb-pin:#c62828;--cb-pin-dark:#6b1010;--cb-pin-hi:#ffb3a8;--cb-off:#dccfdd;--cb-off-ink:#4a3a49;--cb-3d220d:#3d220d;--cb-6b3f1d:#6b3f1d;--cb-a86f38:#a86f38;--cb-c58e54:#c58e54;--cb-dcae78:#dcae78}
+:root{--cb-ink:#3d220d;--cb-line:#c9dcec;--cb-margin:#e08a8a;--cb-paper:#fffdf6;--cb-fig:#fffdfa;--cb-pin:#c62828;--cb-pin-dark:#6b1010;--cb-pin-hi:#ffb3a8;--cb-note:#ffe071;--cb-sky:#cfe6f2;--cb-hill:#6fa05a;--cb-off:#dccfdd;--cb-off-ink:#4a3a49;--cb-3d220d:#3d220d;--cb-6b3f1d:#6b3f1d;--cb-a86f38:#a86f38;--cb-c58e54:#c58e54;--cb-dcae78:#dcae78}
 .scene{display:none}
 body:not(.accessible) .scene{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--cb-6b3f1d)}
 .scene svg{display:block;width:100%;height:100%}
@@ -181,7 +181,8 @@ body:not(.accessible) #menu.active,body:not(.accessible) #results.active{backgro
 body:not(.accessible) .stage-exit-row a.back-link,body:not(.accessible) .stage-exit-row .stage-exit-stages{background:var(--cb-paper);border-radius:8px;padding:0 .7rem;color:var(--text)}
 /* The papers' padding, and from 1100 px (two papers side by side) the pins go to the papers' inner top corners, clear of the words and the y axis, with red string
    between them over the gap only (cork, never a word, the table or the graph); none on a phone or when the papers stack. */
-body:not(.accessible) .qmain{padding-left:.8rem}
+body:not(.accessible) .qmain{padding-left:.8rem;padding-right:.8rem}
+.cb-deco{display:none}
 @media (min-width:1100px){
   body:not(.accessible) .qmain::before{left:auto;right:-6px;margin-left:0}
   body:not(.accessible) .figure::before{left:-6px;margin-left:0}
@@ -194,6 +195,20 @@ body:not(.accessible) .qmain{padding-left:.8rem}
   body:not(.accessible) .qmain::before,body:not(.accessible) .figure::before{display:none}
   body:not(.accessible) .qcard::before,body:not(.accessible) .qcard::after{content:"";position:absolute;top:-8px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--cb-pin-hi) 0 3px,var(--cb-pin) 4px);box-shadow:0 0 0 2px var(--cb-pin-dark),4px 6px 4px color-mix(in srgb,var(--cb-ink) 40%,transparent);pointer-events:none;z-index:2}
   body:not(.accessible) .qcard::before{left:16%}body:not(.accessible) .qcard::after{right:16%}
+}
+
+/* From 1100 px: a yellow note and a photo pinned under the table paper, joined by a long red string that runs to the graph paper's bottom-left corner. They sit behind the
+   papers (z-index 0; the papers are 1), so the feedback covers them as it grows. None on a phone or when the papers stack, and none in Aa. */
+@media (min-width:1100px){
+  body:not(.accessible) .qcard{--cb-w2:min(620px,max(440px,calc((100vh - 220px)*24/17 + 30px)))}
+  body:not(.accessible) .qmain,body:not(.accessible) .figure{z-index:1}
+  body:not(.accessible) .cb-deco{display:block;position:absolute;left:0;right:0;top:0;bottom:0;z-index:0;pointer-events:none}
+  body:not(.accessible) .cb-note{position:absolute;left:36px;bottom:28px;width:84px;height:84px;background:var(--cb-note);transform:rotate(-6deg);box-shadow:0 6px 10px color-mix(in srgb,var(--cb-ink) 40%,transparent)}
+  body:not(.accessible) .cb-photo{position:absolute;left:170px;bottom:32px;width:96px;height:84px;border:7px solid var(--cb-fig);border-bottom-width:16px;background:linear-gradient(var(--cb-sky) 0 55%,var(--cb-hill) 55%);transform:rotate(5deg);box-shadow:0 6px 10px color-mix(in srgb,var(--cb-ink) 40%,transparent)}
+  body:not(.accessible) .cb-note::before,body:not(.accessible) .cb-photo::before{content:"";position:absolute;top:-4px;left:50%;margin-left:-10px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--cb-pin-hi) 0 3px,var(--cb-pin) 4px);box-shadow:0 0 0 2px var(--cb-pin-dark)}
+  body:not(.accessible) .cb-string{position:absolute;left:218px;bottom:6px;height:66px;width:calc(100% - 218px - var(--cb-w2) + 6px);overflow:visible}
+  body:not(.accessible) .cb-string path{fill:none;stroke:var(--cb-pin);stroke-width:3px;stroke-linecap:round;vector-effect:non-scaling-stroke}
+  body:not(.accessible) .figure::after{content:"";position:absolute;left:-6px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--cb-pin-hi) 0 3px,var(--cb-pin) 4px);box-shadow:0 0 0 2px var(--cb-pin-dark);z-index:2;pointer-events:none}
 }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -252,6 +267,7 @@ body:not(.accessible) .qmain{padding-left:.8rem}
       <div class="hud-item"><div class="hud-label">Marks</div><div class="hud-val" id="hudScore">0</div></div>
     </div>
     <div class="qcard" id="qcard">
+      <div class="cb-deco" aria-hidden="true"><i class="cb-note"></i><i class="cb-photo"></i><svg class="cb-string" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><path d="M0 0C10 100 40 100 100 100"/></svg></div>
       <div class="qmain">
         <div class="qtext" id="qtext"></div>
         <div class="ask-line"><h2 id="instr">Complete the table</h2><div class="msg" id="msg" aria-live="polite"></div></div>
