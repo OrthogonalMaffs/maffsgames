@@ -2260,7 +2260,7 @@
    }
   },
   "games/bracket-factor/index.html": {
-   "need": 486,
+   "need": 517,
    "need_aa": 570,
    "thresholds": [
     [
@@ -2292,6 +2292,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",

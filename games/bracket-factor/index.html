@@ -138,6 +138,23 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* THE STAGE (SETTINGS-THREE 3): the start screen's curtains, two spotlights and a microphone now stand behind the play and results screens too (inline SVG,
+   aria-hidden, fixed, no pointer events, nothing moving; a wide and a narrow drawing), and the judges' panel is taller. Jon's lines, the judges, the YES
+   cards and the keys are untouched. Decoration only: Aa keeps the plain page. */
+:root{--bfs-d9cff2:#d9cff2;--bfs-8f7cc0:#8f7cc0;--bfs-8a6200:#8a6200;--bfs-8a849c:#8a849c;--bfs-c9c3d6:#c9c3d6;--bfs-d9d5e4:#d9d5e4;--bfs-ffd36b:#ffd36b}
+.scene{display:none}
+body:not(.accessible) .scene{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--stage)}
+.scene svg{display:block;width:100%;height:100%}
+.scene-p{display:none!important}
+@media (max-width:700px) and (max-aspect-ratio:1/1){.scene-d{display:none!important}.scene-p{display:block!important}}
+body:not(.accessible) .hud{border:3px solid var(--stage-edge)}
+body:not(.accessible) .qcard{border:3px solid var(--stage-edge);box-shadow:0 12px 30px color-mix(in srgb,var(--stage-edge) 53%,transparent)}
+body:not(.accessible) .judges{padding:.7rem 1rem;gap:1rem}
+body:not(.accessible) .judges .judge{max-width:11rem;height:46px;font-size:1rem;color:var(--bfs-d9cff2);border-color:var(--bfs-8f7cc0)}
+@media (max-width:600px),(max-height:620px){body:not(.accessible) .judges{padding:.4rem .6rem;gap:.4rem}body:not(.accessible) .judges .judge{height:36px;font-size:.85rem}}
+body:not(.accessible) #menu.active,body:not(.accessible) #results.active{background:var(--surface);border:3px solid var(--stage-edge);border-radius:14px;padding:.4rem 1rem;margin-top:.8rem;margin-bottom:1rem}
+body:not(.accessible) .stage-exit-row a.back-link,body:not(.accessible) .stage-exit-row .stage-exit-stages{background:var(--surface);border-radius:8px;padding:0 .7rem;color:var(--text)}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -164,9 +181,11 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
-<script src="/schools/assets/large-screen.js" data-need="486" data-need-aa="570" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="517" data-need-aa="570" data-pointer="none"></script>
 </head>
 <body>
+<div class="scene" aria-hidden="true"><svg class="scene-d" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" focusable="false"><defs><linearGradient id="stg-d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--spot);stop-opacity:.5"/><stop offset="1" style="stop-color:var(--spot);stop-opacity:.12"/></linearGradient></defs><rect width="1600" height="900" fill="var(--stage)"/><path d="M0 810 h1600 v90 H0z" fill="var(--floor)"/><path d="M0 810 h1600" stroke="var(--stage-edge)" stroke-width="5"/><path d="M466.0 0h28L1200.0 860h-544.0z" fill="url(#stg-d)"/><ellipse cx="928.0" cy="860" rx="272.0" ry="20" fill="var(--spot)" opacity=".45"/><path d="M1106.0 0h28L944.0 860h-544.0z" fill="url(#stg-d)"/><ellipse cx="672.0" cy="860" rx="272.0" ry="20" fill="var(--spot)" opacity=".45"/><g transform="translate(800.0 858)" stroke="var(--stage-edge)" stroke-width="4"><path d="M0 0v-130" stroke="var(--bfs-c9c3d6)" stroke-width="7"/><ellipse rx="34" ry="9" fill="var(--bfs-8a849c)"/><rect x="-13" y="-172" width="26" height="46" rx="13" fill="var(--bfs-d9d5e4)"/><path d="M-13 -148h26"/></g><g transform=""><path d="M0.0 0h25.6l0 830h-25.6z" fill="var(--curtain)"/><path d="M25.6 0h25.6l-3 830h-25.6z" fill="var(--curtain-d)"/><path d="M51.2 0h25.6l-6 830h-25.6z" fill="var(--curtain)"/><path d="M76.8 0h25.6l-9 830h-25.6z" fill="var(--curtain-d)"/><path d="M102.4 0h25.6l-12 830h-25.6z" fill="var(--curtain)"/><rect x="0" y="495" width="116" height="16" rx="8" fill="var(--bfs-ffd36b)" stroke="var(--bfs-8a6200)" stroke-width="3"/></g><g transform="translate(1600 0) scale(-1 1)"><path d="M0.0 0h25.6l0 830h-25.6z" fill="var(--curtain)"/><path d="M25.6 0h25.6l-3 830h-25.6z" fill="var(--curtain-d)"/><path d="M51.2 0h25.6l-6 830h-25.6z" fill="var(--curtain)"/><path d="M76.8 0h25.6l-9 830h-25.6z" fill="var(--curtain-d)"/><path d="M102.4 0h25.6l-12 830h-25.6z" fill="var(--curtain)"/><rect x="0" y="495" width="116" height="16" rx="8" fill="var(--bfs-ffd36b)" stroke="var(--bfs-8a6200)" stroke-width="3"/></g></svg><svg class="scene-p" viewBox="0 0 800 1400" preserveAspectRatio="xMidYMax slice" focusable="false"><defs><linearGradient id="stg-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--spot);stop-opacity:.5"/><stop offset="1" style="stop-color:var(--spot);stop-opacity:.12"/></linearGradient></defs><rect width="800" height="1400" fill="var(--stage)"/><path d="M0 1310 h800 v90 H0z" fill="var(--floor)"/><path d="M0 1310 h800" stroke="var(--stage-edge)" stroke-width="5"/><path d="M226.0 0h28L600.0 1360h-272.0z" fill="url(#stg-p)"/><ellipse cx="464.0" cy="1360" rx="136.0" ry="20" fill="var(--spot)" opacity=".45"/><path d="M546.0 0h28L472.0 1360h-272.0z" fill="url(#stg-p)"/><ellipse cx="336.0" cy="1360" rx="136.0" ry="20" fill="var(--spot)" opacity=".45"/><g transform="translate(400.0 1358)" stroke="var(--stage-edge)" stroke-width="4"><path d="M0 0v-130" stroke="var(--bfs-c9c3d6)" stroke-width="7"/><ellipse rx="34" ry="9" fill="var(--bfs-8a849c)"/><rect x="-13" y="-172" width="26" height="46" rx="13" fill="var(--bfs-d9d5e4)"/><path d="M-13 -148h26"/></g><g transform=""><path d="M0.0 0h5.2l0 1330h-5.2z" fill="var(--curtain)"/><path d="M5.2 0h5.2l-3 1330h-5.2z" fill="var(--curtain-d)"/><path d="M10.4 0h5.2l-6 1330h-5.2z" fill="var(--curtain)"/><path d="M15.6 0h5.2l-9 1330h-5.2z" fill="var(--curtain-d)"/><path d="M20.8 0h5.2l-12 1330h-5.2z" fill="var(--curtain)"/></g><g transform="translate(800 0) scale(-1 1)"><path d="M0.0 0h5.2l0 1330h-5.2z" fill="var(--curtain)"/><path d="M5.2 0h5.2l-3 1330h-5.2z" fill="var(--curtain-d)"/><path d="M10.4 0h5.2l-6 1330h-5.2z" fill="var(--curtain)"/><path d="M15.6 0h5.2l-9 1330h-5.2z" fill="var(--curtain-d)"/><path d="M20.8 0h5.2l-12 1330h-5.2z" fill="var(--curtain)"/></g></svg></div>
+
 <div class="container">
   <a href="../../" class="back-link">← Back to Games</a>
   <div id="menu" class="screen active">
