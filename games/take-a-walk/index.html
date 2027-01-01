@@ -27,7 +27,7 @@
 /* Theme: schools/assets/theme.css (canon §7.5), light row. This game's own tokens: grass in two greens (the mown
    stripes), a dark pitch-green edge and accent, white-free so every line reads on the light surface. */
 :root{--accent:#256029;--accent-dim:#e3f1df;--on-accent:#ffffff;
-  --grass:#d6ecc9;--grass-a:#b9dda6;--grass-b:#9ccc86;--edge:#1f4d22;--gridline:#dbe5d4;--walker:#1a2744}
+  --grass:#d6ecc9;--grass-a:#b9dda6;--grass-b:#9ccc86;--edge:#1f4d22;--gridline:#dbe5d4;--walker:#1a2744--scene-colour-1:#fffdf6;--scene-colour-2:#235a2c;--scene-colour-3:#0006;}
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{max-width:720px;width:100%;padding:1rem}
@@ -145,12 +145,12 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 .start-art{display:block;width:100%;max-width:600px;height:auto;margin:.4rem auto .7rem;border-radius:14px}
 /* Short screens (600 px tall or less): the picture capped at 120 px, cropped from the centre (Jon, 2 Nov 2026). */
 @media (max-height:600px){.start-art{max-height:120px;object-fit:cover;object-position:center}}
-body:not(.accessible)[data-scene] .qcard,body:not(.accessible)[data-scene] .hud,body:not(.accessible)[data-scene] .panel,body:not(.accessible)[data-scene] .header,body:not(.accessible)[data-scene] .results{background:#fffdf6;border:3px solid #235a2c;border-radius:14px;box-shadow:0 9px 20px #0006}
-body:not(.accessible)[data-scene] .pitch{background:#fffdf6}
-body:not(.accessible)[data-scene] a.back-link{background:#fffdf6;border-radius:8px;padding:.25rem .5rem}
+body:not(.accessible)[data-scene] .qcard,body:not(.accessible)[data-scene] .hud,body:not(.accessible)[data-scene] .panel,body:not(.accessible)[data-scene] .header,body:not(.accessible)[data-scene] .results{background:var(--scene-colour-1);border:3px solid var(--scene-colour-2);border-radius:14px;box-shadow:0 9px 20px var(--scene-colour-3)}
+body:not(.accessible)[data-scene] .pitch{background:var(--scene-colour-1)}
+body:not(.accessible)[data-scene] a.back-link{background:var(--scene-colour-1);border-radius:8px;padding:.25rem .5rem}
 body:not(.accessible)[data-scene] .header{padding-left:1rem;padding-right:1rem}
-body:not(.accessible)[data-scene] .maffs-site-name{color:#fffdf6!important;background:#235a2c!important;border-radius:4px}
-body:not(.accessible)[data-scene] .calc-badge,body:not(.accessible)[data-scene] .lb-link,body:not(.accessible)[data-scene] .maffs-start-note{background:#fffdf6;border-radius:8px}
+body:not(.accessible)[data-scene] .maffs-site-name{color:var(--scene-colour-1)!important;background:var(--scene-colour-2)!important;border-radius:4px}
+body:not(.accessible)[data-scene] .calc-badge,body:not(.accessible)[data-scene] .lb-link,body:not(.accessible)[data-scene] .maffs-start-note{background:var(--scene-colour-1);border-radius:8px}
 body:not(.accessible)[data-scene] button:disabled{opacity:1}
 </style>
 <link rel="stylesheet" href="/schools/assets/scene.css">
