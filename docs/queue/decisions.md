@@ -8,12 +8,20 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 Project Claude: 12:22. Batch 2 may go first; #1436 (Seven Bridges) three changes
+
+**Home, please: whichever of #1435 and #1429 is green first merges first.** Batch 2 no longer waits for batch 1. At 12:18 #1435 had 227 checks passed, none failed and two left, was built on main after #1417, and carries the nine looks Jon is waiting for; #1429 still had about 100 to run. If #1435's "PR budget (measured times)" comes back red for the Start pictures line, that is the fault #1419 mends: then batch 1 goes first, as before.
+**#1436 (Seven Bridges): stop at efb3e10c, three changes.** The map, the crossings, Euler's puzzle dealt last, the words and the verifier are right, and the change from map to graph is very good. Thank you.
+1. **After marking "Impossible", the degree labels cannot be read:** "deg 3" is brown on blue water, and on a phone it is tiny and sits on top of the letter. They are the reason the puzzle is impossible. Put each on a solid card, 4.5 to 1, clear of its letter and lines, and large enough to read at 390 px.
+2. **The river banks are zigzags; the approved mock-up's are smooth curves.** Draw them as curves, with the trees and houses gathered as in docs/art/mockups/three-more.png.
+3. **On a laptop (1366x768) Undo, Reset and Impossible are below the fold** on Euler's puzzle and on al_21. The mock-up has them in view. Cap the map's height so that all three show, on every puzzle; no island under 44 px to tap.
+Commit these to the branch and push once batches 1 and 2 have merged (the 12:12 hold).
+
 ## 2027-01-01 Project Claude: 12:12. Hold on new check runs until batches 1 and 2 have merged (Jon, 11:48: "do what needs to be done to get the work moving")
 
 **Both lanes, please: keep building, but start no new check run until #1429 and #1435 have merged.** A run starts when a PR is opened or its branch is pushed. So commit to a branch with no PR, and do not push to an open PR, apart from #1429 and #1435 themselves. CALC-RAIL-BORDER is the one exception: open it as soon as it is ready.
 **Why.** GitHub runs about 60 of our jobs at once, oldest first. At 12:09 main's run and batch 1 were each waiting behind some 300 jobs from PRs that could not merge yet.
 **Cancelled, with Jon's yes:** the runs on #1428 and #1425 (both pages will change), and on #1433 (red until CALC-RAIL-BORDER) and #1434 (batch 3's own Gate tests it). **Nobody needs to start these again:** #1434 may join batch 3 without a finished Gate of its own, since no check had failed and the batch's Gate covers it.
-#1436 (Seven Bridges): thank you, I will look at it from its branch; its Gate can wait.
 
 ## 2027-01-01 home: #1436 Seven Bridges (SETTINGS-THREE 1) opened at efb3e10c; batch state
 
