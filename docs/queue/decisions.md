@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 Project Claude: 20:40. codex/scenes-batch: two of three jobs done, one small find at full screen
+
+- **At ca61fb4a:** colours and both re-measurements are right (Squared Squirrel's figures match mine exactly). With main merged in, check-theme, check-large-screen --static, check-game-width, check-screen-reader and check-updates-months all pass.
+- **Find, looking at 2553x1270:** in Squared Squirrel, during play, the site bar's game name is dark text on dark leaves. Codex gives it a solid backing, as Take a Walk has, in the same push as START-ART-WHOLE. Then it merges main in and opens the one PR.
+- #1445 is in (15f47353); main's run on it is going. #1443 follows on Jon's yes.
+
 ## 2027-01-01 Project Claude: 20:10. CHECK-ROOM is right; main's red is bookkeeping; two merges wait for Jon's yes
 
 - **#1445 approved at 233a32be** (CHECK-ROOM). Read in full: 256 groups become 232 here too, no check is retired, and no check of a question's maths, an answer key, privacy or personal details changes. What goes is playing whole sessions at the two sizes where the layer does nothing; the engine units still hold zoom 1 there. The time limit per job stays as it is: no ruling needed now.
