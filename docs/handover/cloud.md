@@ -104,6 +104,15 @@ Record: agent Claude Code; wall 0:15 (STOP); review cycles 0; amendments 0; usag
 
 - #1409 close-out: merged as e0ee5cb15 on 31 Dec by merge-pr.py; main's run 53046134427. #1405 and #1407 (art) merged as e870ccf54 and 1cbf485ba (user's ask).
 
+## 2026-12-31 (cloud): BIGGER-BIT-REPLAY item 6, drag to draw (Shared: inequality-line.js)
+
+Close-out: #1445 (CHECK-ROOM, 256 jobs to 232) merged as 15f4735, route merge-pr --override on Jon's yes of 1 Jan (main red,
+run 53184893329). #1444 was closed for it; the drawing check is now 2 parts.
+
+Close-out: #1442 (PROCESS-JAN 1-3) merged as 6d8299d, route merge-pr --await-approval (approved at 9f2fd50).
+
+Number lines (Stages 2 to 4) and Stage 6's x-axis are drawn by dragging; tapping and the keyboard do the same. Stage 6 is four steps (roots, where, open or filled, write it), so 32 marks a round, not 24; the seven part and end buttons are gone. The game is unlisted and has no public board. Worked examples draw their bars (still under reduced motion). Faults found and fixed on the way: the keyboard could not place a second end after "Second end" (shared line); a tap between roots one apart counted as a tap on a root. New: `scripts/verify-bigger-bit-draw.py` (every drawn item by drag, tap and keys at 390x844 and 1366x650; two plants).
+
 ## 2026-12-31 (cloud): BIGGER-BIT-REPLAY items 1 to 5
 
 Brief: next.md, BIGGER-BIT-REPLAY. Solid or dashed shows the drawn line and its name only, asked once; a new question empties the graph's screen-reader line; Stage 5 is dealt as the brief's five-level ramp (`level5`, `RAMP5` in inequality-gen.js); a line with y whole for only some x says how to pick x; Stage 6 numbers x in 1s or 2s (`grid: [1, gy]`, two units either side of the roots). verify-bigger-bit.py: the ramp over 500 seeds, and no rule on a choice, once-only question, silence, hint and x-axis checks, each with a plant. The game is unlisted: no /updates/ line. **Owed: item 6** (drag to draw on number lines and in Stage 6, with its fourth step), its own Shared PR.
