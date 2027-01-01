@@ -7,9 +7,10 @@
  * mousedown are cancelled, focus is dropped, the tap's ghost click is cancelled). Tapping a target makes
  * it the active one, marked by a heavier border and a "typing here" tag, never colour alone; the keys
  * type into the active target only. With a mouse, or no touch, nothing is drawn and the targets are
- * ordinary text inputs (inputmode="decimal" unless the page set its own).
+ * ordinary text inputs (inputmode="decimal" unless the page set its own). And with a mouse the cursor is already in the
+ * first target once the step is on screen (TYPE-READY): see focusFirst in mount; handle.focus() asks again for a step shown later.
  *
- *   MaffsKeypad.mount(el, {targets, keys, maxLength, keepInView, foldInset})
+ *   MaffsKeypad.mount(el, {targets, keys, maxLength, keepInView, foldInset, focus})
  *       el          where the keys are drawn (shown on touch screens only)
  *       targets     one or more <input> elements, in order; the first is active to begin with
  *       keys        {minus: true} adds a minus key (off by default): it types "-" into an empty target.
@@ -24,6 +25,7 @@
  *                   changes: no key, and neither rule applies. Over a bottomOptional group of fraction boxes the
  *                   "/" key splits the group instead (below); over other fraction boxes it is not drawn.
  *       maxLength   the most characters a target takes (default 12)
+ *       focus       false: do not put the cursor in the first target (TYPE-READY, below). On by default.
  *       keepInView  an element (say the answer row) to keep in the window with the keys when a target
  *                   is tapped. foldInset is no longer used: MaffsScroll measures the site footer itself (pinned: its height; in the flow: 0)
  *     Fraction boxes (MaffsFractionInput's, known by the maffsFraction property it puts on each of its inputs; KEYPAD-BOXES,
@@ -233,6 +235,53 @@
       t.addEventListener('click', function () { if (enabled() && clock.now() - lastUp > 600) activate(); });
     });
 
+    // TYPE-READY (31 Dec 2026): with a mouse or trackpad, the cursor is already in the first box once the step is on
+    // screen, so the student types without clicking. Never on a touch screen (keypad mode: the boxes are read-only and
+    // never focused), never in a box that is hidden, disabled, read-only or already holding an answer, and never taken
+    // from a box the student is typing in. preventScroll: the page does not jump. It waits two frames, so the Enter or
+    // click that opened the step has finished and cannot mark it, and tries again for about a second while the box is
+    // not yet shown (a step revealed a moment after it was built).
+    function eligible(t) {
+      if (t.disabled || orig[targets.indexOf(t)].readOnly || t.value !== '' || t.hidden) return false;
+      if (!t.getClientRects().length || getComputedStyle(t).visibility === 'hidden') return false;
+      return !t.closest('[hidden], [inert]');
+    }
+    function typingElsewhere() {
+      var a = document.activeElement;
+      if (!a || a === document.body || a === document.documentElement || targets.indexOf(a) >= 0) return false;
+      return a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable;
+    }
+    function focusFirst() {
+      if (opts.focus === false || enabled() || document.hidden) return false;
+      var t = targets.filter(eligible)[0];
+      if (!t) return false;
+      if (typingElsewhere() || targets.indexOf(document.activeElement) >= 0) return false;
+      try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); }
+      return document.activeElement === t;
+    }
+    function focusSoon() {
+      if (opts.focus === false || !targets.length) return;
+      var left = 60;
+      var wait = function () {
+        if (targets.some(eligible)) { focusFirst(); return; }
+        if (--left > 0) requestAnimationFrame(wait);
+      };
+      requestAnimationFrame(function () { requestAnimationFrame(wait); });
+    }
+
+    // A box that is shown later (its step revealed, its screen opened) gets the cursor then too: watched, and acted on when
+    // a box goes from not drawn to drawn, never on a scroll.
+    if (opts.focus !== false && window.IntersectionObserver && targets.length) {
+      var drawn = targets.map(function (t) { return t.getClientRects().length > 0; });
+      var io = new IntersectionObserver(function () {
+        var now = targets.map(function (t) { return t.getClientRects().length > 0; });
+        var appeared = now.some(function (d, i) { return d && !drawn[i]; });
+        drawn = now;
+        if (appeared) focusSoon();
+      });
+      targets.forEach(function (t) { io.observe(t); });
+    }
+
     if (el) {
       apply();
       if (!opts.enabled && window.matchMedia) {
@@ -240,6 +289,7 @@
         if (mq.addEventListener) mq.addEventListener('change', apply);
       }
     }
+    focusSoon();
 
     return {
       el: el,
@@ -252,6 +302,7 @@
       attrs: attrs,
       apply: apply,
       together: keepTogether,
+      focus: function () { return focusFirst(); },   // for a page that shows a mounted step later (the same rules)
       // For tests: press a key by its label ('7', '.', 'DEL', 'C', '−', '/').
       press: function (label) {
         var k = (alg ? KEYS.concat(ALG) : KEYS).filter(function (x) { return x[0] === label; })[0];
@@ -260,5 +311,18 @@
     };
   }
 
-  window.MaffsKeypad = { mount: mount, together: together, CONFIG: CONFIG, KEYS: KEYS, ALG: ALG, MAX: MAX };
+  // For a page that builds its own boxes and does not mount a keypad on them: the same rules as mount's focus (TYPE-READY).
+  function focusBox(t) {
+    if (!t) return;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (!t.isConnected || t.disabled || t.readOnly || t.value !== '' || document.hidden || !t.getClientRects().length) return;
+        if (window.matchMedia && window.matchMedia(CONFIG.query).matches) return;
+        var a = document.activeElement;
+        if (a && a !== t && a !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+        try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); }
+      });
+    });
+  }
+  window.MaffsKeypad = { focusBox: focusBox, mount: mount, together: together, CONFIG: CONFIG, KEYS: KEYS, ALG: ALG, MAX: MAX };
 })();

@@ -1,39 +1,37 @@
 #!/usr/bin/env python3
-# ci-line: Prime or Composite (every key, hint and explanation recomputed; every number marked both ways in Chromium) |
-"""Prime or Composite: every key recomputed, every hint and explanation figure recomputed, every number marked
-both ways by the game's own marking.
+# ci-line: Prime or Composite (every key and reason recomputed; the line before the answer the same for every number; every number marked both ways in Chromium) |
+"""Prime or Composite: every key recomputed, every reason recomputed, nothing before the answer that tells primes from
+composites, every number marked both ways by the game's own marking.
 
-The game is a static bank of numbers (QUESTIONS, read from the page as served), each with a one-line hint. The
-student taps PRIME or COMPOSITE (a two-way choice, so two options and exactly one right); the game's key is its own
-isPrime(), which this script never calls.
+The game is a static bank of numbers (QUESTIONS, read from the page as served). The student taps PRIME or COMPOSITE (a
+two-way choice, so two options and exactly one right); the game's key is its own isPrime(), which this script never calls.
 
 Checks, independent of the game's code:
-  Bank: every n an integer of at least 2, no number repeated, both classes present, a hint on every item.
+  Bank: every n an integer of at least 2, no number repeated, both classes present, no hint carried on an item.
   Key: primality by trial division in Python (this file), cross-checked against SymPy where it is installed.
-  Hints: each hint is one of a small set of claim shapes, and the claim is recomputed from n: "a x b" and
-    "Think: a^2" (the product), "Divisible by a and b" (divisible by each), "Two digits" and its kind (the digit
-    count; "odd"; "Even number"), "Smallest prime", "Largest two-digit prime", "First four-digit prime", "Largest
-    four-digit prime", "Mersenne prime" (2^p - 1 and prime) and "Fermat prime" (2^(2^k) + 1 and prime). A hint of
-    any other shape fails, so a new hint is classified here before it can ship.
-  Explanation: after the right button the box begins "Correct."; after the wrong one "Wrong."; for a prime it says
-    there are no divisors but 1 and itself; for a composite it names the first three divisors from 2 up (and an
-    ellipsis exactly when there are more than three), recomputed by listing the divisors in Python.
+  Before the answer (PRIME-HINT, 31 Dec 2026): with a number just shown, everything on screen except the number and the
+    counters (the question label, the timer) is read: the hint line, the arena, both buttons, the explanation box. It
+    must be exactly the same for every number at both levels, and the hint line must be "Try dividing by 2, 3, 5, 7,
+    11...". A page that says anything about the number before the answer fails.
+  Explanation, after the answer: the box begins "Correct." after the right button and "Wrong." after the wrong one; a
+    composite shows its smallest factor pair ("91 = 7 x 13"); a prime says which primes were enough to try ("none of 2,
+    3, 5 or 7 goes into 97, and 11 x 11 is already more than 97"), recomputed here from trial division.
   Marking, in Chromium (390x844), every number in the bank: loaded as the only question, the key's button
     answers the number right (the streak dot is a hit, the streak is 1, accuracy 100%) and the other button
-    answers it wrong (a miss, streak 0, accuracy 0%). The marking reads the game's own buttons and status; no
-    rendered text is compared for the mark.
+    answers it wrong (a miss, streak 0, accuracy 0%). The marking reads the game's own buttons and status.
   Deal: startGame() five times at each level. GCSE (the full set): each deal holds every number in the bank exactly once, with
-    6 then 7 first. Foundation (level ks3, contract PRIME-OR-COMPOSITE-FOUNDATION): its set is every whole number from 2 to 100
-    (hints included, recomputed and marked like the rest), and each deal is 40 different numbers from it, 6 then 7 first.
+    6 then 7 first. Foundation (level ks3, contract PRIME-OR-COMPOSITE-FOUNDATION): its set is every whole number from 2 to 100,
+    and each deal is 40 different numbers from it, 6 then 7 first.
 No analytics or leaderboard request leaves the stub server (every other request is aborted).
 
-A self-test plants faults in a copy of the page and each must FAIL: a wrong key (91 taken as prime), a wrong
-answer marked right (the composite button always right), a wrong hint figure (7 x 11 for 91), a wrong worked
-divisor (the explanation drops the first divisor) and a wrong class of hint ("Mersenne prime" on 131).
+A self-test plants faults in a copy of the page and each must FAIL: a wrong key (91 taken as prime), a wrong answer
+marked right (the composite button always right), a hint line that differs between primes and composites, a wrong factor
+pair, a prime's reason that names a composite as the next number to try, and a Foundation deal that repeats a number.
 
     python scripts/verify-prime-or-composite.py [--no-selftest] [--against FILE]
 """
 import argparse
+import json
 import os
 import re
 import sys
@@ -45,7 +43,7 @@ import bank_common as bc  # noqa: E402
 SLUG = 'prime-or-composite'
 GAME = os.path.join(os.path.dirname(HERE), 'games', SLUG, 'index.html')
 DEALS = 5
-WORDS = {'single': 1, 'one': 1, 'two': 2, 'three': 3, 'four': 4}
+TRY_LINE = 'Try dividing by 2, 3, 5, 7, 11...'
 
 
 def is_prime(n):
@@ -53,59 +51,24 @@ def is_prime(n):
     return n >= 2 and all(n % d for d in range(2, n))
 
 
-def divisors(n):
-    """Every divisor from 2 up to n // 2 (1 and n are left out, as the explanation words it)."""
-    return [d for d in range(2, n // 2 + 1) if n % d == 0]
+def reason(n):
+    """Why n is what it is, recomputed by trial division (not the page's wording of it, which this must equal)."""
+    if not is_prime(n):
+        a = next(d for d in range(2, n) if n % d == 0)
+        return '%d = %d × %d' % (n, a, n // a)
+    tried = [p for p in range(2, n) if p * p <= n and is_prime(p)]
+    q = next(k for k in range(2, n + 2) if is_prime(k) and k * k > n)
+    if not tried:
+        return '%d × %d is already more than %d, so only 1 and %d go into it' % (q, q, n, n)
+    if len(tried) == 1:
+        return '%d does not go into %d, and %d × %d is already more than %d' % (tried[0], n, q, q, n)
+    names = str(tried[0]) if len(tried) == 1 else ', '.join(map(str, tried[:-1])) + ' or %d' % tried[-1]
+    return 'none of %s goes into %d, and %d × %d is already more than %d' % (names, n, q, q, n)
 
 
 def explanation(n, right):
     lead = '✓ Correct. ' if right else '✗ Wrong. '
-    if is_prime(n):
-        return lead + '%d is prime — no divisors other than 1 and itself.' % n
-    ds = divisors(n)
-    return lead + '%d is composite — divisible by %s%s.' % (n, ', '.join(map(str, ds[:3])),
-                                                              '…' if len(ds) > 3 else '')
-
-
-def hint_problem(n, hint):
-    """None when the hint's claim about n is true; otherwise what is wrong. A shape not known is a problem."""
-    h = hint.strip()
-    m = re.fullmatch(r'(\d+) × (\d+)(?: = \?| — it breaks apart)', h)
-    if m:
-        a, b = int(m.group(1)), int(m.group(2))
-        return None if a * b == n else '%d x %d = %d, not %d' % (a, b, a * b, n)
-    m = re.fullmatch(r'Think: (\d+)²', h)
-    if m:
-        a = int(m.group(1))
-        return None if a * a == n else '%d squared is %d, not %d' % (a, a * a, n)
-    m = re.fullmatch(r'Think: (\d+) × (\d+)', h)
-    if m:
-        a, b = int(m.group(1)), int(m.group(2))
-        return None if a * b == n else '%d x %d = %d, not %d' % (a, b, a * b, n)
-    m = re.fullmatch(r'Divisible by (\d+)(?: and (\d+))?\??', h)
-    if m:
-        bad = [int(g) for g in m.groups() if g and n % int(g)]
-        return None if not bad else '%d is not divisible by %s' % (n, bad)
-    m = re.fullmatch(r'(Single|Two|Three|Four) digits?(, odd)?', h)
-    if m:
-        want = WORDS[m.group(1).lower()]
-        if len(str(n)) != want:
-            return '%d has %d digits, not %d' % (n, len(str(n)), want)
-        return None if not m.group(2) or n % 2 else '%d is not odd' % n
-    if h == 'Even number':
-        return None if n % 2 == 0 else '%d is not even' % n
-    primes = [k for k in range(2, 10000) if is_prime(k)]
-    claims = {
-        'Smallest prime': lambda: n == min(primes),
-        'Largest two-digit prime?': lambda: n == max(k for k in primes if k < 100),
-        'First four-digit prime?': lambda: n == min(k for k in primes if k >= 1000),
-        'Largest four-digit prime?': lambda: n == max(k for k in primes if k < 10000),
-        'Mersenne prime': lambda: is_prime(n) and any(n == 2 ** p - 1 for p in range(2, 14)),
-        'Fermat prime': lambda: is_prime(n) and any(n == 2 ** (2 ** k) + 1 for k in range(0, 5)),
-    }
-    if h in claims:
-        return None if claims[h]() else 'the claim "%s" is false for %d' % (h, n)
-    return 'hint shape not known to this verifier: %r (classify it in hint_problem)' % h
+    return lead + '%d is %s: %s.' % (n, 'prime' if is_prime(n) else 'composite', reason(n))
 
 
 def check_bank(fails, bank):
@@ -119,12 +82,8 @@ def check_bank(fails, bank):
         if n in seen:
             fails.append('%s: the number is repeated' % where)
         seen.add(n)
-        if not q.get('hint'):
-            fails.append('%s: no hint' % where)
-            continue
-        p = hint_problem(n, q['hint'])
-        if p:
-            fails.append('%s: hint %r: %s' % (where, q['hint'], p))
+        if 'hint' in q:
+            fails.append('%s: carries a hint, which would be shown before the answer' % where)
     kinds = {is_prime(q['n']) for q in bank if isinstance(q.get('n'), int)}
     if kinds != {True, False}:
         fails.append('the bank does not hold both primes and composites')
@@ -138,12 +97,19 @@ def check_bank(fails, bank):
 
 
 MARK_JS = r"""(args) => {
-  const [n, hint, clickPrime] = args;
-  questions = [{n: n, hint: hint}]; qIdx = 0; score = 0; streak = 0; maxStreak = 0; correct = 0; total = 0;
+  const [n, clickPrime] = args;
+  questions = [{n: n}]; qIdx = 0; score = 0; streak = 0; maxStreak = 0; correct = 0; total = 0;
   gameActive = true;
   buildStreakBar(); nextQuestion();
+  const arena = document.getElementById('arena').cloneNode(true);
+  const ex = arena.querySelector('#explain-box'); if (ex) ex.remove();   // hidden before the answer; read below
+  ['big-number', 'round-label', 'timer-fill'].forEach(id => { const e = arena.querySelector('#' + id); if (e) e.remove(); });
+  const pre = JSON.stringify({hint: document.getElementById('number-hint').textContent, arena: arena.textContent,
+    buttons: ['btn-prime', 'btn-composite'].map(id => [document.getElementById(id).textContent,
+      document.getElementById(id).className, document.getElementById(id).disabled]),
+    box: document.getElementById('explain-box').style.display === 'none' ? 'hidden' : document.getElementById('explain-box').textContent});
   document.getElementById(clickPrime ? 'btn-prime' : 'btn-composite').click();
-  return {dot: (document.getElementById('sd0') || {}).className || '',
+  return {pre: pre, dot: (document.getElementById('sd0') || {}).className || '',
           streak: document.getElementById('sv-streak').textContent,
           acc: document.getElementById('sv-acc').textContent,
           box: document.getElementById('explain-box').textContent};
@@ -189,11 +155,13 @@ def play(fails, html):
                     fails.append('the Foundation set is not every whole number from 2 to 100 once, in order')
                 pool = full if level == 'gcse' else found
                 check_bank(fails, pool)
+                before = set()
                 for q in pool:
                     n, key = q['n'], is_prime(q['n'])
                     for press in (True, False):
                         right = press == key
-                        got = page.evaluate(MARK_JS, [n, q['hint'], press])
+                        got = page.evaluate(MARK_JS, [n, press])
+                        before.add(got['pre'])
                         where = '%s, n=%d, %s pressed' % (level, n, 'PRIME' if press else 'COMPOSITE')
                         if right and not ('hit' in got['dot'] and got['streak'] == '1' and got['acc'] == '100%'):
                             fails.append('%s: the right answer was not marked right (%r)' % (where, got))
@@ -201,6 +169,10 @@ def play(fails, html):
                             fails.append('%s: the wrong answer was not marked wrong (%r)' % (where, got))
                         if got['box'].removesuffix('Next \u2192') != explanation(n, right):  # a wrong answer adds the Next button
                             fails.append('%s: explanation %r, recomputed %r' % (where, got['box'], explanation(n, right)))
+                if len(before) != 1:
+                    fails.append('%s: what is on screen before the answer differs between numbers (%d versions)' % (level, len(before)))
+                elif json.loads(next(iter(before)))['hint'] != TRY_LINE:
+                    fails.append('%s: the line before the answer is %r, not %r' % (level, json.loads(next(iter(before)))['hint'], TRY_LINE))
                 deals, served = page.evaluate(DEAL_JS)
                 for d in deals:
                     if level == 'gcse' and (sorted(d) != sorted(served) or d[:2] != [6, 7]):
@@ -221,16 +193,15 @@ PLANTS = [
      'function isPrime(n){', 'function isPrime(n){if(n===91)return true;'),
     ('a wrong answer marked right (any answer)', 'was not marked wrong',
      'markResult(isPrimeAnswer===isPrime(q.n),false);', 'markResult(true,false);'),
-    ('a wrong hint figure (7 × 11 for 91)', 'hint',
-     'hint:"7 × 13 = ?"', 'hint:"7 × 11 = ?"'),
-    ('a wrong worked divisor (first one dropped)', 'explanation',
-     'f.slice(0,3).join', 'f.slice(1,4).join'),
+    ('a hint line that differs between numbers', 'before the answer',
+     "document.getElementById('number-hint').textContent=TRY_LINE;",
+     "document.getElementById('number-hint').textContent=isPrime(q.n)?TRY_LINE:TRY_LINE.replace('11...','11');"),
+    ('a wrong factor pair (cofactor off by one)', 'explanation',
+     "return `${n} = ${a} × ${n/a}`;", "return `${n} = ${a} × ${n/a+1}`;"),
+    ("a prime's next number to try left composite", 'explanation',
+     "  while(!isPrime(q))q++;\n", "\n"),
     ('a Foundation deal that repeats a number', 'Foundation deal',
      '.slice(0,gameLevel===\'ks3\'?FOUNDATION_DEAL:pool.length)', '.slice(0,gameLevel===\'ks3\'?FOUNDATION_DEAL:pool.length).map((q,i,a)=>i===5?a[4]:q)'),
-    ('a false Foundation hint (55 as divisible by 7)', 'hint',
-     "if(n%5===0)return 'Divisible by 5?';", "if(n%5===0)return 'Divisible by 7?';"),
-    ('a false hint class (Mersenne on 131)', 'hint',
-     '{n:131,  hint:"Three digits"}', '{n:131,  hint:"Mersenne prime"}'),
 ]
 
 

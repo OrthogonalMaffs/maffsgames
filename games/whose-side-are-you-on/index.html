@@ -24,7 +24,7 @@
 <style>
 /* Theme: schools/assets/theme.css (canon §7.5), light row: the lowest tier served is GCSE. This game's own tokens: a violet accent,
    clear of the three side colours, and those colours, which never change (the spec's Okabe-Ito set). */
-:root{--accent:#4b3f9e;--accent-dim:#ebe9f7;--on-accent:#ffffff;--hyp:#D55E00;--opp:#0072B2;--adj:#009E73;--plain:#6b7688}
+:root{--sk-b4553c:#b4553c;--sk-d8bea4:#d8bea4;--sk-f2c230:#f2c230;--sk-8f8a85:#8f8a85;--sk-b9b4ae:#b9b4ae;--sk-6a3fb0:#6a3fb0;--sk-4a2a80:#4a2a80;--sk-7d3826:#7d3826;--accent:#4b3f9e;--accent-dim:#ebe9f7;--on-accent:#ffffff;--hyp:#D55E00;--opp:#0072B2;--adj:#009E73;--plain:#6b7688}
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{width:100%;padding:1rem}
@@ -174,6 +174,21 @@ line.HYP{stroke:var(--hyp)}line.OPP{stroke:var(--opp);stroke-dasharray:11 7}line
   .final-score{font-size:clamp(2.6rem,8vh,5rem)}
   .stats{font-size:clamp(.95rem,2.1vh,1.4rem)}
 }
+/* SKATE WALL (SETTINGS-FIVE 5): while a stage is being played, or its result is showing, the page is a brick wall at a skate park:
+   a brick-red wall with pale mortar, a grey kerb along the bottom with a skateboard on it. Decoration only, behind the page
+   (fixed, no pointer events, aria-hidden by being pseudo-elements), never with Aa on, never on the menu. The HUD and card keep their cream
+   surfaces, so every word is on a solid card; the triangle keeps its colours and its solid, dashed and dotted lines. */
+body:not(.accessible):has(#game.active),body:not(.accessible):has(#results.active){background-color:var(--sk-b4553c);background-image:linear-gradient(var(--sk-d8bea4) 3px,transparent 3px);background-size:100% 26px;background-attachment:fixed}
+body:not(.accessible):has(#game.active)::before,body:not(.accessible):has(#results.active)::before,body:not(.accessible):has(#game.active)::after,body:not(.accessible):has(#results.active)::after{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;background-image:linear-gradient(90deg,var(--sk-d8bea4) 3px,transparent 3px);background-size:64px 52px;-webkit-mask-image:repeating-linear-gradient(black 0 26px,transparent 26px 52px);mask-image:repeating-linear-gradient(black 0 26px,transparent 26px 52px)}
+body:not(.accessible):has(#game.active)::after,body:not(.accessible):has(#results.active)::after{background-position:32px 0;-webkit-mask-image:repeating-linear-gradient(transparent 0 26px,black 26px 52px);mask-image:repeating-linear-gradient(transparent 0 26px,black 26px 52px)}
+html:has(body:not(.accessible) #game.active)::after,html:has(body:not(.accessible) #results.active)::after{content:"";position:fixed;left:0;right:0;bottom:0;height:110px;z-index:-2;pointer-events:none;background:radial-gradient(circle at 50% 50%,var(--sk-f2c230) 0 7px,transparent 8px) calc(50% - 46px) 32px/24px 24px no-repeat,radial-gradient(circle at 50% 50%,var(--sk-f2c230) 0 7px,transparent 8px) calc(50% + 46px) 32px/24px 24px no-repeat,linear-gradient(var(--sk-8f8a85) 0 4px,var(--sk-b9b4ae) 4px)}
+html:has(body:not(.accessible) #game.active)::before,html:has(body:not(.accessible) #results.active)::before{content:"";position:fixed;left:calc(50% - 80px);width:160px;bottom:72px;height:12px;border-radius:12px 12px 20px 20px;z-index:-1;pointer-events:none;background:var(--sk-6a3fb0);box-shadow:0 3px 0 var(--sk-4a2a80)}
+@media (max-width:420px){html:has(body:not(.accessible) #game.active)::before,html:has(body:not(.accessible) #results.active)::before{width:120px;left:calc(50% - 60px)}html:has(body:not(.accessible) #game.active)::after,html:has(body:not(.accessible) #results.active)::after{background-position:calc(50% - 34px) 32px,calc(50% + 34px) 32px,0 0}}
+/* The triangle drawn thicker, as paint: the same three colours and the same solid, dashed and dotted lines, with nothing added to it. */
+body:not(.accessible) .figure .side{stroke-width:6}
+body:not(.accessible) .figure .side.lit{stroke-width:8}
+body:not(.accessible) .figure .side.lit.ADJ{stroke-dasharray:1 14}
+body:not(.accessible) .hud,body:not(.accessible) .qcard{box-shadow:0 3px 0 var(--sk-7d3826)}
 body.accessible{letter-spacing:.12em;word-spacing:.16em}
 body.accessible .hud-label,body.accessible .hud-val{letter-spacing:0}
 body.accessible .hud{flex-wrap:wrap;justify-content:center}

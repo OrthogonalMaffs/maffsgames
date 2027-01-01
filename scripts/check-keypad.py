@@ -42,6 +42,13 @@ answer boxes in a row (the shape of a "round each number" step), and checks:
             algebra key and its minus still types into an empty box only. Five planted faults must fail it.
   Mouse     at 1280x720 and 390x844 with no touch: no keys are drawn; the boxes are ordinary text
             inputs (not read-only, inputmode="decimal") that take focus and typing.
+  Focus     TYPE-READY (31 Dec 2026): with a mouse (no touch), once a step is mounted the cursor is in its first box
+            (document.activeElement), two frames later, and the page has not scrolled even with the box far below the
+            fold (preventScroll); a box mounted hidden gets the cursor when it is shown, not before; a box that is
+            disabled, read-only or already holds text is not focused; a mount made while the student is typing in
+            another input does not take the cursor; {focus: false} leaves it alone; on touch nothing is ever focused.
+            Planted faults: focus on a touch screen, the cursor taken from a box being typed in, the page scrolled to
+            the box, a hidden box focused.
   Privacy   nothing leaves the page: no request, no analytics call, no storage.
   Clock     a box's own click within 600 ms of its pointerup (the ghost click) is ignored and one after
             it is taken, also with the wall clock (Date.now) stepped back 10 s or forward 10 s in
@@ -831,6 +838,76 @@ async def mouse_check(browser, w, h, fault=None):
     return out
 
 
+FOCUS_FAULTS = [
+    ("the cursor put in a box on touch", 'src', "if (opts.focus === false || enabled() || document.hidden) return false;", "if (opts.focus === false || document.hidden) return false;"),
+    ("the cursor taken from a box being typed in", 'src', "if (typingElsewhere() || ", "if ("),
+    ("the page scrolled to the box", 'src', "t.focus({ preventScroll: true });", "t.focus();"),
+    ("MaffsKeypad.focusBox on touch", 'src', "if (window.matchMedia && window.matchMedia(CONFIG.query).matches) return;\n", ""),
+    ("MaffsKeypad.focusBox taking the cursor", 'src', "if (a && a !== t && a !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;\n", ""),
+    ("a box that holds text focused", 'src', "t.disabled || orig[targets.indexOf(t)].readOnly || t.value !== '' || t.hidden", "t.disabled || orig[targets.indexOf(t)].readOnly || t.hidden"),
+]
+
+
+async def frames(page, n=4):
+    await page.evaluate("n => new Promise(r => { let k = 0; (function f() { if (++k >= n) r(); else requestAnimationFrame(f); })(); })", n)
+
+
+async def focus_check(browser, fault=None):
+    out = []
+    # The mount over the page's own boxes, mouse: the first box has the cursor, and a box far below the fold did not scroll the page.
+    ctx, page, _ = await open_page(browser, 1280, 720, False, 2, fault, spacer=2400)
+    await frames(page)
+    v = await page.evaluate("[document.activeElement && document.activeElement.id, scrollY]")
+    if v[0] != 't0':
+        out.append('focus mouse: the first box has no cursor after the step is mounted (%r)' % (v,))
+    if v[1] != 0:
+        out.append('focus mouse: the page scrolled to %d when the cursor was put in the box (preventScroll)' % v[1])
+    # Hidden until shown; disabled; read-only; already holding text; another input being typed in; {focus: false}.
+    r = await page.evaluate("""async () => {
+      const f = n => new Promise(r => { let k = 0; (function g() { if (++k >= n) r(); else requestAnimationFrame(g); })(); });
+      const host = document.createElement('div'); document.body.prepend(host);
+      const mk = (attrs, hidden) => { const i = document.createElement('input'); i.type = 'text'; Object.assign(i, attrs);
+        const w = document.createElement('div'); if (hidden) w.style.display = 'none'; w.appendChild(i); host.appendChild(w); return [i, w]; };
+      const out = {};
+      document.activeElement.blur();
+      const [a, aw] = mk({}, true); MaffsKeypad.mount(null, { targets: [a], enabled: () => false });
+      await f(6); out.hiddenBefore = document.activeElement === a; aw.style.display = ''; await f(8); out.hiddenAfter = document.activeElement === a;
+      document.activeElement.blur();
+      const [b] = mk({ disabled: true }); MaffsKeypad.mount(null, { targets: [b], enabled: () => false }); await f(6); out.disabled = document.activeElement === b;
+      const [c] = mk({ readOnly: true }); MaffsKeypad.mount(null, { targets: [c], enabled: () => false }); await f(6); out.readonly = document.activeElement === c;
+      const [d] = mk({ value: '12' }); MaffsKeypad.mount(null, { targets: [d], enabled: () => false }); await f(6); out.filled = document.activeElement === d;
+      const [e] = mk({}); e.focus(); const [g] = mk({}); MaffsKeypad.mount(null, { targets: [g], enabled: () => false }); await f(6);
+      out.stolen = document.activeElement !== e; e.blur();
+      const [h] = mk({}); MaffsKeypad.mount(null, { targets: [h], enabled: () => false, focus: false }); await f(6); out.optout = document.activeElement === h;
+      document.activeElement.blur();
+      const [m] = mk({}); MaffsKeypad.focusBox(m); await f(6); out.fb = document.activeElement === m; m.blur();
+      const [m2] = mk({ value: '3' }); MaffsKeypad.focusBox(m2); await f(6); out.fbFilled = document.activeElement === m2;
+      const [m3] = mk({}); m3.focus(); const [m4] = mk({}); MaffsKeypad.focusBox(m4); await f(6); out.fbStolen = document.activeElement !== m3; m3.blur();
+      const [k] = mk({}); k.addEventListener('focus', () => { out.touch = true; }); out.touch = false;
+      MaffsKeypad.mount(null, { targets: [k], enabled: () => true }); await f(6);
+      return out; }""")
+    if r['hiddenBefore'] or not r['hiddenAfter']:
+        out.append('focus: a box hidden when mounted must get the cursor when shown, and not before (%r)' % r)
+    if not r['fb']:
+        out.append('focus: MaffsKeypad.focusBox did not put the cursor in a plain box (%r)' % r)
+    for key, what in (('fbFilled', 'focusBox: a box already holding text'), ('fbStolen', 'focusBox: a box the student was typing in')):
+        if r[key]:
+            out.append('focus: the cursor was put in / taken for %s' % what)
+    for key, what in (('disabled', 'a disabled box'), ('readonly', 'a read-only box'), ('filled', 'a box already holding text'),
+                      ('stolen', 'a box the student was typing in'), ('optout', '{focus: false}'), ('touch', 'a touch screen')):
+        if r[key]:
+            out.append('focus: the cursor was put in / taken for %s' % what)
+    await ctx.close()
+    ctx, page, _ = await open_page(browser, 390, 844, True, 2, fault)
+    await page.evaluate("(() => { const i = document.createElement('input'); i.type = 'text'; document.body.prepend(i); MaffsKeypad.focusBox(i); })()")   # a page's own box, no keypad on it
+    await frames(page)
+    v = await page.evaluate("[document.activeElement && document.activeElement.tagName]")
+    if v[0] in ('INPUT', 'TEXTAREA'):
+        out.append('focus touch: a box has the cursor on a touch screen (the keyboard would open)')
+    await ctx.close()
+    return out
+
+
 async def run(shots):
     from playwright.async_api import async_playwright
     import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
@@ -852,6 +929,12 @@ async def run(shots):
         for w, h in MOUSE:
             fails.extend(await mouse_check(browser, w, h))
         fails.extend(await clock_check(browser))
+        fails.extend(await focus_check(browser))
+        for fault in FOCUS_FAULTS:
+            caught = await focus_check(browser, fault)
+            print('  fault %-34s %s' % (fault[0], ('caught (%s)' % caught[0][:100]) if caught else '*** MISSED ***'))
+            if not caught:
+                fails.append('planted fault not caught: ' + fault[0])
         for fault in CLOCK_FAULTS:
             caught = await clock_check(browser, fault)
             print('  fault %-34s %s' % (fault[0], ('caught (%s)' % caught[0][:80]) if caught else '*** MISSED ***'))
@@ -906,7 +989,7 @@ def main():
           'MaffsAnswer.fraction(), its place and sizes at 375x667 and 320x568, normal and Aa); over fraction boxes no point key, '
           'no hole, the minus as "-" typed, the "/" key splitting a bottomOptional group and none over boxes that cannot split, the tag off the fraction line; ordinary inputs with a mouse; '
           'nothing sent; the ghost-click window with the wall clock stepped; %d planted faults caught'
-          % ('/'.join(str(w) for w, _ in TOUCH), '/'.join(str(n) for n in COUNTS), len(FAULTS) + len(CLOCK_FAULTS) + len(KEY_FAULTS) + len(BOX_FAULTS) + len(ALGEBRA_FAULTS)))
+          % ('/'.join(str(w) for w, _ in TOUCH), '/'.join(str(n) for n in COUNTS), len(FAULTS) + len(CLOCK_FAULTS) + len(KEY_FAULTS) + len(BOX_FAULTS) + len(ALGEBRA_FAULTS) + len(FOCUS_FAULTS)))
     return 0
 
 
