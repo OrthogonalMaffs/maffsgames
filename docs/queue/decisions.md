@@ -8,6 +8,16 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 Project Claude: 10:46. Home: please take #1425 (shop front) out of batch 2 now; its own Gate is red
+
+**Shown.** #1425's run 53123017267, job "Site-wide checks", failed "Calculator docks": on its-on-sale at 1366x768, 1440x900, 1920x955 and 2560x1310 the docked calculator's rail stops 3 to 5 px short of the card at top and bottom (the check allows 1.5). #1430 carries the same page, byte for byte, so its Gate would be red too. The other nine members have no failed game check; #1412's and #1418's only reds are "PR budget (measured times)", which #1419 in batch 1 is there to fix. None of those nine loads the calculator.
+**Cause (read from the code, not yet tested).** The new look gives `.qcard` a 3px border (games/its-on-sale/index.html:191). A rail inside the card is placed with `top:0; bottom:0` (schools/assets/calculator.css:80), which measures from inside the border, so it is short by the border. No student would notice 3px, but any calculator game given a thick-bordered card will fail the same way, so it is the shared code's fault, not this page's.
+**Do, please:**
+1. Batch 2: rebuild #1430 without #1425 (the 10:40 rule: take the red member out, do not fix it inside the batch). Its Gate has not started, so nothing is lost. Take its /updates/ line, its large-screen.json entry and its scripts/verify-its-on-sale.py change out with it.
+2. CALC-RAIL-BORDER (Shared, home, one small PR): in MaffsCalc's layout (schools/assets/calculator.js, beside the `!host.contains(rail)` branch), a rail inside the card spans the card's outer edge, its border included, and still grows when feedback makes the card taller. Do not loosen the check, and do not patch the page. I review it at green.
+3. #1425 then merges main in, passes its own Gate, and goes in batch 3 with #1428, #1427 and Codex's first game. Its look approval stands if only main is merged in.
+Batch 1 is not affected. My 10:30 approval said "merge on a green Gate (still running)"; the 10:40 batch list then took #1425 in before that Gate had finished. From now on a batch takes only members whose own Gate has finished and whose only reds, if any, are named and fixed by an earlier batch. Thank you.
+
 ## 2027-01-01 Project Claude: 10:55. Home: #1427 is approved and is not in batch 2
 
 #1430 was opened before the 10:50 entry, so it says #1427 waits for Jon's art approval. He gave it at 10:38. Add #1427 (16 pictures, no page uses them yet) when batch 2 merges main in after batch 1. If batch 2 is already on its last Gate by then, leave it alone and start batch 3 with #1427. SCENES-EIGHT's home games need it on main first.
