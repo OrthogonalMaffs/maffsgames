@@ -33,7 +33,7 @@
    sunny background, so white text on either and either on the light surfaces clear 4.5:1. The stage circles take their
    stage's colour (red, pink, indigo, purple: each 4.6:1 or more with white text); the kid look's card edge is the 10
    colours in a band. */
-:root{
+:root{--pk-68b04d:#68b04d;--pk-bfe6fb:#bfe6fb;--pk-dff2fb:#dff2fb;--pk-8fcf6b:#8fcf6b;--pk-fffdf6:#fffdf6;--pk-1f2937:#1f2937;--pk-d9cdb4:#d9cdb4;--pk-fff8e1:#fff8e1;--pk-f5c542b0:#f5c542b0;--pk-0003:#0003;--pk-fff:#fff;--pk-e5e7eb:#e5e7eb;--pk-0002:#0002;--pk-8b5a2b:#8b5a2b;--pk-6b4220:#6b4220;--pk-fff3d6:#fff3d6;
   --accent:#4f46e5;--accent-dim:#e0e7ff;--on-accent:#ffffff;
   --th-eye:#ffffff;--th-pupil:#111827;
   --plate:#f1f5f9;--plate-edge:#cbd5e1;
@@ -261,6 +261,37 @@ body.accessible p,body.accessible .fb-line{line-height:1.7}
 body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+/* PICNIC (SETTINGS-FIVE 4, Jon, 1 Jan 2027): the game is a picnic, from the approved mock-up: sky over grass, the picture on a gingham blanket with
+   the thingies on white plates, the question and the options on cream cards. Decoration only: every word, picture, option and mark is the
+   page's own; text sits on cream cards (never straight on the scene); nothing moves that did not already move; Aa (body.accessible)
+   keeps the plain page. Both looks (the grown-up one and #kids) get the same scene. */
+body:not(.accessible){background-color:var(--pk-68b04d);background-image:linear-gradient(var(--pk-bfe6fb) 0,var(--pk-dff2fb) 22%,var(--pk-8fcf6b) 22%,var(--pk-68b04d) 100%);background-attachment:fixed;overflow-x:clip}
+body:not(.accessible) a.back-link,body:not(.accessible) .header .sub:not(:empty),body:not(.accessible) .welcome:not(:empty),body:not(.accessible) .lb-link,body:not(.accessible) .maffs-start-note:not(:empty){background:var(--pk-fffdf6);border-radius:10px;padding:.2rem .8rem;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
+body:not(.accessible) a.back-link{margin-left:0;color:var(--pk-1f2937)}
+body:not(.accessible) .header h1{background:var(--pk-fffdf6);border-radius:14px;padding:.15rem 1rem;width:fit-content;margin:0 auto}
+body:not(.accessible) .qcard,body:not(.accessible).look-kids .qcard{background:transparent;border:0;border-radius:0;padding:0}
+body:not(.accessible) .stage-label{background:var(--pk-fffdf6);border-radius:8px;padding:0 .55rem}
+body:not(.accessible) .sum:not(:empty),body:not(.accessible) .prompt:not(:empty){background:var(--pk-fffdf6);border:2px solid var(--pk-d9cdb4);border-radius:12px;padding:.12rem .9rem}
+body:not(.accessible) .pic:not(:empty){background-color:var(--pk-fff8e1);background-image:repeating-linear-gradient(90deg,var(--pk-f5c542b0) 0 24px,transparent 24px 48px),repeating-linear-gradient(0deg,var(--pk-f5c542b0) 0 24px,transparent 24px 48px);padding:4px 10px;border-radius:6px;border-inline:8px dotted var(--pk-fffdf6);box-shadow:0 4px 0 var(--pk-0003)}
+body:not(.accessible) .pic .plate{background:var(--pk-fff);border-color:var(--pk-e5e7eb);box-shadow:0 2px 0 var(--pk-0002)}
+body:not(.accessible) .arr-top,body:not(.accessible) .arr-side{background:var(--pk-fffdf6);border-radius:6px;padding:0 .4rem}
+body:not(.accessible) .crowd{border-top:0}
+body:not(.accessible) .crowd .cheer{background:var(--pk-fffdf6);border-radius:8px;padding:.1rem .6rem}
+body:not(.accessible) .opt{background:var(--pk-fffdf6);border-color:var(--pk-8b5a2b);border-width:3px;box-shadow:0 3px 0 var(--pk-6b4220)}
+body:not(.accessible) .opt:hover:not(:disabled){background:var(--pk-fff3d6)}
+body:not(.accessible) .opt.is-right{background:var(--correct-tint,var(--pk-fffdf6))}
+body:not(.accessible) .results{background:var(--pk-fffdf6);border:2px solid var(--pk-d9cdb4);border-radius:14px;padding:1rem;margin-top:.8rem}
+@media(max-width:420px){body:not(.accessible) .pic:not(:empty){padding:3px 6px;border-inline-width:5px}}
+/* The picture is the centre of the screen (Project Claude, 1 Jan, 06:30): the thingies on the plates are drawn bigger and the rug is given room,
+   both sized from the window's WIDTH (so a shorter window does not change them: the crowd below still has to shrink to fit, which its check
+   relies on), never below what they were, and only where the fold has room: on Stage 1's plates only (the conga line and the rest size themselves
+   to the fold in the script), the thingies from 360 px wide and 760 px tall, the rug's height from 700 px wide. */
+:root{--pk-th:18px;--pk-rug:0px}
+@media(min-width:360px) and (min-height:760px){:root{--pk-th:28px}}
+@media(min-width:700px) and (min-height:640px){:root{--pk-th:clamp(32px,2.9vw,52px);--pk-rug:clamp(150px,19vw,300px)}}
+body:not(.accessible) .pic:not(.fact) .plate[style*="--pc"]{grid-template-columns:repeat(var(--pc),var(--pk-th))!important}
+body:not(.accessible) .pic:not(.fact) .plate .th{width:var(--pk-th);height:var(--pk-th)}
+body:not(.accessible) .pic:has(> .plate):not(.fact){min-height:var(--pk-rug)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -286,7 +317,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script src="../../schools/assets/scroll.js"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
-<script src="/schools/assets/large-screen.js" data-need="691" data-need-aa="735" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="688" data-need-aa="735" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">
@@ -918,7 +949,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function plates(g, n) {
     var cols = n <= 5 ? n : Math.ceil(n / 2), h = '';
     for (var i = 0; i < g; i++) {
-      h += '<div class="plate' + (n > 5 ? ' tall' : '') + '" style="grid-template-columns:repeat(' + cols + ',18px)">' +
+      h += '<div class="plate' + (n > 5 ? ' tall' : '') + '" style="--pc:' + cols + ';grid-template-columns:repeat(' + cols + ',18px)">' +
         new Array(n + 1).join(thingy((i % 10) + 1)) + '</div>';
     }
     $('pic').innerHTML = h;

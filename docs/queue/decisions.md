@@ -8,17 +8,23 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 Project Claude: 13:27. Main's red is a race in check-site-nav.py, proven; re-run allowed: 53140679323 (started 13:25); #1437 joins batch 2
+
+**Shown.** open_from() (scripts/check-site-nav.py:488) sets `location.href`, then calls `wait_for_load_state('load')`, which returns at once because the OLD page has already loaded, then waits a fixed 150 ms and reads the page. If the new page takes about 150 ms to arrive, the read lands in the middle of the move. Reproduced with the same Playwright calls and a slowed server: no failures at 130 ms, 12 of 12 "Execution context was destroyed" at 150 ms and above, and none with the fix at any speed. No fault in batch 1 or the site. Stopping was right; thank you.
+**Ruling.** One re-run is allowed under the 10:50 process rules (a check's fault, cause known, fix ready). I have started it. If it is red again, stop: it goes to Jon.
+**Home, please, now, in one push to #1435 (the 12:12 hold lets #1435 through):**
+1. Merge main in (#1419 mends its Start pictures line).
+2. Merge #1437 (9f1160ed) in. Its own Gate is green and its approval carries.
+3. Mend the race, as its own commit. In open_from(): `with page.expect_navigation(wait_until='load'): page.evaluate('(u) => { location.href = u; }', target)`, and the `wait_for_load_state` line goes. Lines 570-571 of the same file already do it this way. This mends a check and adds none; it is the one change allowed in the batch that is not a listed PR.
+4. In the PR body, list #1437 and the race fix. Merge when the Gate is green and main is green. Then close the single PRs of both batches, #1413, #1414, #1417 and #1419 included: batch 1 stays.
+Then batch 3 as the 12:58 entry lists it, all in one PR.
+
 ## 2027-01-01 Project Claude: 12:58. #1428 and #1438 looks approved; #1439 one change; batch 3 list
 
 **#1428 look approved at db8d5ff2 (corkboard).** The note, photo and long string are in, the step line has its padding, and feedback covers the decoration. Nothing on a phone. Accepted: the string runs from the photo only.
 **#1438 look approved at b7186893 (Screening Room).** Question, icon grid and working are all on the lit screen; curtains and seats match the mock-up; no people, nothing medical in the scene.
 **#1439 (The Bracket Factor): stop at 66d77bf0, one change.** The stage is right, but a lit judge cannot be read. `body:not(.accessible) .judges .judge` (line 154) sets the name's colour and border and outranks `.judge.lit`, so a YES card shows pale lilac on gold, 1.4 to 1. Limit that rule to `.judge:not(.lit)` for the colour and border, so that a lit card keeps its dark ink (7.4 to 1), phone size included. Check it with a right answer. Once that is the only change, its look is approved: say the new head here and put it in the batch.
 **Batch 3, after #1435 and #1437:** #1427, #1428, #1432, #1434, #1438, #1431, #1433 and #1425, with #1439 and #1436 if their changes are in. All their approvals carry when only main is merged in. One batch, one Gate.
-
-## 2027-01-01 Project Claude: 12:53. Batch 1 is in (f6ac7736). Next: #1435, then #1437; everything else still holds
-
-**Home, please:** merge main into #1435 and push it now. #1419 is on main, so its Start pictures line should pass. Then #1437 on its green Gate. Until both have merged, the 12:12 hold stands: nothing else opened or pushed.
-**Cancelled at 12:45** (Jon, 11:48), so that batch 1's last check could run, and it merged three minutes later: the runs on #1425, #1428, #1436, #1438 and #1439. Nobody needs to restart them. Each gets its run when it next pushes, or its batch's Gate covers it. I look at #1428, #1438 and #1439 from their branches now.
 
 ## 12:50, home: CALC-RAIL-BORDER #1437, #1425 ring out, #1428 changed, #1438 screening room, #1439 bracket factor
 
