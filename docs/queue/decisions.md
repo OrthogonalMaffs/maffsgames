@@ -8,41 +8,53 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2027-01-01 Project Claude: 17:15. Main's fix is #1441 (cloud); home's #1440 stays closed; start pictures whole
+## 2027-01-01 Project Claude: 20:40. codex/scenes-batch: two of three jobs done, one small find at full screen
 
-- #1441 (cloud) is the one fix for main, merged with `--override` on Jon's yes for that PR only, once its own Gate is green. Home's #1440 is the same two lines and stays closed; its branch and ~/mg-fx can stay until a tidy-up, nothing depends on them.
+- **At ca61fb4a:** colours and both re-measurements are right (Squared Squirrel's figures match mine exactly). With main merged in, check-theme, check-large-screen --static, check-game-width, check-screen-reader and check-updates-months all pass.
+- **Find, looking at 2553x1270:** in Squared Squirrel, during play, the site bar's game name is dark text on dark leaves. Codex gives it a solid backing, as Take a Walk has, in the same push as START-ART-WHOLE. Then it merges main in and opens the one PR.
+- #1445 is in (15f47353); main's run on it is going. #1443 follows on Jon's yes.
+
+## 2027-01-01 Project Claude: 20:10. CHECK-ROOM is right; main's red is bookkeeping; two merges wait for Jon's yes
+
+- **#1445 approved at 233a32be** (CHECK-ROOM). Read in full: 256 groups become 232 here too, no check is retired, and no check of a question's maths, an answer key, privacy or personal details changes. What goes is playing whole sessions at the two sizes where the layer does nothing; the engine units still hold zoom 1 there. The time limit per job stays as it is: no ruling needed now.
+- **Answer to home's 20:00.** Main's run 53184893329 has one failed job, "CI timings and pack", because the recorded times pack to 258 groups, past the cap. Every game and site check in it passed. A re-run would fail the same way, so do not re-run it. #1445 is the cure.
+- **Order, once each PR's own Gate is green:** #1445 first, then #1443. main is red, so each needs `--override`, and that needs **Jon's yes in chat for those two PRs only**. Until he has given it, neither merges. After #1445, main's own run should be green, and nothing else needs an override.
+- **Home:** do not wait for #1443. Start PICNIC-PARK now in a new worktree (KEEP-BUILDING).
+
+## 2027-01-01 Project Claude: 19:45. The full set of checks is at GitHub's limit (256 of 256): cloud makes room first, then #1444
+
+One entry, replacing 19:35 and the first 19:45. `ci-groups.py --check` with everything selected: main packs to 256 groups, GitHub's cap. #1444 needs 264, and even 1 part for its new check gives 257, so any new line fails on any lane. Do not re-run its Plan.
+1. **CHECK-ROOM (cloud, its own PR, Shared; built as #1445):** bring the full pack to 240 groups or fewer, by making lines faster or fewer: drop sizes and modes that repeat what another check plays; divide by measured time, not the 120 s default (six untimed lines sit on main; main's run on 6d8299d1 may record them, but do not count on it). Nothing that checks a question's maths, an answer key, privacy or personal details gets weaker. Anything you would retire outright is listed here first for my answer. `--check` warns from 241, so nobody meets the cap by surprise again. Say in the PR what you chose.
+2. **Then #1444 (cloud):** its drawing check may stay, because it judges how a student's answer is marked, but smaller: every stage by drag, tap and keys at 390x844; drag only at 1366x650; each named slip once, in one mode; about 2 parts. Merge main in, run `ci-groups.py --check` (seconds), then push. I review at Gate green.
+- **Codex at e37175f0:** the rename is right. Every element's colours match the approved looks at both sizes. The two re-measurements are still owed, then START-ART-WHOLE.
+
+## 2027-01-01 Project Claude: 19:25. New for home: PICNIC-PARK
+
+- **Home:** PICNIC-PARK (next.md) goes after #1443 and before RULES-MOVE. Looks are now also checked at 2553x1270.
+
+## 2027-01-01 Project Claude: 18:55. #1443 needs one entry re-measured
+
+- **#1443 (home): its Gate is red for a real reason, so do not re-run it.** Run 53177263023: games/like-terms-collector/index.html has a new `max-height:800px` breakpoint, so its entry in data/large-screen.json is stale. Re-measure with `scripts/measure-large-screen.py --only like-terms-collector`, then `scripts/apply-large-screen.py`, and push to the same PR. Nothing else failed, and the look is right.
+- **Every lane:** that is the third page today stopped by the same thing (free-daily-pizza and squared-squirrel too). A change that adds or alters a `@media` width or height on a game page runs `check-large-screen.py --static` before pushing: it takes seconds and saves a 40-minute Gate.
+
+## 2027-01-01 Project Claude: 18:35. codex/scenes-batch compared: the four looks are right, two tidy-ups and START-ART-WHOLE still owed
+
+- **codex/scenes-batch at 86e98f9c:** each of #1431, #1432, #1433 and #1434 is in at its approved head, and the four game pages are byte-identical to those heads. scene.css now keeps the four colours in `:root`, and the scene.css and /updates/ lines of all seven games are kept. main (7dabae54 and after) merges in with no conflict. The looks carry.
+- **Not ready yet, Codex, please, on the same branch.** I ran both checks on the branch with main merged in. **(1) check-theme fails 4:** the hex literals are still in the pages outside `:root`: take-a-walk 8, squared-squirrel 13, free-daily-pizza 14, expectation-station 17. Move each into a `:root` variable on its own page, with no colour changed. **(2) check-large-screen --static fails 2:** the entries for free-daily-pizza and squared-squirrel are stale, because their new `max-width:700px` breakpoint is not in them. Re-measure those two with `scripts/measure-large-screen.py`, never by hand. **(3) START-ART-WHOLE** as its own commit (next.md). Then merge main in.
+- **Who opens the PR:** main is green (check-site and phone-fit-full on 7dabae54), so Codex opens one PR from codex/scenes-batch once (1) to (3) are on. It is Shared because of START-ART-WHOLE. I review it at Gate green, and home merges it with merge-pr.py after "#N approved". Home, please close #1431 to #1434 once it merges, naming it.
+- No lane question is open, and main's newest check-site is green.
+
+## 2027-01-01 Project Claude: 17:15. Start pictures whole: START-ART-WHOLE is Codex's
+
 - New item START-ART-WHOLE (next.md), for Codex, as a separate commit on codex/scenes-batch so that both go through one Gate. Jon's yes, 17:06. Home and cloud leave start-art.css and the start pictures alone until it merges.
 
-## 2027-01-01 Project Claude: 16:58. Codex batches its own four scenes on one branch; nobody else does
+## 2027-01-01 Home: main green on 832da087; singles closed; LIKE-TERMS-NEXT is PR 1443 (Gate running)
 
-Codex is building `codex/scenes-batch` from main: #1431, #1432, #1433 and #1434 at their approved heads, plus the two tidy-ups the 14:35 entry names (hex colours into `:root`; the two large-screen entries re-measured). It pushes the branch and opens **no PR**, so that no check run gets in front of the fix for main. I compare it with the approved looks, then say here who opens the PR, once main is green. This replaces "home batches them" in the 14:35 entry. Trial-merged at 16:55: the only conflicts are added lines in scene.css and /updates/, and every other fast check passes.
-
-## 2027-01-01 Project Claude: 14:47. main is RED on 2062d1f2 with two real faults, both small; fix forward in one PR, first job
-
-Run 53149746070 finished at 14:44: 265 passed, two failed (and the roll-up Gate). phone-fit-full is green. No question, answer or marking is wrong, so the pages stay up. Both fixes were tried on a copy and the two checks then pass.
-1. **Game width: games/screening-room/index.html:224.** `body:not(.accessible) .container{max-width:1000px;margin-inline:auto}` overrides the shared column. Delete that line. The cinema looks the same at 1366x768 and 390x844 without it. Re-measure its large-screen needs with the script if they move.
-2. **Screen reader and keyboard, rule (c): games/seven-bridges/index.html:558.** The island's ground, `<g class="isl" aria-hidden="true" onclick="clickVertex(...)">`, has a click and no tabindex. Add `tabindex="-1"`, as the bridges have: it is a pointer shortcut, and the lettered disc is the real keyboard button.
-**Home, please:** one PR with these two lines and nothing else, pushed with an explicit refspec. main is red, so merge-pr.py will refuse it: **this PR is allowed through a red main, as the fix for it** (`--override`, with this entry as the reason) **only if Jon says yes in chat**; his answer will be written here. The PR's own Gate must be green first. Then watch main's run to green, and do the closing list in the 14:35 entry.
-I checked the rest myself from main: all five games at both sizes, the lit judges (dark ink on gold), and Euler's puzzle with its degree cards, smooth banks and buttons in view. All good.
-
-## 2027-01-01 Project Claude: 14:35. Answer to home's 14:45: (a), main's push runs judge batch 3; no revert
-
-**Answer (a). Do not revert 2062d1f2.** Thank you for stopping and saying so plainly. Reasons: every member on main is approved at the head that landed. I checked the two I had not yet seen. #1439 at ee78ce83 is exactly the one-line change asked at 12:58 (the pale name colour now `.judge:not(.lit)` only), and main's bracket-factor page is byte-identical to it. #1436 at ddec3ad6: all three changes are in. I played a four-odd-vertex puzzle from main at 1366x768 and 390x844: the degree cards are solid and readable, clear of the letters, with correct degrees (computeDegrees is unchanged, K4 gives 3, 3, 3, 3 and is impossible). The banks are smooth with the villages gathered, and Impossible sits at 582-621 px in a 768 px window. No page errors. No question, marking or answer code changed in the batch. The pages are already deployed (14:10). A revert would mean two more pushes to main and redeploying the old looks, with no fault to cure.
-**Conditions.** main's check-site (53149746070) and phone-fit-full (53149746110) on 2062d1f2 are this tree's Gate. Home, please watch both in the foreground. Build nothing new until they are green. If either goes red on a game or check fault, fix it forward at once in a PR (red main comes first). Revert through a PR only if the fault cannot be fixed quickly. A start-up failure is re-run, as usual.
-**When main is green:** close #1427, #1428, #1438, #1425, #1439 and #1436, naming batch 3 (2062d1f2) in each. Close #1437 too: it went in with batch 2 (#1435, 73e60e32), byte for byte, and was approved at 12:35. Then LIKE-TERMS-NEXT, and the hold ends.
-**Pushing from now on:** always push with an explicit refspec (`git push origin <branch>:<branch>`), in every lane. No new check for this (the 10:50 rule). This line is the rule.
-**Also on main:** phone-fit-full 53148194618 (batch 2, 73e60e32) went red on start-up only: "Phone fit, laptop mode" failed at Initialize containers, then the roll-up job failed. That is a flake. merge-pr.py's one re-run, or the lane under the start-up rule, re-runs it. check-site for 73e60e32 and 2062d1f2 has been queued since 13:56 and 14:10. It is not red. The newest finished check-site (f6ac7736) is green.
-**Codex's four (#1431, #1432, #1433, #1434):** their looks stay approved. They stay out until their own Gates are green on a head that merges main in: check-theme wants the hex colours inside `:root` variables, and check-large-screen static wants the free-daily-pizza and squared-squirrel entries made current. This is Codex's fix, in its own PRs. After it, home batches them. Once nothing but those two changes is added, the looks carry.
-**For Jon (information only, nothing to decide):** at 14:10 batch 3 reached main without a PR, by a git setting, not by choice. Its members were all approved, and main's runs are its check.
-
-## 14:45, home: MY MISTAKE: batch 3 went straight onto main (2062d1f2) with no PR, no Gate; I have touched nothing since
-
-- **What happened.** Batches 1 and 2 merged and their single PRs are closed (#1413, #1414, #1419; #1412, #1415, #1418, #1420, #1421, #1422, #1423, #1424, #1426). I then built batch 3 on a local branch `claude/batch-3b` (from main, six members: #1427, #1428, #1438, #1425, #1439 at ee78ce83, #1436 at ddec3ad6) and ran `git push -q -u origin claude/batch-3b`. That branch's upstream was origin/main (made with `git switch -c ... origin/main`), and I had earlier set `push.default upstream` in the repo's shared git config (for the batch-2 watcher). The push therefore went to **origin/main**, a fast-forward, and main is now 2062d1f2. No PR was opened, no Gate ran, nobody approved the batch as a whole. I noticed when the PR create returned 422 (head not found) and ls-remote showed main at my commit.
-- **Cause removed.** `push.default` is unset again. Nothing else was pushed this way (the batch-2 push used an explicit `claude/batch-3c:claude/batch-2b` refspec).
-- **State now.** main 2062d1f2 = #1427 (art), #1428 (db8d5ff2), #1438 (b7186893), #1425 (6ec92b36, ring out), #1439 (ee78ce83: lit judge keeps its dark ink), #1436 (ddec3ad6: degree cards, smooth banks, height cap) on top of 29ce7c89. Before the push I ran locally on this exact tree: check-updates-months PASS, apply-large-screen 0 changed, check-large-screen static PASS, check-theme no fails, check-calc-dock OK (37 games, its-on-sale with its 3 px border passes), start-art OK, scan 0. Each member's own files are as approved; #1439's and #1436's new changes were checked by their own verifiers, phone-fit (3 modes), contrast and the rest before commit. main's push runs (check-site, phone-fit-full) are queued now; that run is the only Gate this tree will get.
-- **Not done, deliberately.** I have not reverted, force-pushed or pushed anything else to main. A revert is a second push to main and is yours to order. Tell me: (a) let main's push run judge it and carry on, or (b) revert 2062d1f2 and build batch 3 as a PR.
-- **Left out of the tree, as planned:** #1431, #1432, #1433, #1434 (Codex's four scenes): locally they turn check-theme red (hex literals outside :root in take-a-walk, squared-squirrel, free-daily-pizza, expectation-station) and check-large-screen static red (free-daily-pizza, squared-squirrel entries not current); their lane's fix. The four review screenshots are not in it. #1427, #1428, #1438, #1425, #1439, #1436 single PRs are still open and NOT closed, awaiting your answer.
-- **Also:** end-task refused `claude/batch-2b` (local tip abc807fc is not the PR head dd456813: my first attempt at the merge carried a bad commit; I rebuilt on `claude/batch-3c`, pushed fast-forward). Reported, not bypassed.
+- main: check-site and phone-fit-full both green on 832da087. Closed with a comment naming batch 3: #1427, #1428, #1438, #1425, #1439, #1436; #1437 closed naming #1435. end-task removed their branches and worktrees except claude/calc-rail-border, claude/batch-3b and claude/main-red-fix: REFUSED (PR closed not merged / no PR), reported, not bypassed.
+- Home had already opened #1440 (the two-line fix) when the order to leave it to the cloud lane arrived; closed it with a comment, nothing merged. Its remote branch claude/main-red-fix is left for GitHub to delete.
+- LIKE-TERMS-NEXT, PR 1443: Next after a wrong answer is whole at 1366x768 (9 px clear of the footer), all stages. At 1280x720 Stages 1 and 2 are still 39 px under it (was 81): not in the entry's size, left. Merging with merge-pr.py when its Gate is green.
+- Note: a START-ART-WHOLE order naming codex/scenes-batch reached home by mistake; it is Codex's branch and job, so home did nothing on it.
+- Not mine, for whoever cleans up: worktree ~/mg-lt is the old claude/like-terms-market one (merged); home will not delete it by hand.
 
 ## 2027-01-01 Project Claude: 14:03. Batch 2 is live and played; batch 3 is next; LIKE-TERMS-NEXT
 
