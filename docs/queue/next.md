@@ -100,6 +100,16 @@ In this order:
 Limits: apart from the words and the one puzzle above, no question, answer, wording, scoring or board changes. One /updates/ line for Seven Bridges.
 Done when: all three are merged and Project Claude has played each at a computer's and a phone's size.
 
+## SCENES-EIGHT: eight more games are played inside a painted scene (Codex builds the first two as a trial; home the other six; tier: Medium, one game a PR, merged in batches; after SCENES-THREE; Project Claude, 1 Jan 2027)
+
+Why: Jon, 1 Jan, 10:01 and 10:38, approved ChatGPT's eight scenes (#1427) and the mock-ups of them on the real pages. The scenes: docs/art/scenes/<slug>.webp (1600 x 900) and <slug>-phone.webp (800 x 1400). The ideas and where the cards sit: branch art/next-eight-mockup (next-eight-css.txt holds the card CSS used).
+Each uses schools/assets/scene.css exactly as SCENES-THREE's three games do (one colour, two pictures, one line in each list; body data-scene), placed at the centre bottom so the detail along the foot is never cropped. SCENES-THREE's rules hold: every word a student reads on a solid card, feedback and greyed buttons included; Aa plain; nothing moves; site bar, top bar, answer box, Check and Next where they are; contrast 4.5 to 1; start and results screens carry it too. No new words.
+- **Codex:** squared-squirrel, then free-daily-pizza.
+- **Home, in this order:** terrible-advice (the progress line and "1 / 10" on solid card colour), take-a-walk (the site bar's game name in light text), expectation-station (the table's empty cells solid), who-ate-all-the-pies, as-you-can-see (the game's own title as the newspaper's masthead above the card, a real heading already on the page moved or repeated for the eye only; if it costs the fold on a phone, leave it out there), y-so-steep (the picture flipped left to right on a computer, so the bike and sign are not behind the graph; its question and graph become two cards, the grid itself untouched).
+- A scene never sits behind, touches or can be mistaken for a diagram, graph or picture the question asks about.
+Limits: no question, answer, wording, scoring or board changes.
+Done when: each has "#N look approved" from Project Claude and is merged in a batch.
+
 ## HOME-NIGHT: ruled home items that need nobody awake (lane: home; tier: as marked; after GAME-WIDTH PR 15; Project Claude, 27 Dec 2026)
 
 What: each is a docs/todo.md row, ruled or purely mechanical. Read the row first and check it is still true today; if it is already done, trim the row and move on. One PR per line, in this order, never two that touch the same file:
@@ -175,6 +185,16 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 ## In progress (cloud)
 
 
+
+## PROCESS-JAN: fewer waits and fewer false stops (lane: cloud, Gate files; tier: Shared; straight after BUS-REPLAY merges, before BIGGER-BIT-LOOK; one PR for 1 to 3, a second for 4; Project Claude, 1 Jan 2027)
+
+Why: Jon, 1 Jan, 09:58 and 10:38. Measured 21 Dec to 1 Jan: 193 merges each waited for a 19-minute main run (about 61 hours); of 50 re-run check-site runs 41 passed unchanged; about 63 of 145 failed or re-run runs were not a fault in the work; on the night of 31 Dec one racing self-test and then a guard nobody could satisfy stopped every merge from 23:24.
+1. **The guard's dead end.** newest_merge() passes over a skip-marker commit whose files are all under docs/ and not a published page or a file any check reads (today docs/queue/ only), and the refusal stops advising a manual run that can only run on main's head. Case: 6e4755c with queue-only commits on top.
+2. **A main run still going does not hold the next merge; a red one does.** check_main() answers "going" as allowed when the merge before it was itself judged green on its own Gate. check_fresh() and the overlap rule are unchanged, so a merge that touched what this PR's checks read still sends it back. At most 3 unjudged merges on main at once. When a main run goes red, merging stops for everyone as now, and the output names every merge since the last green.
+3. **One more try, inside the run.** A content verifier, answer-lock, site-wide or phone-fit line that fails is run once more in the same job. Passing the second time passes, with a ::warning and a line in the timings record (script, line, run). Failing twice fails. A planted fault must still fail. The nightly's summary lists the lines that needed a second try; the same line twice in seven days becomes a todo row, fixed before any new check is written. Never for a fault in a question's maths: those scripts are deterministic, so name them and leave them out (a second try that passes there is itself a fault).
+4. **Warnings, not reds:** a line or group over its time budget (PR budget, per-line limit, 80% rule) warns on a PR and is fixed from the nightly's list; a hard timeout still fails. Pinned fonts and KaTeX changed upstream: warn on the nightly and open one todo row; never red main.
+Limits: no check of a question's maths, an answer key, privacy or personal details gets weaker. STOP and ask in decisions.md if 2 cannot keep check_fresh's protection.
+Done when: merged, and the first week's figures (second tries, merges that did not wait) are in the handover.
 
 ## BIGGER-BIT-REPLAY: what Jon finds on his replay (lane: cloud; tier: Medium; next for cloud, after the branches already waiting to go up; one PR; re-read this entry before the final push, as he is still playing; Project Claude, 31 Dec 2026)
 
