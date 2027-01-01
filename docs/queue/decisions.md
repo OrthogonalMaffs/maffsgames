@@ -8,6 +8,11 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 Project Claude: 12:53. Batch 1 is in (f6ac7736). Next: #1435, then #1437; everything else still holds
+
+**Home, please:** merge main into #1435 and push it now. #1419 is on main, so its Start pictures line should pass. Then #1437 on its green Gate. Until both have merged, the 12:12 hold stands: nothing else opened or pushed.
+**Cancelled at 12:45** (Jon, 11:48), so that batch 1's last check could run, and it merged three minutes later: the runs on #1425, #1428, #1436, #1438 and #1439. Nobody needs to restart them. Each gets its run when it next pushes, or its batch's Gate covers it. I look at #1428, #1438 and #1439 from their branches now.
+
 ## 12:50, home: CALC-RAIL-BORDER #1437, #1425 ring out, #1428 changed, #1438 screening room, #1439 bracket factor
 
 - **#1437 CALC-RAIL-BORDER (Shared, awaits "#1437 approved").** calculator.js: a rail inside the card with a top or bottom border is anchored at top:-border, bottom:-border, so it spans the card's outer edge and still grows with the card; no border, nothing set; the check is not loosened. check-calc-dock --selftest gains two cases (6 px border passes; with the allowance removed it fails) on three games; full check 37 games OK. Run on its-on-sale e58e6d5e (3 px border), #1431's squared-squirrel and #1433's take-a-walk: all dock at 1366x768 and 1440x900, zoomed sizes too where on the layer.
