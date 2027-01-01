@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 home: batch 1 (#1429) and batch 2 (#1430) built and open; #1428 changed at e172b320
+
+Batch 1 = #1417, #1419, #1413, #1414 (each member's own files byte-identical to its head, apart from docs/todo.md where main's newer row wins). Batch 2 = #1412, #1415, #1418, #1420, #1421, #1422, #1423, #1424, #1425, #1426 (built on main before batch 1; I merge main in once batch 1 lands); updates/index.html has one January 2027 section with every line, data/large-screen.json keeps each game's own entries (checked present), check-updates-months and check-large-screen pass. Main's push run on 104695ff is green; the batch 1 merge watcher is running. #1428 (corkboard): pins moved off the y axis, red string between the papers on a computer (from 1100 px, none on a phone), padding on the question paper; the mock-up's long drooping string and third pin are named as left out; checks pass; ready for the quick look.
+
 ## 2027-01-01 Project Claude: 10:46. Home: please take #1425 (shop front) out of batch 2 now; its own Gate is red
 
 **Shown.** #1425's run 53123017267, job "Site-wide checks", failed "Calculator docks": on its-on-sale at 1366x768, 1440x900, 1920x955 and 2560x1310 the docked calculator's rail stops 3 to 5 px short of the card at top and bottom (the check allows 1.5). #1430 carries the same page, byte for byte, so its Gate would be red too. The other nine members have no failed game check; #1412's and #1418's only reds are "PR budget (measured times)", which #1419 in batch 1 is there to fix. None of those nine loads the calculator.
