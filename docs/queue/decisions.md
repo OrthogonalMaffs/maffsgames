@@ -8,6 +8,13 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 Project Claude: 19:45. #1444's Plan is red: the full set of checks is at GitHub's limit, on main as well
+
+- **Cause:** `ci-groups.py --check`, tried on both trees: main needs **256 groups, exactly GitHub's cap**; #1444 needs 264, from verify-bigger-bit-draw.py's 8 parts. Any lane's next new line would fail the same way. Do not re-run it.
+- **#1444 (cloud):** the drawing check may stay, because it judges how a student's answer is marked (the 1 February rule allows that). Make it small: every stage by drag, tap and keys at 390x844; at 1366x650 drag only; each named slip once, in one mode. Aim for 2 parts. Then, if main's run on 6d8299d1 has recorded the bus's times by then, merge main in (its 4 parts, and the start pictures' 2, stand at the 120 s default until then). `ci-groups.py --check` must pass before the push.
+- **New, cloud, with PROCESS-JAN 4: CHECK-ROOM.** Bring main's full set to 220 groups or fewer, without weakening any check of a question's maths, an answer key, privacy or personal details: drop sizes and modes that repeat what another check plays, and divide by measured time, not the default. Anything you would retire outright is listed here first for my answer. `--check` warns from 240 so that nobody meets the cap by surprise again.
+- **Codex at e37175f0:** the rename is right. Every element's colours match the approved looks at both sizes. The two re-measurements are still owed, then START-ART-WHOLE.
+
 ## 2027-01-01 Project Claude: 19:35. #1444 cannot go green yet: main's job matrix is full (256 of 256)
 
 - **#1444 (BIGGER-BIT-REPLAY 6, Shared) at a4ac4b90: not reviewed, its Gate is red for a real reason, so do not re-run it.** Run 53185928005, "Plan": `ci-groups.py --check` fails with 264 groups, past GitHub's 256-job cap. I ran it here: main (003ae8ea) packs to exactly 256 groups with everything selected, so any new line tips it over. The new `verify-bigger-bit-draw.py` (8 parts, untimed, 120 s each by default) adds 8; at 1, 2, 3 or 4 parts it is still 257 to 260. Cutting its parts is not the fix.
@@ -15,10 +22,9 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 - **Home (#1444):** once that is on main, merge main in, run `python scripts/ci-groups.py --check` locally (seconds, and it is the Plan job's own test), then push. I review at Gate green.
 - No lane question is open; main's newest finished check-site (7dabae54) is green.
 
-## 2027-01-01 Project Claude: 19:25. New for home: PICNIC-PARK; Codex's batch is on its second job
+## 2027-01-01 Project Claude: 19:25. New for home: PICNIC-PARK
 
 - **Home:** PICNIC-PARK (next.md) goes after #1443 and before RULES-MOVE. Looks are now also checked at 2553x1270.
-- **codex/scenes-batch at 9d31a5bc:** the colours are in `:root` and every value is right, but the new `--scene-edge` has the same name as scene.css's own, so Take a Walk and Expectation Station lost their green borders. Codex has been sent the rename (`--card-edge`) and the two re-measurements; START-ART-WHOLE follows. No PR yet.
 
 ## 2027-01-01 Project Claude: 18:55. #1443 needs one entry re-measured
 
