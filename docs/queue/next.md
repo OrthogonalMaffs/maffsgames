@@ -126,6 +126,7 @@ Done when: at 1905x914, 1366x768, 1280x600 and 390x844 every start picture shows
 
 Priority: as FEEDBACK-TEACHES. What: two half-finished rollouts done together, one visit per game: GAME-WIDTH below (43 pages have no `data-game-width` on 28 Dec) and docs/todo.md row LARGE-SCREEN-ROLLOUT (24 of the 123 game folders load large-screen.js). It replaces the rest of GAME-WIDTH's PR 2 onward; GAME-WIDTH's rules and its list of surveyed exceptions still bind.
 - First PR: the list. For each game: width yes or no, layer yes or no, and why not (pointer-placed pages stay held under LARGE-SCREEN-POINTER; retired, withdrawn and forwarding pages are out). Order by answers since September, most played first.
+- **take-a-walk and expectation-station lead the next batch** (Project Claude, 1 Jan 2027, 20:40): with their new scenes, at Jon's full screen (2553x1270) the game is a small card in a very large field, because neither page has the layer. After codex/scenes-batch has merged.
 - Then batches. Skip a game named in an open FEEDBACK-TEACHES claim or PR; come back to it after that merges, so it is measured once.
 - Ruling on the row's open point: a measurement is current only for the layout it measured. A PR that changes a page's layout re-measures that page in the same PR.
 - Both needs measured (normal and Aa), every stage that starts, by measure-large-screen.py; never typed by hand.
