@@ -203,6 +203,11 @@ body:not(.accessible) .input-group::after{margin:-8px -8px}
 body:not(.accessible) .input-group input{width:52px;padding:10px 4px}
 body:not(.accessible) .input-group .input-label,body:not(.accessible) .input-group .input-op{font-size:1rem}
 }
+@media(max-width:360px){
+/* at 320 the word goes under the box inside the same label, so the crate never outgrows its column */
+body:not(.accessible) .input-group::after{grid-row:2/4}
+body:not(.accessible) .input-group .input-label{grid-row:3;grid-column:2/5;text-align:center;justify-self:center}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
