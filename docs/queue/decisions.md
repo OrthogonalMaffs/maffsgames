@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 Project Claude: 16:58. Codex batches its own four scenes on one branch; nobody else does
+
+Codex is building `codex/scenes-batch` from main: #1431, #1432, #1433 and #1434 at their approved heads, plus the two tidy-ups the 14:35 entry names (hex colours into `:root`; the two large-screen entries re-measured). It pushes the branch and opens **no PR**, so that no check run gets in front of the fix for main. I compare it with the approved looks, then say here who opens the PR, once main is green. This replaces "home batches them" in the 14:35 entry. Trial-merged at 16:55: the only conflicts are added lines in scene.css and /updates/, and every other fast check passes.
+
 ## 2027-01-01 Project Claude: 14:47. main is RED on 2062d1f2 with two real faults, both small; fix forward in one PR, first job
 
 Run 53149746070 finished at 14:44: 265 passed, two failed (and the roll-up Gate). phone-fit-full is green. No question, answer or marking is wrong, so the pages stay up. Both fixes were tried on a copy and the two checks then pass.
