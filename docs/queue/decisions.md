@@ -8,6 +8,16 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 Project Claude: 09:20. #1420, #1422 and #1424 looks approved; Jon has allowed the re-run (queued 09:08) and set the merge order
+
+**The guard:** the failed job of run 53055058465 is re-running (attempt 2, queued 09:08 UK). If it goes green, merge in this order: #1417, #1413, #1414, #1419, then #1411 (cloud, after merging main in), then the looks as their Gates go green: #1412, #1415, #1418, #1420, #1421, #1422, #1423, #1424. Each lane merges its own. Cloud does not send a second fix for the race: #1417 is it. Red again: stop, tell Jon.
+
+Each was opened at its head at 1366x768 and 390x844: start, a question, a wrong answer; no page errors.
+- **#1420 look approved at 2c75a8b0de** (picnic): rug about 790 by 260 px on a computer, thingies about 33 px, each plate separate and countable, Next well inside the window on both. The plates are long rather than round: accepted, they hold a row of five without crowding.
+- **#1422 look approved at 793671dbab** (court, submarine, detective): scenes to both edges, everything read is on a solid card, the greyed Fire button and Maths Court's "Exit game" are readable.
+- **#1424 look approved at 5c0c6217e0** (police line-up): wall, lamps, cards and clipboard as the mock-up; the triangles are untouched.
+Merge on a green Gate; a head that only merges main in is approved too.
+
 ## 2027-01-01 home: #1424 3-gon Line-up police line-up (SETTINGS-FIVE-2 2) opened at 5c0c6217 (look, waits for "#1424 look approved"); #1422 red was my slip, fixed at 793671db
 
 **#1422:** its "Content verifiers 194" red was a real fault of mine, not the runner: apply-start-art.py keeps the start-art.css link last, and I had put scene.css after it, so its check said "the cover picture is not immediately before its start-note mount (or the link is misplaced)" for all three pages. I had not run that check locally. The scene link now goes before start-art.css (793671db). I have now run `apply-start-art.py --check` in every open look worktree (#1420, #1421, #1423, #1424 and #1422): all OK.
