@@ -9373,6 +9373,111 @@
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
+  },
+  "games/spot-the-error/index.html": {
+   "need": 631,
+   "need_aa": 688,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "ROUTES in check-large-screen.py",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "ks3",
+     "gcse",
+     "level4"
+    ],
+    "starts": [
+     "return (async () => { document.querySelector('.level-btn[data-level=ks3]').click(); for (let t = 0; t < 60 && document.getElementById('startBtn').disabled; t++) await new Promise(r => setTimeout(r, 50)); document.getElementById('startBtn').click(); })();",
+     "return (async () => { document.querySelector('.level-btn[data-level=gcse]').click(); for (let t = 0; t < 60 && document.getElementById('startBtn').disabled; t++) await new Promise(r => setTimeout(r, 50)); document.getElementById('startBtn').click(); })();",
+     "return (async () => { document.querySelector('.level-btn[data-level=level4]').click(); for (let t = 0; t < 60 && document.getElementById('startBtn').disabled; t++) await new Promise(r => setTimeout(r, 50)); document.getElementById('startBtn').click(); })();"
+    ],
+    "variants": [],
+    "sessions": 216,
+    "questions": 4320,
+    "answers": 4320,
+    "wrong_answers": 0,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 11,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "ks3",
+     "variant": null,
+     "start": "return (async () => { document.querySelector('.level-btn[data-level=gcse]').click(); for (let t = 0; t < 60 && document.getElementById('startBtn').disabled; t++) await new Promise(r => setTimeout(r, 50)); document.getElementById('startBtn').click(); })();"
+    },
+    "aa": {
+     "sessions": 216,
+     "questions": 4320,
+     "answers": 4320,
+     "wrong_answers": 0,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 11,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "ks3",
+      "variant": null,
+      "start": "return (async () => { document.querySelector('.level-btn[data-level=ks3]').click(); for (let t = 0; t < 60 && document.getElementById('startBtn').disabled; t++) await new Promise(r => setTimeout(r, 50)); document.getElementById('startBtn').click(); })();"
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
   }
  }
 }

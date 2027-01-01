@@ -239,6 +239,7 @@ MIGRATED = [
     # Contract BIG-SCREENS, driver gaps (31 Dec 2026): a ROUTES entry lets the driver play the page to the end.
     "games/truth-buster/index.html",
     "games/wrong-on-the-internet/index.html",
+    "games/spot-the-error/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -260,7 +261,7 @@ just-pythag-it-bruv modular-battle
 new-shapes possibly-maybe
 prisoners-dilemma probability-pioneer
 seven-bridges shape-shifter
-spot-the-error stat-attack suvat take-a-walk tax-theft
+stat-attack suvat take-a-walk tax-theft
 trig-wars
 truth-will-set-you-free who-ate-all-the-pies whose-side-are-you-on scale-factor-scaling chart-interrogator
 """
@@ -681,6 +682,17 @@ KIDS = {"hash": "kids"}
 # and min_height, the smallest window it is offered at).
 AA_TOGGLE = "#a11yToggle"
 ROUTES = {
+    # Two stages a question (a step, then a phrase); Next arrives two seconds after the mark, so it is the dismiss button
+    # itself, waited for (BIG-SCREENS driver gaps, Project Claude 31 Dec 2026). One start a level.
+    "games/spot-the-error/index.html": {
+        "starts": ["return (async () => { document.querySelector('.level-btn[data-level=" + lv + "]').click(); for (let t = 0; t < 60 && document.getElementById('startBtn').disabled; t++) await new Promise(r => setTimeout(r, 50)); document.getElementById('startBtn').click(); })();"
+                   for lv in ("ks3", "gcse", "level4")],
+        "controls": "#stageContent .step-card:not(.disabled), #stageContent .phrase-tap:not(.disabled)",
+        "answer": "return (async () => { const real = ms => new Promise(r => { const t = performance.now(); (function f() { if (performance.now() - t >= ms) r(); else requestAnimationFrame(f); })(); }); const $ = id => document.getElementById(id); const ready = () => !MaffsLock.isLocked($('stageContent')) && document.querySelector('#stageContent .step-card:not(.disabled), #stageContent .phrase-tap:not(.disabled)'); for (let t = 0; t < 200 && !ready(); t++) await real(30); await real(300); const cards = [...document.querySelectorAll('#stageContent .step-card')]; const wrong = cards.find((c, k) => currentQ.steps[k] && currentQ.steps[k].id !== currentQ.errorStepId); if (cards.length && qIndex % 2 === 0 && wrong) { wrong.click(); await real(450); wrong.click(); return; } if (cards.length) { const right = cards.find((c, k) => currentQ.steps[k] && currentQ.steps[k].id === currentQ.errorStepId) || cards[0]; right.click(); for (let t = 0; t < 200 && !(document.querySelector('#stageContent .phrase-tap') && ready()); t++) await real(30); await real(300); } const p = [...document.querySelectorAll('#stageContent .phrase-tap')].find(e => e.dataset.error !== 'true'); if (p) { p.click(); await real(450); p.click(); } })();",
+        "marked": "!!document.querySelector('.dismiss-btn')",
+        "next": ".dismiss-btn",
+        "cont": "document.querySelector('.dismiss-btn').click()",
+    },
     # Two stages per post, each retried until right: a wrong attempt waits on Try again (MaffsNext), a right one in stage 1
     # moves on by itself, a right one in stage 2 shows the explanation and its Next. The measurement answers wrong then
     # right, turn about, so every Try again, the stage change and the explanation's Next are read (BIG-SCREENS driver
