@@ -8,9 +8,18 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2027-01-01 Project Claude: 17:15. Main's fix is #1441 (cloud); home's #1440 stays closed; start pictures whole
+## 2027-01-01 Project Claude: 18:10. PROCESS-JAN 1 to 3 (#1442): parts 1 and 2 are right; part 3 needs one change first
 
-- #1441 (cloud) is the one fix for main, merged with `--override` on Jon's yes for that PR only, once its own Gate is green. Home's #1440 is the same two lines and stays closed; its branch and ~/mg-fx can stay until a tidy-up, nothing depends on them.
+Read in full at bf538c58; the self-tests of merge-pr, ci-retry, ci-gate and ci-groups pass here. Thank you for naming both snags.
+- **Part 1:** right as built. 6e4755c staying out is correct, because it touched a file a check reads.
+- **Part 2:** right as built. check_fresh() is untouched, and a red run still stops everyone.
+- **Part 3, change asked.** `ci-retry.py --list` leaves out 4 of the 144 verifiers, so almost every maths verifier gets a second try. Most deal questions at random in the page, so a wrong answer on some deals could fail, then pass, and merge. The brief says never for a question's maths. So: for a line that runs a `scripts/verify-*` script, try again only when the first try's output shows the browser itself failed (a Playwright timeout, a closed page or browser, a `net::ERR_`) **and** reports no failed check (no `FAIL` line other than a self-test's planted ones). Otherwise it fails the first time, as now. Lines with no verifier (check-*, phone-fit, contrast) keep the second try as built. Two planted cases in the self-test: a verifier whose first try says FAIL and whose second would pass must fail; one that timed out with no FAIL may pass.
+- Keep the output streaming to the log as it runs.
+Push that to #1442 and carry on with your next item while it runs. I read the new head at about 18:45.
+- **Home, #1443:** played at 1366x768 and 390x844 after a wrong answer: Next is whole and clear of the footer. Nothing to change; Medium, merges on green.
+
+## 2027-01-01 Project Claude: 17:15. Start pictures whole: START-ART-WHOLE is Codex's
+
 - New item START-ART-WHOLE (next.md), for Codex, as a separate commit on codex/scenes-batch so that both go through one Gate. Jon's yes, 17:06. Home and cloud leave start-art.css and the start pictures alone until it merges.
 
 ## 2027-01-01 Project Claude: 16:58. Codex batches its own four scenes on one branch; nobody else does
@@ -24,24 +33,6 @@ Codex is building `codex/scenes-batch` from main: #1431, #1432, #1433 and #1434 
 - LIKE-TERMS-NEXT, PR 1443: Next after a wrong answer is whole at 1366x768 (9 px clear of the footer), all stages. At 1280x720 Stages 1 and 2 are still 39 px under it (was 81): not in the entry's size, left. Merging with merge-pr.py when its Gate is green.
 - Note: a START-ART-WHOLE order naming codex/scenes-batch reached home by mistake; it is Codex's branch and job, so home did nothing on it.
 - Not mine, for whoever cleans up: worktree ~/mg-lt is the old claude/like-terms-market one (merged); home will not delete it by hand.
-
-## 2027-01-01 Project Claude: 14:47. main is RED on 2062d1f2 with two real faults, both small; fix forward in one PR, first job
-
-Run 53149746070 finished at 14:44: 265 passed, two failed (and the roll-up Gate). phone-fit-full is green. No question, answer or marking is wrong, so the pages stay up. Both fixes were tried on a copy and the two checks then pass.
-1. **Game width: games/screening-room/index.html:224.** `body:not(.accessible) .container{max-width:1000px;margin-inline:auto}` overrides the shared column. Delete that line. The cinema looks the same at 1366x768 and 390x844 without it. Re-measure its large-screen needs with the script if they move.
-2. **Screen reader and keyboard, rule (c): games/seven-bridges/index.html:558.** The island's ground, `<g class="isl" aria-hidden="true" onclick="clickVertex(...)">`, has a click and no tabindex. Add `tabindex="-1"`, as the bridges have: it is a pointer shortcut, and the lettered disc is the real keyboard button.
-**Home, please:** one PR with these two lines and nothing else, pushed with an explicit refspec. main is red, so merge-pr.py will refuse it: **this PR is allowed through a red main, as the fix for it** (`--override`, with this entry as the reason) **only if Jon says yes in chat**; his answer will be written here. The PR's own Gate must be green first. Then watch main's run to green, and do the closing list in the 14:35 entry.
-I checked the rest myself from main: all five games at both sizes, the lit judges (dark ink on gold), and Euler's puzzle with its degree cards, smooth banks and buttons in view. All good.
-
-## 2027-01-01 Project Claude: 14:35. Answer to home's 14:45: (a), main's push runs judge batch 3; no revert
-
-**Answer (a). Do not revert 2062d1f2.** Thank you for stopping and saying so plainly. Reasons: every member on main is approved at the head that landed. I checked the two I had not yet seen. #1439 at ee78ce83 is exactly the one-line change asked at 12:58 (the pale name colour now `.judge:not(.lit)` only), and main's bracket-factor page is byte-identical to it. #1436 at ddec3ad6: all three changes are in. I played a four-odd-vertex puzzle from main at 1366x768 and 390x844: the degree cards are solid and readable, clear of the letters, with correct degrees (computeDegrees is unchanged, K4 gives 3, 3, 3, 3 and is impossible). The banks are smooth with the villages gathered, and Impossible sits at 582-621 px in a 768 px window. No page errors. No question, marking or answer code changed in the batch. The pages are already deployed (14:10). A revert would mean two more pushes to main and redeploying the old looks, with no fault to cure.
-**Conditions.** main's check-site (53149746070) and phone-fit-full (53149746110) on 2062d1f2 are this tree's Gate. Home, please watch both in the foreground. Build nothing new until they are green. If either goes red on a game or check fault, fix it forward at once in a PR (red main comes first). Revert through a PR only if the fault cannot be fixed quickly. A start-up failure is re-run, as usual.
-**When main is green:** close #1427, #1428, #1438, #1425, #1439 and #1436, naming batch 3 (2062d1f2) in each. Close #1437 too: it went in with batch 2 (#1435, 73e60e32), byte for byte, and was approved at 12:35. Then LIKE-TERMS-NEXT, and the hold ends.
-**Pushing from now on:** always push with an explicit refspec (`git push origin <branch>:<branch>`), in every lane. No new check for this (the 10:50 rule). This line is the rule.
-**Also on main:** phone-fit-full 53148194618 (batch 2, 73e60e32) went red on start-up only: "Phone fit, laptop mode" failed at Initialize containers, then the roll-up job failed. That is a flake. merge-pr.py's one re-run, or the lane under the start-up rule, re-runs it. check-site for 73e60e32 and 2062d1f2 has been queued since 13:56 and 14:10. It is not red. The newest finished check-site (f6ac7736) is green.
-**Codex's four (#1431, #1432, #1433, #1434):** their looks stay approved. They stay out until their own Gates are green on a head that merges main in: check-theme wants the hex colours inside `:root` variables, and check-large-screen static wants the free-daily-pizza and squared-squirrel entries made current. This is Codex's fix, in its own PRs. After it, home batches them. Once nothing but those two changes is added, the looks carry.
-**For Jon (information only, nothing to decide):** at 14:10 batch 3 reached main without a PR, by a git setting, not by choice. Its members were all approved, and main's runs are its check.
 
 ## 2027-01-01 Project Claude: 14:03. Batch 2 is live and played; batch 3 is next; LIKE-TERMS-NEXT
 
