@@ -26,7 +26,7 @@
 --green-dim:color-mix(in srgb,var(--correct) 12%,transparent);--red-dim:color-mix(in srgb,var(--wrong) 12%,transparent);
 --amber:#92400e;--purple:#6d28d9;--orange:#c2410c;--core:#0e7490;--gcse:#1d4ed8;
 --navy:#1a2744;--on-navy:#fff;--cell-bg:var(--surface-alt);--cell-correct:color-mix(in srgb,var(--correct) 16%,var(--surface));--cell-incorrect:color-mix(in srgb,var(--wrong) 14%,var(--surface));
-  --scene-card:#fffdf6;--scene-edge:#123c2e;--scene-shadow:#0004;--scene-tile-edge:#8c1f2b;--scene-disabled-bg:#d8d0c0;--scene-disabled-text:#4a4236;--scene-disabled-edge:#6a6158;
+  --scene-card:#fffdf6;--card-edge:#123c2e;--scene-shadow:#0004;--scene-tile-edge:#8c1f2b;--scene-disabled-bg:#d8d0c0;--scene-disabled-text:#4a4236;--scene-disabled-edge:#6a6158;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
@@ -200,8 +200,8 @@ body:has(#gameScreen.active) .header-div,body:has(#gameScreen.active) .header-ti
 body:has(#gameScreen.active) .header{flex-wrap:wrap;row-gap:0;column-gap:10px}
 .stage-exit-row.stage-exit-inline a.back-link{font-size:13px;min-width:0}
 }
-body:not(.accessible)[data-scene] #startScreen,body:not(.accessible)[data-scene] #resultsScreen{background:var(--scene-card);border:3px solid var(--scene-edge);border-radius:14px}
-body:not(.accessible)[data-scene] .context-card,body:not(.accessible)[data-scene] .prob-table-wrap,body:not(.accessible)[data-scene] .explanation-panel,body:not(.accessible)[data-scene] .ex-calc-wrap,body:not(.accessible)[data-scene] .ex-result{background:var(--scene-card);border:3px solid var(--scene-edge);border-radius:12px;box-shadow:0 6px 14px var(--scene-shadow)}
+body:not(.accessible)[data-scene] #startScreen,body:not(.accessible)[data-scene] #resultsScreen{background:var(--scene-card);border:3px solid var(--card-edge);border-radius:14px}
+body:not(.accessible)[data-scene] .context-card,body:not(.accessible)[data-scene] .prob-table-wrap,body:not(.accessible)[data-scene] .explanation-panel,body:not(.accessible)[data-scene] .ex-calc-wrap,body:not(.accessible)[data-scene] .ex-result{background:var(--scene-card);border:3px solid var(--card-edge);border-radius:12px;box-shadow:0 6px 14px var(--scene-shadow)}
 /* Keep the original state selectors in charge; translucent states and faded
    controls sit over solid cream rather than the scene. */
 body:not(.accessible)[data-scene]{--cell-bg:var(--scene-card);--teal-dim:color-mix(in srgb,var(--teal) 15%,var(--scene-card));--green-dim:color-mix(in srgb,var(--correct) 12%,var(--scene-card));--red-dim:color-mix(in srgb,var(--wrong) 12%,var(--scene-card))}
