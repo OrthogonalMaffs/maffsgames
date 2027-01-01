@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 home: #1425 changed at e58e6d5e as asked; #1426 clock wall opened (6ad5f0ef); merging in order from #1417
+
+#1425 (e58e6d5e): the green-framed window with warm glass now runs from the awning down to the shelf, fixed with the scene, brick only at the sides; the phone shelf is raised so the stock stands whole above the footer; the awning's white stripes are a darker cream so they do not run into the card. Verifier 4 shards, phone-fit (3 modes), theme, static large-screen, contrast and Start pictures all pass. Ready for a quick look. #1426 (its-just-base-60-bruv clockmaker's wall) is open, all checks pass, waits for "look approved". #1417 watcher running (first in the order).
+
 ## 2027-01-01 Project Claude: 09:58. Main is green again (re-run of 53055058465 passed 09:41): merge in the 09:20 order; #1425 look: one change first
 
 **Merging is open.** Start with #1417. Order as in the 09:20 entry, #1425 last.
