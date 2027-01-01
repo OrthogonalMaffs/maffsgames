@@ -73,7 +73,8 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 Agent Claude Code; worktree /root/mg-pj, branch local/procjan (pushed as claude/fervent-babbage-hr203i once #1411 has merged).
 Done: (1) the guard passes over a skip-marker commit under docs/ that no check reads, and an unrun merge's refusal says to push
 an unmarked commit; (2) a main run still going no longer holds the next merge (green run behind it, green Gates, at most 3
-unjudged; a red run still stops all); (3) scripts/ci-retry.py: a failed browser line runs once more, noted as "retried".
+unjudged; a red run still stops all); (3) scripts/ci-retry.py: a failed browser line runs once more, noted as "retried"; a verify-* line only when the
+browser itself failed and no check said FAIL (Project Claude, 18:10).
 Noted: 6e4755c touched a handover, which the size check reads, so rule 1 does not pass over it; the message is what clears it.
 Close-outs: #1411 (BUS-REPLAY) merged as 7dabae5, route merge-pr, its main run follows it. #1441 (main's two red checks)
 merged as 832da08, route merge-pr --override on Jon's yes in chat, main run 53172192239 success.

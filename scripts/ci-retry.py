@@ -8,8 +8,12 @@ A line that fails and then passes is a pass, with a ::warning and a "retried" li
 run id). Failing twice fails. A planted fault inside a check fails both times.
 
 Only a line that drives a browser is run again: a script naming one of BROWSER below. A check without one reads files and
-does sums, so it is deterministic; a second pass there would itself be a fault, and it is never tried. `--list` names the
-verifiers that are never re-run."""
+does sums, so it is deterministic; a second pass there would itself be a fault, and it is never tried.
+
+A content verifier (a line running a scripts/verify-* script) checks a question's maths, often on random deals, so a
+second try could miss what the first found. It is run again only when the first try's output shows that the browser
+itself failed (BROWSER_FAILED) and reports no failed check (no line saying FAIL, other than one that starts PASS or OK).
+Project Claude, 1 Jan 2027, 18:10."""
 import argparse
 import glob
 import os
@@ -21,6 +25,10 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = re.compile(r"scripts/[\w.-]+\.(?:py|js)")
 BROWSER = re.compile(r"sync_playwright|async_playwright|start_stub_server|chromium")
+VERIFIER = re.compile(r"scripts/verify-[\w.-]+\.py")
+BROWSER_FAILED = re.compile(r"playwright[\w.]*(?:TimeoutError|TargetClosedError)|Target page, context or browser has been closed"
+                            r"|Error: .*net::ERR_")
+FAILED_CHECK = re.compile(r"^(?!\s*(?:PASS|OK)\b).*\bFAIL(?:ED|S)?\b", re.M)
 
 
 def may_retry(cmd, root=ROOT):
@@ -35,6 +43,23 @@ def may_retry(cmd, root=ROOT):
     return False
 
 
+def browser_only(output):
+    """True when a verifier's failed try shows a browser failure and no failed check."""
+    return bool(BROWSER_FAILED.search(output)) and not FAILED_CHECK.search(output)
+
+
+def _run(argv):
+    """(exit code, output): the command's output goes to the log as it arrives, and is kept."""
+    sys.stdout.flush()
+    p = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUNBUFFERED="1"))
+    got = []
+    for chunk in iter(lambda: p.stdout.read1(65536), b""):
+        got.append(chunk)
+        sys.stdout.buffer.write(chunk)
+        sys.stdout.flush()
+    return p.wait(), b"".join(got).decode("utf-8", "replace")
+
+
 def _size(path):
     try:
         return os.path.getsize(path)
@@ -45,15 +70,17 @@ def _size(path):
 def run_line(cmd, label, timing=None, root=ROOT, shell=("bash", "-c"), say=print):
     """The line's exit code: the first run's, or the second's when a second run is allowed."""
     before = _size(timing)
-    code = subprocess.call(list(shell) + [cmd])
+    code, output = _run(list(shell) + [cmd])
     if code == 0 or not may_retry(cmd, root):
         return code
+    if VERIFIER.search(cmd) and not browser_only(output):
+        say("%s: not run again (a verifier is, only when the browser itself failed and no check did)" % label)
+        return code
     say("::warning::second try: %s failed (exit %d); running it once more" % (label, code))
-    sys.stdout.flush()
     if before is not None:
         with open(timing, "r+b") as f:
             f.truncate(before)   # the failed try's unit times are not a measure of anything
-    code = subprocess.call(list(shell) + [cmd])
+    code = _run(list(shell) + [cmd])[0]
     if code == 0:
         scripts = " ".join(sorted(set(SCRIPT.findall(cmd))))
         run = os.environ.get("GITHUB_RUN_ID", "local")
@@ -69,8 +96,9 @@ def selftest():
     bad = []
     with tempfile.TemporaryDirectory() as d:
         os.makedirs(os.path.join(d, "scripts"))
-        for name, text in (("scripts/browser.py", "# sync_playwright\n"), ("scripts/sums.py", "# arithmetic\n")):
-            with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+        for name, text in (("scripts/browser.py", "# sync_playwright\n"), ("scripts/sums.py", "# arithmetic\n"),
+                           ("scripts/verify-x.py", "# sync_playwright\n")):
+            with open(os.path.join(d, name), "w", encoding="utf-8", newline="") as f:
                 f.write(text)
         timing, flag = os.path.join(d, "t.txt"), os.path.join(d, "ran")
 
@@ -78,7 +106,7 @@ def selftest():
             for p in (flag,):
                 if os.path.exists(p):
                     os.remove(p)
-            with open(timing, "w", encoding="utf-8") as f:
+            with open(timing, "w", encoding="utf-8", newline="") as f:
                 f.write("head\n")
             said = []
             full = "echo x >> '%s'; echo 'unit  a :: b  (1.0s)' >> '%s'; %s" % (flag, timing, cmd)
@@ -101,6 +129,14 @@ def selftest():
         case("a line with no browser is never run again, even if a second run would pass", flaky + " # scripts/sums.py",
              False, 1, False)
         case("a line naming no script is never run again", flaky, False, 1, False)
+        timed_out = "echo 'playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.'; " + flaky
+        case("a verifier that timed out in the browser, no check failed: run again, may pass",
+             timed_out + " # scripts/verify-x.py", True, 2, True)
+        case("a verifier whose first try says FAIL and whose second would pass: fails, run once",
+             "echo '  FAIL  q12: the answer is wrong'; " + timed_out + " # scripts/verify-x.py", False, 1, False)
+        case("a verifier that failed with no browser failure: run once", flaky + " # scripts/verify-x.py", False, 1, False)
+        case("a verifier's PASS line naming a planted FAIL does not block the second try",
+             "echo 'PASS  planted fault: FAIL as it should'; " + timed_out + " # scripts/verify-x.py", True, 2, True)
     print("selftest " + ("FAILED" if bad else "passed"))
     return 1 if bad else 0
 
