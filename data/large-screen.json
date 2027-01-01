@@ -7951,7 +7951,7 @@
    }
   },
   "games/screening-room/index.html": {
-   "need": 1177,
+   "need": 1201,
    "need_aa": 1606,
    "thresholds": [
     [
@@ -7987,6 +7987,11 @@
     [
      "width",
      "le",
+     700.0
+    ],
+    [
+     "width",
+     "le",
      809.0
     ]
    ],
@@ -7996,6 +8001,7 @@
      1280,
      1366,
      1920,
+     2327,
      2560
     ],
     "heights": [
@@ -8017,10 +8023,10 @@
      null
     ],
     "variants": [],
-    "sessions": 96,
-    "questions": 768,
-    "answers": 768,
-    "wrong_answers": 768,
+    "sessions": 120,
+    "questions": 960,
+    "answers": 960,
+    "wrong_answers": 960,
     "tallest": {
      "what": "Next after an answer",
      "question": 3,
@@ -8034,10 +8040,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 96,
-     "questions": 768,
-     "answers": 768,
-     "wrong_answers": 768,
+     "sessions": 120,
+     "questions": 960,
+     "answers": 960,
+     "wrong_answers": 960,
      "tallest": {
       "what": "Next after an answer",
       "question": 3,
