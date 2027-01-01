@@ -177,7 +177,7 @@ body:not(.accessible) .big-number .n-comp,body:not(.accessible) .big-number .n-p
 body:not(.accessible) .big-number.flash-correct{color:var(--door-166534)}
 body:not(.accessible) .big-number.flash-wrong{color:var(--door-b91c1c)}
 body:not(.accessible) .timer-track{background:var(--door-3a2d57)}
-body:not(.accessible) .answer-btns{border-top:6px solid var(--door-b3122f);padding-top:10px;margin-top:-14px}
+body:not(.accessible) .answer-btns{border-top:6px solid var(--door-b3122f);padding-top:10px;margin-top:0}
 body:not(.accessible) .ans-btn{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:1.3rem;line-height:1.1;border-width:3px}
 body:not(.accessible) .ans-prime{background:var(--door-ffd54a);border-color:var(--door-ffd54a);color:var(--door-1a1030)}
 body:not(.accessible) .ans-prime:hover{background:var(--door-ffe07d)}
@@ -188,6 +188,9 @@ body:not(.accessible) .ans-btn.wrong{background:var(--wrong-tint);border-color:v
 body:not(.accessible) .maffs-start-note:not(:empty),body:not(.accessible) .answer-updated:not(:empty){background:var(--door-fffdf6);color:var(--door-1a1030);border-radius:10px;padding:.4rem .9rem;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
 body:not(.accessible) .door-note{display:block;font-family:var(--font-text);font-size:.72rem;font-weight:500}
 @media(max-width:480px){
+/* all forty dots on one row down to 320 px: the row is the page width less its padding, shared by 40 dots and their gaps */
+body:not(.accessible) .streak-bar{gap:2px;flex-wrap:nowrap}
+body:not(.accessible) .streak-dot{width:min(8px,calc((100vw - 34px - 78px)/40));height:min(8px,calc((100vw - 34px - 78px)/40));flex:none}
 body:not(.accessible) .number-arena{border-radius:150px 150px 0 0;padding-top:20px}
 body:not(.accessible) .page{gap:8px;padding-top:12px}
 body:not(.accessible) .status-bar{padding:8px 12px}
@@ -226,7 +229,7 @@ driver did, so the tap-through still meets right and wrong answers. -->
 <script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#arena"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
-<script src="/schools/assets/large-screen.js" data-need="682" data-need-aa="758" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="696" data-need-aa="758" data-pointer="none"></script>
 </head>
 <body>
 <div class="header">
