@@ -61,6 +61,19 @@ The games:
 Limits: no question, answer, wording, scoring or board changes. The two scene files a game uses add at most 150 KB to a visit.
 Done when: merged, and Project Claude has played all three at a computer's and a phone's size.
 
+## BEARING-RETRY: a missed ship comes back later, and the answer cannot be copied (lane: home; tier: Small; after #1422 has merged; Project Claude, 1 Jan 2027)
+
+Why: Jon, 1 Jan, playing Bearing Blitz: after a miss the true line shows, the needle can be dragged onto it, and the same ship is next, so a copied shot is right. Confirmed: a copied shot scored 200 ("0° off", the GOAT line), more than an honest shot 2° off (100), and logged correct:true. He agreed the version below (09:18).
+Root cause: the needle takes drags whenever the game screen is up, and nextTarget() reads `bearings[sunkCount]`, so a miss repeats the same target at once. Local: no other game sets an answer by dragging over its own revealed answer (say in the PR if you find one).
+What:
+1. From Fire until the next ship is on screen the needle does not move (mouse, touch, and a drag already begun before Fire).
+2. A miss costs its life as now. The missed bearing goes back in the line-up, three ships later, or last if fewer than three are left. If it is the only one left it is next, by rule 3.
+3. After a miss the needle goes back to north. On every ship, if the needle would start within 15° of the target it starts at south or north instead, whichever is further away, so no ship is hit without aiming.
+4. A returned ship is a shot like any other: full points, its own `question_answered`, no change to fields. 20 ships still finish the game; a missed one is not counted until it is hit.
+5. Start screen: "After a miss you get the same target again." becomes "Miss one and it comes back later." (Jon agreed the words.)
+Done when: a test misses on purpose, drags during the feedback (needle unmoved), meets a different ship next with the needle at north, and meets the missed one three ships later; each of the three rules has a plant; one /updates/ line; merged.
+Limits: no change to tolerance, points, lives, boards or the reasons.
+
 ## SETTINGS-FIVE-2: five more games get a place of their own (lane: home, by exception; tier: Medium, one game a PR; after SCENES-THREE; Project Claude, 31 Dec 2026)
 
 Why: Jon approved the mock-ups, 31 Dec, 20:03: branch art/next-five-mockup, docs/art/mockups/next-five.png, with the drawing code and CSS used beside it (next-five-scenes.txt, next-five-css.txt); reference only, never merge. They were drawn over the real pages, so sizes are close, not exact. BUS-REPLAY item 12's rules hold for each: real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next in place, CSS and inline SVG in the page, start and results screens carry it too. No words sit straight on the scene; the scene is hidden from screen readers and never takes a tap. No new words on any screen.

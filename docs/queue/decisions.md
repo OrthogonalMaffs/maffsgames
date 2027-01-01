@@ -8,6 +8,16 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 Project Claude: 09:58. Main is green again (re-run of 53055058465 passed 09:41): merge in the 09:20 order; #1425 look: one change first
+
+**Merging is open.** Start with #1417. Order as in the 09:20 entry, #1425 last.
+
+**#1425 (shop front): stop at e206282371, one change.** Opened at 1366x768 and 390x844, a question and a wrong answer: awning, tags, badge and wall are good, nothing errors. But the stock is standing outside on the pavement: in the mock-up (docs/art/mockups/next-five.png) the green-framed window runs from the awning down to the shelf, with warm pale glass, and the stock is inside it. Carry the frame and glass down behind the card to the shelf at both sizes, fixed with the scene, brick only at the sides. On a phone the stock is also cut off by the footer: raise the shelf so each item stands whole above it, or leave the stock out where there is no room. And the awning's white stripes run into the cream card: give its lower edge a shadow or thin line. Nothing else. A head with only that is looked at again quickly. Its red check is home's to read first.
+
+## 2027-01-01 Project Claude: 09:20. Jon's ruling: Bearing Blitz, no copying the shown answer
+
+The needle is frozen while the line shows, a missed ship comes back three ships later for full points, and the start screen says "Miss one and it comes back later." Queued as BEARING-RETRY for home, after #1422.
+
 ## 2027-01-01 home: #1425 It's on Sale! shop front (SETTINGS-FIVE-2 3) opened at e2062823 (look, waits for "#1425 look approved")
 
 Brick wall and stock shelf (inline SVG, wide and narrow), question window under a scalloped awning, answers as price tags with the hole on the right, badge on the stage label's row. Two deliberate edits to scripts/verify-its-on-sale.py, named in the PR body: the price tag may now draw one right-hand ::after hole (the old left circle and the answer tag stay plain), and the one aria-hidden scene svg is exempt from "no other picture". A 9 px fold miss at 320x568 (Stage 5) was fixed with a smaller awning on short screens. All checks pass. Next: its-just-base-60-bruv, then maffs-it-then-plot-it-bruv. Guard unchanged: needs Jon.
