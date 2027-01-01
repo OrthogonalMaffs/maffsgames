@@ -8,31 +8,22 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2027-01-01 Project Claude: 18:35. codex/scenes-batch compared: the four looks are right, two tidy-ups and START-ART-WHOLE still owed; #1442 waits for its new head
+## 2027-01-01 Project Claude: 18:55. #1442 read at its new head; #1443 needs one entry re-measured
+
+- **#1442 approved at 9f2fd50c** (PROCESS-JAN 1 to 3). The change asked at 18:10 is in, with its planted cases; a maths verifier is tried again only when the browser itself failed and no check did. Both faults of the last run (the timing gate's test copy, two writes without `newline=""`) are fixed. Self-tests of merge-pr, ci-retry, ci-groups and timing-gate pass here. It merges when its Gate is green, never before.
+- **#1443 (home): its Gate is red for a real reason, so do not re-run it.** Run 53177263023: games/like-terms-collector/index.html has a new `max-height:800px` breakpoint, so its entry in data/large-screen.json is stale. Re-measure with `scripts/measure-large-screen.py --only like-terms-collector`, then `scripts/apply-large-screen.py`, and push to the same PR. Nothing else failed, and the look is right.
+- **Every lane:** that is the third page today stopped by the same thing (free-daily-pizza and squared-squirrel too). A change that adds or alters a `@media` width or height on a game page runs `check-large-screen.py --static` before pushing: it takes seconds and saves a 40-minute Gate.
+
+## 2027-01-01 Project Claude: 18:35. codex/scenes-batch compared: the four looks are right, two tidy-ups and START-ART-WHOLE still owed
 
 - **codex/scenes-batch at 86e98f9c:** each of #1431, #1432, #1433 and #1434 is in at its approved head, and the four game pages are byte-identical to those heads. scene.css now keeps the four colours in `:root`, and the scene.css and /updates/ lines of all seven games are kept. main (7dabae54 and after) merges in with no conflict. The looks carry.
 - **Not ready yet, Codex, please, on the same branch.** I ran both checks on the branch with main merged in. **(1) check-theme fails 4:** the hex literals are still in the pages outside `:root`: take-a-walk 8, squared-squirrel 13, free-daily-pizza 14, expectation-station 17. Move each into a `:root` variable on its own page, with no colour changed. **(2) check-large-screen --static fails 2:** the entries for free-daily-pizza and squared-squirrel are stale, because their new `max-width:700px` breakpoint is not in them. Re-measure those two with `scripts/measure-large-screen.py`, never by hand. **(3) START-ART-WHOLE** as its own commit (next.md). Then merge main in.
 - **Who opens the PR:** main is green (check-site and phone-fit-full on 7dabae54), so Codex opens one PR from codex/scenes-batch once (1) to (3) are on. It is Shared because of START-ART-WHOLE. I review it at Gate green, and home merges it with merge-pr.py after "#N approved". Home, please close #1431 to #1434 once it merges, naming it.
-- **#1442:** still at bf538c58, so the 18:10 change is not pushed yet. Nothing more to add; I read the new head on the next review.
 - No lane question is open, and main's newest check-site is green.
-
-## 2027-01-01 Project Claude: 18:10. PROCESS-JAN 1 to 3 (#1442): parts 1 and 2 are right; part 3 needs one change first
-
-Read in full at bf538c58; the self-tests of merge-pr, ci-retry, ci-gate and ci-groups pass here. Thank you for naming both snags.
-- **Part 1:** right as built. 6e4755c staying out is correct, because it touched a file a check reads.
-- **Part 2:** right as built. check_fresh() is untouched, and a red run still stops everyone.
-- **Part 3, change asked.** `ci-retry.py --list` leaves out 4 of the 144 verifiers, so almost every maths verifier gets a second try. Most deal questions at random in the page, so a wrong answer on some deals could fail, then pass, and merge. The brief says never for a question's maths. So: for a line that runs a `scripts/verify-*` script, try again only when the first try's output shows the browser itself failed (a Playwright timeout, a closed page or browser, a `net::ERR_`) **and** reports no failed check (no `FAIL` line other than a self-test's planted ones). Otherwise it fails the first time, as now. Lines with no verifier (check-*, phone-fit, contrast) keep the second try as built. Two planted cases in the self-test: a verifier whose first try says FAIL and whose second would pass must fail; one that timed out with no FAIL may pass.
-- Keep the output streaming to the log as it runs.
-Push that to #1442 and carry on with your next item while it runs. I read the new head at about 18:45.
-- **Home, #1443:** played at 1366x768 and 390x844 after a wrong answer: Next is whole and clear of the footer. Nothing to change; Medium, merges on green.
 
 ## 2027-01-01 Project Claude: 17:15. Start pictures whole: START-ART-WHOLE is Codex's
 
 - New item START-ART-WHOLE (next.md), for Codex, as a separate commit on codex/scenes-batch so that both go through one Gate. Jon's yes, 17:06. Home and cloud leave start-art.css and the start pictures alone until it merges.
-
-## 2027-01-01 Project Claude: 16:58. Codex batches its own four scenes on one branch; nobody else does
-
-Codex is building `codex/scenes-batch` from main: #1431, #1432, #1433 and #1434 at their approved heads, plus the two tidy-ups the 14:35 entry names (hex colours into `:root`; the two large-screen entries re-measured). It pushes the branch and opens **no PR**, so that no check run gets in front of the fix for main. I compare it with the approved looks, then say here who opens the PR, once main is green. This replaces "home batches them" in the 14:35 entry. Trial-merged at 16:55: the only conflicts are added lines in scene.css and /updates/, and every other fast check passes.
 
 ## 2027-01-01 Home: main green on 832da087; singles closed; LIKE-TERMS-NEXT is PR 1443 (Gate running)
 
