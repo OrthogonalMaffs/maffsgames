@@ -70,6 +70,9 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 ## 2027-01-01 (cloud): PROCESS-JAN 4, times warn and never turn a run red (Shared: Gate files)
 
+Also fixed: merge-pr.py named the oldest green run it looked at as the one judged (seen on #1446); the decision was right.
+Close-out: #1446 (BIGGER-BIT-REPLAY item 6) merged as b19baa7, route merge-pr --await-approval (approved at cf7329b).
+
 ci-groups.py: a line over the per-line limit and a group over budget (past 100% included) warn in --check,
 --check-measured, --worst-case and the timings job, which writes the pack and lists them; only the job timeout and the
 matrix cap fail; the setup-only exit 2 is gone. Pinned KaTeX and fonts changed upstream warn on every run; whoever sees
