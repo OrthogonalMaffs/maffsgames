@@ -24,6 +24,7 @@ import importlib.util
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -171,6 +172,7 @@ def run_step(script, checks, timeout_min, age, td, region_url="http://127.0.0.1:
     os.makedirs(scripts, exist_ok=True)
     with open(os.path.join(scripts, "ci-timings.json"), "w", encoding="utf-8", newline="") as fh:
         json.dump({"lines": {"Slow verifier": 1, "Fast verifier": 1}}, fh)
+    shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci-retry.py"), scripts)   # the step runs each line through it
     summary = os.path.join(td, "summary.md")
     open(summary, "w", encoding="utf-8", newline="").close()
     clock = os.path.join(td, "clock")
@@ -185,7 +187,7 @@ def run_step(script, checks, timeout_min, age, td, region_url="http://127.0.0.1:
                JOB_T0=str(t0), RUNNER_TEMP=td, GITHUB_STEP_SUMMARY=summary, FAKE_CLOCK=clock,
                REGION_URL=region_url)
     py = '"%s"' % sys.executable.replace("\\", "/")
-    r = subprocess.run(["bash", "-c", script.replace("python3 -c", py + " -c")], cwd=td, env=env, capture_output=True,
+    r = subprocess.run(["bash", "-c", script.replace("python3 -c", py + " -c").replace("python3 scripts/", py + " scripts/")], cwd=td, env=env, capture_output=True,
                        text=True, encoding="utf-8")
     with open(summary, encoding="utf-8") as fh:
         return r.returncode, r.stdout + r.stderr, fh.read()

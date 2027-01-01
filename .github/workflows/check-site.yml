@@ -124,7 +124,7 @@ jobs:
         env:
           RUN_ALL: ${{ steps.select.outputs.run_all }}
           SELECTED: ${{ steps.select.outputs.selected }}
-        run: python scripts/ci-groups.py --selftest && python scripts/ci-gate.py --selftest && python scripts/ci-groups.py --check --run-all "$RUN_ALL" --selected "$SELECTED" && python scripts/ci-groups.py && python scripts/ci-groups.py --github-output "$GITHUB_OUTPUT" --run-all "$RUN_ALL" --selected "$SELECTED"
+        run: python scripts/ci-groups.py --selftest && python scripts/ci-retry.py --selftest && python scripts/ci-gate.py --selftest && python scripts/ci-groups.py --check --run-all "$RUN_ALL" --selected "$SELECTED" && python scripts/ci-groups.py && python scripts/ci-groups.py --github-output "$GITHUB_OUTPUT" --run-all "$RUN_ALL" --selected "$SELECTED"
       # GATE-WARN-THEN-ENFORCE step 2 (Jon, 27 Oct 2026; canon 7.8.4): a pull request that touches the gate's own files
       # (ci-groups.py's GATE_PREFIXES) also passes --check on the selection a change to scripts/bank_common.py makes.
       - name: Worst-case test (a gate change is judged as a change to bank_common.py)
@@ -201,6 +201,15 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           TIMING_DIR: ${{ runner.temp }}/ci-timings
         run: python scripts/ci-groups.py --check-measured --run-id "$RUN_ID" --from-dir "$TIMING_DIR"
+      # PROCESS-JAN 3: the lines that needed a second try in this run (the nightly's list). The same line twice in seven
+      # days becomes a todo row, fixed before any new check is written.
+      - name: Lines that needed a second try
+        if: always()
+        env:
+          TIMING_DIR: ${{ runner.temp }}/ci-timings
+        run: |
+          found=$(grep -rh '^retried  ' "$TIMING_DIR" 2>/dev/null | sort) || true
+          { echo "### Lines that needed a second try"; echo; if [ -n "$found" ]; then printf '%s\n' "$found" | sed 's/^/- /'; else echo none; fi; } >> "$GITHUB_STEP_SUMMARY"
 
   # docs/audits/REGISTER.md is generated from docs/audits/findings/<slug>.yml, and no PR edits it (7 Oct 2026,
   # canon §0.4): every fix PR used to regenerate it, so any two PRs conflicted. On a push to main, once the Gate
@@ -842,7 +851,8 @@ jobs:
             [ -z "$label" ] && continue
             echo "::group::$label"
             start=$SECONDS
-            if bash -c "$cmd"; then status=ok; else status=FAILED; failed+=("$label"); fi
+            # one more try for a failed browser line (PROCESS-JAN 3; scripts/ci-retry.py)
+            if python3 scripts/ci-retry.py --label "$label" --timing "$timing" -- "$cmd"; then status=ok; else status=FAILED; failed+=("$label"); fi
             echo "::endgroup::"
             took=$((SECONDS - start)); elapsed=$(( $(date +%s) - JOB_T0 ))
             echo "$status  $label  (${took}s; group at $(mmss $elapsed) of ${TIMEOUT_MIN}m)" | tee -a "$timing"
