@@ -204,6 +204,19 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--correct)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
+
+/* THE SCENE (SCENES-THREE): a detective's desk behind play. Each prompt and suspect is a paper held by a drawn red pin (pointer events
+   none, at the top edge, clear of every decimal point); the other question types sit on a paper too. */
+body:not(.accessible)[data-scene] #startScreen.active,body:not(.accessible)[data-scene] #resultsScreen.active{background:var(--surface);border:3px solid var(--scene-edge);border-radius:16px;box-shadow:0 4px 0 var(--scene-brass-dark);margin-top:1.2rem;margin-bottom:1.2rem;max-width:640px}
+body:not(.accessible)[data-scene] .question-prompt,body:not(.accessible)[data-scene] .suspect-card{position:relative;border:3px solid var(--scene-edge);box-shadow:0 4px 0 var(--scene-brass-dark)}
+body:not(.accessible)[data-scene] .question-prompt::before,body:not(.accessible)[data-scene] .suspect-card::before{content:"";position:absolute;top:-9px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--scene-pin-hi),var(--scene-pin) 60%);box-shadow:0 2px 0 var(--scene-brass-dark);pointer-events:none}
+body:not(.accessible)[data-scene] .arrow-hint,body:not(.accessible)[data-scene] .zone-label{display:inline-flex;background:var(--surface);border:3px solid var(--scene-edge);border-radius:10px;padding:.2rem .9rem;color:var(--text)}
+body:not(.accessible)[data-scene] .arrow-hint{display:flex;width:max-content;margin:8px auto}
+body:not(.accessible)[data-scene] .lineup-zone{border-color:var(--surface)}
+body:not(.accessible)[data-scene] .options-grid,body:not(.accessible)[data-scene] .number-line-container{background:var(--surface);border:3px solid var(--scene-edge);border-radius:16px;padding:12px;box-shadow:0 4px 0 var(--scene-brass-dark)}
+body:not(.accessible)[data-scene] .option-btn:disabled{opacity:1}
+body:not(.accessible)[data-scene] .check-btn:disabled{opacity:1;background:color-mix(in srgb,var(--accent) 35%,var(--surface));color:var(--text)}
+body:not(.accessible)[data-scene] .feedback{background:var(--surface);border:3px solid var(--scene-edge)}
 </style>
 <script src="../../schools/assets/announce.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -234,9 +247,10 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <script src="/schools/assets/site-nav.js" data-game-name="Decimal Detective"></script>
 <script src="../../schools/assets/stage-exit.js" data-game="#gameScreen" data-leave="exitGame" data-confirm="second-tap" data-label="← Exit game"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
+<link rel="stylesheet" href="/schools/assets/scene.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
-<body>
+<body data-scene="decimal-detective">
 
 <!-- HEADER -->
 <div class="header" id="gameHeader" style="display:none">

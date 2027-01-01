@@ -1,0 +1,21 @@
+/* A painted scene behind a game (SCENES-THREE, 1 Jan 2027; shared by every game that asks for one).
+   A game opts in with <body data-scene="its-slug"> and this stylesheet; the picture is /docs/art/scenes/<slug>.webp
+   (1600 x 900) or, on a narrow, tall screen, <slug>-phone.webp (800 x 1400). Only the file for that screen is fetched,
+   and only when the picture is drawn: it is a pseudo-element, fixed behind the page, with nothing for a screen reader,
+   no wait for it before play and no pointer events. If it does not load, the page shows the scene's middle colour.
+   Aa (body.accessible) draws none: the page is as it was. Nothing here moves, so nothing needs a reduced-motion rule.
+   A new game costs its colour, its two pictures and a line in each of the lists below. Words never sit straight on the
+   picture: each game puts every line a student reads on a solid card, in its own stylesheet. */
+:root{--scene-mid-maths-court:#a67144;--scene-mid-bearing-blitz:#3a6d69;--scene-mid-decimal-detective:#95633c;--scene-edge:#5a3a22;--scene-brass:#b08a2e;--scene-brass-dark:#6e5416;--scene-pin:#b3202a;--scene-pin-hi:#f27a7a}
+body:not(.accessible)[data-scene]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-repeat:no-repeat;background-position:center;background-size:cover}
+body:not(.accessible)[data-scene="maths-court"]::before{background-color:var(--scene-mid-maths-court);background-image:url(/docs/art/scenes/maths-court.webp)}
+body:not(.accessible)[data-scene="bearing-blitz"]::before{background-color:var(--scene-mid-bearing-blitz);background-image:url(/docs/art/scenes/bearing-blitz.webp)}
+body:not(.accessible)[data-scene="decimal-detective"]::before{background-color:var(--scene-mid-decimal-detective);background-image:url(/docs/art/scenes/decimal-detective.webp)}
+@media (max-width:700px) and (max-aspect-ratio:1/1){
+  body:not(.accessible)[data-scene="maths-court"]::before{background-image:url(/docs/art/scenes/maths-court-phone.webp)}
+  body:not(.accessible)[data-scene="bearing-blitz"]::before{background-image:url(/docs/art/scenes/bearing-blitz-phone.webp)}
+  body:not(.accessible)[data-scene="decimal-detective"]::before{background-image:url(/docs/art/scenes/decimal-detective-phone.webp)}
+}
+/* The Next control: solid, greyed included (a see-through button on a picture cannot be read). */
+body:not(.accessible)[data-scene] .maffs-next{background:var(--surface);opacity:1;border:3px solid var(--scene-edge)}
+body:not(.accessible)[data-scene] .maffs-next:disabled{color:var(--muted);border-color:var(--border)}
