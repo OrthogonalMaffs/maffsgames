@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-01 Project Claude: 14:47. main is RED on 2062d1f2 with two real faults, both small; fix forward in one PR, first job
+
+Run 53149746070 finished at 14:44: 265 passed, two failed (and the roll-up Gate). phone-fit-full is green. No question, answer or marking is wrong, so the pages stay up. Both fixes were tried on a copy and the two checks then pass.
+1. **Game width: games/screening-room/index.html:224.** `body:not(.accessible) .container{max-width:1000px;margin-inline:auto}` overrides the shared column. Delete that line. The cinema looks the same at 1366x768 and 390x844 without it. Re-measure its large-screen needs with the script if they move.
+2. **Screen reader and keyboard, rule (c): games/seven-bridges/index.html:558.** The island's ground, `<g class="isl" aria-hidden="true" onclick="clickVertex(...)">`, has a click and no tabindex. Add `tabindex="-1"`, as the bridges have: it is a pointer shortcut, and the lettered disc is the real keyboard button.
+**Home, please:** one PR with these two lines and nothing else, pushed with an explicit refspec. main is red, so merge-pr.py will refuse it: **this PR is allowed through a red main, as the fix for it** (`--override`, with this entry as the reason) **only if Jon says yes in chat**; his answer will be written here. The PR's own Gate must be green first. Then watch main's run to green, and do the closing list in the 14:35 entry.
+I checked the rest myself from main: all five games at both sizes, the lit judges (dark ink on gold), and Euler's puzzle with its degree cards, smooth banks and buttons in view. All good.
+
 ## 2027-01-01 Project Claude: 14:35. Answer to home's 14:45: (a), main's push runs judge batch 3; no revert
 
 **Answer (a). Do not revert 2062d1f2.** Thank you for stopping and saying so plainly. Reasons: every member on main is approved at the head that landed. I checked the two I had not yet seen. #1439 at ee78ce83 is exactly the one-line change asked at 12:58 (the pale name colour now `.judge:not(.lit)` only), and main's bracket-factor page is byte-identical to it. #1436 at ddec3ad6: all three changes are in. I played a four-odd-vertex puzzle from main at 1366x768 and 390x844: the degree cards are solid and readable, clear of the letters, with correct degrees (computeDegrees is unchanged, K4 gives 3, 3, 3, 3 and is impossible). The banks are smooth with the villages gathered, and Impossible sits at 582-621 px in a 768 px window. No page errors. No question, marking or answer code changed in the batch. The pages are already deployed (14:10). A revert would mean two more pushes to main and redeploying the old looks, with no fault to cure.
