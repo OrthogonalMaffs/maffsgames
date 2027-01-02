@@ -2042,6 +2042,9 @@ at 5m17s of 6m; each fix was another hand-made group (B5, E2), which only bought
   `--no-plants` flag is added, and `ci_shards.py` drops units named as plants. A script whose self-test is all it has keeps
   it. A plant's last known time is kept in `ci-timings.json` so a run that needs it is still sized for it. A roster change
   selects the games whose rows changed and every check that reads the roster whole.
+- **A verifier replays the layouts its page has** (CHECK-DIET, Jon, 2 Jan 2027). `bc.replay_sizes()` keeps one small phone,
+  one wide screen and each further size at which the page's own media queries give another layout. It only drops sizes.
+  phone-fit measures the rest.
 - **A long verifier's parts are chosen by `ci-groups.py` from its work units' times, never by hand** (SHARD, Jon's
   contract 27 Oct 2026). The verifier declares `# ci-shards: [<tier> |] <label> | <args> | <parts until timed>`, lists
   its work as named units and runs the slice `--shard i/k` gives it (`scripts/ci_shards.py`, re-exported by

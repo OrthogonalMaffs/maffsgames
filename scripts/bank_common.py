@@ -29,6 +29,41 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ci_shards import Shard, shard_args  # noqa: E402,F401  (contract SHARD: a long verifier's work units, bc.Shard)
 
+# ---------------------------------------------------------------- the screen sizes a verifier replays (CHECK-DIET)
+REPLAY_SIZES = [(360, 640), (1366, 768)]            # a small phone and a laptop; phone-fit measures the rest
+_MEDIA = re.compile(r"@media\s*([^{]+)\{")
+_COND = re.compile(r"\((min|max)-(width|height)\s*:\s*([\d.]+)px\)")
+
+
+def _layout(queries, size):
+    """Which of a page's media queries hold at `size`: two sizes with the same answer are one layout."""
+    def alt(a):
+        ok = all((size[dim == "height"] >= float(v)) if kind == "min" else (size[dim == "height"] <= float(v))
+                 for kind, dim, v in _COND.findall(a))
+        return ok and not ("landscape" in a and size[0] <= size[1]) and not ("portrait" in a and size[0] > size[1])
+    return tuple(any(alt(a) for a in q.split(",")) for q in queries)
+
+
+def replay_sizes(sizes, *pages):
+    """The sizes of `sizes` a verifier still replays, never one it did not have: one small phone and one wide screen
+    (REPLAY_SIZES where it had them, else its first of each), then each size at which one of `pages`' own media queries
+    gives a layout neither of those (nor a size already kept) has. Paths to the pages' HTML. Only ever a subset: a new
+    size would judge a game at a screen nobody has fixed it for, which is a finding, not a saving."""
+    queries = []
+    for page in pages:
+        with open(page, encoding="utf-8") as f:
+            queries += sorted({q for q in _MEDIA.findall(f.read()) if re.search(r"width|height|orientation", q)})
+    first = []
+    for want, mine in zip(REPLAY_SIZES, ([s for s in sizes if s[0] < 600], [s for s in sizes if s[0] >= 600])):
+        first += [want] if want in mine else mine[:1]
+    seen = {_layout(queries, s) for s in first}
+    keep = set(first)
+    for s in sizes:
+        if _layout(queries, s) not in seen:
+            seen.add(_layout(queries, s))
+            keep.add(s)
+    return [s for s in sizes if s in keep]
+
 MIN_PYTHON = (3, 10)      # scripts/ need 3.10: Path.write_text(newline=) (TEXT-WRITES, 14 Oct 2026)
 
 
