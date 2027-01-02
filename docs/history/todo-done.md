@@ -5478,3 +5478,6 @@ Done 29 Dec 2026 (cloud): every workflow checkout has a step limit (2 minutes; 1
 ### 3.21 (part, 2 Jan 2027)
 
 - `52dle` and `screening-room` moved onto `MaffsKeypad` (KEYPAD-LAST, cloud).
+- `given-that` (with its fraction key) and `tax-theft` (the calculator's answer mode: its keypad file was loaded but never connected) moved too (KEYPAD-LAST, cloud, 2 Jan 2027).
+- `chart-interrogator` and `estimation-golf` moved too (KEYPAD-LAST, cloud, 2 Jan 2027).
+- `factor-theorem` and `fermi-lab` come off as exceptions: their answers need keys the shared keypad lacks (Project Claude, 2 Jan 2027 12:30). Fermi Lab's step box now opens a keyboard with letters, so `6e23` and `5m` can be typed on a phone.
