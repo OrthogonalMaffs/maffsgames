@@ -1366,7 +1366,7 @@ function working(q,sqNum){
     const v=least?+least[1]:given(sq.prompt,m.y); if(v===null)return [];
     const left=m.c?'('+v+' - '+m.c+') \\div '+num(m.a):v+' \\div '+num(m.a);
     const ratio=(v-m.c)/m.a, ans=m.b!==null?Math.log(ratio)/Math.log(m.b):Math.log(ratio)/m.r;
-    const solve=m.b!==null?'\\ln('+left+') \\div \\ln '+m.b:'\\ln('+left+')'+(m.r===1?'':' \\div ('+m.r+')');
+    const solve=m.b!==null?'\\ln('+left+') \\div \\ln('+m.b+')':'\\ln('+left+')'+(m.r===1?'':' \\div ('+m.r+')');
     return ['Put '+M(m.y+' = '+v)+' into the model: '+M(v+' = '+rhs(m,Number(num(m.a)),m.x)),
       'So '+M(power(m,m.x)+' = '+left),
       'Take '+M('\\ln')+': '+M(m.x+' = '+solve+' \\approx '+num(ans))]
