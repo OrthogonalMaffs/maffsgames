@@ -245,6 +245,7 @@ MIGRATED = [
     "games/factor-theorem/index.html",
     # Contract BIG-SCREENS, driver gaps 4 (31 Dec 2026).
     "games/probability-pioneer/index.html",
+    "games/take-a-walk/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -266,7 +267,7 @@ just-pythag-it-bruv modular-battle
 new-shapes possibly-maybe
 prisoners-dilemma
 seven-bridges shape-shifter
-spot-the-error stat-attack suvat take-a-walk tax-theft
+spot-the-error stat-attack suvat tax-theft
 trig-wars
 truth-will-set-you-free who-ate-all-the-pies whose-side-are-you-on scale-factor-scaling chart-interrogator
 """
@@ -780,6 +781,16 @@ ROUTES = {
     "games/as-you-can-see/index.html": {
         "starts": ["ACS.ui.start(%d)" % n for n in range(1, 6)],
         "controls": "#answer input, #answer #checkBtn, #answer [data-opt]",
+    },
+    # Start each stage and step through its worked example, as the page's lock-hint does.
+    "games/take-a-walk/index.html": {
+        "starts": ["document.querySelector('.mode-btn[data-mode=stage-%d]').click(); document.getElementById('startBtn').click();" % n
+                   for n in range(1, 5)],
+        "ready": "(() => { if (!window.TAW || !TAW.ui) return false;"
+                 " if (TAW.ui.state() === 'example') {"
+                 " const b = document.getElementById('stepBtn'); if (b && !MaffsLock.isFresh(b)) b.click(); }"
+                 " return ['asking', 'choose', 'tap'].includes(TAW.ui.state()); })()",
+        "controls": "#choice button, #figure:has(.hit), #ansForm input, #ansForm button",
     },
     # Stage 3 is answered through ui.rule, as ui.answer's own Stage 3 branch does. (Until contract
     # LARGE-SCREEN-ZOOM-HELPER, 2 Dec 2026, ui.answer looked for a wrong pair before that branch and threw in Stage 3;

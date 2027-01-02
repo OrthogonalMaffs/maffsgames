@@ -9822,6 +9822,105 @@
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
+  },
+  "games/take-a-walk/index.html": {
+   "need": 716,
+   "need_aa": 738,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "ks3",
+     "gcse"
+    ],
+    "starts": [
+     "document.querySelector('.mode-btn[data-mode=stage-1]').click(); document.getElementById('startBtn').click();",
+     "document.querySelector('.mode-btn[data-mode=stage-2]').click(); document.getElementById('startBtn').click();",
+     "document.querySelector('.mode-btn[data-mode=stage-3]').click(); document.getElementById('startBtn').click();",
+     "document.querySelector('.mode-btn[data-mode=stage-4]').click(); document.getElementById('startBtn').click();"
+    ],
+    "variants": [],
+    "sessions": 96,
+    "questions": 960,
+    "answers": 960,
+    "wrong_answers": 960,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 10,
+     "seed": 2,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "ks3",
+     "variant": null,
+     "start": "document.querySelector('.mode-btn[data-mode=stage-3]').click(); document.getElementById('startBtn').click();"
+    },
+    "aa": {
+     "sessions": 96,
+     "questions": 960,
+     "answers": 960,
+     "wrong_answers": 960,
+     "tallest": {
+      "what": "the answer controls",
+      "question": 1,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "ks3",
+      "variant": null,
+      "start": "document.querySelector('.mode-btn[data-mode=stage-4]').click(); document.getElementById('startBtn').click();"
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
   }
  }
 }

@@ -201,6 +201,7 @@ body:not(.accessible)[data-scene] button:disabled{opacity:1}
 <script src="/schools/assets/site-nav.js" data-game-name="Take a Walk"></script>
 <script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
+<script src="/schools/assets/large-screen.js" data-need="716" data-need-aa="738" data-pointer="none"></script>
 </head>
 <body data-scene="take-a-walk">
 <div class="container">
@@ -1398,7 +1399,9 @@ body:not(.accessible)[data-scene] button:disabled{opacity:1}
     MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: nextQuestion, floorMs: floorMs });
     window.scrollTo(0, 0);
     var nx = fb.querySelector('.fb-next button');
-    if (nx && nx.getBoundingClientRect().bottom > window.innerHeight - FOOTER_PX) fb.classList.add('tight');
+    // The pinned footer grows with the page, while the window stays in screen pixels.
+    var zoom = window.MaffsLargeScreen ? MaffsLargeScreen.zoom() : 1;
+    if (nx && nx.getBoundingClientRect().bottom > window.innerHeight - FOOTER_PX * zoom) fb.classList.add('tight');
   }
 
   // Question 0 of every stage: the worked example. No answer, no score, no question_answered. One step per tap, on its
