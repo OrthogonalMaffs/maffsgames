@@ -68,6 +68,20 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, New Shapes
+
+FEEDBACK-TEACHES claim 2027-01-02 08:05: new-shapes.
+
+- A right answer shows the working and waits on Next; the verifier checks it on every item, with a plant.
+- Close-out: #1463 (Standard Form Blitz) merged as c636a14, route merge-pr.
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Standard Form Blitz
+
+FEEDBACK-TEACHES claim 2027-01-02 07:45: standard-form-blitz.
+
+- GCSE: a right answer shows the working and waits on Next; the verifier checks it, with a plant. A-Level holds no working, so it is unchanged and a reason line is owed.
+- Close-out: #1462 (Whose Side Are You On?) merged as 75e8c99, route merge-pr.
+
 ## 2027-01-02 (cloud): FEEDBACK-TEACHES, Whose Side Are You On?
 
 FEEDBACK-TEACHES claim 2027-01-02 07:20: whose-side-are-you-on.

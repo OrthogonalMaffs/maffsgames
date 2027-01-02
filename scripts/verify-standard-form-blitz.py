@@ -433,20 +433,21 @@ CARD_JS = r"""() => {
       const shown = cards.filter(c => getComputedStyle(c).display !== 'none');
       const want = working(q).length, box = shown[0], got = box ? box.querySelectorAll('.wl').length : 0;
       const next = document.querySelector('#nextMount .maffs-next');
-      if (pick !== q.correct && lv === 'gcse') {
-        if (shown.length > 1) out.push([lv, i, pick, 'answered wrong: ' + shown.length + ' cards show at once']);
-        if (!box || !want || got !== want) out.push([lv, i, pick, 'answered wrong: the card shows ' + got + ' of ' + want + ' lines']);
+      if (lv === 'gcse') {
+        const said = pick === q.correct ? 'answered right' : 'answered wrong';   // SR-36: both show the working
+        if (shown.length > 1) out.push([lv, i, pick, said + ': ' + shown.length + ' cards show at once']);
+        if (!box || !want || got !== want) out.push([lv, i, pick, said + ': the card shows ' + got + ' of ' + want + ' lines']);
         else if (box.querySelector('.katex-error') || [...box.querySelectorAll('.wl')].some(l => !l.textContent.trim()))
-          out.push([lv, i, pick, 'answered wrong: a working line does not render']);
+          out.push([lv, i, pick, said + ': a working line does not render']);
         else if (cards.some(c => c.querySelector(':scope > summary .maffs-ref-title').textContent !== 'How to get there'
                               || c.querySelector(':scope > summary .maffs-ref-show').textContent !== 'Working'))
-          out.push([lv, i, pick, 'answered wrong: the card is not titled "How to get there" (open) and "Working" (collapsed)']);
+          out.push([lv, i, pick, said + ': the card is not titled "How to get there" (open) and "Working" (collapsed)']);
         else if (cards.some(c => c.querySelectorAll('.wl').length !== want))
-          out.push([lv, i, pick, 'answered wrong: the two copies of the card hold different lines']);
-        if (!next) out.push([lv, i, pick, 'answered wrong: no Next']);
+          out.push([lv, i, pick, said + ': the two copies of the card hold different lines']);
+        if (!next) out.push([lv, i, pick, said + ': no Next']);
         else if (box && !(box.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING))
-          out.push([lv, i, pick, 'answered wrong: the card comes after Next (canon 7.6.1: feedback above Next)']);
-      } else if (shown.length) out.push([lv, i, pick, (pick === q.correct ? 'answered right' : 'A-Level') + ': the card is shown']);
+          out.push([lv, i, pick, said + ': the card comes after Next (canon 7.6.1: feedback above Next)']);
+      } else if (shown.length) out.push([lv, i, pick, 'A-Level: the card is shown']);
       MaffsLock.clearTimers();
     }
   });
@@ -605,6 +606,8 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('a right answer that moves on past its working', 'card:',
+     [("if(ok&&!working(q).length){MaffsLock.timer(adv,1000)}", "if(ok){MaffsLock.timer(adv,1000)}")]),
     ('a wrong standard-form key (exponent off by one)', 'key:',
      [("correct:'4.5 \\\\times 10^4',d:['45 \\\\times 10^3'", "correct:'4.5 \\\\times 10^5',d:['45 \\\\times 10^3'")]),
     ('a second right option (equal and in standard form)', 'options:',
