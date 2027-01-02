@@ -153,6 +153,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
 <script src="../../schools/assets/answer.js"></script>
+<script src="../../schools/assets/next-control.js"></script>
 <script src="../../schools/assets/scroll.js"></script>
 <script src="../../schools/assets/keypad.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. The game logs only right answers (a wrong reading gets a hint and another try), so mark_any: every answer is the right one. Phase 1 types the expected value (or picks the expected option); phase 2 sets every dropdown and box to its key and submits. repeat presses Check and the options of the answered question again.
@@ -786,11 +787,54 @@ function buildPhase1Questions(){
       {text:'Which class interval has the highest frequency?',expected:maxFreqInterval.interval,key:'maxInterval',type:'mc',
        options:shuffleArr([maxFreqInterval,freqs.reduce(function(a,b){return a.fd>b.fd?a:b;}),freqs.reduce(function(a,b){return a.width>b.width?a:b;})]
          .concat(freqs).map(function(f){return f.interval;}).filter(unique).slice(0,4))},
-      {text:'Calculate the frequency for the '+askInterval.interval+' class interval.',expected:Math.round(askInterval.freq),tolerance:freqTol,key:'askFreq',type:'number',hint:'Frequency = frequency density \u00d7 class width'},
+      {text:'Calculate the frequency for the '+askInterval.interval+' class interval.',expected:Math.round(askInterval.freq),tolerance:freqTol,key:'askFreq',of:askInterval.interval,type:'number',hint:'Frequency = frequency density \u00d7 class width'},
       {text:'How many '+s.contextPlural+' are in the sample altogether?',expected:Math.round(totalFreq),tolerance:totalTol,key:'total',type:'number'},
-      {text:'Estimate the proportion of '+s.contextPlural+' in the class '+propInterval.interval+'.',expected:proportion,tolerance:2,key:'proportion',type:'number',suffix:'%'}
+      {text:'Estimate the proportion of '+s.contextPlural+' in the class '+propInterval.interval+'.',expected:proportion,tolerance:2,key:'proportion',of:propInterval.interval,type:'number',suffix:'%'}
     ];
   }
+  addWhy();
+}
+
+// ===== SR-36: WHY (canon 7.6) =====
+// Each Phase 1 reading's method (hint, shown after a wrong try, no figures) and working (why, shown with the right
+// answer), computed from the scenario the key itself is computed from.
+function addWhy(){
+  var s=currentScenario,n2=function(v){return String(Math.round(v*100)/100);};
+  var nth=function(k){var t=k%100;return k+(t>10&&t<14?'th':['th','st','nd','rd'][k%10]||'th');};
+  var mid=function(a){var v=a.slice().sort(function(x,y){return x-y;}),n=v.length,h=Math.floor(n/2);
+    return n%2?n+' values, so the median is the '+nth(h+1)+': '+n2(v[h])+'.'
+      :n+' values, so the median is halfway between the '+nth(h)+' and '+nth(h+1)+': ('+n2(v[h-1])+' + '+n2(v[h])+') \u00f7 2 = '+n2((v[h-1]+v[h])/2)+'.';};
+  var spread=function(a){var hi=Math.max.apply(null,a),lo=Math.min.apply(null,a);return 'Largest take away smallest: '+n2(hi)+' \u2212 '+n2(lo)+' = '+n2(hi-lo)+'.';};
+  var box=function(g){return 'The width of the box, Q3 \u2212 Q1: '+n2(g.q3)+' \u2212 '+n2(g.q1)+' = '+n2(g.q3-g.q1)+'.';};
+  phase1Questions.forEach(function(q){
+    // a computed range or median is shown to 2 dp, never as 2.3999999999999995
+    if(q.shown===undefined&&typeof q.expected==='number')q.shown=+n2(q.expected);
+    var g=q.key.slice(-1)==='A'?s.a:s.b;
+    if(selectedType==='stemleaf'){
+      if(q.key.indexOf('med')===0){q.hint='Count the leaves in order: the median is the middle value.';q.why=mid(g);}
+      else{q.hint='Range = largest value \u2212 smallest value.';q.why=spread(g);}
+    }else if(selectedType==='boxplot'){
+      if(q.key.indexOf('med')===0){q.hint='The median is the line inside the box, not one of its ends.';q.why='The line inside the box is at '+n2(g.med)+'.';}
+      else{q.hint='IQR = Q3 \u2212 Q1: the two ends of the box, not the whiskers.';q.why=box(g);}
+    }else if(selectedType==='cumfreq'){
+      var at={median:['half','n \u00f7 2',s.n/2],q1:['a quarter','n \u00f7 4',s.n/4],q3:['three quarters','3n \u00f7 4',s.n*3/4]}[q.key];
+      var shown=function(k){return phase1Questions.filter(function(x){return x.key===k;})[0].shown;};
+      if(at){q.hint='Go across from '+at[0]+' of the total on the cumulative frequency axis to the curve, then down.';
+        q.why=at[1]+' = '+n2(at[2])+': across from '+n2(at[2])+' to the curve, then down, reads about '+q.shown+'.';}
+      else{q.hint='IQR = upper quartile \u2212 lower quartile.';q.why='Q3 \u2212 Q1: '+shown('q3')+' \u2212 '+shown('q1')+' = '+q.shown+'.';}
+    }else{
+      var f=s.data.map(function(d){return{name:d.lo+'\u2013'+d.hi,fd:d.fd,w:d.hi-d.lo,f:d.fd*(d.hi-d.lo)};});
+      var find=function(name){return f.filter(function(x){return x.name===name;})[0];};
+      var sum=f.reduce(function(a,b){return a+b.f;},0),times=function(x){return n2(x.fd)+' \u00d7 '+n2(x.w)+' = '+n2(x.f);};
+      if(q.key==='maxInterval'){var m=find(q.expected);q.hint='Frequency is the area of a bar: density \u00d7 width, not the height.';
+        q.why='The '+m.name+' bar has the biggest area: '+times(m)+'.';}
+      else if(q.key==='askFreq'){var a=find(q.of);q.why='Density \u00d7 width: '+times(a)+'.';}
+      else if(q.key==='total'){q.hint='Find each bar\u2019s area (density \u00d7 width), then add them.';
+        q.why='Add the bar areas: '+f.map(function(x){return n2(x.f);}).join(' + ')+' = '+n2(sum)+'.';}
+      else{var c=find(q.of);q.hint='Proportion = the bar\u2019s frequency \u00f7 the total, as a percentage.';
+        q.why=n2(c.f)+' out of '+n2(sum)+': '+n2(c.f)+' \u00f7 '+n2(sum)+' \u00d7 100 \u2248 '+q.expected+'%.';}
+    }
+  });
 }
 
 // ===== THE CUMULATIVE FREQUENCY CURVE =====
@@ -968,6 +1012,7 @@ function showCurrentQuestion(){
 // The one phone keypad (MaffsKeypad, canon 4.4): drawn on touch screens only, under the question's feedback.
 function mountPad(targets,box,keep){
   var pad=document.createElement('div');
+  if(currentPhase===1)pad.id='p1Pad';
   box.appendChild(pad);
   MaffsKeypad.mount(pad,{targets:targets,keepInView:keep});
 }
@@ -992,8 +1037,7 @@ function submitPhase1(){
   if(readingOk(val,q.expected,q.tolerance,q.alt)){
     sessionAnswers[q.key]=q.expected;window._ciQAnswered=(window._ciQAnswered||0)+1;if(qWrongTries===0)qFirstTry++;
     mfg('question_answered',{game_slug:'chart-interrogator',level:selectedLevel,correct:qWrongTries===0,attempts:qWrongTries+1,question_id:currentScenario.id+':'+q.key,question_index:currentQIndex+1});
-    fb.textContent='Correct \u2014 '+(q.shown!==undefined?q.shown:q.expected)+(q.suffix||'');fb.className='q-feedback correct';
-    MaffsLock.timer(function(){currentQIndex++;showCurrentQuestion();},600);
+    rightAnswer(fb,'Correct \u2014 '+(q.shown!==undefined?q.shown:q.expected)+(q.suffix||'')+'. '+q.why);
   }else{
     qWrongTries++;
     var hint=q.hint||'Check your reading of the diagram.';
@@ -1001,6 +1045,13 @@ function submitPhase1(){
     MaffsLock.fresh(aq);   // another try (a wrong reading is not marked)
     inp.value='';inp.focus();
   }
+}
+
+// A finished reading: its working shows and Next waits (canon 7.6). The keys are put away so Next stays in reach.
+function rightAnswer(fb,text){
+  fb.textContent=text;fb.className='q-feedback correct';
+  var pad=document.getElementById('p1Pad');if(pad)pad.remove();
+  MaffsNext.wrong({mount:fb.parentNode,onAdvance:function(){currentQIndex++;showCurrentQuestion();},floorMs:600});
 }
 
 function submitMC(btn,answer){
@@ -1012,14 +1063,13 @@ function submitMC(btn,answer){
     sessionAnswers[q.key]=answer;window._ciQAnswered=(window._ciQAnswered||0)+1;if(qWrongTries===0)qFirstTry++;
     mfg('question_answered',{game_slug:'chart-interrogator',level:selectedLevel,correct:qWrongTries===0,attempts:qWrongTries+1,question_id:currentScenario.id+':'+q.key,question_index:currentQIndex+1});
     btn.style.borderColor='var(--correct)';btn.style.background='var(--green-dim)';btn.style.color='var(--correct)';
-    fb.textContent='Correct!';fb.className='q-feedback correct';
-    MaffsLock.timer(function(){currentQIndex++;showCurrentQuestion();},600);
+    rightAnswer(fb,'Correct! '+q.why);
   }else{
     qWrongTries++;
     btn.style.borderColor='var(--wrong)';btn.style.background='var(--red-dim)';btn.style.color='var(--wrong)';
     MaffsLock.fresh(aq);   // another try; the option just ruled out stays disabled
     btn.disabled=true;
-    fb.textContent='Not quite \u2014 remember, frequency = density \u00d7 width.';fb.className='q-feedback wrong';
+    fb.textContent='Not quite. '+q.hint;fb.className='q-feedback wrong';
   }
 }
 
