@@ -70,20 +70,25 @@ def parse_tex(t, key):
         top, j = group(i + 4)
         bot, k = group(j)
         t = t[:i] + '((%s)/(%s))' % (top, bot) + t[k:]
+    t = re.sub(r'(?<![A-Za-z\\])e\^\{', 'EXPX{', t)
+    while 'EXPX' in t:
+        i = t.index('EXPX')
+        inner, j = group(i + 4)
+        t = t[:i] + ' EXP(%s)' % inner + t[j:]
     while 'SQRT' in t:
         i = t.index('SQRT')
         inner, j = group(i + 4)
         t = t[:i] + ' SQ(%s)' % inner + t[j:]
     t = t.replace('^', '**')
-    toks = re.findall(r'LOG|SQ|PI|[A-Za-z][A-Za-z0-9]*|\d+(?:\.\d+)?|\*\*|[-+*/()]', t)
+    toks = re.findall(r'LOG|SQ|PI|EXP|[A-Za-z][A-Za-z0-9]*|\d+(?:\.\d+)?|\*\*|[-+*/()]', t)
     out, prev = [], None
     for tk in toks:
         starts = tk == '(' or tk[0].isalnum()
-        ends = prev is not None and (prev == ')' or (prev[0].isalnum() and prev not in ('LOG', 'SQ')))
+        ends = prev is not None and (prev == ')' or (prev[0].isalnum() and prev not in ('LOG', 'SQ', 'EXP')))
         if starts and ends:
             out.append('*')
         if tk.isalpha() or (tk[0].isalpha()):
-            if tk not in ('LOG', 'SQ', 'PI') and tk not in S:
+            if tk not in ('LOG', 'SQ', 'PI', 'EXP') and tk not in S:
                 # letters written side by side: gh, RA, Cd
                 for n_, ch in enumerate(tk):
                     if ch not in S:
@@ -97,7 +102,7 @@ def parse_tex(t, key):
                 tk = 'Vv'
         out.append(tk)
         prev = tk
-    env = dict(S, LOG=sp.log, SQ=sp.sqrt, PI=sp.pi)
+    env = dict(S, LOG=sp.log, SQ=sp.sqrt, PI=sp.pi, EXP=sp.exp)
     return eval(''.join(out), {'__builtins__': {}}, env)
 
 
@@ -191,6 +196,11 @@ def check_bank(html, out):
             out.append('stage %d: %d items, under %d' % (st, len(by[st]), least))
     if len(set(q['id'] for q in B_)) != len(B_):
         out.append('an id is used twice')
+    m_ = re.search(r'var FIND_TEX = (\{.*?\});\n', html)
+    symbols = json.loads(m_.group(1)) if m_ else {}
+    for q in B_:
+        if not symbols.get(q.get('find')):
+            out.append('%s: find %r has no symbol in the page\'s table, so the question would read "undefined ="' % (q['id'], q.get('find')))
     if len(set(q['prompt'] for q in B_)) != len(B_):
         out.append('a question is asked twice')
     # SR-37: a pressure question has an A-Level form at g = 9.8; every form is recomputed with its own g
@@ -252,6 +262,21 @@ def check_bank(html, out):
             continue
         raw = float(sp.N(expr.subs(env)))
         ans = raw / FACTOR.get(q['unit'], 1.0)
+        # the working's substituted line (both stages): the right letter, and the numbers in it give the same value
+        sub = q.get('sub')
+        if not sub:
+            out.append('%s: no substituted line in the working' % iid)
+        else:
+            lhs_tex, _eq, rhs_tex = sub.partition(' = ')
+            if lhs_tex.strip() != (q.get('subject') or q['tex']).split('=')[0].strip():
+                out.append('%s: the substituted line starts %r, not the quantity found' % (iid, lhs_tex))
+            try:
+                got_sub = float(sp.N(parse_tex(rhs_tex, key)))
+            except Exception as e_:
+                got_sub, _eq = None, str(e_)
+            # the value in base units, or in the answer's own unit where the numbers go in as written (the sector, in cm)
+            if got_sub is None or min(abs(got_sub - raw) / abs(raw), abs(got_sub - ans) / abs(ans)) > 1e-5:
+                out.append('%s: the substituted line %r gives %s, recomputed %s' % (iid, sub, got_sub, raw))
         if sig3(ans) != q['answer']:
             out.append('%s: answer %s, recomputed %s (%s)' % (iid, q['answer'], sig3(ans), ans))
         e = math.floor(math.log10(abs(ans)))
@@ -390,6 +415,8 @@ def check_play(out, src, quick):
                     pg.locator('#work input').fill(repr(val) if val != int(val) else str(int(val)))
                     pg.locator('#checkBtn').click()
                     got = pg.evaluate(read)
+                    if sl is None and got['work'] != 2 + len(q['convert']) + (1 if q['sub'] else 0):
+                        out.append('%s: the working shows %d lines, not the formula, %d conversions, the substituted line and the answer' % (q['id'], got['work'], len(q['convert'])))
                     if sl is None and (got['mark'] != 'right' or got['work'] < 2):
                         out.append('%s: the answer %s is marked %s %s' % (q['id'], val, got['mark'] or got['state'], got['msg']))
                     if sl is not None and (got['mark'] != 'wrong' or got['why'].strip() != sl['line']):
@@ -470,9 +497,167 @@ def check_play(out, src, quick):
         proc.terminate()
 
 
+# GREEK-LINES: Jon's puns, typed again here word for word (31 Dec 2026), keyed by formula.
+THETA = 'Theta? Oh, I think I saw Les Mis there.'
+OMEGA = 'Omega-sh, is that the time?'
+SIGMA = 'What the sigma? Force over area.'
+RHO = 'Rho, rho, rho your boat, gently down the density.'
+PUNS = {
+    'arc': [THETA], 'sector': [THETA], 'angf': ['According to my friend Mr Thagoras\u2026 you know\u2026 first name Pie.'],
+    'tang': [OMEGA], 'centa': [OMEGA], 'angacc': [OMEGA], 'stress': [SIGMA], 'young': [SIGMA],
+    'expand': ["Thinks he's an alpha. Just swells up when he's heated.", "You play the hand you're delta."],
+    'trans': ["That's good, but you could do beta."], 'shear': ['My gamma makes a lovely roast. My gampa just watches.'],
+    'capac': ['I had an epsilon of toast. It was a very small piece.'], 'effic': ['Who had the last biscuit? I eta it.'],
+    'wave': ['Mary had a little lambda. Its fleece was a wavelength.'], 'frict': ['What did the Greek cow say? Exactly.'],
+    'density': [RHO], 'pressure': [RHO], 'torque': ['Tau many cooks spoil the torque.'], 'flux': ['Phi, fo, fum. I smell the flux of an Englishman.'],
+}
+
+
+def check_deck(src, B_):
+    """The deck's order: a unit to change counts one harder, and the first two never need one. Returns the faults found."""
+    from playwright.sync_api import sync_playwright
+    found = []
+    by_id = dict((q['id'], q) for q in B_)
+    proc, base = bc.start_stub_server()
+    try:
+        with sync_playwright() as pw:
+            br = pw.chromium.launch()
+            ctx = br.new_context(viewport={'width': 1366, 'height': 900})
+            ctx.add_init_script(bc.NO_LOCK_FRESH_INIT)
+            ctx.add_init_script(bc.NO_NEXT_FLOOR_INIT)
+            bc.offline(ctx, base)
+            ctx.route('**/firebasejs/**', lambda r_: r_.fulfill(content_type='application/javascript',
+                      body=FAKE_SDK if 'firebase-app' in r_.request.url else ''))
+            ctx.route(base + URL, lambda r_: r_.fulfill(body=src, content_type='text/html'))
+            pg = ctx.new_page()
+            pg.goto(base + URL)
+            pg.wait_for_function('!!window.GREEK')
+            hard = dict(arc=1, wave=1, angf=1, tang=1, torque=1, trans=1, frict=1, flux=2, density=2, stress=2, young=2, pressure=2, shear=2,
+                        timec=2, effic=2, sector=3, centa=3, angacc=3, resist=3, capac=3, expand=3, decay=4, disch=4)
+            for run in range(40):
+                st = 1 if run % 2 == 0 else 3
+                pg.evaluate('(n) => GREEK.ui.start(n)', st)
+                ids = pg.evaluate('GREEK.ui.deck()')
+                qs = [by_id[i_] for i_ in ids]
+                plain = [q for q in qs if not q['convert']]
+                if len(plain) >= 2 and any(q['convert'] for q in qs[:2]):
+                    found.append('a deck opens with a question that needs a unit changed: %s' % ids[:2])
+                    break
+                cost = [hard[q['f']] + (1 if q['convert'] else 0) for q in qs[2:]]
+                if cost != sorted(cost):
+                    found.append('the deck is not easiest first once a unit change counts one harder: %s' % cost)
+                    break
+            br.close()
+    finally:
+        proc.terminate()
+    return found
+
+
+def check_lines(out, src, B_):
+    """GREEK-LINES: the puns word for word, one a question at most, none twice in a round, never on Aa's plain page; the start fits."""
+    from playwright.sync_api import sync_playwright
+    proc, base = bc.start_stub_server()
+    try:
+        with sync_playwright() as pw:
+            br = pw.chromium.launch()
+            ctx = br.new_context(viewport={'width': 1366, 'height': 900})
+            ctx.add_init_script(bc.NO_LOCK_FRESH_INIT)
+            ctx.add_init_script(bc.NO_NEXT_FLOOR_INIT)
+            bc.offline(ctx, base)
+            ctx.route('**/firebasejs/**', lambda r_: r_.fulfill(content_type='application/javascript',
+                      body=FAKE_SDK if 'firebase-app' in r_.request.url else ''))
+            ctx.route(base + URL, lambda r_: r_.fulfill(body=src, content_type='text/html'))
+            pg = ctx.new_page()
+            pg.goto(base + URL)
+            pg.wait_for_function('!!window.GREEK')
+            if pg.evaluate('GREEK.LINES') != PUNS:
+                out.append('LINES is not the puns Jon approved (GREEK-LINES), word for word, by formula')
+            if any('sigma male' in t_.lower() for ts in PUNS.values() for t_ in ts):
+                out.append('a pun uses the words "sigma male"')
+            pg.set_viewport_size({'width': 1366, 'height': 1400})   # tall: a pun steps aside where Next would leave the screen
+            for key in sorted(set(q['f'] for q in B_)):
+                for stage in (1, 2, 3):
+                    q = next((x for x in B_ if x['f'] == key and x['stage'] == stage), None)
+                    if not q:
+                        continue
+                    pg.evaluate('GREEK.ui.fresh()')
+                    pg.evaluate('(i) => GREEK.ui.load(i)', q['id'])
+                    pg.evaluate('GREEK.ui.answer(true)')
+                    shown = pg.evaluate('[...document.querySelectorAll("#feedback .pun")].map(p => p.textContent)')
+                    want = ['\u201c%s\u201d' % t_ for t_ in PUNS.get(key, [])]
+                    if len(shown) > 1 or (shown and shown[0] not in want) or (not shown and want):
+                        out.append('%s stage %d: the pun shown is %r, not one of %r' % (key, stage, shown, want))
+            # the word "undefined" is never on screen, before or after an answer, on any item
+            for q in B_:
+                pg.evaluate('(i) => GREEK.ui.load(i)', q['id'])
+                before = 'undefined' in pg.evaluate('document.body.innerText')
+                pg.evaluate('GREEK.ui.answer(false)')
+                if before or 'undefined' in pg.evaluate('document.body.innerText'):
+                    out.append('%s: the word "undefined" is on the screen' % q['id'])
+            # the same pun is never told twice in one round: certain, not drawn (a shared pun, and a formula with one pun, asked twice)
+            for pair in (('arc', 'sector'), ('capac', 'capac'), ('density', 'pressure')):
+                firsts = [next(x for x in B_ if x['f'] == k_ and x['stage'] == 1 and x is not None) for k_ in pair]
+                if pair[0] == pair[1]:
+                    firsts = [x for x in B_ if x['f'] == pair[0] and x['stage'] == 1][:2]
+                pg.evaluate('GREEK.ui.fresh()')
+                got = []
+                for x in firsts:
+                    pg.evaluate('(i) => GREEK.ui.load(i)', x['id'])
+                    pg.evaluate('GREEK.ui.answer(true)')
+                    got.append(len(pg.evaluate('[...document.querySelectorAll("#feedback .pun")]')))
+                if got != [1, 0]:
+                    out.append('%s told twice in one round: puns shown %s, not [1, 0] (told twice)' % (pair, got))
+            # a round: never the same pun twice, never two under one question
+            pg.set_viewport_size({'width': 1366, 'height': 1400})
+            seen = []
+            for st in (1, 3) * 6:   # several rounds a stage: a repeat needs two formulas that share a pun, so one round can miss it
+                pg.goto(base + URL)
+                pg.wait_for_function('!!window.GREEK')
+                pg.evaluate('(n) => GREEK.ui.start(n)', st)
+                for k in range(10):
+                    pg.evaluate('(r) => GREEK.ui.answer(r)', k % 3 != 1)
+                    shown = pg.evaluate('[...document.querySelectorAll("#feedback .pun")].map(p => p.textContent)')
+                    if len(shown) > 1:
+                        out.append('stage %d: two puns under one question' % st)
+                    seen = seen + shown if k else shown
+                    pg.locator('#feedback .fb-next button').click()
+                if len(set(seen)) != len(seen):
+                    out.append('stage %d: a pun was told twice in one round: %s' % (st, seen))
+                if not seen:
+                    out.append('stage %d: no pun was told in a whole round' % st)
+            # the worked example's empty formula box is not drawn
+            pg.goto(base + URL)
+            pg.wait_for_function('!!window.GREEK')
+            pg.locator('.stage-btn[data-stage="3"]').click()
+            if pg.evaluate('getComputedStyle(document.getElementById("formula")).display') != 'none':
+                out.append('the worked example shows an empty formula box')
+            # Aa: none of the temple, only the page as it was
+            pg.goto(base + URL)
+            pg.wait_for_function('!!window.GREEK')
+            pg.evaluate('document.body.classList.add("accessible")')
+            pg.locator('.stage-btn[data-stage="1"]').click()
+            shown = pg.evaluate('["roof", "foot", "col"].map(c => getComputedStyle(document.querySelector("." + c)).display)')
+            if shown != ['none', 'none', 'none']:
+                out.append('Aa still draws the temple: %s' % shown)
+            # the start screen at 1366 x 768: the whole alphabet, and all three stages, without scrolling
+            pg.set_viewport_size({'width': 1366, 'height': 768})
+            pg.goto(base + URL)
+            pg.wait_for_function('!!window.GREEK')
+            m = pg.evaluate('({tiles: document.querySelectorAll("#alpha .gl").length, ih: innerHeight, '
+                            'b: [...document.querySelectorAll(".stage-btn")].map(x => x.getBoundingClientRect().bottom)})')
+            if m['tiles'] != 24 or max(m['b']) > m['ih']:
+                out.append('the start screen at 1366 x 768 shows %d letters and stages ending at %s of %s' % (m['tiles'], [round(x) for x in m['b']], m['ih']))
+            br.close()
+    finally:
+        proc.terminate()
+
+
 PLANTS = [
     ('an upside-down rearrangement', r'"val":"right","tex":"\\dfrac{s}{r}"', r'"val":"right","tex":"\\dfrac{r}{s}"', 'is not arc solved for th'),
     ('a slip equal to the answer', r'"val":"w1","tex":"\\dfrac{r}{s}"', r'"val":"w1","tex":"\\dfrac{s}{r}"', 'equals the answer'),
+    ('a substituted line with a number wrong', r'"sub":"f = \\dfrac{2400}{3}"', r'"sub":"f = \\dfrac{2400}{2}"', 'substituted line'),
+    ('a working with no substituted line', r'"sub":"f = \\dfrac{2400}{3}"', '"sub":null', 'no substituted line'),
+    ('a symbol missing from the page\'s table', r',"In":"\\text{input}"', '', 'has no symbol in the page'),
     ('an answer 0.1 out', '"answer":21.2,', '"answer":21.3,', 'recomputed 21.2'),
 ]
 
@@ -501,6 +686,34 @@ def main():
     else:
         print('  self-test %-34s caught' % 'a glossary formula changed')
     n = check_play(out, html, False)
+    bank_items = bank_of(html)
+    check_lines(out, html, bank_items)
+    got = check_deck(html, bank_items)
+    out.extend(got)
+    # the rule removed, and the deck opening on its unit changes wherever it has any (certain, not a lucky draw)
+    plant = html.replace('var plain = picked.filter(function (q) { return !converts(q); }).slice(0, 2);',
+                         'return picked.slice().sort(function (a, b) { return converts(b) - converts(a); });', 1)
+    if plant == html:
+        out.append('self-test: stale plant (the deck rule)')
+    else:
+        hit = bool(check_deck(plant, bank_items))
+        print('  self-test %-34s %s' % ('a deck that opens on a conversion', 'caught' if hit else '*** MISSED ***'))
+        if not hit:
+            out.append('self-test: a deck opening on a unit change was not caught')
+    lines_plant = html.replace("What the sigma? Force over area.", "What the sigma? Force over area!", 1)
+    got = []
+    check_lines(got, lines_plant, bank_items)
+    hit = any('LINES is not the puns' in g_ for g_ in got)
+    print('  self-test %-34s %s' % ('a pun changed by a letter', 'caught' if hit else '*** MISSED ***'))
+    if not hit:
+        out.append('self-test: a changed pun was not caught')
+    twice = html.replace('said[text] = true;', 'said[text] = false;', 1)
+    got = []
+    check_lines(got, twice, bank_items)
+    hit = any('(told twice)' in g_ for g_ in got)
+    print('  self-test %-34s %s' % ('a pun told twice in a round', 'caught' if hit else '*** MISSED ***'))
+    if not hit:
+        out.append('self-test: a pun told twice was not caught')
     print('%s: %d typed entries marked, every option clicked, three stages played' % (SLUG, n))
     caught = 0
     planted, pid = al_plant(html)
