@@ -1847,8 +1847,8 @@
    }
   },
   "games/some-thingies/index.html": {
-   "need": 688,
-   "need_aa": 735,
+   "need": 761,
+   "need_aa": 760,
    "thresholds": [
     [
      "height",
@@ -1887,6 +1887,21 @@
     ],
     [
      "width",
+     "ge",
+     1100.0
+    ],
+    [
+     "width",
+     "ge",
+     1150.0
+    ],
+    [
+     "width",
+     "ge",
+     1800.0
+    ],
+    [
+     "width",
      "le",
      360.0
     ],
@@ -1911,8 +1926,9 @@
     "widths": [
      1280,
      1366,
-     1536,
-     1600
+     1800,
+     1828,
+     1920
     ],
     "heights": [
      720,
@@ -1939,38 +1955,38 @@
     "variants": [
      "kids"
     ],
-    "sessions": 384,
-    "questions": 4224,
-    "answers": 4224,
-    "wrong_answers": 4224,
+    "sessions": 480,
+    "questions": 5280,
+    "answers": 5280,
+    "wrong_answers": 5280,
     "tallest": {
      "what": "Next after an answer",
-     "question": 4,
+     "question": 1,
      "seed": 1,
      "window": [
       1280,
-      720
+      760
      ],
      "level": "year6",
-     "variant": "kids",
-     "start": "ST.ui.start('main-3')"
+     "variant": null,
+     "start": "ST.ui.start('main-4')"
     },
     "aa": {
-     "sessions": 384,
-     "questions": 4224,
-     "answers": 4224,
-     "wrong_answers": 4224,
+     "sessions": 480,
+     "questions": 5280,
+     "answers": 5280,
+     "wrong_answers": 5280,
      "tallest": {
       "what": "Next after an answer",
-      "question": 4,
+      "question": 1,
       "seed": 1,
       "window": [
        1280,
-       720
+       760
       ],
       "level": "year6",
       "variant": null,
-      "start": "ST.ui.start('main-3')"
+      "start": "ST.ui.start('main-4')"
      },
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
