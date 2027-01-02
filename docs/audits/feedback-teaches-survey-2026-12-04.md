@@ -262,6 +262,7 @@ Take a Walk, Trig Worms and Prime Sprint pass (2 Jan 2027). Shape Shifter, Highe
 Standard Form Blitz passes at GCSE (2 Jan 2027); its A-Level items hold no working, so a reason line is still owed there. Still to do on their own: It's Just Base 60, Bruv (a designed 3 s right-answer moment with its own checks); Chart Interrogator, Binomial Blaster, Force Resolver, Moments Master, Partial Fractions Duel, Proportion Blaster and Trig Identity Duel need reason lines written.
 
 New Shapes (a "not settled" page) passes (2 Jan 2027).
+Angle Ace (a "not settled" page) passes (2 Jan 2027).
 
 **Move on by themselves (38), to take after the 57, in the same batches:** bearing-blitz, better-value, binomial-blaster, characteristic-quest, chart-interrogator, complex-converter, differentiation-duel, dimension-checker, eigenvalue-extractor, eigenvector-engine, force-resolver, formula-plug-in, formula-unlocked, higher-power, i-found-a-mark, index-laws, integration-duel, its-just-base-60-bruv, log-laws, matrix-crunch, moments-master, partial-fractions-duel, prime-factorisation, proportion-blaster, quadratic-factoriser, scale-factor-scaling, shape-shifter, split-it, squared-squirrel, standard-form-blitz, take-a-walk, tax-theft, trig-identity-duel, trig-wars, trig-worms, whose-side-are-you-on, word-problem-decoder, wrong-on-the-internet.
 
