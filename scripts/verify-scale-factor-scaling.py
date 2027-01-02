@@ -192,6 +192,13 @@ SWEEP_JS = r"""() => {
       btn.click();
       const right = btn.classList.contains('correct');
       if (right !== (pick === q.c)) out.push([t, i, pick, right ? 'marked right' : 'marked wrong']);
+      const sol = document.getElementById('solution');
+      // SR-36: a right answer shows every worked step and waits on Next, without the wrong-answer warning.
+      if (pick === q.c && !(sol.classList.contains('show') && (q.s || []).length && sol.querySelectorAll('.step').length === q.s.length
+          && sol.querySelector('.maffs-next') && !sol.querySelector('.misconception')))
+        out.push([t, i, pick, 'a right answer does not show its working and Next']);
+      if (window.MaffsNext) MaffsNext.clear(sol);
+      sol.className = 'solution';
     }
   });
   return out;
@@ -268,6 +275,7 @@ def play(fails, html):
 
 # (the item the failure must name, what is planted, today's text, main's text before LISTED-HIGH).
 PLANTS = [
+    ('T1[0]', 'a right answer moves on by itself', "updateHUD();showExplain(q,true)}else{", "updateHUD();MaffsLock.timer(nextQ,1000)}else{"),
     ('hud:', 's1-005: the HUD Time back', '<div class="hud-item"><div class="hud-label">Correct</div>',
      '<div class="hud-item"><div class="hud-label">Time</div><div class="hud-val" id="timer">0</div></div><div class="hud-item"><div class="hud-label">Correct</div>'),
     ('notation:', 's1-004: a fraction glyph back', "c:'1/4',d:['1/2','1/8','1/16']", "c:'\u00bc',d:['1/2','1/8','1/16']"),

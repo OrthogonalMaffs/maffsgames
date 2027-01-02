@@ -254,8 +254,11 @@ Word Problem Decoder, Eigenvector Engine, Squared Squirrel and Proof Builder pas
 
 Bearing Blitz (done already, 29 Dec), Better Value, Characteristic Quest and Eigenvalue Extractor pass (2 Jan 2027). Binomial Blaster is set aside: its bank holds no working.
 Differentiation Duel, Dimension Checker and Complex Converter (Form Roulette) pass (2 Jan 2027). Chart Interrogator is set aside: a right reading needs a reason for each reading type, which the bank does not hold.
+Formula Plug-In, Formula Unlocked, Integration Duel and Index Laws pass (2 Jan 2027). Force Resolver and Moments Master are set aside: many of their items hold no working beyond the answer. Equatle passes (Project Claude, 2 Jan 2027 04:30). Wrong on the Internet waits for its line per wrong option.
 
-Take a Walk, Trig Worms and Prime Sprint pass (2 Jan 2027). Whose Side Are You On? has its own PR still to come: its 2-second hold on a right answer is Jon's ruling of 6 Nov, with its own checks, and the 4 Dec brief says right answers wait for Next.
+Log Laws, Matrix Crunch and Scale Factor Scaling pass (2 Jan 2027). Proportion Blaster and Partial Fractions Duel are set aside: they hold no working beyond the answer.
+
+Take a Walk, Trig Worms and Prime Sprint pass (2 Jan 2027). Shape Shifter, Higher Power and I Found a Mark already wait on Next with a reason. Trig Identity Duel is set aside: it holds only the answer. Whose Side Are You On? has its own PR still to come: its 2-second hold on a right answer is Jon's ruling of 6 Nov, with its own checks, and the 4 Dec brief says right answers wait for Next.
 
 **Move on by themselves (38), to take after the 57, in the same batches:** bearing-blitz, better-value, binomial-blaster, characteristic-quest, chart-interrogator, complex-converter, differentiation-duel, dimension-checker, eigenvalue-extractor, eigenvector-engine, force-resolver, formula-plug-in, formula-unlocked, higher-power, i-found-a-mark, index-laws, integration-duel, its-just-base-60-bruv, log-laws, matrix-crunch, moments-master, partial-fractions-duel, prime-factorisation, proportion-blaster, quadratic-factoriser, scale-factor-scaling, shape-shifter, split-it, squared-squirrel, standard-form-blitz, take-a-walk, tax-theft, trig-identity-duel, trig-wars, trig-worms, whose-side-are-you-on, word-problem-decoder, wrong-on-the-internet.
 
