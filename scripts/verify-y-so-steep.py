@@ -1590,7 +1590,7 @@ PLANTS = [
      [("if (full) plot.add('line', lineFn(m, c), { tone: 1 });", "if (full) plot.add('line', lineFn(m, [c[0] + c[1], c[1]]), { tone: 1 });")], 'play',
      r'the line drawn is not'),
     ('one column on a large screen', 'page',
-     [("@media (min-width:1100px){", "@media (min-width:9100px){")], 'wide',
+     [("@media (min-width:1100px){\n  body.playing .container{max-width:1240px}", "@media (min-width:9100px){\n  body.playing .container{max-width:1240px}")], 'wide',
      r'one column at'),
     ('the hand-drawn grid kept', 'page',
      [("  /* ---------- the graphs (schools/assets/plot.js) ---------- */",

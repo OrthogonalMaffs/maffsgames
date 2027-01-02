@@ -28,7 +28,9 @@
    written label in the key, so colour is never the only thing telling them apart). */
 :root{--accent:#0b6666;--accent-dim:#dcf1ef;--on-accent:#ffffff;--ink:#1a2744;
   --c0:#2f6fb0;--c1:#c8661a;--c2:#4a8a4a;--pattern:#1a2744;--grid:#cbd5e1;--grid-major:#94a3b8;--lie:#b91c1c;
-  --news-ink:#2a2018;--news-faint:#5b4d3f;--news-paper:#ece2d3}
+  --news-ink:#2a2018;--news-faint:#5b4d3f;--news-paper:#ece2d3;
+  --paint-card:#fffdf6;--paint-paper:#f3edde;--paint-edge:#221c18;
+}
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{max-width:720px;width:100%;padding:1rem}
@@ -154,7 +156,15 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.paper-masthead{display:none}
+body:not(.accessible)[data-scene] :is(.header,.panel,.results,.qcard,.hud){background:var(--paint-card);border:2px solid var(--paint-edge);border-radius:0}
+body:not(.accessible)[data-scene] :is(a.back-link,.lb-link,.maffs-start-note){background:var(--paint-card)}
+body:not(.accessible)[data-scene] a.back-link{padding-inline:.5rem}
+body:not(.accessible)[data-scene] .maffs-site-name{color:var(--paint-card)!important;background:var(--paint-edge)!important;border-radius:4px}
+body:not(.accessible)[data-scene] .paper-masthead{display:block;margin:0 0 .35rem;padding:.15rem .5rem;border-block:2px solid var(--paint-edge);border-bottom-style:double;border-bottom-width:4px;background:var(--paint-paper);color:var(--paint-edge);font-family:serif;font-weight:700;font-size:clamp(1.5rem,3.2vw,2.65rem);line-height:1.05;text-align:center}
+@media (max-width:600px){body:not(.accessible)[data-scene] .paper-masthead{display:none}}
 </style>
+<link rel="stylesheet" href="/schools/assets/scene.css">
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <script src="../../schools/assets/level.js"></script>
@@ -181,9 +191,9 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
 <script src="../../schools/assets/reading-charts-game.js"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
-<script src="/schools/assets/large-screen.js" data-need="675" data-need-aa="821" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="739" data-need-aa="821" data-pointer="none"></script>
 </head>
-<body>
+<body data-scene="as-you-can-see">
 <div class="container">
   <a href="../../" class="back-link">← Back to Games</a>
   <div id="menu" class="screen active">
@@ -223,6 +233,7 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
       <div class="hud-item"><div class="hud-label">Question</div><div class="hud-val" id="hudQ">1/10</div></div>
       <div class="hud-item"><div class="hud-label">Marks</div><div class="hud-val" id="hudScore">0</div></div>
     </div>
+    <div class="paper-masthead" aria-hidden="true">As You Can See</div>
     <div class="qcard" id="qcard">
       <div class="qtext" id="qtext"></div>
       <div class="charts" id="figure"></div>
@@ -350,7 +361,7 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
     var maxLines = Math.max.apply(null, wrapped.map(function (l) { return l.length; }));
     labels.forEach(function (l, i) {
       var off = tooWide && i % 2 ? 14 : 0;
-      wrapped[i].forEach(function (t, k) { svg.appendChild(el('text', { x: xs[i].toFixed(1), y: yBase + off + 12 + 14 * k, 'text-anchor': 'middle', 'data-cat': l }, t)); });
+      wrapped[i].forEach(function (t, k) { svg.appendChild(el('text', { x: Math.max(xs[i], 34 + tw(t) / 2).toFixed(1), y: yBase + off + 12 + 14 * k, 'text-anchor': 'middle', 'data-cat': l }, t)); });
     });
     return yBase + 14 * maxLines + (tooWide ? 14 : 0) + 4;
   }

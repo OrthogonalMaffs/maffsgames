@@ -28,6 +28,7 @@
 --red:var(--wrong);--red-dim:color-mix(in srgb,var(--wrong) 8%,var(--surface));
 --amber:#b45309;--amber-text:#92400e;--cream:color-mix(in srgb,var(--amber) 8%,var(--surface));--huffy-bg:color-mix(in srgb,var(--amber) 14%,var(--surface));
 --av-1:#1e3a5f;--av-2:#0f766e;--av-3:#c2410c;--av-4:#6d28d9;--av-5:#b91c1c;--av-6:#166534;
+  --paint-card:#fffdf6;--paint-edge:#3b2413;--paint-shadow:#0004;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
@@ -170,7 +171,14 @@ body:has(#gameScreen.active) .header-div,body:has(#gameScreen.active) .header-ti
 body:has(#gameScreen.active) .header{flex-wrap:wrap;row-gap:0;column-gap:10px}
 .stage-exit-row.stage-exit-inline a.back-link{font-size:13px;min-width:0}
 }
+body:not(.accessible)[data-scene] :is(#startScreen,#resultsScreen,.progress-wrap,.character-card){background:var(--paint-card);border-radius:14px;box-shadow:0 6px 12px var(--paint-shadow)}
+body:not(.accessible)[data-scene] .progress-wrap{padding:4px 8px}
+body:not(.accessible)[data-scene] .character-card{border:3px solid var(--paint-edge)}
+:where(body:not(.accessible)[data-scene]) .option-card{border-color:var(--paint-edge);box-shadow:0 6px 12px var(--paint-shadow)}
+body:not(.accessible)[data-scene] .options-grid:has(.disabled){background:var(--surface);border-radius:12px}
+body:not(.accessible)[data-scene] .maffs-site-name{color:var(--paint-card)!important;background:var(--paint-edge)!important;border-radius:4px}
 </style>
+<link rel="stylesheet" href="/schools/assets/scene.css">
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <script src="../../schools/assets/level.js"></script>
@@ -198,9 +206,9 @@ body:has(#gameScreen.active) .header{flex-wrap:wrap;row-gap:0;column-gap:10px}
 <script src="../../schools/assets/stage-exit.js" data-game="#gameScreen" data-leave="exitGame" data-confirm="second-tap" data-label="← Exit game"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
-<script src="/schools/assets/large-screen.js" data-need="583" data-need-aa="651" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="595" data-need-aa="651" data-pointer="none"></script>
 </head>
-<body>
+<body data-scene="terrible-advice">
 
 <!-- HEADER -->
 <div class="header" id="gameHeader" style="display:none">

@@ -2106,7 +2106,7 @@
    }
   },
   "games/as-you-can-see/index.html": {
-   "need": 675,
+   "need": 739,
    "need_aa": 821,
    "thresholds": [
     [
@@ -2143,6 +2143,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
@@ -2189,7 +2194,7 @@
      "question": 8,
      "seed": 2,
      "window": [
-      1280,
+      1366,
       720
      ],
      "level": "ks3",
@@ -2218,7 +2223,7 @@
    }
   },
   "games/y-so-steep/index.html": {
-   "need": 354,
+   "need": 372,
    "need_aa": 468,
    "thresholds": [
     [
@@ -2260,6 +2265,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
@@ -5404,7 +5414,7 @@
    }
   },
   "games/terrible-advice/index.html": {
-   "need": 583,
+   "need": 595,
    "need_aa": 651,
    "thresholds": [
     [
@@ -5440,6 +5450,11 @@
     [
      "width",
      "le",
+     700.0
+    ],
+    [
+     "width",
+     "le",
      809.0
     ]
    ],
@@ -5448,8 +5463,8 @@
     "widths": [
      1280,
      1366,
-     1920,
-     2560
+     1600,
+     1669
     ],
     "heights": [
      720,

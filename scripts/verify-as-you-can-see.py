@@ -702,17 +702,17 @@ def check_screen(page, q, out, where, qtag, fold):
         check_svgs(fig, {'chart': q['chart'], 'ask': q['ask']}, out, '%s %s (%s)' % (where, qtag, q['kind']))
 
 
-def fit_all(base, html, module, size, out, seeds=(1,), wrong=True):
+def fit_all(base, html, module, size, out, seeds=(1,), wrong=True, stages=range(1, 6), fold=None):
     """Every kind of question (all 12 slots of all 5 stages) on its own at one size: fit, chart read-back, and the feedback after
     a wrong answer with Next above the fold."""
     from playwright.sync_api import sync_playwright
-    fold = size[1] - 40
+    fold = fold or size[1] - 40
     where = '%dx%d' % size
     with sync_playwright() as pw:
         br, page, errs = open_page(pw, base, html, module, size)
         page.add_style_tag(content='body,button,input{font-family:Verdana,"DejaVu Sans",sans-serif!important}')
         try:
-            for st in range(1, 6):
+            for st in stages:
                 for slot in range(12):
                     for seed in seeds:
                         page.evaluate('ACS.ui.preview(%d, %d, %d)' % (st, slot, seed))
@@ -1032,6 +1032,9 @@ def run_engine(base, html, module, out):
 
 # Each plant: (what, file, [(old, new)], kind, [stages to play], pattern its finding must match).
 PLANTS = [
+    ('a first category label left of the axis numbers (320x568)', 'page',
+     [("x: Math.max(xs[i], 34 + tw(t) / 2).toFixed(1), y: yBase + off + 12", "x: xs[i].toFixed(1), y: yBase + off + 12")], 'labels', [],
+     r'labels .* overlap'),
     ('a wrong pictogram value (the key is ignored in a row)', 'bank',
      [("function val(ch, i) { return ch.rows[i].q * ch.per / 4; }", "function val(ch, i) { return ch.rows[i].q; }")], 'engine', [],
      r'(answer .*the chart gives|mark\(\) said)'),
@@ -1103,7 +1106,9 @@ def run_plant(plant, html, module, bank, shard=None):
     proc, base = bc.start_stub_server()
     try:
         # the bank is served from the planted source for the page and the engine alike
-        if kind == 'engine':
+        if kind == 'labels':
+            run_labels_planted(base, h2, m2, b2, got)
+        elif kind == 'engine':
             run_engine_planted(base, h2, m2, b2, got)
         elif kind == 'fix':
             run_fixlist(base, h2, m2, b2, got)
@@ -1114,6 +1119,24 @@ def run_plant(plant, html, module, bank, shard=None):
     hit = [g for g in got if re.search(want, g)]
     print('  self-test %-72s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***' + (' (other: %s)' % got[0][:90] if got else '')))
     return bool(hit)
+
+
+def run_labels_planted(base, html, module, bank, out):
+    # fit_all opens the page from disk; here the planted page is served, so play it the way play_planted does, at 320x568
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        br, page, errs = open_page_bank(pw, base, html, module, bank, (320, 568))
+        try:
+            for slot in range(12):
+                for seed in range(1, 13):
+                    page.evaluate('ACS.ui.preview(2, %d, %d)' % (slot, seed))
+                    page.wait_for_function("ACS.ui.state() === 'asking'", timeout=8000)
+                    q = page.evaluate('ACS.ui.question()')
+                    page.wait_for_timeout(40)
+                    check_screen(page, q, out, '320x568 s2 slot %d' % slot, 'seed %d' % seed, 10 ** 6)
+        except Exception as e:  # noqa: BLE001
+            out.append('labels check threw: %s' % str(e).splitlines()[0][:200])
+        br.close()
 
 
 def run_engine_planted(base, html, module, bank, out):
@@ -1185,7 +1208,7 @@ def main():
     except (AttributeError, ValueError):
         pass
     shard = bc.Shard(__file__, args) if hasattr(bc, 'Shard') else _Plain(args)
-    units = ['engine', 'fix list', 'full %dx%d' % BIG] + ['first %dx%d' % s for s in SMALL] + ['plant: ' + p[0] for p in PLANTS]
+    units = ['stage 2 labels at 320x568', 'engine', 'fix list', 'full %dx%d' % BIG] + ['first %dx%d' % s for s in SMALL] + ['plant: ' + p[0] for p in PLANTS]
     if args.list_units:
         print('\n'.join(units))
         return 0
@@ -1196,6 +1219,10 @@ def main():
     out = []
     proc, base = bc.start_stub_server()
     try:
+        if 'stage 2 labels at 320x568' in mine:
+            with shard.unit('stage 2 labels at 320x568'):
+                fit_all(base, html, module, (320, 568), out, seeds=range(1, 13), wrong=False, stages=(2,), fold=10 ** 6)   # the labels only: the fold is the other units' business
+            print('%s: every Stage 2 chart at 320x568, twelve seeds a slot (the category labels never touch the axis numbers)' % SLUG)
         if 'engine' in mine:
             with shard.unit('engine'):
                 info = run_engine(base, html, module, out)
