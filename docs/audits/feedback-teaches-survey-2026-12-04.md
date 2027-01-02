@@ -259,6 +259,7 @@ Formula Plug-In, Formula Unlocked, Integration Duel and Index Laws pass (2 Jan 2
 Log Laws, Matrix Crunch and Scale Factor Scaling pass (2 Jan 2027). Proportion Blaster and Partial Fractions Duel are set aside: they hold no working beyond the answer.
 
 Take a Walk, Trig Worms and Prime Sprint pass (2 Jan 2027). Shape Shifter, Higher Power and I Found a Mark already wait on Next with a reason. Trig Identity Duel is set aside: it holds only the answer. Whose Side Are You On? has its own PR still to come: its 2-second hold on a right answer is Jon's ruling of 6 Nov, with its own checks, and the 4 Dec brief says right answers wait for Next.
+Standard Form Blitz passes at GCSE (2 Jan 2027); its A-Level items hold no working, so a reason line is still owed there. Still to do on their own: It's Just Base 60, Bruv (a designed 3 s right-answer moment with its own checks); Chart Interrogator, Binomial Blaster, Force Resolver, Moments Master, Partial Fractions Duel, Proportion Blaster and Trig Identity Duel need reason lines written.
 
 New Shapes (a "not settled" page) passes (2 Jan 2027).
 

@@ -359,7 +359,6 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     OPP: [['Location', "The only side that doesn't touch θ. I'm shy."], ['Length', 'Ask my friend Pythagoras, he always knows.'], ['Favourite number', "6. I'm opposite 1 on a dice."]],
     ADJ: [['Location', "Right next to θ, and I'm not the hypotenuse. Personal space is overrated."], ['Length', "Always positive; other than that, I'm flexible. I can do a handstand, don't you know."], ['Favourite number', '52!']]
   };
-  var HOLD_MS = 2000;   // a right answer stays lit this long (Jon, 6 Nov: 0.8 s was far too short to take in the lit side)
 
   function fnOf(top, bottom) {
     for (var i = 0; i < FNS.length; i++) if (FN[FNS[i]][0] === top && FN[FNS[i]][1] === bottom) return FNS[i];
@@ -869,19 +868,14 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('hudScore').textContent = score;
     ev('question_answered', { game_slug: SLUG, level: level, mode: 'stage-' + stage, question_index: qi, question_id: Q.id, correct: ok });
     var fb = $('feedback'), rule = (fn ? ruleHtml(fn) : '') + lines.map(function (l, i) { return lineHtml(l, !ok && i === lines.length - 1); }).join('');
-    draw.reserve = ok ? RESERVE[stage] : reserveFeedback();
-    if (ok) {
-      state = 'right';
-      drawFigure(Q, draw);
-      fb.innerHTML = '<div class="fb done">' + head(true) + rule + '</div>';
-      MaffsLock.timer(advance, HOLD_MS);
-    } else {
-      state = 'wrong';
-      $('qcard').classList.add('fb-open');
-      drawFigure(Q, draw);
-      fb.innerHTML = '<div class="fb wrong">' + head(false) + rule + '<div class="fb-next"></div></div>';
-      MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance });
-    }
+    draw.reserve = reserveFeedback();
+    // SR-36 (FEEDBACK-TEACHES): right or wrong, the lit side and its rule stay up until Next (canon 7.6); a right
+    // answer's floor is short. This replaces the 2.0 s hold (Jon, 6 Nov: long enough to take in the lit side).
+    state = ok ? 'right' : 'wrong';
+    $('qcard').classList.add('fb-open');
+    drawFigure(Q, draw);
+    fb.innerHTML = '<div class="fb ' + (ok ? 'done' : 'wrong') + '">' + head(ok) + rule + '<div class="fb-next"></div></div>';
+    MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance, floorMs: ok ? 600 : undefined });
   }
   function advance() {
     if (state === 'moving') return;
@@ -951,7 +945,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
   }
   window.WS = {
-    SLUG: SLUG, LINE: LINE, HOLD_MS: HOLD_MS, TRIPLES: TRIPLES,
+    SLUG: SLUG, LINE: LINE, TRIPLES: TRIPLES,
     gen: { bank: bank, session: session, whyTap: whyTap, scoreFor: scoreFor },
     ui: {
       state: function () { return state; },
