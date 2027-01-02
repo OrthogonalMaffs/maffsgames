@@ -239,7 +239,7 @@ MARK_JS = r"""(args) => {
   for (const ch of typed) numInput(ch);
   submitAnswer();
   MaffsLock.clearTimers();
-  return {shown: shown, count: correctCount, ind: document.getElementById('feedbackIndicator').textContent.trim(),
+  return {shown: shown, count: correctCount, next: !!document.querySelector('#nextMount .maffs-next'), ind: document.getElementById('feedbackIndicator').textContent.trim(),
           ws: [...document.querySelectorAll('#workingSteps > div')].map(d => tex(d).join(''))};
 }"""
 SCORE_JS = r"""(plan) => {
@@ -339,6 +339,9 @@ def mark_all(fails, page, bank):
             if right:
                 if not (got['ind'] == 'Correct!' and got['count'] == 1):
                     fails.append('%s: the key was not marked right (%r)' % (where, got))
+                # SR-36: a right answer shows the working and waits on Next.
+                if not (got['ws'] == q['workingSteps'] and got['next']):
+                    fails.append('%s: a right answer does not show the working and wait on Next (%r)' % (where, got))
             else:
                 if not (got['ind'].startswith('Not quite') and got['ind'].endswith('the answer is %d' % key)
                         and got['count'] == 0 and got['ws'] == q['workingSteps']):
@@ -416,6 +419,9 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('a right answer that moves on past its working', 'a right answer does not',
+     [("  nextCtl = MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: nextQuestion, floorMs: isCorrect",
+       "  if (isCorrect) { MaffsLock.timer(nextQuestion, 1200); return; }\n  nextCtl = MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: nextQuestion, floorMs: isCorrect")]),
     ('a wrong key (the first parallelogram 25)', 'keyed',
      [("variables:[{name:'b',value:6},{name:'h',value:4}],resultVar:'A',answer:24", "variables:[{name:'b',value:6},{name:'h',value:4}],resultVar:'A',answer:25")]),
     ('a wrong answer marked right (within 1 of the key)', 'not marked wrong',
