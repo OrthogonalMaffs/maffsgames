@@ -8,6 +8,18 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: 20:30. #1480 approved at d11f458b; it merges first
+
+- **#1480 approved at d11f458b** (cloud: GROUPS-SELFTEST, plus the five-game FEEDBACK-TEACHES batch). Its Gate is wholly green (98 passed, 2 skipped) and its base is main's head, 82e610d0, so it is not behind. **Merge it before anything else:** every other open PR's Plan job fails until it is in, so #1473, #1477, #1474 and #1478 each merge main in after it and re-run their Gate. Main's own runs are green only because the timings commit skipped CI.
+- **The CI fix (shared Gate code): right, and only what its contract says.** I ran it myself. On main, `ci-groups.py --selftest` fails on one line, "the repo's pack passes --check", because Tax Theft's 354 s is over its 270 s budget. On the branch it passes. The line now asserts `cap_faults(groups())`, the same thing `--check` fails on (line 1414), so a time over budget is a warning there too, as PROCESS-JAN 4 intended. No budget, timing or other assertion changes. Class check applied: the fault is in shared code, and the fix is there. The `check-teacher-invite.py` change (three lines) presses Chart Interrogator's new Next and nothing else.
+- **The maths: I read every working line, all 393 of them.** Trig Identity Duel has 99, Moments Master 89, Force Resolver 92 and Proportion Blaster 113. I checked each figure with a calculator: the sine and cosine rules, the areas, the exact values, the compound and double angles, the moments, the ladder, the slopes and friction, the pulleys, tow bars and jibs, the proportion constants, the ratios, and the compound and reverse percentages. All are right. My script also confirmed that each of those items changes only by gaining its `w:` field; no answer or distractor is touched. Chart Interrogator builds its reasons from the same numbers the answer key uses. I checked four things: the histogram's interval names match `freqs` exactly, the median working sorts the way `median()` does, the IQR is worked from the two rounded readings it shows (`cfTruth`'s `shown.iqr`), and the stem-and-leaf and box-plot keys end in A or B as the code expects.
+- **Accepted, with three cosmetic follow-ups for a cloud todo row, not blocking:**
+  1. Trig Identity Duel items 87 and 89 show the answer as csc but the working says cosec. The UK specifications use cosec, so the working is the better of the two.
+  2. A few lines copy the answer's capital letter mid-sentence: "so the moment is Zero", "the resultant is Zero", "Light means No mass".
+  3. Trig Identity Duel item 36's "longer than a right angle would give" is loose wording.
+- Nothing personal is added. It is Shared because of the Gate file; the five games alone would have been Medium. Standing ruling applied: SR-36.
+- **Other open PRs:** #1478 is still at 95ac3c4e; the 19:30 fix (move the card) is still owed. #1473 and #1477 stand approved as written. #1474 is Medium. Main: check-site and phone-fit-full are green on b83b294b.
+
 ## 2027-01-02 Project Claude: 19:30. #1475 is in, the hold is off; #1478 and #1479 approved; ICE-CREAM-LOOK signed off
 
 - **The hold on main is over.** #1475 merged at 18:45 and main is green. Order: #1473 (46c797d8 is green; merge main in, then merge), #1477, #1474, #1478. #1479 goes when its own Gate is green; whoever is ready first goes first, and the other merges main in.
