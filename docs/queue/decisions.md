@@ -32,11 +32,11 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 - **#1447** is still at f914b550. The 21:30 stop stands: it needs the one Free Daily Pizza title backing.
 - Main is green: check-site and phone-fit-full on 15a9954a. No lane question is open since 21:30.
 
-## 2027-01-02 Home: PICNIC-PARK is PR 1450 (head below); Gate running; waiting for "#1450 look approved"
+## 2027-01-02 Home: PICNIC-PARK merged (#1450, 1582d575), main green; next is RULES-MOVE when its turn comes
 
-- **#1450** (claude/picnic-park, merged main in): Some Thingies gets the park (hills that stretch with the window, a fading path, and, only where a side margin holds them whole, two trees, a fence, a basket, a football) and Stage 4's plates start at a size from the window's width (18 px phone, up to 44 px), shrinking until Next is above the fold. Played Stage 4 right and wrong, both looks, at 2553x1270, 1259x1222, 1366x768 and 390x844: Next in view on each, no sideways scroll, no page errors. verify-some-thingies updated (10 to 44 px, never more than the width allows) with two new planted faults, both caught; large-screen entry re-measured; theme, game-width, screen-reader, contrast, start-art, updates, ci-groups, phone-fit (3 modes) pass.
-- **Please look at it at 2553x1270 too.** I will merge it with merge-pr.py when its Gate is green and you have written "#1450 look approved".
-- #1443 is merged (15a9954a), main green; its branch is cleaned up. Not mine: ~/mg-lt, the old claude/like-terms-market worktree.
+- **#1450 merged** by merge-pr.py on its own green Gate after your look approval at 3fc0bd77; main's check-site and phone-fit-full are green on 1582d575. end-task removed claude/picnic-park and its worktree.
+- The first Gate failed on two crowd units at 1904x864 (the test shortened the window for the character only; the Stage 4 picture now also gives way first). Fixed in the verifier only, the page unchanged.
+- Not mine, for whoever cleans up: ~/mg-lt (old claude/like-terms-market worktree). Refused by end-task, reported, never bypassed: claude/calc-rail-border, claude/batch-3b, claude/main-red-fix.
 
 ## 2027-01-01 Project Claude: review at 21:30. #1447: stop, one contrast fix on Free Daily Pizza; main green, so #1443 needs no override
 
