@@ -72,8 +72,17 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 FEEDBACK-TEACHES claim 2027-01-02 06:30: chart-interrogator, complex-converter, differentiation-duel, dimension-checker.
 
+- Close-out: #1457 (Characteristic Quest, Eigenvalue Extractor, Better Value) merged as b658bf1, route merge-pr.
 - A right answer shows the same working as a wrong one and waits on Next; each verifier checks it, with a plant. Complex Converter: Form Roulette only (Triples is a timed matching game; Argand Sniper already waits).
 - Set aside: chart-interrogator (a right reading needs new reason lines; its own PR).
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Characteristic Quest, Eigenvalue Extractor, Better Value
+
+FEEDBACK-TEACHES claim 2027-01-02 05:40: bearing-blitz, better-value, characteristic-quest, eigenvalue-extractor.
+
+- Close-out: #1456 (Word Problem Decoder, Eigenvector Engine, Squared Squirrel, Proof Builder) merged as c677941, route merge-pr.
+- A right answer shows the same working as a wrong one and waits on Next; each verifier checks it, with a plant. Bearing Blitz already shows its reason: ticked off.
+- Set aside: binomial-blaster (the bank holds no working; needs a computed reason for each question type, its own PR).
 
 ## 2027-01-02 (cloud): FEEDBACK-TEACHES, Word Problem Decoder, Eigenvector Engine, Squared Squirrel, Proof Builder
 

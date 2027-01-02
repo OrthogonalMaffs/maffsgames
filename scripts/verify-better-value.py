@@ -357,11 +357,16 @@ SWEEP_JS = r"""() => {
       renderQuestion();
       const card = [...document.querySelectorAll('#conclusionsGrid .conclusion-card')].find(x => x.textContent === c.text);
       if (!card) { out.push([q.id, c.text, 'not on screen']); return; }
+      // nothing from the last pick may stand in for this one's
+      document.getElementById('explanationText').textContent = '';
+      if (window.MaffsNext) MaffsNext.clear(document.getElementById('nextMount'));
       pickConclusion(card);
       const right = card.classList.contains('correct-pick'), wrong = card.classList.contains('incorrect-pick');
       if (right !== (c.correct === true) || wrong === right) out.push([q.id, c.text, right ? 'marked right' : 'marked wrong']);
-      if (!right && document.getElementById('explanationText').textContent !== q.explanation)
-        out.push([q.id, c.text, 'the wrong pick does not show the explanation']);
+      // SR-36: right or wrong, the explanation shows and the question waits on Next.
+      if (document.getElementById('explanationText').textContent !== q.explanation || !q.explanation
+          || !document.querySelector('#nextMount .maffs-next'))
+        out.push([q.id, c.text, 'the ' + (right ? 'right' : 'wrong') + ' pick does not show the explanation and Next']);
     });
   });
   return out;
@@ -399,6 +404,8 @@ def play(fails, html):
 # Each plant's text occurs once in the page: BV-CRITERIA's criterion fields repeat the scenario's sentence, so a
 # plant on a stated criterion is anchored on scenario text before it.
 PLANTS = [
+    ('bv_gcse_001 in Chromium', 'a right pick moves on by itself',
+     '  // SR-36 (FEEDBACK-TEACHES): right or wrong', '  if (isCorrect) { MaffsLock.timer(nextQuestion, 1200); return; }\n  // SR-36 (FEEDBACK-TEACHES): right or wrong'),
     ('bv_core_036', 'r-003: £518 keyed', "total \\u00a3584 vs", "total \\u00a3518 vs"),
     ('bv_core_037', 'r-004: premium keyed the better ROI',
      "Premium flyers are better value: \\u00a3860 vs \\u00a3620 profit",

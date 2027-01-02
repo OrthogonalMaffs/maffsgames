@@ -252,6 +252,7 @@ Tax Theft and Quadratic Factoriser pass (2 Jan 2027): each shows its sum or chec
 Probability Pioneer and Spot the Muppet pass (2 Jan 2027). Wrong on the Internet and Equatle wait for a ruling (decisions.md, 2 Jan 2027).
 Word Problem Decoder, Eigenvector Engine, Squared Squirrel and Proof Builder pass (2 Jan 2027).
 
+Bearing Blitz (done already, 29 Dec), Better Value, Characteristic Quest and Eigenvalue Extractor pass (2 Jan 2027). Binomial Blaster is set aside: its bank holds no working.
 Differentiation Duel, Dimension Checker and Complex Converter (Form Roulette) pass (2 Jan 2027). Chart Interrogator is set aside: a right reading needs a reason for each reading type, which the bank does not hold.
 
 **Move on by themselves (38), to take after the 57, in the same batches:** bearing-blitz, better-value, binomial-blaster, characteristic-quest, chart-interrogator, complex-converter, differentiation-duel, dimension-checker, eigenvalue-extractor, eigenvector-engine, force-resolver, formula-plug-in, formula-unlocked, higher-power, i-found-a-mark, index-laws, integration-duel, its-just-base-60-bruv, log-laws, matrix-crunch, moments-master, partial-fractions-duel, prime-factorisation, proportion-blaster, quadratic-factoriser, scale-factor-scaling, shape-shifter, split-it, squared-squirrel, standard-form-blitz, take-a-walk, tax-theft, trig-identity-duel, trig-wars, trig-worms, whose-side-are-you-on, word-problem-decoder, wrong-on-the-internet.
