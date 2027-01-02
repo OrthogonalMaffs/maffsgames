@@ -11,3 +11,6 @@ Lane: cloud (Gate files). Tier: Shared. Two PRs. Jon, 2 Jan 2027; Project Claude
 - **DO NOT TOUCH:** any maths, answer-key, marking, leaderboard, privacy, personal-details, publish-scope or content-safety check; `--static`; the nightly's coverage; any game or bank.
 - **SUCCESS CONDITION:** planted changes to one game, one bank, one shared asset and the roster select what they should (self-tests); before and after figures for #1466's files and for everything; Gate green.
 - **STOP IF:** a unit other than check-large-screen.py's sessions, extra sizes and engines would have to be retired (list it in decisions.md first).
+
+## Close-out
+Merged 2 Jan 2027 with `merge-pr.py --await-approval`: #1475 as d182417 (main run 53341428007, green), #1479 as b83b294 (main run in the watcher log).

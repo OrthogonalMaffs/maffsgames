@@ -225,6 +225,7 @@ def where(lvl, i):
 
 
 def pin(item):
+    item = {k: v for k, v in item.items() if k != 'w'}   # the working is checked line by line (claims, below), not pinned
     return hashlib.sha1(json.dumps(item, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8]
 
 
@@ -558,7 +559,15 @@ def check_bank(fails, bank, print_pins=False):
                     if not any(x and close(x[0], v, x[2]) for x in got):
                         fails.append('%s: no distractor is %s (%s)' % (w, sp.N(v, 6), why))
             # every numeric claim written in a key or a working line
-            for s in [it['correct'], it.get('q') or '']:
+            working = it.get('w') or []
+            maths = [m for ln in working for m in re.findall(r'\\\((.+?)\\\)', ln)]
+            if not working:
+                fails.append('%s: no working (SR-36)' % w)
+            else:   # the working states the key's figure, or its words
+                figure = re.findall(r'\d+(?:\.\d+)?', re.sub(r'\\text\{[^{}]*\}|\^\{?\d+\}?', '', it['correct']))
+                if figure and figure[-1] not in ' '.join(working):
+                    fails.append('%s: the working never states %s' % (w, figure[-1]))
+            for s in [it['correct'], it.get('q') or ''] + maths:
                 for part in re.split(r'\\text\{[^{}]*\}', s):
                     sides = re.split(r'=|\\approx', part)
                     vals = [latex_value(x) for x in sides if x.strip()]
@@ -644,6 +653,26 @@ def check_bank(fails, bank, print_pins=False):
 
 
 # ------------------------------------------------------------------ Chromium
+WORK_JS = r"""() => {
+  window.setTimeout = () => 0; window.setInterval = () => 0; MaffsLock.FRESH_MS = 0;
+  const out = [];
+  for (const lv of Object.keys(QUESTIONS)) QUESTIONS[lv].forEach((q, i) => {
+    for (const pick of [q.correct, q.d[0]]) {
+      questions = [q]; qIdx = 0; totalQ = 1; level = lv; score = 0; correctCount = 0; streak = 0;
+      const pr = document.getElementById('progress'); pr.innerHTML = '<div class="pip current"></div>';
+      showQ();
+      [...document.querySelectorAll('#options .opt-btn')].find(x => x.dataset.val === pick).click();
+      const w = document.querySelector('#fb .worked'), how = pick === q.correct ? 'right' : 'wrong';
+      if (!w || w.querySelectorAll('.wl').length !== (q.w || []).length || !(q.w || []).length) out.push([lv, i, how, 'no working shown']);
+      else if (w.querySelector('.katex-error') || w.textContent.includes('\\(')) out.push([lv, i, how, 'a line does not render']);
+      if (!document.querySelector('#fb .maffs-next')) out.push([lv, i, how, 'no Next']);
+      MaffsLock.clearTimers();
+    }
+  });
+  return out;
+}"""
+
+
 SWEEP_JS = r"""(lvl) => {
   const out = {rows: [], shown: [], wide: []};
   const vis = el => { const c = el.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach(x => x.remove()); return c.textContent; };
@@ -726,6 +755,9 @@ def play(fails, html):
                             seen.add(i)
                             fails.append('%s at %dpx: the page scrolls sideways (%dpx; force-resolver-t5-014)' % (
                                 where(lvl, i), vw, sw))
+                if vw == 390:
+                    for lv, i, how, what in page.evaluate(WORK_JS):
+                        fails.append('%s: answered %s: %s' % (where(lv, i), how, what))
                 if errors:
                     fails.append('page errors: %s' % '; '.join(errors[:3]))
                 ctx.close()
@@ -737,10 +769,12 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('alevel[1]', 'SR-36: a wrong figure in the working', "\\\\(10\\\\sin(30°) = 5\\\\)", "\\\\(10\\\\sin(30°) = 6\\\\)"),
+    ('alevel[0]', 'SR-36: the working not shown', "d.innerHTML=MaffsText.html(l);w.appendChild(d)", ""),
     ('level4[8]', 't5-002: the rope item keyed 1.79',
      "correct:'1.40 \\\\text{ m/s}^2'", "correct:'1.79 \\\\text{ m/s}^2'"),
     ('alevel[23]', "t5-005: '49 cos 30 N' beside 24.5 root 3",
-     "d:['24.5 \\\\text{ N}','49 \\\\text{ N}','4.33 \\\\text{ N}']},", "d:['24.5 \\\\text{ N}','49 \\\\text{ N}','49\\\\cos(30°) \\\\text{ N}']},"),
+     "d:['24.5 \\\\text{ N}','49 \\\\text{ N}','4.33 \\\\text{ N}']", "d:['24.5 \\\\text{ N}','49 \\\\text{ N}','49\\\\cos(30°) \\\\text{ N}']"),
     ('level4[11]', 's1-001: the old "Same system" ctx',
      "{ctx:'A 1500 kg car tows a 500 kg trailer. a = 2.5 m/s². Trailer", "{ctx:'Same system. a = 2.5 m/s². Trailer"),
     ('level4[17]', 's1-002: the beam without "light"', 'of a light 4 m beam', 'of a 4 m beam'),

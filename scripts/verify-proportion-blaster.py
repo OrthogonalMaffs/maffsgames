@@ -338,6 +338,77 @@ def check_bank(fails, bank):
                         fails.append('%s: options %s and %s are equal in value (SR-4)' % (w, opts[p], opts[k]))
 
 
+# SR-36 / canon 7.6 (FEEDBACK-TEACHES): every item, right or wrong, shows its working and waits on Next.
+WORK_JS = r"""() => {
+  window.setTimeout = () => 0; window.setInterval = () => 0; MaffsLock.FRESH_MS = 0;
+  const out = [];
+  for (const lv of ['gcse', 'alevel']) QUESTIONS[lv].forEach((q, i) => {
+    for (const pick of [q.correct, q.d[0]]) {
+      questions = [q]; qIdx = 0; totalQ = 1; level = lv; score = 0; correctCount = 0; streak = 0;
+      document.getElementById('progress').innerHTML = '<div class="pip current"></div>';
+      showQ();
+      [...document.querySelectorAll('#options .opt-btn')].find(x => x.dataset.val === pick).click();
+      const w = document.getElementById('worked'), how = pick === q.correct ? 'right' : 'wrong';
+      if (w.querySelectorAll('.wl').length !== (q.w || []).length || !(q.w || []).length) out.push([lv, i, how, 'no working shown']);
+      else if (w.querySelector('.katex-error') || w.textContent.includes('\\(')) out.push([lv, i, how, 'a line does not render']);
+      if (!document.querySelector('#nextMount .maffs-next')) out.push([lv, i, how, 'no Next']);
+      MaffsLock.clearTimers();
+    }
+  });
+  return out;
+}"""
+
+
+def number(side):
+    """One side of a working equation as an exact number, or None where it holds a letter."""
+    t = side.strip().rstrip('.').replace(r'\left', '').replace(r'\right', '').replace(r'\times', '*').replace(r'\div', '/')
+    while r'\dfrac{' in t:
+        i = t.index(r'\dfrac{')
+        top, j = group(t, i + 6)
+        bot, k = group(t, j)
+        t = t[:i] + '((%s)/(%s))' % (top, bot) + t[k:]
+    while r'\sqrt{' in t:
+        i = t.index(r'\sqrt{')
+        inner, j = group(t, i + 5)
+        t = t[:i] + 'sqrt(%s)' % inner + t[j:]
+    t = t.replace('^', '**').replace('{', '(').replace('}', ')')
+    t = re.sub(r'\d+\.\d+', lambda m: 'Rational("%s")' % m.group(0), t)
+    if re.search(r'[A-Za-z\\]', t.replace('sqrt', '').replace('Rational', '')):
+        return None
+    try:
+        return sp.sympify(t)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def check_working(fails, bank):
+    """Every numeric '=' and '≈' in a working is recomputed, and each working states its key."""
+    checked = 0
+    for lv in COUNTS:
+        for i, q in enumerate(bank[lv]):
+            lines, w = q.get('w') or [], 'working %s[%d]' % (lv, i)
+            if not lines:
+                fails.append(w + ': no working')
+                continue
+            for ln in lines:
+                for m in re.findall(r'\\\((.+?)\\\)', ln):
+                    parts = re.split(r'(=|\\approx)', m)
+                    vals = [number(p) for p in parts[0::2]]
+                    for k, op in enumerate(parts[1::2]):
+                        a, b = vals[k], vals[k + 1]
+                        if a is None or b is None:
+                            continue
+                        checked += 1
+                        ok = sp.simplify(a - b) == 0 if op == '=' else abs(float(a - b)) <= 0.005
+                        if not ok:
+                            fails.append('%s: not true: %s' % (w, m))
+            figure = re.findall(r'\d+(?:\.\d+)?', re.sub(r'\^\{?\d+\}?|\{,\}|,(?=\d{3})', '', q['correct'].replace('\\u00a3', '')))
+            if figure and figure[-1] not in ' '.join(lines):
+                fails.append('%s: the working never states %s' % (w, figure[-1]))
+    if checked < 120:
+        fails.append('working: only %d equations could be recomputed' % checked)
+
+
 SWEEP_JS = r"""() => {
   window.setTimeout = () => 0; window.setInterval = () => 0;
   const out = [];
@@ -505,6 +576,11 @@ def play(fails, html):
                 page.wait_for_function('typeof QUESTIONS !== "undefined" && typeof katex !== "undefined"', timeout=15000)
             for lv, i, pick, what in page.evaluate(SWEEP_JS):
                 fails.append('%s[%d] in Chromium: option %s %s' % (lv, i, pick, what))
+            page.reload(wait_until='load')
+            page.wait_for_function('typeof QUESTIONS !== "undefined" && typeof katex !== "undefined"', timeout=15000)
+            for lv, i, how, what in page.evaluate(WORK_JS):
+                fails.append('working %s[%d], answered %s: %s' % (lv, i, how, what))
+            check_working(fails, bank)
             browser.close()
             if errors:
                 fails.append('page errors: %s' % '; '.join(errors[:3]))
@@ -515,6 +591,8 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('working', 'SR-36: a wrong figure in the working', "y = 4 \\\\times 8 = 32", "y = 4 \\\\times 8 = 33"),
+    ('working', 'SR-36: the working not shown', "d.innerHTML=MaffsText.html(l);w.appendChild(d)", ""),
     ('alevel[47]', 'r-001: c keyed 450/11, no option correct',
      "correct:'\\\\dfrac{900}{11}',d:['\\\\dfrac{450}{11}','90','50']",
      "correct:'\\\\dfrac{450}{11}',d:['50','60','\\\\dfrac{150}{3}']"),

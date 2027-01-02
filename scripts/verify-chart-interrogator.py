@@ -44,6 +44,7 @@ Exit 0 when every check passes and every injected fault is caught, 1 otherwise. 
 server, so nothing reaches the live analytics endpoint or leaderboard.
 """
 import argparse
+import re
 import os
 import statistics
 import sys
@@ -737,6 +738,56 @@ def check_answer_boxes(page, fails):
     return 4
 
 
+# SR-36 / canon 7.6 (FEEDBACK-TEACHES): every Phase 1 reading, answered right, shows why and waits on Next; a wrong try
+# shows the method. Every sum written in a reason is recomputed.
+WHY = """() => {
+  window.setTimeout = function () { return 0; }; MaffsLock.FRESH_MS = 0;
+  const out = [];
+  for (const [type, list] of [['stemleaf', STEM_LEAF], ['boxplot', BOX_PLOTS], ['cumfreq', CUM_FREQ], ['histogram', HISTOGRAMS]])
+    for (const s of list) {
+      selectedType = type; selectedLevel = s.level; currentScenario = s; sessionAnswers = {};
+      buildPhase1Questions();
+      for (let i = 0; i < phase1Questions.length; i++) {
+        const q = phase1Questions[i], id = type + ' ' + s.id + ' ' + q.key;
+        currentPhase = 1; currentQIndex = i; showCurrentQuestion();
+        if (q.type === 'number') { document.getElementById('qInput').value = String(q.expected); submitPhase1(); }
+        else [...document.querySelectorAll('.mc-btn')].find(b => b.textContent === q.expected).click();
+        const fb = document.getElementById('qFeedback');
+        out.push({id: id, why: q.why || '', hint: q.hint || '', shown: String(q.shown !== undefined ? q.shown : q.expected),
+                  said: !!q.why && fb.textContent.includes(q.why),
+                  next: !!fb.parentNode.querySelector('.maffs-next')});
+        MaffsLock.clearTimers();
+      }
+    }
+  return out;
+}"""
+
+
+def check_why(page, fails):
+    rows = page.evaluate(WHY)
+    sums = 0
+    for r in rows:
+        w = 'why ' + r['id']
+        if not r['why'] or not r['hint']:
+            fails.append(w + ': no reason or no method hint')
+            continue
+        if not r['said']:
+            fails.append(w + ': the right answer does not show the reason')
+        if not r['next']:
+            fails.append(w + ': the right answer does not wait on Next')
+        if r['shown'] not in r['why']:
+            fails.append(w + ': the reason never states %s' % r['shown'])
+        text = re.sub(r'3?n \u00f7 \d = ', '', r['why'])
+        for left, op, right in re.findall(r'([\d(][\d. ()+\u2212\u00d7\u00f7]*[+\u2212\u00d7\u00f7][\d. ()+\u2212\u00d7\u00f7]*?)\s*([=\u2248])\s*(\d+(?:\.\d+)?)', text):
+            got = eval(left.replace('\u2212', '-').replace('\u00d7', '*').replace('\u00f7', '/'))  # noqa: S307 (digits only)
+            sums += 1
+            if abs(got - float(right)) > (0.5000001 if op == '\u2248' else 0.0051):
+                fails.append('%s: not true: %s %s %s' % (w, left.strip(), op, right))
+    if sums < 60:
+        fails.append('why: only %d sums could be recomputed' % sums)
+    return len(rows)
+
+
 def run(browser, base, mutate=None):
     """One full check of the page; `mutate` rewrites the game's source first (self-test)."""
     fails, errors = [], []
@@ -764,6 +815,8 @@ def run(browser, base, mutate=None):
     hr_checks += check_answer_boxes(page, fails)
     h_checks += hr_checks + check_stemleaf_layout(page, data, fails)
     n_cases += hr_cases
+    page.reload()
+    h_checks += check_why(page, fails)
     page.close()
     if errors:
         fails.append("page errors: %s" % errors)
@@ -802,6 +855,9 @@ FAULTS = [
     ("CF5's old data: a median band of +-0.34 (Amendment 1)",
      "data:[{lo:0,hi:20,f:4},{lo:20,hi:30,f:16},{lo:30,hi:40,f:32},{lo:40,hi:48,f:14},{lo:48,hi:60,f:14}]",
      "data:[{lo:0,hi:20,f:4},{lo:20,hi:30,f:10},{lo:30,hi:40,f:28},{lo:40,hi:48,f:24},{lo:48,hi:60,f:14}]", ": (e) "),
+    ("SR-36: a reason with the wrong figure", "q.why='Density \\u00d7 width: '+times(a)+'.';",
+     "q.why='Density \\u00d7 width: '+n2(a.fd)+' \\u00d7 '+n2(a.w)+' = '+n2(a.f+1)+'.';", "why histogram "),
+    ("SR-36: a right reading moving on with no Next", "  MaffsNext.wrong({mount:fb.parentNode,", "  void ({mount:fb.parentNode,", "does not wait on Next"),
     # ANSWER-BOX-TEXT (Jon, 15 and 17 Nov 2026): each must fail the answer-box check.
     ("ANSWER-BOX-TEXT: the reading box back to type=number",
      "<input type=\"text\" inputmode=\"decimal\" class=\"q-input\" id=\"qInput\"", "<input type=\"number\" class=\"q-input\" id=\"qInput\"", "answer box: "),

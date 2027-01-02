@@ -299,6 +299,101 @@ SWEEP_JS = r"""() => {
 }"""
 
 
+# SR-36 / canon 7.6 (FEEDBACK-TEACHES): every item, right or wrong, shows its working and waits on Next.
+WORK_JS = r"""() => {
+  window.setTimeout = () => 0; window.setInterval = () => 0; MaffsLock.FRESH_MS = 0;
+  const out = [];
+  for (const lv of ['gcse', 'alevel']) QUESTIONS[lv].forEach((q, i) => {
+    for (const pick of [q.correct, q.d[0]]) {
+      questions = [q]; qIdx = 0; totalQ = 1; level = lv; score = 0; correctCount = 0; streak = 0;
+      document.getElementById('progress').innerHTML = '<div class="pip current"></div>';
+      showQ();
+      [...document.querySelectorAll('#options .opt-btn')].find(x => x.dataset.val === pick).click();
+      const w = document.querySelector('#fb .worked'), how = pick === q.correct ? 'right' : 'wrong';
+      if (!w || w.querySelectorAll('.wl').length !== (q.w || []).length || !(q.w || []).length) out.push([lv, i, how, 'no working shown']);
+      else if (w.querySelector('.katex-error') || w.textContent.includes('\\(')) out.push([lv, i, how, 'a line does not render']);
+      else { const c = w.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach(m => m.remove());
+             if (/csc/.test(c.textContent)) out.push([lv, i, how, 'the working shows csc']); }
+      if (!document.querySelector('#after .maffs-next')) out.push([lv, i, how, 'no Next']);
+      MaffsLock.clearTimers();
+    }
+  });
+  return out;
+}"""
+VALUES = {'theta': 0.731, 'x': 1.137, 'A': 0.583, 'B': 0.347}
+
+
+def value(side, letters):
+    """One side of a working equation as a float, or None where it holds an unknown."""
+    t = side.strip().rstrip('.').replace(r'\left', '').replace(r'\right', '').replace(r'\,', '').replace(r'\;', '')
+    t = t.replace(r'\operatorname{cosec}', 'cosec').replace('°', '*(pi/180)').replace(r'\times', '*').replace(r'\div', '/')
+    t = t.replace(r'\theta', ' theta ').replace(r'\pi', ' pi ')
+    while r'\dfrac{' in t:
+        i = t.index(r'\dfrac{')
+        top, j = group(t, i + 6, '{', '}')
+        bot, k = group(t, j, '{', '}')
+        t = t[:i] + '((%s)/(%s))' % (top, bot) + t[k:]
+    while r'\sqrt{' in t:
+        i = t.index(r'\sqrt{')
+        inner, j = group(t, i + 5, '{', '}')
+        t = t[:i] + ' sqrt(%s)' % inner + t[j:]
+    t = t.replace(r'\tfrac{1}{2}', '(1/2)')
+    # sin^2 A -> (sin(A))^2; sin 2A -> sin(2A); sin(..)
+    fn = r'(?:\\)?(sin|cos|tan|sec|cosec|cot)'
+    arg = r'(\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)|[0-9.]*\*\(pi/180\)|[0-9.]*\s*(?:theta|pi|[ABCLx]\b)|[0-9.]+)'
+    t = re.sub(fn + r'\^2\s*' + arg, lambda m: '(F_%s(%s))**2' % (m.group(1), m.group(2)), t)
+    t = re.sub(fn + r'\s*' + arg, lambda m: 'F_%s(%s)' % (m.group(1), m.group(2)), t)
+    t = t.replace('F_', '').replace('^', '**').replace('{', '(').replace('}', ')')
+    names = {'sin': sp.sin, 'cos': sp.cos, 'tan': sp.tan, 'sec': sp.sec, 'cosec': sp.csc, 'cot': sp.cot,
+             'sqrt': sp.sqrt, 'pi': sp.pi}
+    syms = {k: sp.Symbol(k) for k in ['theta', 'x', 'A', 'B', 'C', 'L', 'a', 'b', 'c']}
+    try:
+        e = parse_expr(t, local_dict=dict(names, **syms), transformations=TRANS)
+        e = e.subs({syms[k]: VALUES[k] for k in letters})
+        if e.free_symbols:
+            return None
+        return float(sp.N(e))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def check_working(fails, bank):
+    """Every '=' and '≈' whose sides can both be read is recomputed, and each working states its key."""
+    flat = lambda t: re.sub(r'\\\(|\\\)|\s+|\\operatorname\{cosec\}|\\csc', lambda m: 'csc' if 'c' in m.group(0) else '', t)
+    checked = 0
+    for lv, items in bank.items():
+        for i, q in enumerate(items):
+            lines = q.get('w') or []
+            where = 'working %s[%d]' % (lv, i)
+            if not lines:
+                fails.append(where + ': no working')
+                continue
+            letters = [k for k in VALUES if re.search(r'\\theta' if k == 'theta' else r'(?<![A-Za-z\\])%s(?![A-Za-z])' % k,
+                                                       q.get('q') or '')] if not q.get('ctx') else []
+            for ln in lines:
+                for m in re.findall(r'\\\((.+?)\\\)', ln):
+                    parts = re.split(r'(=|\\approx)', m)
+                    vals = [value(p, letters) for p in parts[0::2]]
+                    for k, op in enumerate(parts[1::2]):
+                        a, b = vals[k], vals[k + 1]
+                        if a is None or b is None:
+                            continue
+                        checked += 1
+                        if op == '=':
+                            ok = abs(a - b) < 1e-9
+                        else:
+                            num = re.match(r'\s*(-?[\d.]+)', parts[2 * k + 2]).group(1)
+                            places = len(num.split('.')[1]) if '.' in num else 0
+                            deg = a / (3.141592653589793 / 180) if '°' in parts[2 * k + 2] else a
+                            ok = abs(deg - float(num)) <= 0.5 * 10 ** -places + 1e-9
+                        if not ok:
+                            fails.append('%s: not true: %s' % (where, m.strip()))
+            if flat(q['correct']) not in flat(' '.join(lines)):
+                fails.append('%s: the working never states the key %r' % (where, q['correct']))
+    if checked < 90:
+        fails.append('working: only %d equations could be recomputed' % checked)
+
+
 def play(fails, html):
     from playwright.sync_api import sync_playwright
     proc, base = bc.start_stub_server()
@@ -342,6 +437,11 @@ def play(fails, html):
                         fails.append('%s[%d]: the ask %r is answered by expressions, not identities (trig-identity-duel-s1-002)' % (lv, i, q['ask']))
             for lv, i, pick, what in page.evaluate(SWEEP_JS):
                 fails.append('%s[%d] in Chromium: option %s %s' % (lv, i, pick, what))
+            page.reload(wait_until='load')
+            page.wait_for_function('typeof QUESTIONS !== "undefined" && typeof katex !== "undefined"', timeout=15000)
+            for lv, i, how, what in page.evaluate(WORK_JS):
+                fails.append('working %s[%d], answered %s: %s' % (lv, i, how, what))
+            check_working(fails, bank)
             browser.close()
             if errors:
                 fails.append('page errors: %s' % '; '.join(errors[:3]))
@@ -393,6 +493,8 @@ PLANTS = [
      "ask:'Find sin(A+B)',correct:'\\\\dfrac{63}{65}'", "ask:'Find sin(A+B)',correct:'\\\\dfrac{56}{65}'"),
     ('alevel[47]', 't2-005: the identical option 1 + 2 sin x cos x',
      "'1 + \\\\cos(2x)']", "'1 + 2\\\\sin(x)\\\\cos(x)']"),
+    ('working', 'SR-36: a wrong figure in the working', "25 + 49 - 35 = 39", "25 + 49 - 35 = 41"),
+    ('working', 'SR-36: the working not shown', "d.innerHTML=MaffsText.html(l);w.appendChild(d)", ""),
 ]
 
 

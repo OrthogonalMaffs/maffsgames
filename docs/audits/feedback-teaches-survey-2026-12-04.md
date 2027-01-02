@@ -276,3 +276,4 @@ Trig Wars, Expectation Station, Standard Form Blitz (A-Level), Growth and Decay 
 
 **Not settled (30): the probe could not reach a right answer, so read these pages when their turn comes:** angle-ace, component-crusher, constructions-lab, equation-builder, equatle, estimation-golf, expectation-station, factor-theorem, four-quadrant-explorer, given-that, gradient-hunter, graph-transformer, growth-and-decay, like-terms-collector, linear-equation-solver, maffscards, negative-number-line, new-shapes, prisoners-dilemma, probability-pioneer, proof-builder, simultaneous-solver, spot-the-error, spot-the-muppet, stat-attack, suvat, terrible-advice, think-of-a-number, truth-buster, truth-will-set-you-free.
 
+Trig Identity Duel, Moments Master, Force Resolver, Proportion Blaster and Chart Interrogator pass (2 Jan 2027). Estimation Golf already did: a reason after every swing (ticked, unchanged).
