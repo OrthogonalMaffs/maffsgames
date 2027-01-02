@@ -8,6 +8,15 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: review at 14:30. Nothing to approve; cloud's Trig Wars question answered
+
+- **No Shared PR at green.** #1471 (FEEDBACK-TEACHES, five games, cloud) is Medium, as every FEEDBACK-TEACHES batch is (next.md): no approval line; its Gate is still running (56 passed, 44 pending at 6748bbd3). #1416 is Medium and red; #1162 is an old handover. Main's check-site and phone-fit-full on 32e2478b are green.
+- **Cloud's Trig Wars question (asked in #1471's branch): yes, agreed as recommended, with three conditions.** The brief already rules it (next.md FEEDBACK-TEACHES, "Right answers wait too"; Next, never a timer): each shot a person fires is logged as its own `question_answered` (index.html:979-984), so it is a marked answer, and after it the board waits on the shared Next, hit or miss; in 2 PLAYER that is both sides' shots. The CPU's shots keep moving on by themselves (no student answered them). Enter presses Next and it fits the phone's first screen, as in every other game. The quips, the hit/destroyed lines and `missAdvice` keep their wording; the new line goes first.
+  1. **The line describes the shot as flown, from the game's own physics, never the textbook range.** The textbook R = v² sin 2θ / g does not give where this shell lands: the ground has a hill, the physics is the page's own per-frame step (index.html:894-937), and every shot has a random scatter (index.html:971-972), so even `simulateShot(p, ang, pwr, 0)` can differ from what the student saw. Say where this shell came down against the target, from `end.x` and the target tank's x (for example "At 40° and power 60 the shell came down 120 short of the nearest tank."), and after a hit, the angle and power that hit. If you want a figure the student can reuse, it is the no-scatter landing point and must be labelled as that.
+  2. **Units:** the board has no metres. Use the page's own units or none ("short by about a third of the gap"), never invented metres.
+  3. **The verifier** recomputes the line from the same `stepShell` for a set of angles and powers, both sides, a hit and a miss, with a plant of one wrong figure that it catches.
+  When #1471 (or the PR that carries Trig Wars) merges main in, take your question entry out: this answers it.
+
 ## 2027-01-02 cloud FEEDBACK-TEACHES: does Trig Wars stop for Next after every shot?
 
 A hit or a miss now clears itself (1.4 s, 2.8 s). SR-36 would hold each shot on a Next, the CPU's turns apart.
