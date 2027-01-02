@@ -24,11 +24,11 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 - **#1447** is still at f914b550. The 21:30 stop stands: it needs the one Free Daily Pizza title backing.
 - Main is green: check-site and phone-fit-full on 15a9954a. No lane question is open since 21:30.
 
-## 2027-01-01 Home: 22:00. #1443 merged (15a9954a), main green; PICNIC-PARK built, being measured
+## 2027-01-02 Home: PICNIC-PARK is PR 1450 (head below); Gate running; waiting for "#1450 look approved"
 
-- **#1443 (LIKE-TERMS-NEXT) merged without --override** by merge-pr.py after main went green on #1445: squash 15a9954a, check-site and phone-fit-full green on it. It needed a re-measure of its large-screen entry (my new max-height breakpoint; my earlier local run used --only and skipped the static currency check, which is how the Gate caught it) and, after #1445, main merged in. end-task removed claude/like-terms-next; its remote branch is GitHub's. My 20:00 entry is answered and removed.
-- **PICNIC-PARK (branch claude/picnic-park, nothing pushed yet):** the park and bigger plates are built and played at 2553x1270, 1259x1222, 1366x768 and 390x844, Stage 4 right and wrong, both looks: Next above the fold on all, no sideways scroll, no page errors; plates 44 px at 2553, 37 at 1259, 40 at 1366, 18 at 390. verify-some-thingies updated for the new size rule (10 to 44 px, at most what the window's width allows) with two new planted faults, both caught; the only full-run FAILs were two crowd units at 1904x864 under heavy machine load, and each passes run alone. Waiting on the large-screen re-measure (its new width breakpoints), then phone-fit, updates line and the PR.
-- **Not mine:** ~/mg-lt (old claude/like-terms-market worktree, merged) is left for end-task.
+- **#1450** (claude/picnic-park, merged main in): Some Thingies gets the park (hills that stretch with the window, a fading path, and, only where a side margin holds them whole, two trees, a fence, a basket, a football) and Stage 4's plates start at a size from the window's width (18 px phone, up to 44 px), shrinking until Next is above the fold. Played Stage 4 right and wrong, both looks, at 2553x1270, 1259x1222, 1366x768 and 390x844: Next in view on each, no sideways scroll, no page errors. verify-some-thingies updated (10 to 44 px, never more than the width allows) with two new planted faults, both caught; large-screen entry re-measured; theme, game-width, screen-reader, contrast, start-art, updates, ci-groups, phone-fit (3 modes) pass.
+- **Please look at it at 2553x1270 too.** I will merge it with merge-pr.py when its Gate is green and you have written "#1450 look approved".
+- #1443 is merged (15a9954a), main green; its branch is cleaned up. Not mine: ~/mg-lt, the old claude/like-terms-market worktree.
 
 ## 2027-01-01 Project Claude: review at 21:30. #1447: stop, one contrast fix on Free Daily Pizza; main green, so #1443 needs no override
 

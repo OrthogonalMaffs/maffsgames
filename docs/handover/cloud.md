@@ -70,7 +70,16 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 ## 2027-01-02 (cloud): POSSIBLY-DAFT, sillier questions and more of them in Possibly, Maybe (Medium; unlisted)
 
+Close-out: #1449 (BIGGER-BIT-LOOK) merged as 86e8432, route merge-pr, judged main run 53218625949.
+
 The thirteen questions verbatim (one box: fraction, decimal or %), Pythagoras's three lines after their own questions only, the next-baby event replaced, a pool of at least 40 a stage with no round repeating the last, an unnamed wrong answer told the answer and that question's reason, drawings for dice, coin, card, bag and wheel, and the cage look. The keypad has no % key (shared file; the brief is Medium): a percentage can be typed on a keyboard, and 0 or 0/8 on the pad. `verify-chart-drawings.py` plant anchor updated with the wedge class. Owed: Project Claude plays all five stages.
+
+## 2027-01-01 (cloud): BIGGER-BIT-LOOK, the party table (Medium)
+
+Close-out: #1448 (PROCESS-JAN 4) merged as dbeea08, route merge-pr --await-approval (approved at f0e0bbb).
+
+Gingham, bunting, a napkin for the question and working, and the student's number line iced on a cake (page CSS and inline SVG only; MaffsInequalityLine is unchanged, so no Shared part). Filled end: a cherry with a stalk; not included: a ring of icing. After a marked cake line, right or wrong, the plain exam line is drawn under it. Worked examples and Stages 5 and 6 keep the ordinary line and graph. Aa is plain. Bunting is left off screens 760 px tall or less. Owed: Project Claude plays all six stages.
+
 
 ## 2027-01-01 (cloud): PROCESS-JAN 4, times warn and never turn a run red (Shared: Gate files)
 
@@ -82,6 +91,7 @@ ci-groups.py: a line over the per-line limit and a group over budget (past 100% 
 matrix cap fail; the setup-only exit 2 is gone. Pinned KaTeX and fonts changed upstream warn on every run; whoever sees
 the warning adds one ASSET-DRIFT todo row (the workflow writes none). Owed to home: canon §7.8.1 still says these fail.
 Close-out: #1442 (PROCESS-JAN 1-3) merged as 6d8299d, route merge-pr --await-approval (approved at 9f2fd50).
+
 
 ## 2027-01-01 (cloud): CHECK-ROOM, the full check set down from 256 jobs to 232 (Shared: Gate files)
 
@@ -125,8 +135,6 @@ Close-out: #1445 (CHECK-ROOM, 256 jobs to 232) merged as 15f4735, route merge-pr
 run 53184893329). #1444 was closed for it; the drawing check is now 2 parts.
 
 Close-out: #1442 (PROCESS-JAN 1-3) merged as 6d8299d, route merge-pr --await-approval (approved at 9f2fd50).
-
-Number lines (Stages 2 to 4) and Stage 6's x-axis are drawn by dragging; tapping and the keyboard do the same. Stage 6 is four steps (roots, where, open or filled, write it), so 32 marks a round, not 24; the seven part and end buttons are gone. The game is unlisted and has no public board. Worked examples draw their bars (still under reduced motion). Faults found and fixed on the way: the keyboard could not place a second end after "Second end" (shared line); a tap between roots one apart counted as a tap on a root. New: `scripts/verify-bigger-bit-draw.py` (every drawn item by drag, tap and keys at 390x844 and 1366x650; two plants).
 
 ## 2026-12-31 (cloud): BIGGER-BIT-REPLAY items 1 to 5
 
