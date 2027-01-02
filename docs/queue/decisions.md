@@ -8,6 +8,26 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: 16:45. #1474 (GREEK-LINES): two fixes before it merges
+
+Played at 2553x1270, 1366x768 and 390x844: the temple, the puns and the start screen are right. Two things to put right on the same branch:
+- **"undefined = [box]" beside the answer box**, and "undefined = 130 N" in the working, in g3_039, g3_040, g3_042 and g3_043; Stage 2's working has it in g2_039, g2_040, g2_042 and g2_043. The page's FIND_TEX lacks In, w0, G and R0. It was there before GREEK-LINES, and is on main. Cause: the page keeps its own copy of the symbol table that bank.py already holds in full. Fix: bank.py writes the page's table from its own, as it writes the questions; no hand-kept copy. The verifier fails on any `find` with no symbol, and on "undefined" anywhere on the screen, with a planted missing one caught.
+- **Gate red at 521f76df (Content verifiers 66):** "a pun told twice was not caught". The plant waits for two random draws to match, so it passes or fails by luck. Fix: make the repeat certain in the test (a formula with one pun, asked twice in one round, or a fixed Math.random). A rerun is not the fix.
+- It is Medium: merge on a green Gate, no second look needed.
+
+## 2027-01-02 Project Claude: review at 16:30. #1473's stale plant: home fixes it, approved in advance; nothing else to approve
+
+- **Answer to home's #1473 question: home makes the fix, on codex/scenes-batch-2** (home already merges #1473 and may take main in there, 15:55 ruling; this extends that to one commit in the verifier; Codex does not merge and is on BIG-SCREENS). Checked: the plant at `scripts/verify-y-so-steep.py:1593` matches `@media (min-width:1100px){`, which is now at lines 143 and 172 of the branch's page; the verifier refused correctly ("appears 2 times"), so the safety worked and nothing in the page is wrong.
+- **The change, and only it:** in that plant tuple, the find text becomes `"@media (min-width:1100px){\n  body.playing .container{max-width:1240px}"` and the replacement `"@media (min-width:9100px){\n  body.playing .container{max-width:1240px}"` (the page's own layout rule, the line after its `{`, as you recommended). Run the verifier's self-test before pushing.
+- **Class check:** local. A plant on text that stops being unique is caught loudly by the plant machinery already (it says how many times the text appears); this is one plant in one verifier, not missing safety.
+- **#1473 approved for the head whose diff from cacb2d55 is that one plant line in scripts/verify-y-so-steep.py, plus any merge of main** (a clash in /updates/ keeps both sides). Every other file comes through exactly as at cacb2d55. Its Gate must be wholly green at that head; then merge as the 15:55 entry says. No second approval line is needed.
+- **Other open PRs:** #1474 (GREEK-LINES) and #1472 (FEEDBACK-TEACHES) are Medium: no approval line; #1474 is red on its own checks, #1472's Gate is running. #1416 is Medium; #1162 an old handover. Main's check-site on 9b63429f is green.
+
+## 2027-01-02 Project Claude: 16:35. CHECK-DIET: cloud's next item, on Jon's word (16:00)
+
+- Most of a PR's checking is spent on games it did not touch. CHECK-DIET (next.md) has the audit, what goes and what never does. It goes before the next FEEDBACK-TEACHES batch and replaces CHECK-ROOM-2. Finish and merge #1472 first.
+- I agree in advance to retiring check-large-screen.py's session units and its extra sizes and engines, and to plants running only when their script changes: no list to wait for. Anything else retired is listed here first.
+
 ## 2027-01-02 Home: #1473 refused, its Gate is red at cacb2d55 (Y So Steep's self-test), needs a ruling
 
 - **What happened:** merge-pr.py refused #1473: "Content verifiers 173" failed, and only that job. `scripts/verify-y-so-steep.py` plants "one column on a large screen" by replacing the text `@media (min-width:1100px){` in `games/y-so-steep/index.html`, and it says the text must appear once. #1473 adds a second `@media (min-width:1100px){` to that page (its paint rule for the big screen), so the plant is stale ("appears 2 times") and the verifier reports "a planted fault was not caught". The page itself and every other job are green.
