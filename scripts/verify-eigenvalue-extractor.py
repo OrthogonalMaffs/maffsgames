@@ -260,7 +260,8 @@ MARK_JS = r"""(i) => {
     target.click();
     const sol = document.getElementById('solution');
     out.push({k: k, n: btns.length, shown: shown, cls: target.className, keycls: btns.find(b => b.dataset.val === item.c).className,
-              score: score, sol: sol.classList.contains('show'), steps: sol.querySelectorAll('.step').length, next: sol.querySelectorAll('button').length});
+              score: score, sol: sol.classList.contains('show'), steps: sol.querySelectorAll('.step').length, next: sol.querySelectorAll('button').length,
+              waits: !!sol.querySelector('.maffs-next'), warns: !!sol.querySelector('.misconception')});
     MaffsLock.clearTimers();
   }
   return out; }"""
@@ -304,7 +305,9 @@ def play(fails, html):
                         fails.append('render: %s: the equation shows as %r' % (where, r['shown']))
                         break
                     if r['k'] == 0:
-                        ok = r['n'] == 4 and 'correct' in r['cls'].split() and r['score'] > 0 and not r['sol']
+                        # SR-36: a right answer shows every worked step and waits on Next, without the wrong-answer warning.
+                        ok = (r['n'] == 4 and 'correct' in r['cls'].split() and r['score'] > 0 and r['sol'] and r['waits']
+                              and r['steps'] == len(q.get('s') or []) and r['steps'] > 0 and not r['warns'])
                     else:
                         ok = ('wrong' in r['cls'].split() and 'correct' in r['keycls'].split() and r['score'] == 0 and r['sol']
                               and r['steps'] == len(q.get('s') or []) and r['next'] >= 1)
@@ -322,6 +325,7 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('a right answer moves on by itself', 'marking:', [('updateHUD();showExplain(q,true)}else{', 'updateHUD();MaffsLock.timer(nextQ,1000)}else{')]),
     ('a wrong key (2 and 4 for roots 2 and 3)', 'key:', [("c:'\\\\lambda = 2, \\\\lambda = 3',d:['\\\\lambda = 1, \\\\lambda = 6'",
                                                            "c:'\\\\lambda = 2, \\\\lambda = 4',d:['\\\\lambda = 1, \\\\lambda = 6'")]),
     ('SR-4/16: a distractor naming the roots in the other order', 'options:', [("d:['\\\\lambda = 1, \\\\lambda = 6','\\\\lambda = -2, \\\\lambda = -3','\\\\lambda = 2, \\\\lambda = -3'],s:['(\\\\lambda - 2)",
