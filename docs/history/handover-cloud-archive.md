@@ -4,6 +4,83 @@ History only, never loaded by default (contract CTX, 8 Oct 2026). `docs/handover
 and the last three entries; older entries move here, newest first, unchanged.
 
 
+## Moved 2027-01-02 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
+
+## 2027-01-01 (cloud): BIGGER-BIT-LOOK, the party table (Medium)
+
+Close-out: #1448 (PROCESS-JAN 4) merged as dbeea08, route merge-pr --await-approval (approved at f0e0bbb).
+
+Gingham, bunting, a napkin for the question and working, and the student's number line iced on a cake (page CSS and inline SVG only; MaffsInequalityLine is unchanged, so no Shared part). Filled end: a cherry with a stalk; not included: a ring of icing. After a marked cake line, right or wrong, the plain exam line is drawn under it. Worked examples and Stages 5 and 6 keep the ordinary line and graph. Aa is plain. Bunting is left off screens 760 px tall or less. Owed: Project Claude plays all six stages.
+
+
+## 2027-01-01 (cloud): PROCESS-JAN 4, times warn and never turn a run red (Shared: Gate files)
+
+Also fixed: merge-pr.py named the oldest green run it looked at as the one judged (seen on #1446); the decision was right.
+Close-out: #1446 (BIGGER-BIT-REPLAY item 6) merged as b19baa7, route merge-pr --await-approval (approved at cf7329b).
+
+ci-groups.py: a line over the per-line limit and a group over budget (past 100% included) warn in --check,
+--check-measured, --worst-case and the timings job, which writes the pack and lists them; only the job timeout and the
+matrix cap fail; the setup-only exit 2 is gone. Pinned KaTeX and fonts changed upstream warn on every run; whoever sees
+the warning adds one ASSET-DRIFT todo row (the workflow writes none). Owed to home: canon §7.8.1 still says these fail.
+Close-out: #1442 (PROCESS-JAN 1-3) merged as 6d8299d, route merge-pr --await-approval (approved at 9f2fd50).
+
+
+## 2027-01-01 (cloud): CHECK-ROOM, the full check set down from 256 jobs to 232 (Shared: Gate files)
+
+Main 6d8299d went red in "CI timings and pack": the pack came to 258 groups, past GitHub's 256. check-large-screen.py was
+46% of all check time; its whole sessions at 1366x650 and 390x844, where the layer must do nothing, are gone (the engine
+units still hold zoom 1 there on the start screen, a question and Next). Their unit times are pruned from ci-timings.json,
+the pack rewritten, and ci-groups.py --check warns from 241 groups. No maths, answer, privacy or details check changed.
+
+## 2027-01-01 (cloud): PROCESS-JAN items 1-3 (Gate files, Shared)
+
+Agent Claude Code; worktree /root/mg-pj, branch local/procjan (pushed as claude/fervent-babbage-hr203i once #1411 has merged).
+Done: (1) the guard passes over a skip-marker commit under docs/ that no check reads, and an unrun merge's refusal says to push
+an unmarked commit; (2) a main run still going no longer holds the next merge (green run behind it, green Gates, at most 3
+unjudged; a red run still stops all); (3) scripts/ci-retry.py: a failed browser line runs once more, noted as "retried"; a verify-* line only when the
+browser itself failed and no check said FAIL (Project Claude, 18:10).
+Noted: 6e4755c touched a handover, which the size check reads, so rule 1 does not pass over it; the message is what clears it.
+Close-outs: #1411 (BUS-REPLAY) merged as 7dabae5, route merge-pr, its main run follows it. #1441 (main's two red checks)
+merged as 832da08, route merge-pr --override on Jon's yes in chat, main run 53172192239 success.
+Next: item 4 (warnings, not reds) in a second PR. Owed: the first week's figures (second tries, merges that did not wait).
+
+## 2027-01-01 (cloud): OVERNIGHT run
+
+Stopped before building (decisions.md, 2027-01-01 cloud OVERNIGHT 03:41). No cloud session was already working (no Claude commit in the last 2 hours on any open PR, no merge in the last 2 hours, no In progress line), so the run claimed (0fe0f0db) and read the queue. Main's merge guard is still red: the push run on main's newest merge (53055058465, e779fe6b, #1410) failed, and merge-pr.py refuses every PR until Jon reruns it or rules `--override` for #1417. Merged: nothing. Waits: #1411 (BUS-REPLAY, after #1414, behind the guard). Stopped: FEEDBACK-TEACHES batch 3 not started (unit-converter, tax-theft, percentage-flip, seven-bridges), as any PR would be held. Claim line removed.
+
+Record: agent Claude Code; wall 0:15 (STOP); review cycles 0; amendments 0; usage n/a.
+
+## Moved 2027-01-02 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
+
+## 2026-12-31 (cloud): BUS-REPLAY, items 1 to 8 and 10 to 12 (Medium; game unlisted)
+
+- Nothing is outlined while answering; the chosen or pending box is the answer box (keypad types into it on a phone); Stages 1 and 4 start with the cursor in the answer box on a computer; the Stage 3 wrong number says what to do, then the sum; the picked-at-random reason quotes the question; one width for every number column.
+- New: `scripts/verify-walked-game.py` (four plants); `verify-two-way.py` checks every quoted `says` is in its own question (plant).
+- A wrong step now costs its mark only: its box is filled and Next carries on. Stage 4 writes no fraction twice; the what-ifs (Jon's, verbatim) show once a question ends, doubling the hold on a right answer so they can be read.
+- Item 12, the station: wall, band, platform and the departures board, question on a ticket, the what-if as a speech bubble; none of it in Aa; page CSS only. The mock-up's clock and green outline are left out (right and wrong stay a symbol and a word, never a colour).
+- Item 9, the start picture: the cover (#1405, merged e870ccf) below the stage list with its covers.json alt text, as bigger-bit carries its own. At listing, `apply-start-art.py` will write `alt=""` over it, as for any listed cover.
+- Owed: Project Claude plays all four stages.
+
+- #1409 close-out: merged as e0ee5cb15 on 31 Dec by merge-pr.py; main's run 53046134427. #1405 and #1407 (art) merged as e870ccf54 and 1cbf485ba (user's ask).
+
+## 2026-12-31 (cloud): BIGGER-BIT-REPLAY item 6, drag to draw (Shared: inequality-line.js)
+
+Close-out: #1445 (CHECK-ROOM, 256 jobs to 232) merged as 15f4735, route merge-pr --override on Jon's yes of 1 Jan (main red,
+run 53184893329). #1444 was closed for it; the drawing check is now 2 parts.
+
+Close-out: #1442 (PROCESS-JAN 1-3) merged as 6d8299d, route merge-pr --await-approval (approved at 9f2fd50).
+
+## 2026-12-31 (cloud): BIGGER-BIT-REPLAY items 1 to 5
+
+Brief: next.md, BIGGER-BIT-REPLAY. Solid or dashed shows the drawn line and its name only, asked once; a new question empties the graph's screen-reader line; Stage 5 is dealt as the brief's five-level ramp (`level5`, `RAMP5` in inequality-gen.js); a line with y whole for only some x says how to pick x; Stage 6 numbers x in 1s or 2s (`grid: [1, gy]`, two units either side of the roots). verify-bigger-bit.py: the ramp over 500 seeds, and no rule on a choice, once-only question, silence, hint and x-axis checks, each with a plant. The game is unlisted: no /updates/ line. **Owed: item 6** (drag to draw on number lines and in Stage 6, with its fourth step), its own Shared PR.
+
+- #1400 close-out: approval carried; merged as af4d49d63 on 31 Dec by merge-pr.py --await-approval; main's run 53030884590. main's run 53024517547 (after #1406) failed once on eigenvector-engine's large-screen check and passed on one re-run (user's yes, 31 Dec): a flake.
+
+## 2026-12-31 (cloud): KEYPAD-LAST, first pair: like-terms-collector and percentage-flip
+
+Both take MaffsKeypad for their typed answers on touch screens; marking is unchanged (MaffsAnswer). Both now load scroll.js, which the keypad needs to keep itself on screen. `check-site.py`'s typing helper now types into the keypad's read-only boxes (shared check: without it the lock check cannot reach an answer by touch on any keypad game that has no hint). Left on row 3.21: 52dle, chart-interrogator, factor-theorem, fermi-lab, given-that, screening-room, estimation-golf, tax-theft, glorious-gantt.
+- #1396 close-out: approval carried to its head; merged as 3c866515a on 31 Dec by merge-pr.py; main's run 52981655948. #1395 close-out, addendum: main's runs at 82ee6c6 (52945786532, 52946461223) passed.
+
 ## Moved 2027-01-01 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
 
 ## 2026-12-31 (cloud): CI matrix cap (in #1395)

@@ -166,7 +166,7 @@ def selftest():
     assert len(check({}, k)[0]) == 1                                          # stale entry fails
     pats = ["scripts", "docs/*.md"]
     assert published("about/index.html", pats) and not published("docs/x.md", pats)
-    assert not published(".claude/rules/x.md", pats) and not published("scripts/a.py", pats)
+    assert not published("docs/rules/x.md", pats) and not published("scripts/a.py", pats)
 
 
 def main():

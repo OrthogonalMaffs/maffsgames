@@ -415,10 +415,11 @@ var multiplier = 1;
     mfg('question_answered',{game_slug:'prime-factorisation',level:gameLevel,correct:wrongTaps===0,attempts:wrongTaps+1,question_index:qNum+1,question_id:String(currentTarget)});
 
     if (wrongTaps === 0) cleanCount++;
-    MaffsLock.timer(function() {
+    // SR-36 (FEEDBACK-TEACHES): the product stays up until Next (canon 7.6).
+    MaffsNext.wrong({ mount: document.getElementById('nextMount'), floorMs: 600, onAdvance: function() {
       qNum++;
       loadQ();
-    }, 1500);
+    } });
   }
 }
 

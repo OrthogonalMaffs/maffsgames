@@ -759,7 +759,14 @@ def play_stage(page, mode, size, out, before, wrong_at=(2, 4, 5, 7)):
             if st != 'right':
                 out.append('%s: the key %s %s was not marked right (%s; %r)' % (where, val, q['unit'], st, page.inner_text('#msg')))
                 return
-            page.wait_for_function("TAW.ui.state() !== 'right'", timeout=8000)
+            # SR-36: a right answer shows its working and waits for Next; it never moves on by itself.
+            page.wait_for_timeout(1300)
+            right = page.evaluate("""() => ({state: TAW.ui.state(), steps: document.querySelectorAll('#feedback .fb.right .steps li').length,
+                next: !!document.querySelector('#feedback .fb.right .fb-next button')})""")
+            if right['state'] != 'right' or not right['steps'] or not right['next']:
+                out.append('%s: a right answer does not show its working and wait for Next: %s' % (where, right))
+                return
+            page.click('#feedback .fb-next button')
     if page.evaluate('TAW.ui.state()') != 'done':
         out.append('%s: the results screen did not show' % tag)
         return
@@ -932,6 +939,9 @@ def check(html, out, engine=True, drawn=False, sizes=(), sessions=SESSIONS, fram
 # exactly once in the page. The l + w key needs the filter off too: it equals the "two sides only" slip, so the filter
 # alone would take every such question out of the pool (and nothing wrong would be served).
 PLANTS = [
+    ('a right answer that moves on by itself',
+     [("      openFeedback('<div class=\"fb right\">", "      setTimeout(nextQuestion, 1100); openFeedback('<div class=\"fb right\">")], 'play',
+     r'a right answer does not show its working'),
     ('a key computed as l + w (a rectangle\'s perimeter)',
      [("    if (ask === 'P') exact = H.perimeter(sh);", "    if (ask === 'P') exact = sh.fam === 'rect' ? H.perimeter(sh) / 2 : H.perimeter(sh);"),
       ("    if (H.errorIsKey(q)) return false;\n", "    if (H.errorIsKey(q) && q.fam !== 'rect') return false;\n")], 'engine', r':rect:P:.*: key \S+, recomputed'),

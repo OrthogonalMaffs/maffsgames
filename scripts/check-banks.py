@@ -109,7 +109,7 @@ import bank_common as bc  # noqa: E402
 ROOT = bc.ROOT
 BANKS_DIR = bc.BANKS_DIR
 LEDGER_PATH = os.path.join(ROOT, "data", "check-ledger.json")
-ROSTER_PATH = os.path.join(ROOT, ".claude", "rules", "game-roster.md")
+ROSTER_PATH = os.path.join(ROOT, *bc.ROSTER_REL.split("/"))
 ALLOWLIST_PATH = os.path.join(ROOT, "scripts", "checker-allowlist.json")
 
 RULE_NAMES = {

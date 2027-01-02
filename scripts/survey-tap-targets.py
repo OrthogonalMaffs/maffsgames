@@ -7,7 +7,7 @@ direction, with the stylesheet rule that sets its size: a shared part in schools
 page-owned (the page's file and the element's selector). Nothing in any page, asset, check or phone-fit file changes.
 
 What it measures.
-  Pages    every game in the roster's listed sections (.claude/rules/game-roster.md: not Unlisted, not Withdrawn), on its
+  Pages    every game in the roster's listed sections (docs/rules/game-roster.md: not Unlisted, not Withdrawn), on its
            start screen and its first question screen; The 6 P's and one escape room (start and first question, the
            same way); and these pages as they load: the homepage (which is the games portal), the escape-rooms index,
            the Essentials page, /updates/, the privacy page, one when-will-i-use-this page, one parents page.

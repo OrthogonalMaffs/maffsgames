@@ -104,6 +104,7 @@ a.back-link:hover{color:var(--text)}
 .feedback:empty{display:none}
 .fb{border-radius:12px;padding:.75rem .85rem;border:1px solid var(--border);background:var(--surface-alt);display:flex;flex-direction:column;gap:.6rem}
 .fb.wrong{border-color:var(--wrong)}
+.fb.right{border-color:var(--correct)}
 .fb-line{font-size:.95rem;line-height:1.5;padding:.4rem .65rem;border-left:3px solid var(--hint);border-radius:0 8px 8px 0}
 .fb-ans{text-align:center;font-weight:700;font-family:var(--font-num)}
 .fb.tight .fb-line{order:0}.fb.tight .fb-ans{order:1}.fb.tight .fb-next{order:2}.fb.tight .steps{order:3}
@@ -381,31 +382,31 @@ body:not(.accessible)[data-scene] #checkBtn:disabled{opacity:1;background:var(--
   // Each: the question, the right option, and each wrong option with its one-line reason. Question 10 is typed.
   H.RAMP_EXAMPLE = ['Crisps are 80p per bag: 80p for each bag.', '“Per” means “for each”.'];
   H.RAMP = [
-    { text: '“The sign says 30 mph.” What does it mean?', right: '30 miles every hour', wrong: [
+    { text: '“The sign says 30 mph.” What does it mean?', right: '30 miles every hour', why: 'Per means for each: mph is miles for each hour.', wrong: [
       ['30 hours every mile', 'That is the wrong way round: mph is miles per hour, miles for each hour.'],
       ['30 miles in total', 'Per hour means for each hour: 30 miles every hour, not 30 miles altogether.']] },
-    { text: '“Apples are £2 per kg.”', right: '£2 for each kg', wrong: [
+    { text: '“Apples are £2 per kg.”', right: '£2 for each kg', why: 'Per kg means for each kg: every kg costs £2.', wrong: [
       ['£2 for all the apples', 'Per kg means for each kg: every kg costs £2.'],
       ['2 kg for each £1', 'That turns it round: £2 per kg is £2 for each kg.']] },
-    { text: 'Miles per hour is…', right: 'miles ÷ hours', wrong: [
+    { text: 'Miles per hour is…', right: 'miles ÷ hours', why: 'Per means divide, and miles comes first.', wrong: [
       ['hours ÷ miles', 'The wrong way round: miles per hour has the miles first, miles ÷ hours.'],
       ['miles × hours', 'Per means divide: miles per hour is miles ÷ hours.']] },
-    { text: 'km/h is…', right: 'km ÷ h', wrong: [
+    { text: 'km/h is…', right: 'km ÷ h', why: 'The slash means per, and per means divide: km on top.', wrong: [
       ['h ÷ km', 'The wrong way round: km/h has the km on top, km ÷ h.'],
       ['km × h', 'The slash means per, and per means divide: km ÷ h.']] },
-    { text: '£/kg is said…', right: 'pounds per kilogram', wrong: [
+    { text: '£/kg is said…', right: 'pounds per kilogram', why: 'The slash is said “per”, and the £ comes first.', wrong: [
       ['kilograms per pound', 'The wrong way round: £/kg has the £ on top, pounds per kilogram.'],
       ['pounds times kilograms', 'The slash is per, not times: pounds per kilogram.']] },
-    { text: 'm² means…', right: 'm × m', wrong: [
+    { text: 'm² means…', right: 'm × m', why: 'The little 2 says two m multiplied together: square metres.', wrong: [
       ['m × 2', 'The little 2 means m times m, not times 2.'],
       ['m + m', 'm² is m × m, multiplied: square metres.']] },
-    { text: 'cm³ means…', right: 'cm × cm × cm', wrong: [
+    { text: 'cm³ means…', right: 'cm × cm × cm', why: 'The little 3 says three cm multiplied together: cubic centimetres.', wrong: [
       ['cm × 3', 'The little 3 means three cm multiplied together, not times 3.'],
       ['cm + cm + cm', 'cm³ is cm × cm × cm, multiplied: cubic centimetres.']] },
-    { text: 'g/cm³ is…', right: 'g ÷ (cm × cm × cm)', wrong: [
+    { text: 'g/cm³ is…', right: 'g ÷ (cm × cm × cm)', why: 'The slash means divide, and cm³ is cm × cm × cm.', wrong: [
       ['(cm × cm × cm) ÷ g', 'The wrong way round: g/cm³ has the g on top.'],
       ['g × cm × 3', 'The slash means divide, and cm³ is cm × cm × cm.']] },
-    { text: 'people/km² is…', right: 'people ÷ (km × km)', wrong: [
+    { text: 'people/km² is…', right: 'people ÷ (km × km)', why: 'The slash means divide, and km² is km × km.', wrong: [
       ['(km × km) ÷ people', 'The wrong way round: people/km² has the people on top.'],
       ['people ÷ (km × 2)', 'Squared means km × km, not times 2.']] },
     { text: '12 miles in 3 hours. How many miles per hour?', typed: true }
@@ -711,6 +712,7 @@ body:not(.accessible)[data-scene] #checkBtn:disabled{opacity:1;background:var(--
       }
       q.options = H.shuffle([{ text: r.right, ok: true }].concat(r.wrong.map(function (w) { return { text: w[0], ok: false, why: w[1] }; })), rng);
       q.answer = r.right;
+      q.why = r.why;   // SR-36: why the right reading is right
       return q;
     });
     return { mode: 'stage-1', questions: [{ mode: 'stage-1', index: 0, example: true, ramp: true }].concat(qs) };
@@ -826,7 +828,6 @@ body:not(.accessible)[data-scene] #checkBtn:disabled{opacity:1;background:var(--
   var level = MaffsLevel.resolve({ slug: 'squared-squirrel', levels: ['ks3', 'gcse'], fallback: 'ks3',
     boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5'] });
   var mode = 'stage-1';
-  var CORRECT_DELAY = 1100;
   var FOOTER_PX = 40;
   var $ = function (id) { return document.getElementById(id); };
   function ev(name, params) { if (typeof window.mfg === 'function') window.mfg(name, params); }
@@ -975,8 +976,10 @@ body:not(.accessible)[data-scene] #checkBtn:disabled{opacity:1;background:var(--
     correctCount++;
     score += H.scoreFor(secs);
     $('hudScore').textContent = score;
-    $('feedback').innerHTML = '<div class="fb-quick">✓ ' + esc(q.options ? q.answer : H.answerText(q)) + '</div>';
-    MaffsLock.timer(function () { if (state === 'right') nextQuestion(); }, CORRECT_DELAY);
+    // SR-36 (FEEDBACK-TEACHES): the answer, then why, and it waits for Next (canon 7.6); the floor is short.
+    var why = q.options ? '<div class="fb-line" data-help="why">' + esc(q.why) + '</div>'
+      : '<ol class="steps">' + H.steps(q).map(function (s) { return '<li><span>' + renderLine(s.text) + '</span></li>'; }).join('') + '</ol>';
+    openFeedback('<div class="fb right"><div class="fb-quick">✓ ' + esc(q.options ? q.answer : H.answerText(q)) + '</div>' + why + '<div class="fb-next"></div></div>', 600);
   }
 
   function box() { return H.STAGES[mode].calc === 'scientific' ? $('ans4') : $('ans'); }
@@ -1056,11 +1059,12 @@ body:not(.accessible)[data-scene] #checkBtn:disabled{opacity:1;background:var(--
     openWrong(h);
   }
   // The wrong-answer screen: the line, the working, the answer, Next (at once; nothing moves on by itself).
-  function openWrong(h) {
+  function openWrong(h) { openFeedback(h); }
+  function openFeedback(h, floorMs) {
     $('feedback').innerHTML = h;
     $('qcard').classList.add('fb-open');
     var fb = $('feedback').querySelector('.fb');
-    MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: nextQuestion });
+    MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: nextQuestion, floorMs: floorMs });
     window.scrollTo(0, 0);
     var nx = fb.querySelector('.fb-next button');
     if (nx && nx.getBoundingClientRect().bottom > window.innerHeight - FOOTER_PX) fb.classList.add('tight');

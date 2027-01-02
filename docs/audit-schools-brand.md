@@ -177,7 +177,7 @@ This is one string hand-copied into every single-file page, with no shared heade
 | `index.html:12` | `` https://maffsgames.co.uk/schools/assets/og-image.png `` |
 | `index.html:31` | `` schools/assets/analytics.js `` |
 | `index.html:608` | `` https://maffsgames.co.uk/schools/assets/og-image.png `` |
-| `.claude/rules/analytics.md:8` | `` schools/assets/analytics.js `` |
+| `docs/rules/analytics.md:8` | `` schools/assets/analytics.js `` |
 | `about/index.html:10` | `` https://maffsgames.co.uk/schools/assets/og-image.png `` |
 | `about/index.html:14` | `` ../schools/assets/favicon.svg `` |
 | `docs/apps-script-redeploy.md:28` | `` schools/assets/analytics.js `` |

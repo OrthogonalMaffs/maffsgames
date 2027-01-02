@@ -248,6 +248,18 @@ Kind: `declared` = played through the page's `maffs-lock-hint` answer; `choice` 
 
 Each listed game except the recall ones (Factor Race, Prime or Composite, Fraction Snap, Percentage Flip, Modular Battle, Six Sevens, Bruv) was opened, answered right and watched for 3.5 s, on main plus FEEDBACK-TEACHES batch 3. A game that moved on may be doing so from a middle step of a question, which the rule allows after 3 s: check that when the game is taken.
 
+Tax Theft and Quadratic Factoriser pass (2 Jan 2027): each shows its sum or check, and a right answer waits for Next.
+Probability Pioneer and Spot the Muppet pass (2 Jan 2027). Wrong on the Internet and Equatle wait for a ruling (decisions.md, 2 Jan 2027).
+Word Problem Decoder, Eigenvector Engine, Squared Squirrel and Proof Builder pass (2 Jan 2027).
+
+Bearing Blitz (done already, 29 Dec), Better Value, Characteristic Quest and Eigenvalue Extractor pass (2 Jan 2027). Binomial Blaster is set aside: its bank holds no working.
+Differentiation Duel, Dimension Checker and Complex Converter (Form Roulette) pass (2 Jan 2027). Chart Interrogator is set aside: a right reading needs a reason for each reading type, which the bank does not hold.
+Formula Plug-In, Formula Unlocked, Integration Duel and Index Laws pass (2 Jan 2027). Force Resolver and Moments Master are set aside: many of their items hold no working beyond the answer. Equatle passes (Project Claude, 2 Jan 2027 04:30). Wrong on the Internet waits for its line per wrong option.
+
+Log Laws, Matrix Crunch and Scale Factor Scaling pass (2 Jan 2027). Proportion Blaster and Partial Fractions Duel are set aside: they hold no working beyond the answer.
+
+Take a Walk, Trig Worms and Prime Sprint pass (2 Jan 2027). Shape Shifter, Higher Power and I Found a Mark already wait on Next with a reason. Trig Identity Duel is set aside: it holds only the answer. Whose Side Are You On? has its own PR still to come: its 2-second hold on a right answer is Jon's ruling of 6 Nov, with its own checks, and the 4 Dec brief says right answers wait for Next.
+
 **Move on by themselves (38), to take after the 57, in the same batches:** bearing-blitz, better-value, binomial-blaster, characteristic-quest, chart-interrogator, complex-converter, differentiation-duel, dimension-checker, eigenvalue-extractor, eigenvector-engine, force-resolver, formula-plug-in, formula-unlocked, higher-power, i-found-a-mark, index-laws, integration-duel, its-just-base-60-bruv, log-laws, matrix-crunch, moments-master, partial-fractions-duel, prime-factorisation, proportion-blaster, quadratic-factoriser, scale-factor-scaling, shape-shifter, split-it, squared-squirrel, standard-form-blitz, take-a-walk, tax-theft, trig-identity-duel, trig-wars, trig-worms, whose-side-are-you-on, word-problem-decoder, wrong-on-the-internet.
 
 **Wait for the student (40):** 3-gon-line-up, 52dle, as-you-can-see, boolean-blitz, bracket-factor, cast-away, circle-theorem-spotter, coordinate-geometry-dash, core-maths-paper1, core-maths-paper2a, core-maths-paper2b, core-maths-paper2c, correlation-or-coincidence, d-by-dx-why, decimal-detective, distinctly-average, estimation-engine, expected-damage, fermi-lab, formula-forge, free-daily-pizza, how-many-parts, its-a-sine, its-on-sale, just-pythag-it-bruv, maffs-it-then-plot-it-bruv, maths-court, normal-navigator, probability-paradox, screening-room, sequence-solver, seven-bridges, some-thingies, sums-in-disguise, surd-simplifier, test-the-claim, unit-converter, venn-diagrams-again, who-ate-all-the-pies, y-so-steep.

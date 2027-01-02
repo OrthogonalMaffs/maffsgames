@@ -352,7 +352,11 @@ SWEEP_JS = r"""() => {
       const ex = document.getElementById('explanation');
       if (q.slips && pick !== q.correct && !ex.textContent.startsWith((q.slips[pick] || "(no slip)").slice(0, 12))) out.push([lv, i, pick, 'slip not shown']);
       if (/\\\(|\\\)/.test(ex.textContent)) out.push([lv, i, pick, 'explanation shows raw delimiters']);
+      // SR-36: right or wrong, the explanation shows and waits on Next.
+      if (!ex.textContent.trim() || !ex.parentNode.querySelector('.maffs-next'))
+        out.push([lv, i, pick, 'no explanation with Next after a ' + (right ? 'right' : 'wrong') + ' answer']);
       if (window.MaffsNext) MaffsNext.clear(ex.parentNode);
+      ex.textContent = '';
     }
   });
   return out;
@@ -398,6 +402,8 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('level4[0]', 'a right answer moves on by itself', '  MaffsNext.wrong({mount:document.getElementById(\'explanation\').parentNode,',
+     '  if(correct){ MaffsLock.timer(nextQ,1800); return; }\n  MaffsNext.wrong({mount:document.getElementById(\'explanation\').parentNode,'),
     ('level4[32]', 't5-001: e^x(x - 2)/x^3 as a wrong option',
      "'\\\\dfrac{x^2 e^x + 2xe^x}{x^4}'", "'\\\\dfrac{e^x(x - 2)}{x^3}'"),
     ('level4[45]', 't5-002: 2xe^{-y} as a wrong option', "'2xe^y']", "'2xe^{-y}']"),

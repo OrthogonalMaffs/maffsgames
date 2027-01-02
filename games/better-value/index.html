@@ -1715,17 +1715,13 @@ function pickConclusion(el) {
     question_text: q.scenario + ' | ' + q.optionA.label + ' | ' + q.optionB.label
   });
 
-  // canon §7.6: a right answer moves on briskly; a wrong one shows the working and waits.
-  if (isCorrect) {
-    MaffsLock.timer(nextQuestion, 1200);
-    return;
-  }
+  // SR-36 (FEEDBACK-TEACHES): right or wrong, the working shows and waits on Next (canon §7.6).
   document.getElementById('gameScreen').classList.add('show-working');
   window.scrollTo(0, 0);
   const panel = document.getElementById('explanationPanel');
   document.getElementById('explanationText').textContent = q.explanation;
   MaffsLock.timer(() => panel.classList.add('show'), 100);
-  MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: nextQuestion });
+  MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: nextQuestion, floorMs: isCorrect ? 600 : undefined });
 }
 
 // ============================================================

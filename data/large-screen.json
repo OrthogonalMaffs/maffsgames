@@ -1331,13 +1331,23 @@
    }
   },
   "games/like-terms-collector/index.html": {
-   "need": 801,
-   "need_aa": 749,
+   "need": 767,
+   "need_aa": 723,
    "thresholds": [
     [
      "height",
      "le",
      600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "ge",
+     601.0
     ],
     [
      "width",
@@ -1370,12 +1380,12 @@
     "widths": [
      1280,
      1366,
-     1476,
-     1536,
-     1600
+     1600,
+     1669
     ],
     "heights": [
-     720
+     720,
+     801
     ],
     "seeds": [
      1,
@@ -1390,27 +1400,27 @@
      null
     ],
     "variants": [],
-    "sessions": 30,
-    "questions": 1350,
-    "answers": 1350,
-    "wrong_answers": 1070,
+    "sessions": 48,
+    "questions": 2160,
+    "answers": 2160,
+    "wrong_answers": 1712,
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
      "seed": 1,
      "window": [
       1280,
-      720
+      801
      ],
      "level": "year6",
      "variant": null,
      "start": null
     },
     "aa": {
-     "sessions": 30,
-     "questions": 1350,
-     "answers": 1350,
-     "wrong_answers": 1070,
+     "sessions": 48,
+     "questions": 2160,
+     "answers": 2160,
+     "wrong_answers": 1712,
      "tallest": {
       "what": "Next after an answer",
       "question": 36,
@@ -1842,8 +1852,8 @@
    }
   },
   "games/some-thingies/index.html": {
-   "need": 688,
-   "need_aa": 735,
+   "need": 761,
+   "need_aa": 760,
    "thresholds": [
     [
      "height",
@@ -1882,6 +1892,21 @@
     ],
     [
      "width",
+     "ge",
+     1100.0
+    ],
+    [
+     "width",
+     "ge",
+     1150.0
+    ],
+    [
+     "width",
+     "ge",
+     1800.0
+    ],
+    [
+     "width",
      "le",
      360.0
     ],
@@ -1906,8 +1931,9 @@
     "widths": [
      1280,
      1366,
-     1536,
-     1600
+     1800,
+     1828,
+     1920
     ],
     "heights": [
      720,
@@ -1934,38 +1960,38 @@
     "variants": [
      "kids"
     ],
-    "sessions": 384,
-    "questions": 4224,
-    "answers": 4224,
-    "wrong_answers": 4224,
+    "sessions": 480,
+    "questions": 5280,
+    "answers": 5280,
+    "wrong_answers": 5280,
     "tallest": {
      "what": "Next after an answer",
-     "question": 4,
+     "question": 1,
      "seed": 1,
      "window": [
       1280,
-      720
+      760
      ],
      "level": "year6",
-     "variant": "kids",
-     "start": "ST.ui.start('main-3')"
+     "variant": null,
+     "start": "ST.ui.start('main-4')"
     },
     "aa": {
-     "sessions": 384,
-     "questions": 4224,
-     "answers": 4224,
-     "wrong_answers": 4224,
+     "sessions": 480,
+     "questions": 5280,
+     "answers": 5280,
+     "wrong_answers": 5280,
      "tallest": {
       "what": "Next after an answer",
-      "question": 4,
+      "question": 1,
       "seed": 1,
       "window": [
        1280,
-       720
+       760
       ],
       "level": "year6",
       "variant": null,
-      "start": "ST.ui.start('main-3')"
+      "start": "ST.ui.start('main-4')"
      },
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
@@ -2657,7 +2683,7 @@
    }
   },
   "games/bigger-bit/index.html": {
-   "need": 415,
+   "need": 426,
    "need_aa": 523,
    "thresholds": [
     [
@@ -2674,6 +2700,11 @@
      "height",
      "ge",
      660.0
+    ],
+    [
+     "height",
+     "ge",
+     761.0
     ],
     [
      "height",
@@ -2736,6 +2767,7 @@
     ],
     "heights": [
      720,
+     761,
      801
     ],
     "seeds": [
@@ -2750,27 +2782,27 @@
      null
     ],
     "variants": [],
-    "sessions": 24,
-    "questions": 192,
-    "answers": 192,
-    "wrong_answers": 192,
+    "sessions": 36,
+    "questions": 288,
+    "answers": 288,
+    "wrong_answers": 288,
     "tallest": {
      "what": "Next after an answer",
      "question": 5,
-     "seed": 2,
+     "seed": 1,
      "window": [
       1280,
-      720
+      761
      ],
      "level": "gcse",
      "variant": null,
      "start": null
     },
     "aa": {
-     "sessions": 24,
-     "questions": 192,
-     "answers": 192,
-     "wrong_answers": 192,
+     "sessions": 36,
+     "questions": 288,
+     "answers": 288,
+     "wrong_answers": 288,
      "tallest": {
       "what": "Next after an answer",
       "question": 3,

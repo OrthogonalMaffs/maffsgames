@@ -12,7 +12,7 @@ terms game"). Nothing held the 97 heads to one rule, so they are now generated f
 held here. This script is the authority on the rules: scripts/apply-meta.py imports them.
 
 The rules (Jon, 5 Oct 2026):
-  - Levels come from the Levels column of .claude/rules/game-roster.md, in teacher words (LEVEL_WORDS).
+  - Levels come from the Levels column of docs/rules/game-roster.md, in teacher words (LEVEL_WORDS).
     "Year 6" is never shown, in a title or a description (SR-11 and the resit audience): it is left
     out of a mixed game's levels, and a Year 6-only game has no levels at all.
   - Title: "<search_phrase> Game – <levels> Maths | MaffsGames", levels joined with "/" in ORDER,
@@ -70,7 +70,9 @@ Never hand-edit a game's title. Stdlib only; under a second, plus a self-test on
 import argparse, html, json, pathlib, re, shutil, sys, tempfile
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
-ROSTER = ".claude/rules/game-roster.md"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import bank_common as _bc  # noqa: E402  RULES-MOVE: the roster's one path is bank_common.ROSTER_REL
+ROSTER = _bc.ROSTER_REL
 DATA = "data/games.json"
 SITE = "https://maffsgames.co.uk/"
 TITLE_MAX, DESC_MAX = 60, 155

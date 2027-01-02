@@ -823,10 +823,8 @@ function handleAnswer(btn, chosen, hl, askedText) {
       showPhrase();
     }, 200);
   };
-  if (isCorrect) { MaffsLock.timer(advance, 800); return; }
-
-  // A wrong answer waits for the student (canon 7.6): the topic that fits, and the phrase's own clue words outlined
-  // in the text and quoted above Next. The fade runs when Next is pressed.
+  // Right or wrong, the question waits for the student (canon 7.6, SR-36): the topic that fits, and the phrase's own clue
+  // words outlined in the text and quoted above Next. The fade runs when Next is pressed.
   questionCard.querySelectorAll('.highlight').forEach(s => { if (s.textContent === hl.phrase) s.classList.add('clue'); });
   const fb = $('wpdFb');
   fb.textContent = '';
@@ -844,7 +842,7 @@ function handleAnswer(btn, chosen, hl, askedText) {
   };
   line('The answer:', accepted.join(' or '), 'fb-topic');
   line('The clue:', '\u201c' + hl.phrase + '\u201d');
-  MaffsNext.wrong({ mount: $('wpdAfter'), onAdvance: advance, keep: fb });
+  MaffsNext.wrong({ mount: $('wpdAfter'), onAdvance: advance, keep: fb, floorMs: isCorrect ? 600 : undefined });
 }
 
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.

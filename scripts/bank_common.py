@@ -51,14 +51,15 @@ require_python()
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GAMES_DIR = os.path.join(ROOT, "games")
 BANKS_DIR = os.path.join(ROOT, "data", "banks")
-ROSTER_PATH = os.path.join(ROOT, ".claude", "rules", "game-roster.md")
+ROSTER_REL = "docs/rules/game-roster.md"   # the roster's ONE path (RULES-MOVE): every script reads it from here
+ROSTER_PATH = os.path.join(ROOT, *ROSTER_REL.split("/"))
 ROSTER_LEVELS_PATH = os.path.join(ROOT, "scripts", "roster-levels.json")
 
 
 # ---------------------------------------------------------------------------
 # The roster's level vocabulary -- ONE table, ONE parser
 # ---------------------------------------------------------------------------
-# .claude/rules/game-roster.md names each game's levels with display labels
+# docs/rules/game-roster.md names each game's levels with display labels
 # ("L4", "A-Level Year 2"). The keys the games use ("level4", "alevel2") cannot
 # be derived from those labels, so the mapping is stated once, in
 # scripts/roster-levels.json, which the JavaScript coverage check reads too.

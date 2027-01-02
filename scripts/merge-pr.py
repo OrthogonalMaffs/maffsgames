@@ -573,7 +573,8 @@ def check_main(api, merge_of=newest_merge, jobs_of=run_jobs, push_first=True, ol
                     return False, said, r
             else:
                 green.append(at)
-                ok_why, ok_run = said, r
+                if len(green) == 1:          # the newest green one is the run named; older ones only clear earlier reds
+                    ok_why, ok_run = said, r
         if green and (not older or at is None or newest_at is None or newest_at - at > LOOK_BACK_S):
             break
         if len(seen) >= LOOK_BACK_N:
@@ -3343,6 +3344,9 @@ def jan_cases(main=check_main):
                + [run("B", "failure", ended="10:25"), run("A")]), True, "green")
     case("(JAN-2) a red run with a going fix on top: refused",
          judge([run("C", None), run("B", "failure", ended="10:15"), run("A")]), False, "failure")
+    got = judge([run("B"), run("A")])
+    out.append(("(JAN-2) with two green merges, the run named is the newest one's", got[0] and got[2]["id"] == 1000 + ord("B"),
+                str(got[2] and got[2]["id"])))
     # PROCESS-JAN 1: which skip-marker commits need no run of their own
     def passed(files):
         return queue_only(Fake(commits=[_commit("f" * 40, QUEUE_MSG, files=files)]), "f" * 40)

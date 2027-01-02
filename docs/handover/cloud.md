@@ -68,50 +68,78 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
-## 2027-01-01 (cloud): CHECK-ROOM, the full check set down from 256 jobs to 232 (Shared: Gate files)
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Take a Walk, Trig Worms, Prime Sprint
 
-Main 6d8299d went red in "CI timings and pack": the pack came to 258 groups, past GitHub's 256. check-large-screen.py was
-46% of all check time; its whole sessions at 1366x650 and 390x844, where the layer must do nothing, are gone (the engine
-units still hold zoom 1 there on the start screen, a question and Next). Their unit times are pruned from ci-timings.json,
-the pack rewritten, and ci-groups.py --check warns from 241 groups. No maths, answer, privacy or details check changed.
+FEEDBACK-TEACHES claim 2027-01-02 08:00: take-a-walk, trig-worms, prime-factorisation.
 
-## 2027-01-01 (cloud): PROCESS-JAN items 1-3 (Gate files, Shared)
+- A right answer keeps its working (Take a Walk now shows it after a right answer too) until Next; each verifier checks it, with a plant.
+- Shape Shifter, Higher Power and I Found a Mark already wait on Next with a reason: ticked off.
+- Close-out: #1460 (Log Laws, Matrix Crunch, Scale Factor Scaling) merged as 6656066, route merge-pr, main run 53263986973 green.
 
-Agent Claude Code; worktree /root/mg-pj, branch local/procjan (pushed as claude/fervent-babbage-hr203i once #1411 has merged).
-Done: (1) the guard passes over a skip-marker commit under docs/ that no check reads, and an unrun merge's refusal says to push
-an unmarked commit; (2) a main run still going no longer holds the next merge (green run behind it, green Gates, at most 3
-unjudged; a red run still stops all); (3) scripts/ci-retry.py: a failed browser line runs once more, noted as "retried"; a verify-* line only when the
-browser itself failed and no check said FAIL (Project Claude, 18:10).
-Noted: 6e4755c touched a handover, which the size check reads, so rule 1 does not pass over it; the message is what clears it.
-Close-outs: #1411 (BUS-REPLAY) merged as 7dabae5, route merge-pr, its main run follows it. #1441 (main's two red checks)
-merged as 832da08, route merge-pr --override on Jon's yes in chat, main run 53172192239 success.
-Next: item 4 (warnings, not reds) in a second PR. Owed: the first week's figures (second tries, merges that did not wait).
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Log Laws, Matrix Crunch, Scale Factor Scaling
 
-## 2027-01-01 (cloud): OVERNIGHT run
+FEEDBACK-TEACHES claim 2027-01-02 07:40: log-laws, matrix-crunch, scale-factor-scaling, proportion-blaster, partial-fractions-duel.
 
-Stopped before building (decisions.md, 2027-01-01 cloud OVERNIGHT 03:41). No cloud session was already working (no Claude commit in the last 2 hours on any open PR, no merge in the last 2 hours, no In progress line), so the run claimed (0fe0f0db) and read the queue. Main's merge guard is still red: the push run on main's newest merge (53055058465, e779fe6b, #1410) failed, and merge-pr.py refuses every PR until Jon reruns it or rules `--override` for #1417. Merged: nothing. Waits: #1411 (BUS-REPLAY, after #1414, behind the guard). Stopped: FEEDBACK-TEACHES batch 3 not started (unit-converter, tax-theft, percentage-flip, seven-bridges), as any PR would be held. Claim line removed.
+- A right answer (and in Matrix Crunch a right singular flag) keeps its working up until Next; each verifier checks it, with a plant.
+- Set aside: proportion-blaster and partial-fractions-duel (no working held; new reason lines are content, their own PR).
+- Close-out: #1459 (Formula Plug-In, Formula Unlocked, Integration Duel, Index Laws) merged as a3b7bf3, route merge-pr.
 
-Record: agent Claude Code; wall 0:15 (STOP); review cycles 0; amendments 0; usage n/a.
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Formula Plug-In, Formula Unlocked, Integration Duel, Index Laws
 
-## 2026-12-31 (cloud): BUS-REPLAY, items 1 to 8 and 10 to 12 (Medium; game unlisted)
+FEEDBACK-TEACHES claim 2027-01-02 06:55: force-resolver, moments-master, formula-plug-in, formula-unlocked, integration-duel, index-laws.
 
-- Nothing is outlined while answering; the chosen or pending box is the answer box (keypad types into it on a phone); Stages 1 and 4 start with the cursor in the answer box on a computer; the Stage 3 wrong number says what to do, then the sum; the picked-at-random reason quotes the question; one width for every number column.
-- New: `scripts/verify-walked-game.py` (four plants); `verify-two-way.py` checks every quoted `says` is in its own question (plant).
-- A wrong step now costs its mark only: its box is filled and Next carries on. Stage 4 writes no fraction twice; the what-ifs (Jon's, verbatim) show once a question ends, doubling the hold on a right answer so they can be read.
-- Item 12, the station: wall, band, platform and the departures board, question on a ticket, the what-if as a speech bubble; none of it in Aa; page CSS only. The mock-up's clock and green outline are left out (right and wrong stay a symbol and a word, never a colour).
-- Item 9, the start picture: the cover (#1405, merged e870ccf) below the stage list with its covers.json alt text, as bigger-bit carries its own. At listing, `apply-start-art.py` will write `alt=""` over it, as for any listed cover.
-- Owed: Project Claude plays all four stages.
+- A right answer shows the same working as a wrong one and waits on Next; each verifier checks it, with a plant.
+- Close-out: #1458 (Differentiation Duel, Dimension Checker, Complex Converter) merged as 7945f0f, route merge-pr.
+- Equatle ticked off and Wrong on the Internet left for its bank of lines (Project Claude's ruling, 2 Jan 04:30).
+- Set aside: force-resolver and moments-master (many items hold no working beyond the answer; new reason lines are content, their own PR).
 
-- #1409 close-out: merged as e0ee5cb15 on 31 Dec by merge-pr.py; main's run 53046134427. #1405 and #1407 (art) merged as e870ccf54 and 1cbf485ba (user's ask).
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Differentiation Duel, Dimension Checker, Complex Converter
 
-## 2026-12-31 (cloud): BIGGER-BIT-REPLAY items 1 to 5
+FEEDBACK-TEACHES claim 2027-01-02 06:30: chart-interrogator, complex-converter, differentiation-duel, dimension-checker.
 
-Brief: next.md, BIGGER-BIT-REPLAY. Solid or dashed shows the drawn line and its name only, asked once; a new question empties the graph's screen-reader line; Stage 5 is dealt as the brief's five-level ramp (`level5`, `RAMP5` in inequality-gen.js); a line with y whole for only some x says how to pick x; Stage 6 numbers x in 1s or 2s (`grid: [1, gy]`, two units either side of the roots). verify-bigger-bit.py: the ramp over 500 seeds, and no rule on a choice, once-only question, silence, hint and x-axis checks, each with a plant. The game is unlisted: no /updates/ line. **Owed: item 6** (drag to draw on number lines and in Stage 6, with its fourth step), its own Shared PR.
+- Close-out: #1457 (Characteristic Quest, Eigenvalue Extractor, Better Value) merged as b658bf1, route merge-pr.
+- A right answer shows the same working as a wrong one and waits on Next; each verifier checks it, with a plant. Complex Converter: Form Roulette only (Triples is a timed matching game; Argand Sniper already waits).
+- Set aside: chart-interrogator (a right reading needs new reason lines; its own PR).
 
-- #1400 close-out: approval carried; merged as af4d49d63 on 31 Dec by merge-pr.py --await-approval; main's run 53030884590. main's run 53024517547 (after #1406) failed once on eigenvector-engine's large-screen check and passed on one re-run (user's yes, 31 Dec): a flake.
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Characteristic Quest, Eigenvalue Extractor, Better Value
 
-## 2026-12-31 (cloud): KEYPAD-LAST, first pair: like-terms-collector and percentage-flip
+FEEDBACK-TEACHES claim 2027-01-02 05:40: bearing-blitz, better-value, characteristic-quest, eigenvalue-extractor.
 
-Both take MaffsKeypad for their typed answers on touch screens; marking is unchanged (MaffsAnswer). Both now load scroll.js, which the keypad needs to keep itself on screen. `check-site.py`'s typing helper now types into the keypad's read-only boxes (shared check: without it the lock check cannot reach an answer by touch on any keypad game that has no hint). Left on row 3.21: 52dle, chart-interrogator, factor-theorem, fermi-lab, given-that, screening-room, estimation-golf, tax-theft, glorious-gantt.
-- #1396 close-out: approval carried to its head; merged as 3c866515a on 31 Dec by merge-pr.py; main's run 52981655948. #1395 close-out, addendum: main's runs at 82ee6c6 (52945786532, 52946461223) passed.
+- Close-out: #1456 (Word Problem Decoder, Eigenvector Engine, Squared Squirrel, Proof Builder) merged as c677941, route merge-pr.
+- A right answer shows the same working as a wrong one and waits on Next; each verifier checks it, with a plant. Bearing Blitz already shows its reason: ticked off.
+- Set aside: binomial-blaster (the bank holds no working; needs a computed reason for each question type, its own PR).
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Word Problem Decoder, Eigenvector Engine, Squared Squirrel, Proof Builder
+
+FEEDBACK-TEACHES claim 2027-01-02 03:10: word-problem-decoder, proof-builder, squared-squirrel, eigenvector-engine.
+
+- Done: a right answer shows the same why as a wrong one and waits on Next. Squirrel's nine fixed Stage 1 readings each hold a one-line reason. Each verifier checks it, with a plant.
+- Close-out: #1455 (Probability Pioneer) merged as 7608a8d, route merge-pr.
+- Proof Builder: counter-examples show their steps, a right proof order shows the proof (and its note where it has one), each right induction step shows its steps; all wait on Next. The reading time at an induction step is taken out of the score's clock.
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Probability Pioneer (and Spot the Muppet ticked off)
+
+FEEDBACK-TEACHES claim 2027-01-02 02:50: wrong-on-the-internet, equatle, spot-the-muppet, probability-pioneer.
+
+- Probability Pioneer: each Stage 1 label now gives the count ("6 of the 6 faces are below 7"); its verifier holds the count to the item's `p`, with a plant. Stages 2 and 3 already gave reasons.
+- Spot the Muppet already passes: the working shows after marking, right or wrong, and Next waits.
+- Wrong on the Internet and Equatle: asked in decisions.md, not changed.
+- Close-out: #1453 (Tax Theft, Quadratic Factoriser) merged as f5a2a00, route merge-pr.
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Tax Theft and Quadratic Factoriser
+
+FEEDBACK-TEACHES claim 2027-01-02 00:45: tax-theft, quadratic-factoriser.
+
+Close-out: #1451 (POSSIBLY-DAFT) merged as d17a099, route merge-pr, judged main run 53230521057.
+
+- Tax Theft: a right step shows its sum and waits on Next; a wrong step shows the hint, then the sum without its result, brought on screen. Its verifier recomputes both on all 20 salaries, with a wrong-figure plant.
+- Quadratic Factoriser: a right answer in all three levels (and the last guided step) shows its check or working and waits on Next; "1x" is now "x" in its brackets. Its verifier recomputes the line on every pooled item, with three plants.
+- #1366 already covered Unit Converter, Percentage Flip and Seven Bridges. Still set aside: trig-wars, standard-form-blitz, its-just-base-60-bruv.
+- Noticed, not changed: Tax Theft sends one `question_answered` per try, not one per step (ruling of 13-14 Nov 2026); a wrong guided step in Higher Quadratic Factoriser names no mistake.
+
+## 2027-01-02 (cloud): POSSIBLY-DAFT, sillier questions and more of them in Possibly, Maybe (Medium; unlisted)
+
+Close-out: #1449 (BIGGER-BIT-LOOK) merged as 86e8432, route merge-pr, judged main run 53218625949.
+
+The thirteen questions verbatim (one box: fraction, decimal or %), Pythagoras's three lines after their own questions only, the next-baby event replaced, a pool of at least 40 a stage with no round repeating the last, an unnamed wrong answer told the answer and that question's reason, drawings for dice, coin, card, bag and wheel, and the cage look. The keypad has no % key (shared file; the brief is Medium): a percentage can be typed on a keyboard, and 0 or 0/8 on the pad. `verify-chart-drawings.py` plant anchor updated with the wedge class. Owed: Project Claude plays all five stages.
 

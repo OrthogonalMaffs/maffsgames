@@ -541,6 +541,15 @@ SWEEP_JS = r"""(VALID) => {
     for (const w of words) { const ws = w.replace(/\s+/g, ' ').split(' ').slice(0, 3).join(' '); if (!t.includes(ws)) out.push(['render', where, 'prose lost its spaces: ' + JSON.stringify(ws)]); }
   };
   const sol = () => document.getElementById('solution');
+  const closeSol = () => { if (window.MaffsNext) MaffsNext.clear(sol()); sol().className = 'solution'; };
+  // SR-36: a right answer shows every line of its reason and waits on Next.
+  const right = (where, lines) => {
+    const got = sol().querySelectorAll('.step').length;
+    if (!sol().classList.contains('show') || !lines.length || got !== lines.length || !sol().querySelector('.maffs-next'))
+      out.push(['why', where, 'a right answer does not show its reason and Next (' + got + ' of ' + lines.length + ' lines)']);
+    else { looks(where + ' reason', sol()); lines.forEach(st => prose(where + ' reason', st, sol())); }
+    closeSol();
+  };
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('game').classList.add('active');
   // Counter
@@ -559,9 +568,8 @@ SWEEP_JS = r"""(VALID) => {
         (q.steps || []).forEach(st => prose('counter ' + lv + '[' + i + '] step', st, sol()));
         if (q.misconception) prose('counter ' + lv + '[' + i + '] misconception', q.misconception, sol());
         if (sol().querySelector('.next-btn')) out.push(['mark', 'counter ' + lv + '[' + i + ']', 'a hand-rolled Next button (canon 7.6: MaffsNext)']);
-        if (window.MaffsNext) MaffsNext.clear(sol());
-        sol().className = 'solution';
-      }
+        closeSol();
+      } else right('counter ' + lv + '[' + i + ']', q.steps || []);
     }
   });
   // Sorter
@@ -571,6 +579,7 @@ SWEEP_JS = r"""(VALID) => {
     const slots = [...document.querySelectorAll('.sort-slot')];
     for (const li of order) slots.find(s => s.dataset.origLine === q.lines[li]).click();
     document.querySelector('.sort-check').click();
+    if (score > 0) right('sorter "' + q.title.slice(0, 40) + '"', q.lines.map((l, i) => l));
     return score > 0;
   };
   // Orders reviewed as valid proofs (VALID_ORDERS): the game must accept these and no others (SR-24).
@@ -619,9 +628,8 @@ SWEEP_JS = r"""(VALID) => {
       if (b.classList.contains('correct') !== (pick === stg.correct)) out.push(['mark', 'induction[' + i + '] stage ' + (si + 1), pick + ' mis-marked']);
       if (pick !== stg.correct) {
         looks('induction[' + i + '] stage ' + (si + 1) + ' solution', sol());
-        if (window.MaffsNext) MaffsNext.clear(sol());
-        sol().className = 'solution';
-      }
+        closeSol();
+      } else right('induction[' + i + '] stage ' + (si + 1), stg.steps || []);
     }
   }));
   return out;
@@ -671,6 +679,8 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('counter alevel[0] in Chromium: a right answer', 'a right answer moves on by itself',
+     "showRightPanel('Why',q.steps,'',closeSolutionAndNext);", "qIdx++;MaffsLock.timer(nextQ,900);"),
     ('counter "The sum of two irrational', 's1-005: the TRUE option missing from a false item',
      r"\\approx 3.15','This statement is actually TRUE']", r"\\approx 3.15','\\sqrt{5}+\\sqrt{7} \\approx 4.88']"),
     ('counter "The product of two irrational', 's1-010: distractors without results beside a key with one',

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: Site navigation (back link to the hub the student came from, kept on reload and level switch, as written otherwise; stage-exit's row and HUD agree; the class page's name carried there and back; the margin logo only where it fits; planted faults caught) | --selftest && --check
-# ci-deps: schools/assets/site-nav.js schools/assets/stage-exit.js schools/assets/favicon.svg class/index.html schools/assets/kids-look.js scripts/apply-class-page.py games/sums-in-disguise/index.html games/some-thingies/index.html games/angle-ace/index.html scripts/fixtures/nav-game.html scripts/fixtures/nav-other-game.html games/free-daily-pizza/index.html games/52dle/index.html scripts/fixtures/nav-full-width.html scripts/fixtures/nav-no-back-link.html op/index.html essentials/index.html games/scale-factor-scaling/index.html scripts/fixtures/nav-title-goes.html schools/assets/large-screen.js .claude/rules/game-roster.md scripts/apply-site-nav.py scripts/check-start-mount.py
+# ci-deps: schools/assets/site-nav.js schools/assets/stage-exit.js schools/assets/favicon.svg class/index.html schools/assets/kids-look.js scripts/apply-class-page.py games/sums-in-disguise/index.html games/some-thingies/index.html games/angle-ace/index.html scripts/fixtures/nav-game.html scripts/fixtures/nav-other-game.html games/free-daily-pizza/index.html games/52dle/index.html scripts/fixtures/nav-full-width.html scripts/fixtures/nav-no-back-link.html op/index.html essentials/index.html games/scale-factor-scaling/index.html scripts/fixtures/nav-title-goes.html schools/assets/large-screen.js docs/rules/game-roster.md scripts/apply-site-nav.py scripts/check-start-mount.py
 """Site navigation (contract SITE-NAV, Jon 21 Nov 2026; canon §7.5.8): schools/assets/site-nav.js.
 
     python scripts/check-site-nav.py --static     # the static rule (check-site.py runs this in its site-wide part)
@@ -62,13 +62,15 @@ BACK_LINK = re.compile(r'<a\b[^>]*\bclass="[^"]*\bback-link\b')
 OWN_LOGO = re.compile(r'\bclass="[^"]*\b(?:logo|numblr-logo|header-logo)\b')
 OPT_OUT_ATTR = re.compile(r'<html\b[^>]*\bdata-site-logo="off"')
 SKIP_DIRS = {'docs', 'tools', 'node_modules', 'scripts', 'claude'}
-ROSTER = os.path.join(ROOT, '.claude', 'rules', 'game-roster.md')
+sys.path.insert(0, HERE)
+import bank_common as _bc  # noqa: E402  RULES-MOVE: the roster's one path
+ROSTER = os.path.join(ROOT, *_bc.ROSTER_REL.split('/'))
 NAME_ATTR = re.compile(r'\bdata-game-name="([^"]*)"')
 ROSTER_ROW = re.compile(r'^\|\s*\d+\s*\|\s*([^|]*?)\s*\|\s*`([a-z0-9-]+)`\s*\|', re.M)
 
 
 def roster_names(text=None):
-    """{slug: the roster's Game column} for every numbered row of .claude/rules/game-roster.md (a withdrawn game's row is
+    """{slug: the roster's Game column} for every numbered row of docs/rules/game-roster.md (a withdrawn game's row is
     numbered "—" and is not one). The one reader of the roster for the name label; apply-site-nav.py imports it."""
     if text is None:
         with open(ROSTER, encoding='utf-8') as f:
