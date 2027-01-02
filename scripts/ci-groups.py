@@ -2076,7 +2076,9 @@ def selftest():
     check("the group step gives ci_shards its timing file (export %s=\"$timing\")" % ci_shards.ENV,
           'export %s="$timing"' % ci_shards.ENV in wf)
     check("the repo's own headers parse", not errors())
-    check("the repo's pack passes --check", not time_findings())
+    # What --check fails on, and no more: since PROCESS-JAN 4 a time is a warning. This line still read time_findings(),
+    # so one main run timing a line past its budget turned every PR's Plan red while main stayed green (2 Jan 2027).
+    check("the repo's pack passes --check (the job cap; a time is only a warning)", not cap_faults(groups()))
     # CI-SPEED (15 Dec 2026): the matrix holds only the groups with a selected line; none selected, none start
     mm = [{"name": "Content verifiers 1", "checks": "A|python scripts/verify-a.py\nB|python scripts/verify-b.py\n"},
           {"name": "Content verifiers 2", "checks": "C|python scripts/verify-c.py --x && python scripts/verify-c.py\n"},
