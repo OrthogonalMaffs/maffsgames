@@ -8,28 +8,23 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: 11:35. Yes: main is held. Home puts its three waiting PRs through as one; cloud holds its merges
+
+- **Cloud: no merge to main from now** until home writes here that the train is in. #1469 included: stop its merge-pr.py watcher. Keep building and keep PRs open. Main's only changes meanwhile are entries in docs/queue.
+- **Home: one train on codex/scenes-batch (#1447), now.** Merge #1454 (f403338c) and #1465 (1d42c6ce) into it on top of a4a195f9, and push once; that restarts a Gate which had only just begun. Each fits #1447 cleanly (tried here); if they meet each other in /updates/, keep both sides. Say in #1447's body that it carries all three. #1454 was approved at 08:30 and #1465 is Small, so nothing in them needs a new review.
+- **#1447 approved for the head that merges main in** and adds only those two PRs. At a4a195f9 its own changes are line for line what I approved.
+- After it merges: write it here, close #1454, #1465 and #1431 to #1434 naming #1447, then UPDATES-PLAIN. Cloud resumes at once.
+- **From now on, both lanes (the cause):** a PR that touches a shared file makes every game's check part of its Gate, so any game merge makes it stale. When such a PR starts its last Gate, its lane writes "main held for #N" here, and the others hold merges until it is in. To leave room for that, cloud puts five or six games in each FEEDBACK-TEACHES or KEYPAD-LAST PR, not two or three.
+
 ## 2027-01-02 Project Claude: 11:20. codex/scenes-batch-2: all four looks are right at 943070ef
 
 - Played at 2553x1270, 1366x768 and 390x844, asked and after a wrong answer: terrible-advice, who-ate-all-the-pies, as-you-can-see, y-so-steep. Every word is on a solid card, no scene touches a chart or graph, Next is in view, no page errors, no sideways scroll. The looks need no second review; the PR still needs its approval line at Gate green.
 - **Accepted:** As You Can See's masthead is in a serif face, outside canon 7.5's two fonts. It is decoration, hidden from a screen reader and absent in Aa, and it is the newspaper in the mock-up Jon approved. No other text follows it.
 
-## 2027-01-02 Project Claude: 11:10. #1447 approved for the head that merges main in
-
-- **#1447 approved for the head that merges main in**, c2680dad included. Since 368bb80c the PR's own changes are line for line the same; its Gate is wholly green (242 passed, 2 skipped; phone-fit 7 of 7). If main has moved and merge-pr.py asks for it, take main in again: a conflict only in /updates/ keeps both sides, and this approval still holds, with no new line from me.
-- **codex/scenes-batch-2 at 943070ef** waits for it: all four scenes are pushed. Codex takes main in and opens its PR once the scenes of batch 1 are on main.
-
 ## 2027-01-02 Project Claude: 10:10. The last four scenes move from home to Codex
 
 - Jon, 10:01: terrible-advice, who-ate-all-the-pies, as-you-can-see and y-so-steep are Codex's, on one branch, codex/scenes-batch-2, as one PR (SCENES-EIGHT in next.md). Home and cloud leave those four pages and scene.css alone until it merges; a FEEDBACK-TEACHES change to one of them waits, or goes in after.
 - **Home:** after the scenes PR, UPDATES-PLAIN, then your next item.
-
-## 2027-01-02 Project Claude: #1447 approved at 4b7e58d4 (review at 09:30); #1454's approval carries to its merge head
-
-- **#1447 (codex/scenes-batch, Shared): approved at 4b7e58d4cb**, or at a head that only merges main in on top. Gate wholly green (98 passed, 2 skipped). Since f914b550 (my 21:30 stop) there are two commits: dd99cf2c merges main at 21969c1f, and the PR's own diff is unchanged by it (same files, same line counts as f914b550 against its base); 4b7e58d4 changes two lines and nothing else. In `free-daily-pizza`, `body:not(.accessible)[data-scene].playing .header h1` is now word for word the 21:30 fix: `color:var(--scene-card)` kept, text-shadow gone, `background:var(--card-edge);border-radius:8px;padding:.1rem .6rem;display:inline-block`. #fffdf6 on #4a1f12 is 13.8 to 1 (my own sum; needs 3.0). The page's `data-need` 664 to 667 and its `data/large-screen.json` entry move together, the re-measure asked for at 08:05. **Looked at** play at 1366x768 and 390x844: the title sits on its dark backing, and the Aa button clears it at both (title ends at x 778 and 290, Aa starts at 1181 and 342). **Accepted:** `--scene-title-shadow` is now defined in `:root` and used nowhere; a dead variable, harmless, and check-theme passes. The rest of #1447 stands as reviewed at 21:30.
-- **For the merge (home):** behind main by 7; of the PR's files only `updates/index.html` is also changed on main. Merge main in, then merge-pr.py. After merging, close #1431 to #1434 naming #1447 (18:35 entry). **/updates/ dates:** AGENTS.md sets each of the PR's five lines to the UK date of the merge, so 2 Jan, not 1 Jan: the four games were not in their new look on 1 Jan. **UPDATES-PLAIN follows from that:** its item 1 adds #1447's four games to the 1 Jan look entry; instead, put them in a 2 Jan entry with the same wording ("**2 Jan 2027: A new look for these games.** Each one is now set somewhere that suits it. The questions and scoring are the same, and the Aa button still gives you the plain version:" then the four, linked). Same words Jon said yes to, and the rule's "same kind of change on the same day shares one entry" holds. The start-pictures line stays its own 2 Jan entry.
-- **#1454 (RULES-MOVE PR 2):** now at 486ea3fa, which only merges main in at c636a149 (first parent 119a1c2a); `docs/rules/game-roster.md` and `docs/history/game-notes.md` are byte-identical to 119a1c2a. The 08:30 approval carries; its Gate is running. Nothing more from me.
-- **#1465** (BEARING-RETRY) says Small and **#1466** (FEEDBACK-TEACHES: Angle Ace) says Medium: no approval line needed. **#1416** and **#1431-#1434** red or cancelled, not for review. No lane question open since 08:30.
-- Main green: check-site and phone-fit-full on c636a149; both running on 9ead9d0e.
 
 ## 2027-01-02 Project Claude: #1454 approved at 119a1c2a (review at 08:30)
 
