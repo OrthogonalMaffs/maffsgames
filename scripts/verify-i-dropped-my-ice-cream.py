@@ -562,7 +562,7 @@ DRAW_JS = r"""([mode, id]) => {
   const sides = [...svg.querySelectorAll('line.c-side')].map(l => [l.x1.baseVal.value, l.y1.baseVal.value, l.x2.baseVal.value, l.y2.baseVal.value]);
   const sector = svg.querySelector('path.c-line');
   const under = [];   // labels with a drawn line, curve or dot under them
-  for (const g of svg.querySelectorAll('line, path.c-line, path.c-back, path.c-thin, circle.c-line, ellipse')) {
+  for (const g of svg.querySelectorAll('line, path.c-line, path.c-back, path.c-thin, path.c-waffle, circle.c-line, ellipse')) {
     const n = g.getTotalLength();
     for (let d = 0; d <= n; d += 1) {
       const pt = g.getPointAtLength(d);
@@ -570,6 +570,7 @@ DRAW_JS = r"""([mode, id]) => {
     }
   }
   return { vb: [vb.x, vb.y, vb.width, vb.height], labels, slants, circle: !!circle, sides, under, path: sector && sector.getAttribute('d'),
+           wafer: svg.querySelectorAll('.c-wafer').length, waffle: svg.querySelectorAll('.c-waffle').length, scoop: svg.querySelectorAll('.c-scoop').length,
            width: svg.getBoundingClientRect().width, scroll: document.documentElement.scrollWidth };
 }"""
 
@@ -669,6 +670,12 @@ def check_diagrams(page, html, out, info):
                     for l in r['labels']:
                         if l['lab'] == 'h' and any(seg_hits_box(s, l) for s in r['slants']):
                             out.append('%s: the height label crosses the slant edge' % tag)
+            # ICE-CREAM-LOOK: a cone that is an ice cream has its wafer (and, with a hemisphere on top, its scoop); a pipe, tin or lampshade has neither
+            ice = 'ice cream' in q['prompt'].lower() and st in (3, 4, 8)   # a cone; a scoop that is a ball is not drawn as one
+            want_parts = (1 if ice else 0, 1 if ice else 0, 1 if ice and st == 8 else 0)
+            if (r['wafer'], r['waffle'], r['scoop']) != want_parts:
+                out.append('%s: wafer, lattice and scoop are %s, should be %s (%s)' % (tag, (r['wafer'], r['waffle'], r['scoop']), want_parts,
+                                                                                    'an ice cream' if ice else 'not an ice cream'))
             if got != want or len(r['labels']) != len(want):
                 out.append('%s: labels %s, should be exactly %s' % (tag, [(l['lab'], l['text']) for l in r['labels']], want))
             L = r['labels']
@@ -684,6 +691,14 @@ def check_diagrams(page, html, out, info):
                 out.append('%s: wider than %d px (%s, page %s)' % (tag, PHONE[0], r['width'], r['scroll']))
             n += 1
     info['diagrams'] = n
+    # Aa: the page as it was, none of the parlour
+    iid8 = next(q['id'] for q, _ in bank['gcse'] if q['stage'] == 8)
+    page.evaluate(DRAW_JS, ['stage-8', iid8])
+    page.evaluate('document.body.classList.add("accessible")')
+    shown = page.evaluate('[".awn", ".counter", ".c-wafer", ".c-waffle", ".c-scoop"].map(s => getComputedStyle(document.querySelector(s)).display)')
+    page.evaluate('document.body.classList.remove("accessible")')
+    if shown != ['none'] * 5:
+        out.append('Aa still draws the parlour: %s' % shown)
 
 
 # ---------------------------------------------------------------- play
@@ -800,6 +815,8 @@ PLANTS = [
      'bank', r'gcse_038: a stage-4 prompt without "solid"'),
     ('a hemisphere without its flat face', [('"answers":{"V":1526.8,"A":763.4}', '"answers":{"V":1526.8,"A":508.9}')],
      'bank', r'gcse_079: A 508\.9, recomputed 763\.4'),
+    ('a lampshade drawn with a wafer', [("if (/ice cream/i.test(q.prompt)) wafer(svg, Ap, L, Rt);", "wafer(svg, Ap, L, Rt);")],
+     'diagrams %dx%d' % PHONE, r'wafer, lattice and scoop are \(1, 1, 0\), should be \(0, 0, 0\)'),
     ('a hemisphere of radius 3', [('"given":{"r":9},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A bowl is a solid hemisphere with radius 9 cm',
                                    '"given":{"r":3},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A bowl is a solid hemisphere with radius 3 cm')],
      'bank', r'gcse_079: a ball of radius 3'),
