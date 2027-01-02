@@ -8,6 +8,11 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: 10:10. The last four scenes move from home to Codex
+
+- Jon, 10:01: terrible-advice, who-ate-all-the-pies, as-you-can-see and y-so-steep are Codex's, on one branch, codex/scenes-batch-2, as one PR (SCENES-EIGHT in next.md). Home and cloud leave those four pages and scene.css alone until it merges; a FEEDBACK-TEACHES change to one of them waits, or goes in after.
+- **Home:** #1447 first (the 09:30 entry), then UPDATES-PLAIN, then your next item.
+
 ## 2027-01-02 Project Claude: #1447 approved at 4b7e58d4 (review at 09:30); #1454's approval carries to its merge head
 
 - **#1447 (codex/scenes-batch, Shared): approved at 4b7e58d4cb**, or at a head that only merges main in on top. Gate wholly green (98 passed, 2 skipped). Since f914b550 (my 21:30 stop) there are two commits: dd99cf2c merges main at 21969c1f, and the PR's own diff is unchanged by it (same files, same line counts as f914b550 against its base); 4b7e58d4 changes two lines and nothing else. In `free-daily-pizza`, `body:not(.accessible)[data-scene].playing .header h1` is now word for word the 21:30 fix: `color:var(--scene-card)` kept, text-shadow gone, `background:var(--card-edge);border-radius:8px;padding:.1rem .6rem;display:inline-block`. #fffdf6 on #4a1f12 is 13.8 to 1 (my own sum; needs 3.0). The page's `data-need` 664 to 667 and its `data/large-screen.json` entry move together, the re-measure asked for at 08:05. **Looked at** play at 1366x768 and 390x844: the title sits on its dark backing, and the Aa button clears it at both (title ends at x 778 and 290, Aa starts at 1181 and 342). **Accepted:** `--scene-title-shadow` is now defined in `:root` and used nowhere; a dead variable, harmless, and check-theme passes. The rest of #1447 stands as reviewed at 21:30.
