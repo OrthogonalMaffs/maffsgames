@@ -180,6 +180,39 @@ def check_bank(fails, bank):
                     fails.append('%s: options %s and %s are equal in value' % (w, opts[p], opts[k]))
 
 
+def check_working(fails, bank):
+    """canon SR-36: every item's working. Each whole-maths line with "=" is an identity in x once the decomposition's
+    letters take their solved values; a cover-up step's number is the numerator at the root named; a "Find A/B/C"
+    working ends on that letter and the key."""
+    one = re.compile(r'^\\\((.*)\\\)$')
+    for i, q in enumerate(bank):
+        w = 'item %d (%s | %s): working' % (i, q['q'], q['ask'])
+        lines = q.get('w') or []
+        if len(lines) < 2:
+            fails.append('%s is missing' % w)
+            continue
+        parts = q['q'].split('=')
+        vals = {}
+        if len(parts) == 2:
+            form = read(parts[1])
+            vals = solve_identity(read(parts[0]), form, sorted(form.free_symbols - {x}, key=str)) or {}
+        for k, ln in enumerate(lines):
+            m = one.match(ln)
+            if m and '\\(' not in m.group(1) and '=' in m.group(1):
+                lhs, rhs = (read(t).subs(vals) for t in m.group(1).split('=', 1))
+                if sp.simplify(lhs - rhs) != 0:
+                    fails.append('%s line %d is not true: %s' % (w, k + 1, ln))
+            put = re.match(r'Put \\\(x = (.*?)\\\): every', ln)
+            if put:
+                top = read(group(parts[0].strip(), parts[0].strip().index('{'))[0])
+                step = one.match(lines[k + 1]).group(1).split('=')[0]
+                if sp.simplify(top.subs(x, read(put.group(1))) - read(step)) != 0:
+                    fails.append('%s: %s is not the top of the fraction at x = %s' % (w, step, put.group(1)))
+        find = re.match(r'Find ([ABC])\b', q['ask'])
+        if find and lines[-1] != '\\(%s = %s\\)' % (find.group(1), q['correct']):
+            fails.append('%s does not end on %s = %s' % (w, find.group(1), q['correct']))
+
+
 SWEEP_JS = r"""() => {
   window.setTimeout = () => 0; window.setInterval = () => 0;
   if (window.MaffsLock) MaffsLock.FRESH_MS = 0;
@@ -196,6 +229,10 @@ SWEEP_JS = r"""() => {
       b.click();
       const right = b.classList.contains('correct');
       if (right !== (pick === q.correct)) out.push([i, pick, right ? 'marked right' : 'marked wrong']);
+      const n = document.querySelectorAll('#workRow .maffs-ref-phone .wl').length;
+      if (n !== (q.w || []).length || !n) out.push([i, pick, 'shows ' + n + ' working lines']);
+      if (!document.querySelector('#nextMount .maffs-next')) out.push([i, pick, 'does not wait on Next']);
+      if (document.querySelector('#workRow .katex-error')) out.push([i, pick, 'has a working line KaTeX cannot render']);
     }
   });
   return out;
@@ -307,6 +344,10 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('item 0 ', 'SR-36: a working line that is not true', "'\\\\(5 = A(x+2) + B(x+1)\\\\)','Put \\\\(x = -1\\\\): every other letter drops out','\\\\(5 = A\\\\)','\\\\(A = 5\\\\)']},\n  {q:'\\\\dfrac{5}{(x+1)(x+2)} = \\\\dfrac{A}{x+1} + \\\\dfrac{B}{x+2}',ask:'Find B'",
+     "'\\\\(5 = A(x+1) + B(x+2)\\\\)','Put \\\\(x = -1\\\\): every other letter drops out','\\\\(5 = A\\\\)','\\\\(A = 5\\\\)']},\n  {q:'\\\\dfrac{5}{(x+1)(x+2)} = \\\\dfrac{A}{x+1} + \\\\dfrac{B}{x+2}',ask:'Find B'"),
+    ('item 0 ', 'SR-36: a right answer moving on by itself', "/* SR-36: the working shows after a right answer too, and waits on Next */showAnswer(q,ok)}",
+     "if(ok)MaffsLock.timer(adv,1000);else showAnswer(q,ok)}"),
     ('item 8 ', 't5-001: A keyed 1/2', "correct:'-\\\\dfrac{1}{2}',d:['\\\\dfrac{1}{2}','1','\\\\dfrac{5}{2}']",
      "correct:'\\\\dfrac{1}{2}',d:['-\\\\dfrac{1}{2}','1','\\\\dfrac{5}{2}']"),
     ('item 46 ', 't5-004: remainder keyed 2', "correct:'3',d:['2','5','0']", "correct:'2',d:['3','5','0']"),
@@ -335,7 +376,8 @@ def main():
     bank = play(fails, html)
     if bank is not None:
         check_bank(fails, bank)
-    print('%s: %d items solved from their stems (SymPy), every option clicked in Chromium' % (SLUG, len(bank) if bank else 0))
+        check_working(fails, bank)
+    print('%s: %d items solved from their stems (SymPy), their working checked, every option clicked in Chromium' % (SLUG, len(bank) if bank else 0))
     ok = True
     if not args.no_selftest and not args.against:
         for tag, what, old, new in PLANTS:
@@ -347,6 +389,7 @@ def main():
             planted = play(rep, html.replace(old, new))
             if planted is not None:
                 check_bank(rep, planted)
+                check_working(rep, planted)
             hit = [f for f in rep if f.startswith(tag)]
             ok = ok and bool(hit)
             print('  self-test %-52s %s' % (what, ('caught: ' + hit[0][:110]) if hit else '*** MISSED ***'))

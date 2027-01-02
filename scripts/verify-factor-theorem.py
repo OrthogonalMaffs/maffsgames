@@ -467,6 +467,69 @@ ASK_ROOTS = re.compile(r'\b(solve|state all roots|find all values)\b', re.I)
 ASK_FACT = re.compile(r'factoris', re.I)
 
 
+# The conditions that fix the letters in an item's polynomial, for the working (canon SR-36).
+CONDS = {'p30': lambda F: [at(F, 2), at(F, -1) + 18], 'p37': lambda F: [at(F, 1), at(F, -3)],
+         'p40': lambda F: [at(F, 1), at(F, -2), at(F, 5)], 'T2': lambda F: [at(F, 1)],
+         'T4': lambda F: [at(F, 3), at(F, 1) - 12], 'T8': lambda F: [at(F, -2)]}
+
+
+def working_maths(text):
+    t = re.sub(r'\\tfrac\{(\d+)\}\{(\d+)\}', r'(\1/\2)', text).replace('\\;', '').replace('\\quad', '')
+    return parse(t.replace('{', '(').replace('}', ')'))
+
+
+def check_working(fails, content):
+    """Every unscaffolded practice item and test question states its working, and every equation in it is true of the
+    item's own polynomial (its letters at the values its conditions give)."""
+    items = [('p%d' % it['id'], it) for it in content['practice']['questions']
+             if not it.get('scaffoldSteps') and not it.get('options')]
+    items += [(it['id'], it) for it in content['test']['questions']]
+    for uid, it in items:
+        lines = it.get('working') or []
+        if len(lines) < 2:
+            fails.append('%s: no working (SR-36)' % uid)
+            continue
+        F = cubic(it['prompt'])
+        x_ = var_of(F)
+        if uid in CONDS:
+            F = sp.expand(F.subs(solve1(F, CONDS[uid](F), sorted(F.free_symbols - {x_}, key=str))))
+        sol = {}
+        if uid in CONDS:
+            raw = cubic(it['prompt'])
+            sol = solve1(raw, CONDS[uid](raw), sorted(raw.free_symbols - {x_}, key=str))
+        roots_ = set(sp.solve(F, x_))
+        for n, line in enumerate(lines):
+            for seg in re.findall(r'\\\((.*?)\\\)', line):
+                if '=' not in seg:
+                    continue
+                where_ = '%s: working line %d, %r' % (uid, n + 1, seg)
+                chain = [c.strip() for c in seg.split('=')]
+                call = re.match(r'^[fps]\((.+)\)$', chain[0].replace('\\tfrac{1}{2}', '(1/2)').replace('\\lambda', 'λ').replace('\\theta', 'θ'))
+                try:
+                    if call:
+                        arg = working_maths(call.group(1))
+                        want = F.subs(x_, arg)
+                        bad = [c for c in chain[1:] if sp.expand(working_maths(c).subs(sol) - want) != 0]
+                    elif chain[0] in (str(x_), {'omega': '\\omega', 'theta': '\\theta', 'lam': '\\lambda'}.get(str(x_), str(x_)), 't') \
+                            and len(chain) == 2 and working_maths(chain[0]) == x_ and ',' in chain[1]:
+                        given = {working_maths(c) for c in chain[1].replace('\\;', '').split(',')}
+                        bad = [] if given == roots_ else [chain[1]]
+                    elif ',' in seg:
+                        bad = [part for part in seg.split(',')
+                               if sp.expand(working_maths(part.split('=')[0]).subs(sol) - working_maths(part.split('=')[1]).subs(sol)) != 0
+                               or working_maths(part.split('=')[0]) in sol and sol[working_maths(part.split('=')[0])] != working_maths(part.split('=')[1])]
+                    else:
+                        first = sp.expand(working_maths(chain[0]).subs(sol))
+                        bad = [c for c in chain[1:] if sp.expand(working_maths(c).subs(sol) - first) != 0]
+                        if len(chain) == 2 and working_maths(chain[0]) in sol and sol[working_maths(chain[0])] != working_maths(chain[1]):
+                            bad = [chain[1]]
+                except Exception as e:  # noqa: BLE001
+                    fails.append('%s cannot be read (%s)' % (where_, str(e).splitlines()[0][:80]))
+                    continue
+                if bad:
+                    fails.append('%s is not true' % where_)
+
+
 def check(fails, content):
     """Every key, scaffold step and hint; returns the ACCEPTED lists computed from the keys."""
     accepted = {}
@@ -827,6 +890,45 @@ ENTER_JS = r"""() => {
   return document.getElementById('feedback').textContent;
 }"""
 
+# SR-36: the working is on screen after a right and after a wrong answer.
+WORKED_JS = r"""() => {
+  const out = [];
+  const show = (sec) => {
+    document.querySelectorAll('.section').forEach(e => e.classList.remove('active'));
+    document.getElementById('sec-' + sec).classList.add('active');
+  };
+  if (window.MaffsLock) MaffsLock.FRESH_MS = 0;
+  show('practice');
+  CONTENT.practice.questions.forEach((q, i) => {
+    if ((q.scaffoldSteps || []).length || q.options) return;
+    for (const val of [q.finalAnswer, '0']) {
+      practiceState = { qIdx: i, score: 0, maxScore: 0, hintsTotal: 0, answers: [], started: true };
+      renderPractice();
+      document.getElementById('final-answer').value = val;
+      document.getElementById('checkBtn').click();
+      const a = document.getElementById('practice-area');
+      out.push(['p' + q.id, (q.working || []).length, a.querySelectorAll('.worked-lines .wl').length,
+                !!a.querySelector('.katex-error'), document.documentElement.scrollWidth]);
+    }
+  });
+  show('test');
+  CONTENT.test.questions.forEach((q, i) => {
+    for (const right of [true, false]) {
+      testState = { qIdx: i, score: 0, maxScore: 0, startTime: Date.now(), answers: [], started: true };
+      renderTest();
+      q.parts.forEach((p, j) => {
+        if (p.options) [...document.querySelectorAll('#tpart-' + j + ' .opt-btn')].find(b => (b.dataset.val === p.answer) === right).click();
+        else document.getElementById('tpart-' + j).value = right ? p.answer : '99';
+      });
+      document.getElementById('tCheckBtn').click();
+      const a = document.getElementById('test-area');
+      out.push([q.id, (q.working || []).length, a.querySelectorAll('.worked-lines .wl').length,
+                !!a.querySelector('.katex-error'), document.documentElement.scrollWidth]);
+    }
+  });
+  return out;
+}"""
+
 # Answer once (canon 7.6.0, MaffsLock), with the real 300 ms window: Check clicked twice and Enter mark once; Next
 # clicked twice moves one question; a test question submitted twice scores once; each end screen submits once.
 LOCK_JS = r"""async () => {
@@ -1184,6 +1286,10 @@ def play(fails, html, accepted, sweep=True):
                     fails.append('Learn example %d at 390px: the page scrolls sideways (%dpx; factor-theorem-t5-018)' % (
                         i + 1, sw))
             check_option_play(fails, page.evaluate(OPTIONS_JS))
+            for uid, want, got, bad, sw in page.evaluate(WORKED_JS):
+                if got != want or not want or bad or sw > 390:
+                    fails.append('%s: %d of %d working lines shown after marking (KaTeX error %s, width %d; SR-36)' % (
+                        uid, got, want, bad, sw))
             wn = page.evaluate(WRONG_NEXT_JS)
             if wn['next'] or not wn['maffsNext']:
                 fails.append('wrong answer (p21): advanced by %s, not the shared Next control (canon 7.6; '
@@ -1295,6 +1401,7 @@ def verify(html):
     if content is None:
         return fails, None
     accepted = check(fails, content)
+    check_working(fails, content)
     pb = page_block(html)
     if pb is None:
         fails.append('the page has no ACCEPTED block: its typed answers are compared as strings '
@@ -1313,6 +1420,8 @@ def verify(html):
 
 
 PLANTS = [
+    ('p21', 'SR-36: a working line that is not true', "f(x) = (x - 2)(x^{2} + x - 12)", "f(x) = (x - 2)(x^{2} + x - 11)"),
+    ('p', 'SR-36: the working not shown in practice', "if (q.working) showWorked(document.getElementById('feedback'), q.working);", ""),
     ('p33', "s1-003: Q33's wrong options ending on the key's conclusion (SR-31)",
      r"\\(f(-2) = (-2)^n - 2^n = 0\\), so \\((x + 2)\\) is a factor.'", r"\\(f(-2) = (-2)^n - 2^n = 0\\), so \\((x - 2)\\) is a factor.'"),
     ('p33', 's1-007: Q33 without f defined',

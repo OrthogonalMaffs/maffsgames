@@ -21,6 +21,8 @@
 <script src="../../schools/assets/answer-count.js" defer></script>
 <script src="../../schools/assets/answer-lock.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
+<script src="../../schools/assets/mathtext.js"></script>
+<link rel="stylesheet" href="/schools/assets/fold.css">
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game.
 {}
 -->
@@ -65,7 +67,19 @@ body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color
 body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
 /* The answer after a wrong one (canon 7.6): beside Next (above it when the row is too narrow), which waits for the student */
-#after{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:.75rem}#after .maffs-next-wrap{width:auto}#after .maffs-next{margin:4px 0}.options:has(+ #after .fb:not(:empty)){margin-bottom:.5rem}.fb{text-align:center;font-size:.95rem;color:var(--text);margin:0}.fb:empty{display:none}.fb .fb-lbl{color:var(--muted);font-weight:600;margin-right:.35rem}.fb .katex{font-size:1.1em!important}
+#after{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:.75rem}#after .maffs-next-wrap{width:auto}#after .maffs-next{margin:4px 0}.options:has(+ #after .fb:not(:empty)){margin-bottom:.5rem}.fb{text-align:center;font-size:.95rem;color:var(--text);margin:0}.fb:empty{display:none}
+.work-row .maffs-ref{--ref-bg:var(--surface);--ref-edge:var(--accent);text-align:left}
+.work-row:not(.shown) > .maffs-ref{display:none}
+.work-row.shown > .maffs-ref-fits{display:none}
+.work-row.shown > .maffs-ref-phone{display:block}
+/* Open where it fits: every item and option measured 2 Jan 2027, normal and Aa; each band takes its worst need plus 30px. */
+@media (min-width: 320px) and (min-height: 1217px), (min-width: 760px) and (min-height: 886px) {
+  .work-row.shown > .maffs-ref-fits{display:block}
+  .work-row.shown > .maffs-ref-phone{display:none}
+}
+.work-row .wl{margin:.3rem 0;line-height:1.7;overflow-wrap:break-word}
+.work-row .wl .katex{font-size:1.05em!important}
+.fb .fb-lbl{color:var(--muted);font-weight:600;margin-right:.35rem}.fb .katex{font-size:1.1em!important}
 /* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
 @media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 </style>
@@ -81,7 +95,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
-<script src="/schools/assets/large-screen.js" data-need="533" data-need-aa="563" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="825" data-need-aa="855" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">
@@ -109,6 +123,18 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
     <div class="q-card"><div id="question"></div><div class="prompt" id="prompt"></div></div>
     <div class="options" id="options"></div>
     <div id="after"><div class="fb" id="fb" aria-live="polite"></div></div>
+    <!-- The working, between the answer and Next (canon 7.6.1, 7.6.2): open where it fits, collapsed elsewhere. -->
+    <div class="maffs-ref-row work-row" id="workRow">
+      <details class="maffs-ref maffs-ref-phone">
+        <summary><span class="maffs-ref-show">Working</span><span class="maffs-ref-title">How to get there</span></summary>
+        <div class="maffs-ref-body" aria-live="polite"></div>
+      </details>
+      <details class="maffs-ref maffs-ref-fits" open>
+        <summary><span class="maffs-ref-show">Working</span><span class="maffs-ref-title">How to get there</span></summary>
+        <div class="maffs-ref-body" aria-live="polite"></div>
+      </details>
+      <div id="nextMount"></div>
+    </div>
   </div>
   <div id="results" class="screen"><div class="results"><h2 id="resultTitle"></h2><div class="final-score" id="finalScore">0</div><div class="stats" id="statsLine"></div><button class="play-again" onclick="showMenu()">Play Again</button>
   <p id="teacherInvite"></p></div></div>
@@ -116,56 +142,56 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script>
 const QUESTIONS={
 alevel:[
-  {q:'\\dfrac{5}{(x+1)(x+2)} = \\dfrac{A}{x+1} + \\dfrac{B}{x+2}',ask:'Find A',correct:'5',d:['-5','1','2']},
-  {q:'\\dfrac{5}{(x+1)(x+2)} = \\dfrac{A}{x+1} + \\dfrac{B}{x+2}',ask:'Find B',correct:'-5',d:['5','-1','2']},
-  {q:'\\dfrac{3}{(x-1)(x+2)} = \\dfrac{A}{x-1} + \\dfrac{B}{x+2}',ask:'Find A',correct:'1',d:['3','-1','2']},
-  {q:'\\dfrac{3}{(x-1)(x+2)} = \\dfrac{A}{x-1} + \\dfrac{B}{x+2}',ask:'Find B',correct:'-1',d:['1','3','-3']},
-  {q:'\\dfrac{7x+1}{(x+1)(x-2)} = \\dfrac{A}{x+1} + \\dfrac{B}{x-2}',ask:'Find A',correct:'2',d:['-2','5','1']},
-  {q:'\\dfrac{7x+1}{(x+1)(x-2)} = \\dfrac{A}{x+1} + \\dfrac{B}{x-2}',ask:'Find B',correct:'5',d:['2','-5','7']},
-  {q:'\\dfrac{4x-1}{(x-1)(x+3)} = \\dfrac{A}{x-1} + \\dfrac{B}{x+3}',ask:'Find A',correct:'\\dfrac{3}{4}',d:['3','1','\\dfrac{1}{4}']},
-  {q:'\\dfrac{4x-1}{(x-1)(x+3)} = \\dfrac{A}{x-1} + \\dfrac{B}{x+3}',ask:'Find B',correct:'\\dfrac{13}{4}',d:['4','3','\\dfrac{3}{4}']},
-  {q:'\\dfrac{2x+3}{(x+1)(x-1)} = \\dfrac{A}{x+1} + \\dfrac{B}{x-1}',ask:'Find A',correct:'-\\dfrac{1}{2}',d:['\\dfrac{1}{2}','1','\\dfrac{5}{2}']},
-  {q:'\\dfrac{2x+3}{(x+1)(x-1)} = \\dfrac{A}{x+1} + \\dfrac{B}{x-1}',ask:'Find B',correct:'\\dfrac{5}{2}',d:['\\dfrac{1}{2}','3','-\\dfrac{5}{2}']},
-  {q:'\\dfrac{1}{x(x+1)} = \\dfrac{A}{x} + \\dfrac{B}{x+1}',ask:'Find A',correct:'1',d:['-1','0','\\dfrac{1}{2}']},
-  {q:'\\dfrac{1}{x(x+1)} = \\dfrac{A}{x} + \\dfrac{B}{x+1}',ask:'Find B',correct:'-1',d:['1','0','\\dfrac{1}{2}']},
-  {q:'\\dfrac{3x-1}{(2x+1)(x-3)} = \\dfrac{A}{2x+1} + \\dfrac{B}{x-3}',ask:'Find A',correct:'\\dfrac{5}{7}',d:['-\\dfrac{5}{7}','1','\\dfrac{5}{14}']},
-  {q:'\\dfrac{3x-1}{(2x+1)(x-3)} = \\dfrac{A}{2x+1} + \\dfrac{B}{x-3}',ask:'Find B',correct:'\\dfrac{8}{7}',d:['1','8','\\dfrac{1}{7}']},
-  {q:'\\dfrac{6}{(3x-1)(x+2)} = \\dfrac{A}{3x-1} + \\dfrac{B}{x+2}',ask:'Find A',correct:'\\dfrac{18}{7}',d:['6','\\dfrac{6}{7}','3']},
-  {q:'\\dfrac{x+5}{(x+1)(x+3)} = \\dfrac{A}{x+1} + \\dfrac{B}{x+3}',ask:'Find A',correct:'2',d:['-2','3','1']},
-  {q:'\\dfrac{x+5}{(x+1)(x+3)} = \\dfrac{A}{x+1} + \\dfrac{B}{x+3}',ask:'Find B',correct:'-1',d:['1','-2','3']},
-  {q:'\\dfrac{11-3x}{(x-1)(x+4)} = \\dfrac{A}{x-1} + \\dfrac{B}{x+4}',ask:'Find A',correct:'\\dfrac{8}{5}',d:['8','\\dfrac{3}{5}','2']},
-  {q:'\\dfrac{2}{(x+3)(x-5)} = \\dfrac{A}{x+3} + \\dfrac{B}{x-5}',ask:'Find A',correct:'-\\dfrac{1}{4}',d:['\\dfrac{1}{4}','2','-2']},
-  {q:'\\dfrac{2}{(x+3)(x-5)} = \\dfrac{A}{x+3} + \\dfrac{B}{x-5}',ask:'Find B',correct:'\\dfrac{1}{4}',d:['-\\dfrac{1}{4}','2','-2']},
-  {q:'\\dfrac{1}{x(x+1)(x-1)} = \\dfrac{A}{x} + \\dfrac{B}{x+1} + \\dfrac{C}{x-1}',ask:'Find A',correct:'-1',d:['1','0','\\dfrac{1}{2}']},
-  {q:'\\dfrac{1}{x(x+1)(x-1)} = \\dfrac{A}{x} + \\dfrac{B}{x+1} + \\dfrac{C}{x-1}',ask:'Find B',correct:'\\dfrac{1}{2}',d:['-\\dfrac{1}{2}','1','-1']},
-  {q:'\\dfrac{1}{x(x+1)(x-2)} = \\dfrac{A}{x} + \\dfrac{B}{x+1} + \\dfrac{C}{x-2}',ask:'Find C',correct:'\\dfrac{1}{6}',d:['-\\dfrac{1}{2}','\\dfrac{1}{3}','-\\dfrac{1}{6}']},
-  {q:'\\dfrac{2x+1}{(x-1)(x+1)(x+2)} = \\dfrac{A}{x-1}+\\dfrac{B}{x+1}+\\dfrac{C}{x+2}',ask:'Find A',correct:'\\dfrac{1}{2}',d:['1','-\\dfrac{1}{2}','\\dfrac{3}{2}']},
-  {q:'\\dfrac{x^2}{(x+1)(x-1)(x+2)}',ask:'Form of decomposition',correct:'\\dfrac{A}{x+1}+\\dfrac{B}{x-1}+\\dfrac{C}{x+2}',d:['\\dfrac{Ax+B}{x+1}+\\dfrac{C}{x-1}','\\dfrac{A}{x+1}+\\dfrac{B}{x-1}','Ax+B+\\dfrac{C}{x+2}']},
-  {q:'\\dfrac{5x-1}{x(x-1)(x+2)} = \\dfrac{A}{x}+\\dfrac{B}{x-1}+\\dfrac{C}{x+2}',ask:'Find A (set x = 0)',correct:'\\dfrac{1}{2}',d:['-\\dfrac{1}{2}','1','5']},
-  {q:'\\dfrac{5x-1}{x(x-1)(x+2)} = \\dfrac{A}{x}+\\dfrac{B}{x-1}+\\dfrac{C}{x+2}',ask:'Find B (set x = 1)',correct:'\\dfrac{4}{3}',d:['4','\\dfrac{1}{3}','\\dfrac{5}{3}']},
-  {q:'\\dfrac{5x-1}{x(x-1)(x+2)} = \\dfrac{A}{x}+\\dfrac{B}{x-1}+\\dfrac{C}{x+2}',ask:'Find C (set x = −2)',correct:'-\\dfrac{11}{6}',d:['\\dfrac{11}{6}','\\dfrac{5}{6}','2']},
-  {q:'\\dfrac{6x^2+5x+3}{(x+1)(2x+1)(x-1)} = \\dfrac{A}{x+1}+\\dfrac{B}{2x+1}+\\dfrac{C}{x-1}',ask:'What method to find A, B, C?',correct:'Substitution or comparing coefficients',d:['Long division','Differentiation','Integration']},
-  {q:'\\dfrac{1}{(x-1)(x-2)(x-3)} = \\dfrac{A}{x-1}+\\dfrac{B}{x-2}+\\dfrac{C}{x-3}',ask:'Find A',correct:'\\dfrac{1}{2}',d:['1','-\\dfrac{1}{2}','\\dfrac{1}{3}']},
-  {q:'\\dfrac{3x+5}{(x+1)^2} = \\dfrac{A}{x+1} + \\dfrac{B}{(x+1)^2}',ask:'Find A',correct:'3',d:['5','1','-3']},
-  {q:'\\dfrac{3x+5}{(x+1)^2} = \\dfrac{A}{x+1} + \\dfrac{B}{(x+1)^2}',ask:'Find B',correct:'2',d:['5','8','-2']},
-  {q:'\\dfrac{x+3}{(x-2)^2} = \\dfrac{A}{x-2} + \\dfrac{B}{(x-2)^2}',ask:'Find A',correct:'1',d:['3','-1','2']},
-  {q:'\\dfrac{x+3}{(x-2)^2} = \\dfrac{A}{x-2} + \\dfrac{B}{(x-2)^2}',ask:'Find B',correct:'5',d:['3','1','-5']},
-  {q:'\\dfrac{4x}{(x+1)^2(x-1)} = \\dfrac{A}{x+1}+\\dfrac{B}{(x+1)^2}+\\dfrac{C}{x-1}',ask:'Find C (set x = 1)',correct:'1',d:['4','2','-1']},
-  {q:'\\dfrac{4x}{(x+1)^2(x-1)} = \\dfrac{A}{x+1}+\\dfrac{B}{(x+1)^2}+\\dfrac{C}{x-1}',ask:'Find B (set x = −1)',correct:'2',d:['-2','4','-4']},
-  {q:'\\dfrac{2x+1}{x^2(x+1)} = \\dfrac{A}{x}+\\dfrac{B}{x^2}+\\dfrac{C}{x+1}',ask:'Find B (set x = 0)',correct:'1',d:['2','0','-1']},
-  {q:'\\dfrac{2x+1}{x^2(x+1)} = \\dfrac{A}{x}+\\dfrac{B}{x^2}+\\dfrac{C}{x+1}',ask:'Find C (set x = −1)',correct:'-1',d:['1','3','-3']},
-  {q:'\\dfrac{5}{(x-1)^2(x+2)}',ask:'Form of decomposition',correct:'\\dfrac{A}{x-1}+\\dfrac{B}{(x-1)^2}+\\dfrac{C}{x+2}',d:['\\dfrac{A}{x-1}+\\dfrac{B}{x+2}','\\dfrac{A}{x-1}+\\dfrac{B}{x-1}+\\dfrac{C}{x+2}','\\dfrac{A}{(x-1)^2}+\\dfrac{B}{x+2}']},
-  {q:'\\dfrac{x^2+1}{(x+1)^2(x-1)}',ask:'Form of decomposition',correct:'\\dfrac{A}{x+1}+\\dfrac{B}{(x+1)^2}+\\dfrac{C}{x-1}',d:['\\dfrac{A}{x+1}+\\dfrac{B}{x+1}+\\dfrac{C}{x-1}','\\dfrac{A}{x+1}+\\dfrac{B}{x-1}','1+\\dfrac{A}{x+1}+\\dfrac{B}{x-1}']},
-  {q:'\\dfrac{x^2+1}{(x+1)(x-1)}',ask:'Is this proper or improper?',correct:'Improper',d:['Proper','Neither','Undefined']},
-  {q:'\\dfrac{x^2+1}{x^2-1}',ask:'Perform long division first. Quotient?',correct:'1',d:['x','x+1','0']},
-  {q:'\\dfrac{x^2+1}{x^2-1} = 1 + \\dfrac{?}{x^2-1}',ask:'Find the remainder',correct:'2',d:['1','-2','0']},
-  {q:'\\dfrac{x^2+1}{(x+1)(x-1)} = 1 + \\dfrac{A}{x+1} + \\dfrac{B}{x-1}',ask:'Find A',correct:'-1',d:['1','\\dfrac{1}{2}','-\\dfrac{1}{2}']},
-  {q:'\\dfrac{x^2+1}{(x+1)(x-1)} = 1 + \\dfrac{A}{x+1} + \\dfrac{B}{x-1}',ask:'Find B',correct:'1',d:['-1','\\dfrac{1}{2}','2']},
-  {q:'\\dfrac{x^2+3x+5}{(x+1)(x+2)}',ask:'Quotient from long division',correct:'1',d:['x','x+1','0']},
-  {q:'\\dfrac{x^2+3x+5}{(x+1)(x+2)} = 1 + \\dfrac{?}{(x+1)(x+2)}',ask:'Find the remainder (numerator)',correct:'3',d:['2','5','0']},
-  {q:'\\dfrac{2x^2+x+1}{(x-1)(x+2)}',ask:'Is this proper or improper?',correct:'Improper',d:['Proper','Cannot tell','Undefined']},
-  {q:'\\dfrac{3x+2}{x+1}',ask:'Perform long division',correct:'3 - \\dfrac{1}{x+1}',d:['3 + \\dfrac{1}{x+1}','3 + \\dfrac{2}{x+1}','3x + \\dfrac{2}{x+1}']},
-  {q:'\\dfrac{x^2}{(x+1)(x-2)}',ask:'After long division, the quotient is',correct:'1',d:['0','x','2']},
+  {q:'\\dfrac{5}{(x+1)(x+2)} = \\dfrac{A}{x+1} + \\dfrac{B}{x+2}',ask:'Find A',correct:'5',d:['-5','1','2'],w:['Multiply by the denominator:','\\(5 = A(x+2) + B(x+1)\\)','Put \\(x = -1\\): every other letter drops out','\\(5 = A\\)','\\(A = 5\\)']},
+  {q:'\\dfrac{5}{(x+1)(x+2)} = \\dfrac{A}{x+1} + \\dfrac{B}{x+2}',ask:'Find B',correct:'-5',d:['5','-1','2'],w:['Multiply by the denominator:','\\(5 = A(x+2) + B(x+1)\\)','Put \\(x = -2\\): every other letter drops out','\\(5 = -B\\)','\\(B = -5\\)']},
+  {q:'\\dfrac{3}{(x-1)(x+2)} = \\dfrac{A}{x-1} + \\dfrac{B}{x+2}',ask:'Find A',correct:'1',d:['3','-1','2'],w:['Multiply by the denominator:','\\(3 = A(x+2) + B(x-1)\\)','Put \\(x = 1\\): every other letter drops out','\\(3 = 3A\\)','\\(A = 1\\)']},
+  {q:'\\dfrac{3}{(x-1)(x+2)} = \\dfrac{A}{x-1} + \\dfrac{B}{x+2}',ask:'Find B',correct:'-1',d:['1','3','-3'],w:['Multiply by the denominator:','\\(3 = A(x+2) + B(x-1)\\)','Put \\(x = -2\\): every other letter drops out','\\(3 = -3B\\)','\\(B = -1\\)']},
+  {q:'\\dfrac{7x+1}{(x+1)(x-2)} = \\dfrac{A}{x+1} + \\dfrac{B}{x-2}',ask:'Find A',correct:'2',d:['-2','5','1'],w:['Multiply by the denominator:','\\(7x+1 = A(x-2) + B(x+1)\\)','Put \\(x = -1\\): every other letter drops out','\\(-6 = -3A\\)','\\(A = 2\\)']},
+  {q:'\\dfrac{7x+1}{(x+1)(x-2)} = \\dfrac{A}{x+1} + \\dfrac{B}{x-2}',ask:'Find B',correct:'5',d:['2','-5','7'],w:['Multiply by the denominator:','\\(7x+1 = A(x-2) + B(x+1)\\)','Put \\(x = 2\\): every other letter drops out','\\(15 = 3B\\)','\\(B = 5\\)']},
+  {q:'\\dfrac{4x-1}{(x-1)(x+3)} = \\dfrac{A}{x-1} + \\dfrac{B}{x+3}',ask:'Find A',correct:'\\dfrac{3}{4}',d:['3','1','\\dfrac{1}{4}'],w:['Multiply by the denominator:','\\(4x-1 = A(x+3) + B(x-1)\\)','Put \\(x = 1\\): every other letter drops out','\\(3 = 4A\\)','\\(A = \\dfrac{3}{4}\\)']},
+  {q:'\\dfrac{4x-1}{(x-1)(x+3)} = \\dfrac{A}{x-1} + \\dfrac{B}{x+3}',ask:'Find B',correct:'\\dfrac{13}{4}',d:['4','3','\\dfrac{3}{4}'],w:['Multiply by the denominator:','\\(4x-1 = A(x+3) + B(x-1)\\)','Put \\(x = -3\\): every other letter drops out','\\(-13 = -4B\\)','\\(B = \\dfrac{13}{4}\\)']},
+  {q:'\\dfrac{2x+3}{(x+1)(x-1)} = \\dfrac{A}{x+1} + \\dfrac{B}{x-1}',ask:'Find A',correct:'-\\dfrac{1}{2}',d:['\\dfrac{1}{2}','1','\\dfrac{5}{2}'],w:['Multiply by the denominator:','\\(2x+3 = A(x-1) + B(x+1)\\)','Put \\(x = -1\\): every other letter drops out','\\(1 = -2A\\)','\\(A = -\\dfrac{1}{2}\\)']},
+  {q:'\\dfrac{2x+3}{(x+1)(x-1)} = \\dfrac{A}{x+1} + \\dfrac{B}{x-1}',ask:'Find B',correct:'\\dfrac{5}{2}',d:['\\dfrac{1}{2}','3','-\\dfrac{5}{2}'],w:['Multiply by the denominator:','\\(2x+3 = A(x-1) + B(x+1)\\)','Put \\(x = 1\\): every other letter drops out','\\(5 = 2B\\)','\\(B = \\dfrac{5}{2}\\)']},
+  {q:'\\dfrac{1}{x(x+1)} = \\dfrac{A}{x} + \\dfrac{B}{x+1}',ask:'Find A',correct:'1',d:['-1','0','\\dfrac{1}{2}'],w:['Multiply by the denominator:','\\(1 = A(x+1) + Bx\\)','Put \\(x = 0\\): every other letter drops out','\\(1 = A\\)','\\(A = 1\\)']},
+  {q:'\\dfrac{1}{x(x+1)} = \\dfrac{A}{x} + \\dfrac{B}{x+1}',ask:'Find B',correct:'-1',d:['1','0','\\dfrac{1}{2}'],w:['Multiply by the denominator:','\\(1 = A(x+1) + Bx\\)','Put \\(x = -1\\): every other letter drops out','\\(1 = -B\\)','\\(B = -1\\)']},
+  {q:'\\dfrac{3x-1}{(2x+1)(x-3)} = \\dfrac{A}{2x+1} + \\dfrac{B}{x-3}',ask:'Find A',correct:'\\dfrac{5}{7}',d:['-\\dfrac{5}{7}','1','\\dfrac{5}{14}'],w:['Multiply by the denominator:','\\(3x-1 = A(x-3) + B(2x+1)\\)','Put \\(x = -\\dfrac{1}{2}\\): every other letter drops out','\\(-\\dfrac{5}{2} = -\\dfrac{7}{2}A\\)','\\(A = \\dfrac{5}{7}\\)']},
+  {q:'\\dfrac{3x-1}{(2x+1)(x-3)} = \\dfrac{A}{2x+1} + \\dfrac{B}{x-3}',ask:'Find B',correct:'\\dfrac{8}{7}',d:['1','8','\\dfrac{1}{7}'],w:['Multiply by the denominator:','\\(3x-1 = A(x-3) + B(2x+1)\\)','Put \\(x = 3\\): every other letter drops out','\\(8 = 7B\\)','\\(B = \\dfrac{8}{7}\\)']},
+  {q:'\\dfrac{6}{(3x-1)(x+2)} = \\dfrac{A}{3x-1} + \\dfrac{B}{x+2}',ask:'Find A',correct:'\\dfrac{18}{7}',d:['6','\\dfrac{6}{7}','3'],w:['Multiply by the denominator:','\\(6 = A(x+2) + B(3x-1)\\)','Put \\(x = \\dfrac{1}{3}\\): every other letter drops out','\\(6 = \\dfrac{7}{3}A\\)','\\(A = \\dfrac{18}{7}\\)']},
+  {q:'\\dfrac{x+5}{(x+1)(x+3)} = \\dfrac{A}{x+1} + \\dfrac{B}{x+3}',ask:'Find A',correct:'2',d:['-2','3','1'],w:['Multiply by the denominator:','\\(x+5 = A(x+3) + B(x+1)\\)','Put \\(x = -1\\): every other letter drops out','\\(4 = 2A\\)','\\(A = 2\\)']},
+  {q:'\\dfrac{x+5}{(x+1)(x+3)} = \\dfrac{A}{x+1} + \\dfrac{B}{x+3}',ask:'Find B',correct:'-1',d:['1','-2','3'],w:['Multiply by the denominator:','\\(x+5 = A(x+3) + B(x+1)\\)','Put \\(x = -3\\): every other letter drops out','\\(2 = -2B\\)','\\(B = -1\\)']},
+  {q:'\\dfrac{11-3x}{(x-1)(x+4)} = \\dfrac{A}{x-1} + \\dfrac{B}{x+4}',ask:'Find A',correct:'\\dfrac{8}{5}',d:['8','\\dfrac{3}{5}','2'],w:['Multiply by the denominator:','\\(11-3x = A(x+4) + B(x-1)\\)','Put \\(x = 1\\): every other letter drops out','\\(8 = 5A\\)','\\(A = \\dfrac{8}{5}\\)']},
+  {q:'\\dfrac{2}{(x+3)(x-5)} = \\dfrac{A}{x+3} + \\dfrac{B}{x-5}',ask:'Find A',correct:'-\\dfrac{1}{4}',d:['\\dfrac{1}{4}','2','-2'],w:['Multiply by the denominator:','\\(2 = A(x-5) + B(x+3)\\)','Put \\(x = -3\\): every other letter drops out','\\(2 = -8A\\)','\\(A = -\\dfrac{1}{4}\\)']},
+  {q:'\\dfrac{2}{(x+3)(x-5)} = \\dfrac{A}{x+3} + \\dfrac{B}{x-5}',ask:'Find B',correct:'\\dfrac{1}{4}',d:['-\\dfrac{1}{4}','2','-2'],w:['Multiply by the denominator:','\\(2 = A(x-5) + B(x+3)\\)','Put \\(x = 5\\): every other letter drops out','\\(2 = 8B\\)','\\(B = \\dfrac{1}{4}\\)']},
+  {q:'\\dfrac{1}{x(x+1)(x-1)} = \\dfrac{A}{x} + \\dfrac{B}{x+1} + \\dfrac{C}{x-1}',ask:'Find A',correct:'-1',d:['1','0','\\dfrac{1}{2}'],w:['Multiply by the denominator:','\\(1 = A(x+1)(x-1) + Bx(x-1) + Cx(x+1)\\)','Put \\(x = 0\\): every other letter drops out','\\(1 = -A\\)','\\(A = -1\\)']},
+  {q:'\\dfrac{1}{x(x+1)(x-1)} = \\dfrac{A}{x} + \\dfrac{B}{x+1} + \\dfrac{C}{x-1}',ask:'Find B',correct:'\\dfrac{1}{2}',d:['-\\dfrac{1}{2}','1','-1'],w:['Multiply by the denominator:','\\(1 = A(x+1)(x-1) + Bx(x-1) + Cx(x+1)\\)','Put \\(x = -1\\): every other letter drops out','\\(1 = 2B\\)','\\(B = \\dfrac{1}{2}\\)']},
+  {q:'\\dfrac{1}{x(x+1)(x-2)} = \\dfrac{A}{x} + \\dfrac{B}{x+1} + \\dfrac{C}{x-2}',ask:'Find C',correct:'\\dfrac{1}{6}',d:['-\\dfrac{1}{2}','\\dfrac{1}{3}','-\\dfrac{1}{6}'],w:['Multiply by the denominator:','\\(1 = A(x+1)(x-2) + Bx(x-2) + Cx(x+1)\\)','Put \\(x = 2\\): every other letter drops out','\\(1 = 6C\\)','\\(C = \\dfrac{1}{6}\\)']},
+  {q:'\\dfrac{2x+1}{(x-1)(x+1)(x+2)} = \\dfrac{A}{x-1}+\\dfrac{B}{x+1}+\\dfrac{C}{x+2}',ask:'Find A',correct:'\\dfrac{1}{2}',d:['1','-\\dfrac{1}{2}','\\dfrac{3}{2}'],w:['Multiply by the denominator:','\\(2x+1 = A(x+1)(x+2) + B(x-1)(x+2) + C(x-1)(x+1)\\)','Put \\(x = 1\\): every other letter drops out','\\(3 = 6A\\)','\\(A = \\dfrac{1}{2}\\)']},
+  {q:'\\dfrac{x^2}{(x+1)(x-1)(x+2)}',ask:'Form of decomposition',correct:'\\dfrac{A}{x+1}+\\dfrac{B}{x-1}+\\dfrac{C}{x+2}',d:['\\dfrac{Ax+B}{x+1}+\\dfrac{C}{x-1}','\\dfrac{A}{x+1}+\\dfrac{B}{x-1}','Ax+B+\\dfrac{C}{x+2}'],w:['Three different linear factors: one constant over each','The top has a lower degree, so nothing else is needed']},
+  {q:'\\dfrac{5x-1}{x(x-1)(x+2)} = \\dfrac{A}{x}+\\dfrac{B}{x-1}+\\dfrac{C}{x+2}',ask:'Find A (set x = 0)',correct:'\\dfrac{1}{2}',d:['-\\dfrac{1}{2}','1','5'],w:['Multiply by the denominator:','\\(5x-1 = A(x-1)(x+2) + Bx(x+2) + Cx(x-1)\\)','Put \\(x = 0\\): every other letter drops out','\\(-1 = -2A\\)','\\(A = \\dfrac{1}{2}\\)']},
+  {q:'\\dfrac{5x-1}{x(x-1)(x+2)} = \\dfrac{A}{x}+\\dfrac{B}{x-1}+\\dfrac{C}{x+2}',ask:'Find B (set x = 1)',correct:'\\dfrac{4}{3}',d:['4','\\dfrac{1}{3}','\\dfrac{5}{3}'],w:['Multiply by the denominator:','\\(5x-1 = A(x-1)(x+2) + Bx(x+2) + Cx(x-1)\\)','Put \\(x = 1\\): every other letter drops out','\\(4 = 3B\\)','\\(B = \\dfrac{4}{3}\\)']},
+  {q:'\\dfrac{5x-1}{x(x-1)(x+2)} = \\dfrac{A}{x}+\\dfrac{B}{x-1}+\\dfrac{C}{x+2}',ask:'Find C (set x = −2)',correct:'-\\dfrac{11}{6}',d:['\\dfrac{11}{6}','\\dfrac{5}{6}','2'],w:['Multiply by the denominator:','\\(5x-1 = A(x-1)(x+2) + Bx(x+2) + Cx(x-1)\\)','Put \\(x = -2\\): every other letter drops out','\\(-11 = 6C\\)','\\(C = -\\dfrac{11}{6}\\)']},
+  {q:'\\dfrac{6x^2+5x+3}{(x+1)(2x+1)(x-1)} = \\dfrac{A}{x+1}+\\dfrac{B}{2x+1}+\\dfrac{C}{x-1}',ask:'What method to find A, B, C?',correct:'Substitution or comparing coefficients',d:['Long division','Differentiation','Integration'],w:['Multiply by the denominator, so no fractions are left','Then put in each root, or match the coefficients of each power']},
+  {q:'\\dfrac{1}{(x-1)(x-2)(x-3)} = \\dfrac{A}{x-1}+\\dfrac{B}{x-2}+\\dfrac{C}{x-3}',ask:'Find A',correct:'\\dfrac{1}{2}',d:['1','-\\dfrac{1}{2}','\\dfrac{1}{3}'],w:['Multiply by the denominator:','\\(1 = A(x-2)(x-3) + B(x-1)(x-3) + C(x-1)(x-2)\\)','Put \\(x = 1\\): every other letter drops out','\\(1 = 2A\\)','\\(A = \\dfrac{1}{2}\\)']},
+  {q:'\\dfrac{3x+5}{(x+1)^2} = \\dfrac{A}{x+1} + \\dfrac{B}{(x+1)^2}',ask:'Find A',correct:'3',d:['5','1','-3'],w:['Multiply by the denominator:','\\(3x+5 = A(x+1) + B\\)','Compare the \\(x\\) terms on each side','\\(A = 3\\)']},
+  {q:'\\dfrac{3x+5}{(x+1)^2} = \\dfrac{A}{x+1} + \\dfrac{B}{(x+1)^2}',ask:'Find B',correct:'2',d:['5','8','-2'],w:['Multiply by the denominator:','\\(3x+5 = A(x+1) + B\\)','Put \\(x = -1\\): every other letter drops out','\\(2 = B\\)','\\(B = 2\\)']},
+  {q:'\\dfrac{x+3}{(x-2)^2} = \\dfrac{A}{x-2} + \\dfrac{B}{(x-2)^2}',ask:'Find A',correct:'1',d:['3','-1','2'],w:['Multiply by the denominator:','\\(x+3 = A(x-2) + B\\)','Compare the \\(x\\) terms on each side','\\(A = 1\\)']},
+  {q:'\\dfrac{x+3}{(x-2)^2} = \\dfrac{A}{x-2} + \\dfrac{B}{(x-2)^2}',ask:'Find B',correct:'5',d:['3','1','-5'],w:['Multiply by the denominator:','\\(x+3 = A(x-2) + B\\)','Put \\(x = 2\\): every other letter drops out','\\(5 = B\\)','\\(B = 5\\)']},
+  {q:'\\dfrac{4x}{(x+1)^2(x-1)} = \\dfrac{A}{x+1}+\\dfrac{B}{(x+1)^2}+\\dfrac{C}{x-1}',ask:'Find C (set x = 1)',correct:'1',d:['4','2','-1'],w:['Multiply by the denominator:','\\(4x = A(x+1)(x-1) + B(x-1) + C(x+1)^2\\)','Put \\(x = 1\\): every other letter drops out','\\(4 = 4C\\)','\\(C = 1\\)']},
+  {q:'\\dfrac{4x}{(x+1)^2(x-1)} = \\dfrac{A}{x+1}+\\dfrac{B}{(x+1)^2}+\\dfrac{C}{x-1}',ask:'Find B (set x = −1)',correct:'2',d:['-2','4','-4'],w:['Multiply by the denominator:','\\(4x = A(x+1)(x-1) + B(x-1) + C(x+1)^2\\)','Put \\(x = -1\\): every other letter drops out','\\(-4 = -2B\\)','\\(B = 2\\)']},
+  {q:'\\dfrac{2x+1}{x^2(x+1)} = \\dfrac{A}{x}+\\dfrac{B}{x^2}+\\dfrac{C}{x+1}',ask:'Find B (set x = 0)',correct:'1',d:['2','0','-1'],w:['Multiply by the denominator:','\\(2x+1 = Ax(x+1) + B(x+1) + Cx^2\\)','Put \\(x = 0\\): every other letter drops out','\\(1 = B\\)','\\(B = 1\\)']},
+  {q:'\\dfrac{2x+1}{x^2(x+1)} = \\dfrac{A}{x}+\\dfrac{B}{x^2}+\\dfrac{C}{x+1}',ask:'Find C (set x = −1)',correct:'-1',d:['1','3','-3'],w:['Multiply by the denominator:','\\(2x+1 = Ax(x+1) + B(x+1) + Cx^2\\)','Put \\(x = -1\\): every other letter drops out','\\(-1 = C\\)','\\(C = -1\\)']},
+  {q:'\\dfrac{5}{(x-1)^2(x+2)}',ask:'Form of decomposition',correct:'\\dfrac{A}{x-1}+\\dfrac{B}{(x-1)^2}+\\dfrac{C}{x+2}',d:['\\dfrac{A}{x-1}+\\dfrac{B}{x+2}','\\dfrac{A}{x-1}+\\dfrac{B}{x-1}+\\dfrac{C}{x+2}','\\dfrac{A}{(x-1)^2}+\\dfrac{B}{x+2}'],w:['\\((x-1)^2\\) is repeated: it needs a term over \\((x-1)\\) and one over \\((x-1)^2\\)','\\((x+2)\\) needs one more term']},
+  {q:'\\dfrac{x^2+1}{(x+1)^2(x-1)}',ask:'Form of decomposition',correct:'\\dfrac{A}{x+1}+\\dfrac{B}{(x+1)^2}+\\dfrac{C}{x-1}',d:['\\dfrac{A}{x+1}+\\dfrac{B}{x+1}+\\dfrac{C}{x-1}','\\dfrac{A}{x+1}+\\dfrac{B}{x-1}','1+\\dfrac{A}{x+1}+\\dfrac{B}{x-1}'],w:['\\((x+1)^2\\) is repeated: it needs a term over \\((x+1)\\) and one over \\((x+1)^2\\)','The top has degree 2, below 3, so there is no number term']},
+  {q:'\\dfrac{x^2+1}{(x+1)(x-1)}',ask:'Is this proper or improper?',correct:'Improper',d:['Proper','Neither','Undefined'],w:['Top: degree 2. Bottom: degree 2','The top is not lower, so it is improper']},
+  {q:'\\dfrac{x^2+1}{x^2-1}',ask:'Perform long division first. Quotient?',correct:'1',d:['x','x+1','0'],w:['\\(x^2+1 = 1(x^2-1) + 2\\)','So the quotient is \\(1\\)']},
+  {q:'\\dfrac{x^2+1}{x^2-1} = 1 + \\dfrac{?}{x^2-1}',ask:'Find the remainder',correct:'2',d:['1','-2','0'],w:['\\(x^2+1 = 1(x^2-1) + 2\\)','So the remainder is \\(2\\)']},
+  {q:'\\dfrac{x^2+1}{(x+1)(x-1)} = 1 + \\dfrac{A}{x+1} + \\dfrac{B}{x-1}',ask:'Find A',correct:'-1',d:['1','\\dfrac{1}{2}','-\\dfrac{1}{2}'],w:['Multiply by the denominator:','\\(x^2+1 = (x+1)(x-1) + A(x-1) + B(x+1)\\)','Put \\(x = -1\\): every other letter drops out','\\(2 = -2A\\)','\\(A = -1\\)']},
+  {q:'\\dfrac{x^2+1}{(x+1)(x-1)} = 1 + \\dfrac{A}{x+1} + \\dfrac{B}{x-1}',ask:'Find B',correct:'1',d:['-1','\\dfrac{1}{2}','2'],w:['Multiply by the denominator:','\\(x^2+1 = (x+1)(x-1) + A(x-1) + B(x+1)\\)','Put \\(x = 1\\): every other letter drops out','\\(2 = 2B\\)','\\(B = 1\\)']},
+  {q:'\\dfrac{x^2+3x+5}{(x+1)(x+2)}',ask:'Quotient from long division',correct:'1',d:['x','x+1','0'],w:['\\((x+1)(x+2) = x^2+3x+2\\)','\\(x^2+3x+5 = 1(x^2+3x+2) + 3\\)','So the quotient is \\(1\\)']},
+  {q:'\\dfrac{x^2+3x+5}{(x+1)(x+2)} = 1 + \\dfrac{?}{(x+1)(x+2)}',ask:'Find the remainder (numerator)',correct:'3',d:['2','5','0'],w:['\\((x+1)(x+2) = x^2+3x+2\\)','\\(x^2+3x+5 = 1(x^2+3x+2) + 3\\)','So the remainder is \\(3\\)']},
+  {q:'\\dfrac{2x^2+x+1}{(x-1)(x+2)}',ask:'Is this proper or improper?',correct:'Improper',d:['Proper','Cannot tell','Undefined'],w:['Top: degree 2. Bottom: degree 2','The top is not lower, so it is improper']},
+  {q:'\\dfrac{3x+2}{x+1}',ask:'Perform long division',correct:'3 - \\dfrac{1}{x+1}',d:['3 + \\dfrac{1}{x+1}','3 + \\dfrac{2}{x+1}','3x + \\dfrac{2}{x+1}'],w:['\\(3x+2 = 3(x+1) - 1\\)','\\(\\dfrac{3x+2}{x+1} = 3 - \\dfrac{1}{x+1}\\)']},
+  {q:'\\dfrac{x^2}{(x+1)(x-2)}',ask:'After long division, the quotient is',correct:'1',d:['0','x','2'],w:['\\((x+1)(x-2) = x^2-x-2\\)','\\(x^2 = 1(x^2-x-2) + x+2\\)','So the quotient is \\(1\\)']},
 ]
 };
 
@@ -175,12 +201,16 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function rk(el,tex){katex.render(tex,el,{throwOnError:false,displayMode:false})}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');MaffsLock.screen(document.getElementById(id))}
 function startGame(){MaffsLock.newSession();questions=shuffle([...QUESTIONS.alevel]).slice(0,totalQ);qIdx=0;score=0;streak=0;bestStreak=0;correctCount=0;document.getElementById('score').textContent='0';document.getElementById('streak').textContent='0';const pr=document.getElementById('progress');pr.innerHTML='';for(let i=0;i<totalQ;i++){const d=document.createElement('div');d.className='pip'+(i===0?' current':'');pr.appendChild(d)}window._ggAbandoned=true;if(!window._ggUnloadBound){window._ggUnloadBound=true;window.addEventListener('beforeunload',function(){if(window._ggAbandoned)mfg('game_abandoned',{game_slug:'partial-fractions-duel',level:resolvedLevel,questions_answered:qIdx});});}mfg('game_started',{game_slug:'partial-fractions-duel',level:resolvedLevel});show('game');showQ()}
-function showQ(){MaffsNext.clear(document.getElementById('after'));document.getElementById('fb').innerHTML='';const q=questions[qIdx];document.getElementById('qNum').textContent=`${qIdx+1}/${totalQ}`;const qEl=document.getElementById('question');qEl.innerHTML='';rk(qEl,q.q);document.getElementById('prompt').textContent=q.ask;const opts=MaffsOptions.build(q.correct,q.d);const oEl=document.getElementById('options');oEl.innerHTML='';oEl.classList.remove('maffs-fb-open');opts.forEach(v=>{const b=document.createElement('button');b.className='opt-btn';b.dataset.val=v;if(v.includes('\\')||v.includes('^')||v.includes('{')){rk(b,v)}else{b.textContent=v}b.addEventListener('click',()=>handle(b,q));oEl.appendChild(b)});MaffsLock.fresh(oEl);qStartTime=Date.now();document.getElementById('timer').textContent='0s';clearInterval(timerInterval);timerInterval=setInterval(tick,250)}
+function showQ(){clearWorking();document.getElementById('fb').innerHTML='';const q=questions[qIdx];document.getElementById('qNum').textContent=`${qIdx+1}/${totalQ}`;const qEl=document.getElementById('question');qEl.innerHTML='';rk(qEl,q.q);document.getElementById('prompt').textContent=q.ask;const opts=MaffsOptions.build(q.correct,q.d);const oEl=document.getElementById('options');oEl.innerHTML='';oEl.classList.remove('maffs-fb-open');opts.forEach(v=>{const b=document.createElement('button');b.className='opt-btn';b.dataset.val=v;if(v.includes('\\')||v.includes('^')||v.includes('{')){rk(b,v)}else{b.textContent=v}b.addEventListener('click',()=>handle(b,q));oEl.appendChild(b)});MaffsLock.fresh(oEl);qStartTime=Date.now();document.getElementById('timer').textContent='0s';clearInterval(timerInterval);timerInterval=setInterval(tick,250)}
 function tick(){const e=Math.floor((Date.now()-qStartTime)/1000);document.getElementById('timer').textContent=e+'s'}
 // Answer once (canon 7.6.0): MaffsLock disables every option on the first answer.
-function handle(btn,q){if(!MaffsLock.lock(document.getElementById('options')))return;clearInterval(timerInterval);const s=(Date.now()-qStartTime)/1000;const ok=btn.dataset.val===q.correct;document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===q.correct)b.classList.add('correct')});mfg('question_answered',{game_slug:'partial-fractions-duel',level:resolvedLevel,correct:ok,question_index:qIdx+1,question_text:[q.q,q.ask].filter(Boolean).join(' | ')});if(ok){btn.classList.add('correct');const m=1/(1+T_K*Math.log(1+s));score+=Math.max(1,Math.round(BASE*m));streak++;correctCount++;if(streak>bestStreak)bestStreak=streak;pip('done')}else{btn.classList.add('wrong');streak=0;pip('fail');/* AA-PHONE-FOLD-ADOPT (fold.css): the options neither chosen nor right go on a short screen or in Aa on a phone */document.querySelectorAll('.opt-btn').forEach(b=>{if(b!==btn&&b.dataset.val!==q.correct)b.classList.add('maffs-spare')});document.getElementById('options').classList.add('maffs-fb-open')}document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;if(ok)MaffsLock.timer(adv,1000);else showAnswer(q)}
+function handle(btn,q){if(!MaffsLock.lock(document.getElementById('options')))return;clearInterval(timerInterval);const s=(Date.now()-qStartTime)/1000;const ok=btn.dataset.val===q.correct;document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===q.correct)b.classList.add('correct')});mfg('question_answered',{game_slug:'partial-fractions-duel',level:resolvedLevel,correct:ok,question_index:qIdx+1,question_text:[q.q,q.ask].filter(Boolean).join(' | ')});if(ok){btn.classList.add('correct');const m=1/(1+T_K*Math.log(1+s));score+=Math.max(1,Math.round(BASE*m));streak++;correctCount++;if(streak>bestStreak)bestStreak=streak;pip('done')}else{btn.classList.add('wrong');streak=0;pip('fail')}/* AA-PHONE-FOLD-ADOPT (fold.css): the options neither chosen nor right go on a short screen or in Aa on a phone */document.querySelectorAll('.opt-btn').forEach(b=>{if(b!==btn&&b.dataset.val!==q.correct)b.classList.add('maffs-spare')});document.getElementById('options').classList.add('maffs-fb-open');document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;/* SR-36: the working shows after a right answer too, and waits on Next */showAnswer(q,ok)}
 // A wrong answer waits for the student (canon 7.6): the answer, drawn as its option is, above Next.
-function showAnswer(q){const fb=document.getElementById('fb');fb.innerHTML='<span class="fb-lbl">The answer:</span>';const k=document.createElement('span');const v=q.correct;if(v.includes('\\')||v.includes('^')||v.includes('{')){rk(k,v)}else{k.textContent=v}fb.appendChild(k);MaffsNext.wrong({mount:document.getElementById('after'),onAdvance:adv,keep:fb})}
+function showWorking(q){const row=document.getElementById('workRow');row.querySelectorAll('.maffs-ref-body').forEach(w=>{w.innerHTML='';q.w.forEach(l=>{const d=document.createElement('div');d.className='wl';d.innerHTML=MaffsText.html(l);w.appendChild(d)})});row.classList.add('shown')}
+// The copy the media query shows: Next keeps its top on screen as it comes into view.
+function shownCard(){return [...document.querySelectorAll('#workRow > .maffs-ref')].find(d=>getComputedStyle(d).display!=='none')||null}
+function clearWorking(){const row=document.getElementById('workRow');row.classList.remove('shown');MaffsNext.clear(document.getElementById('nextMount'));row.querySelector('.maffs-ref-phone').open=false;row.querySelector('.maffs-ref-fits').open=true;row.querySelectorAll('.maffs-ref-body').forEach(w=>{w.innerHTML=''})}
+function showAnswer(q,ok){const fb=document.getElementById('fb');fb.innerHTML='<span class="fb-lbl">'+(ok?'Right:':'The answer:')+'</span>';const k=document.createElement('span');const v=q.correct;if(v.includes('\\')||v.includes('^')||v.includes('{')){rk(k,v)}else{k.textContent=v}fb.appendChild(k);showWorking(q);MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:adv,floorMs:ok?600:undefined,keep:shownCard})}
 function pip(c){const ps=document.querySelectorAll('.pip');if(ps[qIdx]){ps[qIdx].classList.remove('current');ps[qIdx].classList.add(c)}}
 function adv(){qIdx++;if(qIdx>=totalQ){end();return}document.querySelectorAll('.pip')[qIdx]?.classList.add('current');showQ()}
 const end=MaffsLock.finishOnce(function(){clearInterval(timerInterval);window._ggAbandoned=false;const pct=Math.round(correctCount/totalQ*100);mfg('game_completed',{game_slug:'partial-fractions-duel',level:resolvedLevel,score:score,questions_answered:totalQ,questions_correct:correctCount});
