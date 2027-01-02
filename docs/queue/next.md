@@ -40,7 +40,7 @@ Done when: each has "#N look approved" from Project Claude and is merged in a ba
 
 Priority: as FEEDBACK-TEACHES. What: two half-finished rollouts done together, one visit per game: GAME-WIDTH below (43 pages have no `data-game-width` on 28 Dec) and docs/todo.md row LARGE-SCREEN-ROLLOUT (24 of the 123 game folders load large-screen.js). It replaces the rest of GAME-WIDTH's PR 2 onward; GAME-WIDTH's rules and its list of surveyed exceptions still bind.
 - First PR: the list. For each game: width yes or no, layer yes or no, and why not (pointer-placed pages stay held under LARGE-SCREEN-POINTER; retired, withdrawn and forwarding pages are out). Order by answers since September, most played first.
-- **take-a-walk, expectation-station, who-ate-all-the-pies and possibly-maybe lead the next batch** (Project Claude, 1 Jan 2027, 20:40): with their new scenes, at Jon's full screen (2553x1270) the game is a small card in a very large field, because none of the four has the layer. After codex/scenes-batch and codex/scenes-batch-2 have merged.
+- **Codex has the next four (Jon, 2 Jan, 15:57): take-a-walk, who-ate-all-the-pies, possibly-maybe, then expectation-station**, on branch codex/big-screens-four from codex/scenes-batch-2 at cacb2d55, one commit a game, one PR (Medium; home merges on green once #1473 is in). At 2553x1270 each is a small card in a large field. The zoom layer only, each game keeping its own width, as as-you-can-see and y-so-steep do. Each leaves NOT_YET for MIGRATED, with a ROUTES entry where the driver needs one, then measure-large-screen.py and apply-large-screen.py. One game measured at a time (Jon's PC is short of memory). expectation-station's driver has never finished a session: it needs a route first, and comes out of the batch after two tries. `ci-groups.py --check` stays at 250 groups or fewer (a warning from 241 is expected; 256 is GitHub's cap). Home and cloud leave these four pages and check-large-screen.py's lists alone until it merges.
 - Then batches. Skip a game named in an open FEEDBACK-TEACHES claim or PR; come back to it after that merges, so it is measured once.
 - Ruling on the row's open point: a measurement is current only for the layout it measured. A PR that changes a page's layout re-measures that page in the same PR.
 - Both needs measured (normal and Aa), every stage that starts, by measure-large-screen.py; never typed by hand.
@@ -55,12 +55,13 @@ Left on their own width so far (surveyed exceptions, 24 Dec 2026): Given That (i
 
 ## HOME ORDER (Project Claude, 2 Jan 2027, 15:50)
 
-1. GREEK-LINES. 2. ICE-CREAM-LOOK. 3. BIG-SCREENS, the four games it names first, once codex/scenes-batch-2 has merged. CALC-SKILLS-2 has only the PLUS pair left, which waits for Casio's guide from Jon.
+1. GREEK-LINES. 2. ICE-CREAM-LOOK. 3. BIG-SCREENS after Codex's four. CALC-SKILLS-2 has only the PLUS pair left, which waits for Casio's guide from Jon.
 An ID named in an entry and not listed in this file (TYPE-READY, SETTINGS-FIVE, SCENES-THREE, BUS-REPLAY and so on) is finished; its text is in this file's history at 9b63429f.
 
 ## CLOUD ORDER (Project Claude, 2 Jan 2027, 15:50)
 
-FEEDBACK-TEACHES batches, then NUMBER-TOPUPS, EXIT-CONTROL, SCREEN-READER. Owed from PROCESS-JAN (finished, #1442, #1445, #1448): its first week's figures in the handover on 8 January.
+FEEDBACK-TEACHES batches, then CHECK-ROOM-2, NUMBER-TOPUPS, EXIT-CONTROL, SCREEN-READER.
+**CHECK-ROOM-2** (Shared, one PR, after the next FEEDBACK-TEACHES batch): the full pack is back at 239 groups, from 232 on 1 January, and 32 games are still on NOT_YET for the big-screen layer, each with its own browser sessions. Bring it to 215 or fewer by CHECK-ROOM's rules (nothing that checks a question's maths, an answer key, privacy or personal details gets weaker; anything retired outright is listed in decisions.md first), and say what one more layer game costs. Owed from PROCESS-JAN (finished, #1442, #1445, #1448): its first week's figures in the handover on 8 January.
 
 ## In progress (cloud)
 
