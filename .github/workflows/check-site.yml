@@ -513,27 +513,37 @@ jobs:
           # --shard-selftest 4: the four shards together are the unsharded page list, no page in two, and this
           # file runs all four. Until then tier 1 and the 15 checks below ran one after another in one job
           # (6.5 minutes, the critical path of every PR).
-          - name: Tiers 1 + 2 (shard 1/4)
-            timeout: 10
-            job_timeout: 20
+          - name: Tiers 1 + 2 + 3 (shard 1/4)
+            timeout: 18
+            job_timeout: 28
             checks: |
               Tier 1 (page load) shard 1/4 + Tier 2 (hang-loop scan)|python scripts/check-site.py --shard-selftest 4 && python scripts/check-site.py --workers 4 --shard 1/4
-          - name: Tiers 1 + 2 (shard 2/4)
-            timeout: 10
-            job_timeout: 20
+              Tier 3 KaTeX parse check (self-test)|python scripts/check-site.py --tier3-katex-selftest
+              Tier 3 answer-lock self-test|python scripts/check-site.py --tier3-lock-selftest
+              Tier 1 and 3 KaTeX and Google Fonts from the pinned copies (self-test)|python scripts/check-site.py --font-cdn-selftest
+              Tier 3 second run begins with game_started (self-test)|python scripts/check-site.py --run-start-selftest
+              Tier 3 (play-through) shard 1/4|python scripts/check-site.py --tier 3 --workers 4 --shard 1/4
+          - name: Tiers 1 + 2 + 3 (shard 2/4)
+            timeout: 18
+            job_timeout: 28
             checks: |
               Tier 1 (page load) shard 2/4|python scripts/check-site.py --shard-selftest 4 && python scripts/check-site.py --workers 4 --shard 2/4
-          - name: Tiers 1 + 2 (shard 3/4)
-            timeout: 10
-            job_timeout: 20
+              Tier 3 (play-through) shard 2/4|python scripts/check-site.py --tier 3 --workers 4 --shard 2/4
+          - name: Tiers 1 + 2 + 3 (shard 3/4)
+            timeout: 18
+            job_timeout: 28
             checks: |
               Tier 1 (page load) shard 3/4|python scripts/check-site.py --shard-selftest 4 && python scripts/check-site.py --workers 4 --shard 3/4
-          - name: Tiers 1 + 2 (shard 4/4)
-            timeout: 10
-            job_timeout: 20
+              Tier 3 (play-through) shard 3/4|python scripts/check-site.py --tier 3 --workers 4 --shard 3/4
+          - name: Tiers 1 + 2 + 3 (shard 4/4)
+            timeout: 18
+            job_timeout: 28
             checks: |
               Tier 1 (page load) shard 4/4|python scripts/check-site.py --shard-selftest 4 && python scripts/check-site.py --workers 4 --shard 4/4
+              Tier 3 (play-through) shard 4/4|python scripts/check-site.py --tier 3 --workers 4 --shard 4/4
 
+          # Each tier 3 shard runs in the job of the tier 1 shard with its number (CHECK-DIET PR 2, 2 Jan 2027): on a pull
+          # request tier 3 plays only the changed games, and four jobs of its own mostly had nothing to play.
           # Tier 3 plays every game, 10 questions a run, at every level query in the roster (contract KATEX-ERRORS,
           # 23 Nov 2026: until then it was opt-in, outside every CI job). Every context carries bank_common's
           # KATEX_HOOK_INIT, so a game that hands KaTeX a string it cannot parse with throwOnError:true FAILS, named
@@ -542,30 +552,6 @@ jobs:
           # UNSUPPORTED never fails. Math.random is seeded (tier 1's PHONE_SEED), so every run plays the same questions
           # (canon 7.8.4: a gate is repeatable). Sharded as tier 1 is (page k to shard (k mod 4) + 1); shard 1 also runs the
           # KaTeX hook's self-test (a planted game must fail, an untouched one and a known entry must not).
-          - name: Tier 3 (play-through) shard 1/4
-            timeout: 12
-            job_timeout: 22
-            checks: |
-              Tier 3 KaTeX parse check (self-test)|python scripts/check-site.py --tier3-katex-selftest
-              Tier 3 answer-lock self-test|python scripts/check-site.py --tier3-lock-selftest
-              Tier 1 and 3 KaTeX and Google Fonts from the pinned copies (self-test)|python scripts/check-site.py --font-cdn-selftest
-              Tier 3 second run begins with game_started (self-test)|python scripts/check-site.py --run-start-selftest
-              Tier 3 (play-through) shard 1/4|python scripts/check-site.py --tier 3 --workers 4 --shard 1/4
-          - name: Tier 3 (play-through) shard 2/4
-            timeout: 12
-            job_timeout: 22
-            checks: |
-              Tier 3 (play-through) shard 2/4|python scripts/check-site.py --tier 3 --workers 4 --shard 2/4
-          - name: Tier 3 (play-through) shard 3/4
-            timeout: 12
-            job_timeout: 22
-            checks: |
-              Tier 3 (play-through) shard 3/4|python scripts/check-site.py --tier 3 --workers 4 --shard 3/4
-          - name: Tier 3 (play-through) shard 4/4
-            timeout: 12
-            job_timeout: 22
-            checks: |
-              Tier 3 (play-through) shard 4/4|python scripts/check-site.py --tier 3 --workers 4 --shard 4/4
 
           # The site-wide checks, each over the whole site, one after another (until 7 Oct 2026 they ran after
           # tier 1, in the same job).

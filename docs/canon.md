@@ -2034,7 +2034,7 @@ at 5m17s of 6m; each fix was another hand-made group (B5, E2), which only bought
   own code, to CI, or to an unknown path plays every game, as does the nightly. The one switch is `MAFFS_GAMES`, read by
   `ci_shards.py`. A partial selection is packed on its own, so one game does not start the library's jobs. Accepted limit:
   a fault in a game the pull request did not touch is found by the nightly. `check-large-screen.py` plays each page at
-  2560x1310, normal and Aa (Firefox and WebKit for `POINTER_VERIFIED` only); whole sessions and the other sizes were
+  2560x1310, normal and Aa (Firefox and WebKit for `POINTER_VERIFIED` only), and reads its zoom of 1 at 1366x650; whole sessions and the other sizes were
   retired (in a week they found two Next buttons 11 and 14 px low for most of its 232 machine minutes).
 - **A test is proved when the test changes** (CHECK-DIET, Jon, 2 Jan 2027). Plants and self-tests run when their script, or
   a module it imports, changes (`ci-deps.py plant_scripts()`, `MAFFS_PLANTS`), not when a game does and not nightly. The
