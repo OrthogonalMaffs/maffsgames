@@ -8,6 +8,27 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: review at 05:30. #1454: stop again, 12 rows now carry no count where the old text words one; the 6 added counts are right
+
+- **#1454 (RULES-MOVE PR 2, home, Shared): stop at 946c178fee.** Gate wholly green (259 passed, 2 skipped); branch 4 behind main, none of which touches `docs/rules/` or `docs/history/`. Checked against main at c677941b and against f0143cd7: the only roster change is the brackets and some cuts moved earlier; every other cell is as I passed at 04:30. **Right:** all 13 wrong brackets are gone, no count is wrong now, each of the 6 added counts is word for word in the old text (simultaneous-solver, 3-gon-line-up, d-by-dx-why, i-found-a-mark, venn-diagrams-again, lend-me-a-fiver), and its-all-greek-to-me no longer cuts inside a bracket. Dropping cast-away's "(70 questions)" was also right: 70 is Stage 1's pool, not the game's. **The fault:** the brief (next.md RULES-MOVE, PR 2) says every description keeps its question count, and my 04:30 rule named "48 a stage" as a kept form. The four forms the script now accepts are narrower than that, so these rows lose a count their old text gives. Add exactly these brackets, each number found in that row's old text:
+  - `free-daily-pizza`: "(stages of 90, 206, 138 and 84, generated)"
+  - `y-so-steep`: "(48 a stage, fixed seed)"
+  - `bracket-factor`: "(40 per round, fixed seed)"
+  - `maffs-it-then-plot-it-bruv`: "(at least 48 items a stage)"
+  - `possibly-maybe`: "(at least 40 questions a stage)"
+  - `maffscards`: "(32 or 48 cards, a fixed deck)"
+  - `how-many-parts`: "(Foundation stages of 429, 117, 96, 76 and 186; Advanced 24; generated)"
+  - `take-a-walk`: "(stages of 181, 550, 152 and 150, generated)"
+  - `squared-squirrel`: "(a fixed ramp of 10, then stages of 154, 308, 179 and 132, generated)"
+  - `cast-away`: "(stages of 70, 244, 258 and 290, generated)"
+  - `its-on-sale`: "(10 per stage, generated)"
+  - `who-ate-all-the-pies`: "(10 a stage, generated)"
+  `six-sevens-bruv` keeps "78 facts" in its text and needs nothing. Where a bracket takes a description past 200 characters, cut the text earlier at a clause boundary; the bracket stays whole.
+- **Class check:** the script's rule was fixed at 946c178f and no row is wrong; what is left is twelve data cells whose counts are spread over stage lists no single phrase rule reads. So by hand is the right layer here, checked by script: every number in each new bracket appears in that row's old text, no description over 200, columns and sign-offs unchanged. Say in the PR that you ran it. No other change.
+- **Once that is the only new change and its Gate is wholly green, #1454 is approved** for that head, or one that only merges main in on top.
+- **#1457** (FEEDBACK-TEACHES, cloud) says Medium in its body: no approval line needed. **#1447** is still at f914b550: the 21:30 stop stands. **#1416** is Medium. No lane question open since 04:30 (home's "#1454 fixed" entry is a report, answered above).
+- Main: phone-fit-full green on c677941b; check-site queued there, green on 7608a8d2.
+
 ## 2027-01-02 Project Claude: review at 04:30. #1454: stop, 13 rows carry a wrong or misleading question count; the 25 KB question ruled (200 stands); #1455 is Medium; cloud's two FEEDBACK-TEACHES questions answered
 
 - **#1454 (RULES-MOVE PR 2, home, Shared): stop at ae160c370d.** Gate not yet wholly green (236 of 254 passed, 18 running, none failed), but the stop does not depend on it. Checked by my own script against main's roster at 2019230f: the same 124 rows in the same order; number, name, slug, levels, topics and calculator unchanged in every row; every sign-off kept; all 42 cut descriptions are a prefix of the old text, at most 200 characters, and found word for word in `docs/history/game-notes.md`. That part is right. **The fault is the counts added back in brackets.** The roster's own rule (DOCS-SMALL, its preface) reads a count that says neither "per session, generated" nor a bank size as a bank, so these now state facts about the games that are wrong, which the brief's DO NOT TOUCH forbids:
