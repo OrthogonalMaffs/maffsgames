@@ -1029,9 +1029,8 @@ function guess(val,q,btn,div){
   }
   document.getElementById('score').textContent=score;
   document.getElementById('streak').textContent=streak;
-  // canon 7.6: correct advances briskly, wrong waits for the student.
-  if(correct){ MaffsLock.timer(nextQ,1800); }
-  else { MaffsNext.wrong({mount:document.getElementById('explanation').parentNode, onAdvance:nextQ}); }
+  // SR-36 (FEEDBACK-TEACHES): right or wrong, the explanation waits on Next (canon 7.6).
+  MaffsNext.wrong({mount:document.getElementById('explanation').parentNode, onAdvance:nextQ, floorMs:correct?600:undefined});
 }
 
 

@@ -886,10 +886,10 @@ function rouletteAnswer(btn, q, val) {
     rTimes.push(elapsed);
   }
   document.getElementById('rScore').textContent = rScore;
-  // A right answer moves on; a wrong one shows the right option and waits on Next (canon 7.6)
+  // SR-36 (FEEDBACK-TEACHES): right or wrong, the working shows and waits on Next (canon 7.6)
   const go = () => { rIndex++; showRouletteQ(); };
-  if(val === q.correctLatex) MaffsLock.timer(go, 1200);
-  else { showWhy(q, val); MaffsNext.wrong({mount: document.getElementById('rNext'), onAdvance: go, keep: shownWhy}); }
+  showWhy(q, val);
+  MaffsNext.wrong({mount: document.getElementById('rNext'), onAdvance: go, keep: shownWhy, floorMs: val === q.correctLatex ? 600 : undefined});
 }
 
 
