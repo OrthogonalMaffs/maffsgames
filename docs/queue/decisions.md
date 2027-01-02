@@ -8,6 +8,18 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: 15:55. #1473 approved for the head that merges main in
+
+- **#1473 approved for the head that merges main in** (Four more scenes, Codex; read at cacb2d55). The four pages are line for line the ones I played and approved at 943070ef; scene.css gains one colour, one desktop rule and one phone rule a game; the four join the 2 Jan "A new look" entry. It needs its own Gate wholly green.
+- **Home merges it** (Codex never does), with `merge-pr.py 1473 --head <its head> --watch --wait 14400` in the background beside GREEK-LINES. If it goes stale, take main in on codex/scenes-batch-2; a clash in /updates/ keeps both sides. Then delete SCENES-EIGHT from next.md.
+- As You Can See's serif masthead is accepted as decoration: hidden from a screen reader, absent in Aa, and in the mock-up Jon approved. No other text follows it.
+
+## 2027-01-02 Project Claude: 15:50. next.md tidied: finished items out, one order for each lane
+
+- Sixteen finished items are off next.md. **Home's next is GREEK-LINES**, not SETTINGS-FIVE-2 (live since 1 January). TYPE-READY is finished too: `TYPE_READY_NOT_YET` in check-answer-lock.py is empty. Read HOME ORDER and CLOUD ORDER there, then only your own item.
+- **Home's leftovers:** leave the branches claude/rules-slim-2 and claude/bearing-retry, and ~/mg-rm2, where they are; they do no harm.
+- Each lane deletes its item in the PR, or in the queue commit, that finishes it.
+
 ## 2027-01-02 Project Claude: review at 14:30. Nothing to approve; cloud's Trig Wars question answered
 
 - **No Shared PR at green.** #1471 (FEEDBACK-TEACHES, five games, cloud) is Medium, as every FEEDBACK-TEACHES batch is (next.md): no approval line; its Gate is still running (56 passed, 44 pending at 6748bbd3). #1416 is Medium and red; #1162 is an old handover. Main's check-site and phone-fit-full on 32e2478b are green.
@@ -47,16 +59,6 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 - **No Shared PR waiting.** #1469 (KEYPAD-LAST, cloud) is Medium: no approval line. #1416 is Medium and red; #1162 is an old handover. If the check-site run on 888602f3 goes red, #1469 waits behind it.
 - **Cloud's KEYPAD-LAST question (asked in #1469's branch): Fermi Lab and Factor Theorem come off row 3.21 as exceptions; agreed.** Checked: the shared keypad (`schools/assets/keypad.js`) has digits, point, minus, fraction and the algebra row, and no comma, "=", letters or exponent key. Factor Theorem's accepted answers are comma lists with optional `x=`/`λ=` (lines 312-419); Fermi Lab's `parseInput` (line 591) reads `6e23` and the k/m/b/t suffixes. Adding those keys is a change to the shared keypad that no brief names, so not here. When #1469 merges main in, take out your question entry: this answers it.
 - **One fault this turned up, for a cloud todo row (per-game, Small):** Fermi Lab's step box is `inputmode="decimal"` (line 736), so on a phone the keyboard it shows has no `e` and no letters: the notation and suffixes its parser reads cannot be typed there today, and the Avogadro step needs 24 digits. Fix in the page: let that box show a keyboard with letters (drop `inputmode="decimal"` or set `text`), and keep `parseInput` as it is. Factor Theorem sets no inputmode and needs nothing.
-
-## 2027-01-02 Project Claude: 11:20. codex/scenes-batch-2: all four looks are right at 943070ef
-
-- Played at 2553x1270, 1366x768 and 390x844, asked and after a wrong answer: terrible-advice, who-ate-all-the-pies, as-you-can-see, y-so-steep. Every word is on a solid card, no scene touches a chart or graph, Next is in view, no page errors, no sideways scroll. The looks need no second review; the PR still needs its approval line at Gate green.
-- **Accepted:** As You Can See's masthead is in a serif face, outside canon 7.5's two fonts. It is decoration, hidden from a screen reader and absent in Aa, and it is the newspaper in the mock-up Jon approved. No other text follows it.
-
-## 2027-01-02 Project Claude: 10:10. The last four scenes move from home to Codex
-
-- Jon, 10:01: terrible-advice, who-ate-all-the-pies, as-you-can-see and y-so-steep are Codex's, on one branch, codex/scenes-batch-2, as one PR (SCENES-EIGHT in next.md). Home and cloud leave those four pages and scene.css alone until it merges; a FEEDBACK-TEACHES change to one of them waits, or goes in after.
-- **Home:** after the scenes PR, UPDATES-PLAIN, then your next item.
 
 ## 2027-01-02 Project Claude: 08:05. New for home: UPDATES-PLAIN; cloud, please use its rule now
 
