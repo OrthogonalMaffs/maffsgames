@@ -2223,7 +2223,7 @@
    }
   },
   "games/y-so-steep/index.html": {
-   "need": 354,
+   "need": 372,
    "need_aa": 468,
    "thresholds": [
     [
@@ -2265,6 +2265,11 @@
      "width",
      "le",
      600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
     ],
     [
      "width",
