@@ -177,6 +177,24 @@ PICK = """(want) => { const q = G.questions[G.qIdx];
 HUD = "() => [document.getElementById('hudScore').textContent, document.getElementById('hudQ').textContent, (window.__qa || []).length]"
 
 
+def check_why(fails, q, said, summed):
+    """canon SR-36: the sentence under the interpretation says which way the quantity goes and by how much for each step
+    across, both from the item's own two points; a Reading item also shows rise / run."""
+    a, b = q.get('chordA') or q.get('pointA'), q.get('chordB') or q.get('pointB')
+    g = (F(str(b['y'])) - F(str(a['y']))) / (F(str(b['x'])) - F(str(a['x'])))
+    w = '%s in Chromium: the reason' % q['id']
+    m = re.search(r'(goes up|goes down) by (about )?([\d,.]+) (.+?) for each (.+?)\.$', said or '')
+    if not m:
+        fails.append('%s is missing or unreadable (%r)' % (w, said))
+        return
+    if (m.group(1) == 'goes up') != (g > 0):
+        fails.append('%s says the quantity %s; the gradient is %s' % (w, m.group(1), float(g)))
+    if not close(m.group(3), abs(g)) or (not m.group(2) and num(m.group(3)) != abs(g)):
+        fails.append('%s says %s%s; the gradient is %s' % (w, m.group(2) or '', m.group(3), float(g)))
+    if bool(summed) != (q['type'] == 'reading'):
+        fails.append('%s %s the rise / run line on a %s item' % (w, 'shows' if summed else 'lacks', q['type']))
+
+
 def start(page, level, items=None):
     page.evaluate("""([lv, ids]) => {
         window.__qa = []; if (!window.__hooked) { window.__hooked = true; const m = window.mfg;
@@ -218,6 +236,9 @@ def play(fails, html):
                     fb = page.evaluate("() => (document.querySelector('#readFeedback .feedback, #interpFeedback .feedback') || {}).className || ''")
                     if 'correct' not in fb.split():
                         fails.append('%s in Chromium: its keyed interpretation was not marked right (%s)' % (qid, fb))
+                    said, summed = page.evaluate("() => [(document.querySelector('#interactionArea .why') || {}).textContent, "
+                                                 "(document.querySelector('#interactionArea .why-sum') || {}).textContent]")
+                    check_why(fails, next(q for q in bank[lv] if q['id'] == qid), said, summed)
                     page.evaluate("() => { const b = [...document.querySelectorAll('#interactionArea button')].pop(); b.click(); }")
             # Answer once, Next once (t2-001): a Reading and a Calculate item
             for lv in COUNTS:
@@ -387,6 +408,8 @@ TRUE_OPTIONS = {
 }
 
 PLANTS = [
+    ('gh_', 'SR-36: a reason with the direction the wrong way round', "rise > 0 ? 'goes up' : 'goes down'",
+     "rise > 0 ? 'goes down' : 'goes up'"),
     ('gradient-hunter-s1-001', 's1-001: an exact -0.1125 with no "exact value"',
      "${k.exact ? (k.dp >= 2 ? '. Give the exact value.' : '.') : '. Give your answer to 2 decimal places.'}",
      "${k.exact ? '.' : '. Give your answer to 2 decimal places.'}"),

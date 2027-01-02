@@ -8781,9 +8781,19 @@
    }
   },
   "games/partial-fractions-duel/index.html": {
-   "need": 533,
-   "need_aa": 563,
+   "need": 825,
+   "need_aa": 855,
    "thresholds": [
+    [
+     "height",
+     "ge",
+     886.0
+    ],
+    [
+     "height",
+     "ge",
+     1217.0
+    ],
     [
      "height",
      "le",
@@ -8793,6 +8803,16 @@
      "height",
      "le",
      800.0
+    ],
+    [
+     "width",
+     "ge",
+     320.0
+    ],
+    [
+     "width",
+     "ge",
+     760.0
     ],
     [
      "width",
@@ -8830,7 +8850,9 @@
     ],
     "heights": [
      720,
-     801
+     801,
+     886,
+     1217
     ],
     "seeds": [
      1,
@@ -8845,36 +8867,36 @@
      null
     ],
     "variants": [],
-    "sessions": 48,
-    "questions": 960,
-    "answers": 608,
-    "wrong_answers": 608,
+    "sessions": 96,
+    "questions": 1920,
+    "answers": 1920,
+    "wrong_answers": 1216,
     "tallest": {
      "what": "Next after an answer",
-     "question": 19,
+     "question": 1,
      "seed": 3,
      "window": [
       1280,
-      720
+      886
      ],
      "level": "alevel",
      "variant": null,
      "start": null
     },
     "aa": {
-     "sessions": 48,
-     "questions": 960,
-     "answers": 608,
-     "wrong_answers": 608,
+     "sessions": 96,
+     "questions": 1920,
+     "answers": 1920,
+     "wrong_answers": 1216,
      "tallest": {
       "what": "Next after an answer",
-      "question": 19,
+      "question": 1,
       "seed": 3,
       "window": [
        1280,
-       720
+       886
       ],
-      "level": "alevel",
+      "level": "level4",
       "variant": null,
       "start": null
      },
