@@ -209,7 +209,8 @@ SHOW = """([id, k, opts]) => {
 
 CLICK = """(t) => { const b = [...document.querySelectorAll('#optionsGrid .option-btn')].find(b => b.textContent === t);
   b.click(); const qa = window.__ev.filter(e => e[0] === 'question_answered');
-  return {n: qa.length, correct: qa.length ? qa[qa.length - 1][1].correct : null, idx: phraseIndex}; }"""
+  return {n: qa.length, correct: qa.length ? qa[qa.length - 1][1].correct : null, idx: phraseIndex,
+    why: document.getElementById('wpdFb').textContent, next: !!document.querySelector('#wpdAfter .maffs-next')}; }"""
 
 AGAIN = """() => { document.querySelectorAll('#optionsGrid .option-btn').forEach(b => {
   b.click(); b.focus();
@@ -243,6 +244,10 @@ def play(fails, page, data):
                                  % (who, q['id'], k + 1, h['phrase'], t,
                                     {True: 'right', False: 'wrong', None: 'nothing'}[r['correct']] if r['n'] == 1 else '%d times' % r['n'],
                                     'right' if right else 'wrong', (' (' + why + ')') if why and right else ''))
+                # SR-36: right or wrong, the clue words and the topic show, and the question waits on Next.
+                elif not (h['phrase'] in r['why'] and all(t_ in r['why'] for t_ in want) and r['next']):
+                    fails.append('why: %s phrase %d, a %s answer shows %r (Next: %s), not the topic, the clue and Next'
+                                 % (q['id'], k + 1, 'right' if right else 'wrong', r['why'][:90], r['next']))
                 if not lock_tested:
                     lock_tested = True
                     a = page.evaluate(AGAIN)
@@ -293,6 +298,7 @@ def run(html):
 
 
 PLANTS = [
+    ('why:', 'a right answer moves on by itself', "  // Right or wrong, the question waits", "  if (isCorrect) { MaffsLock.timer(advance, 800); return; }\n  // Right or wrong, the question waits"),
     (TAG + 't1-005', 't1-005: no lock on the options', '  if (!MaffsLock.lock(optionsGrid)) return;\n', ''),
     (TAG + 't1-003', 't1-003: the scheme off',
      "const PARENT_TOPIC = {'Reverse Percentage': 'Percentages', 'Standard Form': 'Number & Place Value'};",
