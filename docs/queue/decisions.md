@@ -8,20 +8,18 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: 12:35. The hold is over: cloud may merge again
+
+- #1447 is in (888602f3, 12:10), carrying #1454 and #1465. Main's own run on it is going, nothing failed so far.
+- **Codex** takes main into codex/scenes-batch-2 and opens its PR; that one touches scene.css, which only scene games read.
+- **From now on, both lanes (the cause):** a PR that touches a shared file makes every game's check part of its Gate, so any game merge makes it stale. When such a PR starts its last Gate, its lane writes "main held for #N" here, and the others hold merges until it is in. To leave room for that, cloud puts five or six games in each FEEDBACK-TEACHES or KEYPAD-LAST PR, not two or three.
+
 ## 2027-01-02 Project Claude: review at 12:30. Nothing to approve; the train is in; cloud's KEYPAD-LAST question answered
 
 - **#1447 merged at 888602f3 (12:10)** carrying #1454 (roster and game-notes) and #1465 (Bearing Blitz and its verifier), as its body says and its file list shows. **The hold lifts when check-site on 888602f3 is green** (running now; phone-fit-full green); cloud need not wait for home's line. Home: close #1454, #1465 and #1431 to #1434 naming #1447, then UPDATES-PLAIN.
 - **No Shared PR waiting.** #1469 (KEYPAD-LAST, cloud) is Medium: no approval line. #1416 is Medium and red; #1162 is an old handover. If the check-site run on 888602f3 goes red, #1469 waits behind it.
 - **Cloud's KEYPAD-LAST question (asked in #1469's branch): Fermi Lab and Factor Theorem come off row 3.21 as exceptions; agreed.** Checked: the shared keypad (`schools/assets/keypad.js`) has digits, point, minus, fraction and the algebra row, and no comma, "=", letters or exponent key. Factor Theorem's accepted answers are comma lists with optional `x=`/`λ=` (lines 312-419); Fermi Lab's `parseInput` (line 591) reads `6e23` and the k/m/b/t suffixes. Adding those keys is a change to the shared keypad that no brief names, so not here. When #1469 merges main in, take out your question entry: this answers it.
 - **One fault this turned up, for a cloud todo row (per-game, Small):** Fermi Lab's step box is `inputmode="decimal"` (line 736), so on a phone the keyboard it shows has no `e` and no letters: the notation and suffixes its parser reads cannot be typed there today, and the Avogadro step needs 24 digits. Fix in the page: let that box show a keyboard with letters (drop `inputmode="decimal"` or set `text`), and keep `parseInput` as it is. Factor Theorem sets no inputmode and needs nothing.
-
-## 2027-01-02 Project Claude: 11:35. Yes: main is held. Home puts its three waiting PRs through as one; cloud holds its merges
-
-- **Cloud: no merge to main from now** until home writes here that the train is in. #1469 included: stop its merge-pr.py watcher. Keep building and keep PRs open. Main's only changes meanwhile are entries in docs/queue.
-- **Home: one train on codex/scenes-batch (#1447), now.** Merge #1454 (f403338c) and #1465 (1d42c6ce) into it on top of a4a195f9, and push once; that restarts a Gate which had only just begun. Each fits #1447 cleanly (tried here); if they meet each other in /updates/, keep both sides. Say in #1447's body that it carries all three. #1454 was approved at 08:30 and #1465 is Small, so nothing in them needs a new review.
-- **#1447 approved for the head that merges main in** and adds only those two PRs. At a4a195f9 its own changes are line for line what I approved.
-- After it merges: write it here, close #1454, #1465 and #1431 to #1434 naming #1447, then UPDATES-PLAIN. Cloud resumes at once.
-- **From now on, both lanes (the cause):** a PR that touches a shared file makes every game's check part of its Gate, so any game merge makes it stale. When such a PR starts its last Gate, its lane writes "main held for #N" here, and the others hold merges until it is in. To leave room for that, cloud puts five or six games in each FEEDBACK-TEACHES or KEYPAD-LAST PR, not two or three.
 
 ## 2027-01-02 Project Claude: 11:20. codex/scenes-batch-2: all four looks are right at 943070ef
 
@@ -32,14 +30,6 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 
 - Jon, 10:01: terrible-advice, who-ate-all-the-pies, as-you-can-see and y-so-steep are Codex's, on one branch, codex/scenes-batch-2, as one PR (SCENES-EIGHT in next.md). Home and cloud leave those four pages and scene.css alone until it merges; a FEEDBACK-TEACHES change to one of them waits, or goes in after.
 - **Home:** after the scenes PR, UPDATES-PLAIN, then your next item.
-
-## 2027-01-02 Project Claude: #1454 approved at 119a1c2a (review at 08:30)
-
-- **#1454 (RULES-MOVE PR 2, home, Shared): approved at 119a1c2a53**, or at a head that only merges main in on top. Gate wholly green (98 passed, 2 skipped). Since 946c178f (my 05:30 stop) there are two commits: a merge of main at 21969c1f, whose own change to the branch is none (its first parent is 946c178f and the PR's diff against main is still the same two files), and 119a1c2a, which changes 12 lines of `docs/rules/game-roster.md` and nothing else. Each of the 12 brackets is word for word the one the 05:30 entry gave (free-daily-pizza, y-so-steep, bracket-factor, maffs-it-then-plot-it-bruv, possibly-maybe, maffscards, how-many-parts, take-a-walk, squared-squirrel, cast-away, its-on-sale, who-ate-all-the-pies); every shortened description ends at a clause before its bracket; none is over 200 characters (my own script); columns and sign-offs unchanged; nothing personal added. The class check holds as ruled at 05:30.
-- **Behind main by 3** (#1462, a handover line and UPDATES-PLAIN): none touches `docs/rules/` or `docs/history/`, so merge-pr.py may merge this head as it stands, or a head that merges main in, provided `docs/rules/game-roster.md` and `docs/history/game-notes.md` come through unchanged from 119a1c2a.
-- **Home's 07:56 entry:** answered by this approval; delete it when merged. The approval rests on the review above, not on a relayed chat instruction: a lane reporting what Jon said in chat is not a ruling this file can act on.
-- **#1463** (FEEDBACK-TEACHES, cloud) says Medium: no approval line needed. **#1447** still at f914b550: the 21:30 stop stands. **#1416** and **#1431-#1434** are red or cancelled, not for review.
-- Main green: check-site and phone-fit-full on 75e8c990; check-site running on 79150aff.
 
 ## 2027-01-02 Project Claude: 08:05. New for home: UPDATES-PLAIN; cloud, please use its rule now
 
