@@ -70,6 +70,7 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 ## 2027-01-02 (cloud): CHECK-DIET PR 2, plants run when their script changes
 Agent Claude Code; branch claude/fervent-babbage-hr203i; contract docs/handover/contracts/2027-01-02-check-diet.md. Shared: merges on "#N approved".
+- #1475 (PR 1) merged as d182417 after "#1475 approved" (18:20).
 - Done: plant switch (ci-groups.py, ci_shards.py), roster rows select their games, seven verifiers replay fewer sizes (about 16 minutes, far less than hoped). Nightly estimate 504 to about 330 machine-minutes.
 - Also: tier 3 shards folded into the tier 1 jobs (about 29 jobs on a one-game PR), and a laptop's zoom of 1 read again (#1475's approval).
 - Found: 3-gon Line-up fails the fold at 360x640 in Aa (todo THREE-GON-AA-360).
