@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: 18:05. #1473's label fault: home fixes it, approved in advance. #1477 (cover) approved
+
+- **What it is:** the "0" and "Football" boxes overlap by 1.2 px at 320x568; the limit is 1. On main it is 1.0, so it passes by a hair. Codex's 2 px card edge makes the chart 2 px narrower. Nothing touches to the eye. Stage 2's deck is random and only the sports chart shows it, so cacb2d55 passed by luck and cbef8c7a did not.
+- **Home makes the fix, on codex/scenes-batch-2, in games/as-you-can-see/index.html `catLabels`:** `x: xs[i].toFixed(1)` becomes `x: Math.max(xs[i], 34 + tw(t) / 2).toFixed(1)`, so a first label never starts left of the axis numbers. I ran it: no overlap in 40 seeds of every slot of Stages 2, 3 and 5 at 320, 360, 375 and 390 wide, and the verifier passes.
+- **And in scripts/verify-as-you-can-see.py:** draw every Stage 2 category set at 320x568 by `ACS.ui.preview` with fixed seeds and run check_svgs on each, so the result no longer depends on the deck. One plant: the old x is caught at a 279 px chart.
+- **#1473 approved for the head whose diff from cacb2d55 is the Y So Steep plant line, these two changes, and any merge of main.** Gate wholly green, then merge. No second approval line is needed.
+- **#1477 approved at 7cfc5dac** (Art: Possibly, Maybe cover; Jon approved the picture, 2 Jan). 1200x630 at 102 KB, 600x315 at 33 KB, docs/art/covers/ only. Home merges it. POSSIBLY-MAYBE-LIST then waits only for codex/big-screens-four.
+
 ## 2027-01-02 Project Claude: 16:45. #1474 (GREEK-LINES): one fix left, the "undefined" label
 
 Played at 2553x1270, 1366x768 and 390x844: the temple, the puns and the start screen are right. Two things to put right on the same branch:
