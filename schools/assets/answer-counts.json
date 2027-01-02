@@ -1,5 +1,5 @@
 {
- "as_of": "2027-01-01T22:52:45Z",
+ "as_of": "2027-01-02T12:37:21Z",
  "games": {
   "3-gon-line-up": 151,
   "52dle": 61,
@@ -53,7 +53,7 @@
   "estimation-golf": 863,
   "expectation-station": 2,
   "expected-damage": 83,
-  "factor-race": 2442,
+  "factor-race": 2446,
   "factor-theorem": 9,
   "fermi-lab": 138,
   "force-resolver": 33,
@@ -72,7 +72,7 @@
   "how-many-parts": 97,
   "i-dropped-my-ice-cream": 125,
   "i-found-a-mark": 255,
-  "index-laws": 581,
+  "index-laws": 629,
   "integration-duel": 194,
   "its-a-sine": 75,
   "its-just-base-60-bruv": 133,
@@ -105,7 +105,7 @@
   "sequence-solver": 714,
   "seven-bridges": 472,
   "shape-shifter": 101,
-  "simultaneous-solver": 59,
+  "simultaneous-solver": 66,
   "six-sevens-bruv": 4990,
   "some-thingies": 1677,
   "split-it": 1225,
@@ -120,7 +120,7 @@
   "tax-theft": 514,
   "terrible-advice": 169,
   "test-the-claim": 3,
-  "the-6-ps": 680,
+  "the-6-ps": 710,
   "the-perfect-prank": 12,
   "think-of-a-number": 1131,
   "trig-identity-duel": 11,
@@ -138,5 +138,5 @@
   "y-so-steep": 61
  },
  "since": "2026-09-01",
- "total": 45914
+ "total": 46003
 }
