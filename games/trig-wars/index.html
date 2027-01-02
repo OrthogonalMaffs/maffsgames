@@ -280,6 +280,8 @@ input[type=range]::-webkit-slider-thumb {
   background: color-mix(in srgb, var(--p2) 10%, var(--surface));
 }
 .fire-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+.shot-line { font-family: var(--font-text); font-size: 0.85rem; line-height: 1.45; margin-top: 8px; }
+.shot-line:empty { display: none; }
 .status-msg {
   font-size: 0.65rem;
   color: var(--amber);
@@ -339,6 +341,8 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="../../schools/assets/firebase-leaderboard.js"></script>
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/scroll.js"></script>
+<script src="../../schools/assets/next-control.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. i = 0 fires the shot the game's own physics says hits (the tap-through ends the battle); i >= 1 fires 85 degrees at power 20, which always falls short (a miss).
 {
   "start": "closeBriefing();",
@@ -446,7 +450,9 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
       <span class="ctrl-val" id="p1pwrV">60</span>
     </div>
     <button class="fire-btn" id="p1fire" onclick="fire(1)">⦿ FIRE ⦿</button>
+    <div class="shot-line" id="p1line" aria-live="polite"></div>
     <div class="status-msg" id="p1msg" aria-live="polite"></div>
+    <div id="p1next"></div>
   </div>
 
   <!-- TRIG PANEL -->
@@ -479,7 +485,9 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
       <span class="ctrl-val" id="p2pwrV">60</span>
     </div>
     <button class="fire-btn p2-fire" id="p2fire" onclick="fire(2)">⦿ FIRE ⦿</button>
+    <div class="shot-line" id="p2line" aria-live="polite"></div>
     <div class="status-msg" id="p2msg" aria-live="polite"></div>
+    <div id="p2next"></div>
   </div>
 
 </div>
@@ -957,6 +965,24 @@ function aimAtEnemy(p){
   return null;
 }
 
+// SR-36: where this shell came down, from its own flight (never the textbook range: the hill, the per-frame physics
+// and the scatter all move it). The board has no metres, so a miss is a share of the gap between the two tanks.
+function shotLine(p, ang, pwr, end, srcX, tgtX){
+  const who = `At ${ang}° and power ${pwr} your shell `;
+  if(end.hit) return who + 'hit the tank.';
+  if(end.x<=-9.5 || end.x>=BW+9.5) return who + 'flew off the board, beyond the nearest tank.';
+  const past = (end.x - tgtX)*(p===1 ? 1 : -1);
+  const pct = Math.round(Math.abs(past)/Math.abs(tgtX - srcX)*100);
+  return who + 'came down ' + (past<0 ? 'short of' : 'beyond') + ' the nearest tank, by ' +
+    (pct<1 ? 'less than 1' : pct) + '% of the distance to it.';
+}
+// A person's shot stays on the board until Next; the CPU's moves on by itself (nobody answered it).
+function afterShot(p, me, cpuWait){
+  const go = ()=>{ if(me!==shotId) return; clearMsgs(); nextTurn(); };
+  if(personFires(p)) MaffsNext.wrong({mount:document.getElementById(`p${p}next`), onAdvance:go, floorMs:cpuWait.floor});
+  else MaffsLock.timer(go, cpuWait.ms);
+}
+
 // ── FIRE ──────────────────────────────────────────────────────────────────────
 // Each shot is marked once: MaffsLock locks the side's panel at the first press (a double-click on FIRE, or Enter on
 // it, cannot fire twice) until that side's next turn.
@@ -972,6 +998,7 @@ function fire(p){
   const scatter = (Math.random()-0.5)*0.018;
   const shell = newShell(p, ang, pwr, scatter);
   if(!shell) return;
+  const srcX = shotSource(p).x;
   const me = ++shotId;
   const trail=[];
 
@@ -998,10 +1025,11 @@ function fire(p){
       const quip = getMissQuip(p, end.x, end.y);
       const tip = missAdvice(p, ang, pwr, end.x);
       msg(p, tip ? quip + ' ' + tip : quip);
+      if(personFires(p)){ const tgt = nearestEnemy(p, end.x); if(tgt) line(p, shotLine(p, ang, pwr, end, srcX, tgt.x)); }
       const ex = Math.max(0, Math.min(BW, end.x));
       explodeGround(ex, ty(ex)).then(()=>{
         if(me!==shotId) return;
-        MaffsLock.timer(()=>{ clearMsgs(); nextTurn(); }, 2800);
+        afterShot(p, me, {ms:2800});
       });
       return;
     }
@@ -1012,6 +1040,7 @@ function fire(p){
       t.alive=false;
       const hitLines=['⚡ DIRECT HIT!','💥 GOT ONE!','🎯 BULLSEYE!'];   // no skull (SR-14, Jon 13 Oct 2026)
       const dieLines=['▼ TANK DESTROYED','▼ TANK DISABLED','▼ TANK KNOCKED OUT'];
+      if(personFires(p)) line(p, shotLine(p, ang, pwr, end, srcX, t.x));
       msg(p, pick(hitLines));
       msg(enemy, pick(dieLines));
       updateTankDots();
@@ -1021,7 +1050,7 @@ function fire(p){
         finishGame(p);
         setTurnBar(`⚔  PLAYER ${p} WINS: ${p===1?'ALPHA':'OMEGA'} BATTALION VICTORIOUS  ⚔`);
       } else {
-        MaffsLock.timer(()=>{ clearMsgs(); nextTurn(); },1400);
+        afterShot(p, me, {ms:1400, floor:600});
       }
     });
   }
@@ -1173,7 +1202,8 @@ function refreshTrig(){
 // ── HELPERS ───────────────────────────────────────────────────────────────────
 function setTurnBar(t){ document.getElementById('turnBar').textContent=t; }
 function msg(p,t){ document.getElementById(`p${p}msg`).textContent=t; }
-function clearMsgs(){ msg(1,''); msg(2,''); }
+function line(p,t){ document.getElementById(`p${p}line`).textContent=t; }
+function clearMsgs(){ for(const p of [1,2]){ msg(p,''); line(p,''); MaffsNext.clear(document.getElementById(`p${p}next`)); } }
 
 function setButtons(on){
   document.getElementById('p1fire').disabled = !on||turn!==1||over;

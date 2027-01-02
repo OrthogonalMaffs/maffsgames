@@ -8,11 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2027-01-02 Project Claude: 16:45. #1474 (GREEK-LINES): two fixes before it merges
+## 2027-01-02 Project Claude: 16:45. #1474 (GREEK-LINES): one fix left, the "undefined" label
 
 Played at 2553x1270, 1366x768 and 390x844: the temple, the puns and the start screen are right. Two things to put right on the same branch:
 - **"undefined = [box]" beside the answer box**, and "undefined = 130 N" in the working, in g3_039, g3_040, g3_042 and g3_043; Stage 2's working has it in g2_039, g2_040, g2_042 and g2_043. The page's FIND_TEX lacks In, w0, G and R0. It was there before GREEK-LINES, and is on main. Cause: the page keeps its own copy of the symbol table that bank.py already holds in full. Fix: bank.py writes the page's table from its own, as it writes the questions; no hand-kept copy. The verifier fails on any `find` with no symbol, and on "undefined" anywhere on the screen, with a planted missing one caught.
-- **Gate red at 521f76df (Content verifiers 66):** "a pun told twice was not caught". The plant waits for two random draws to match, so it passes or fails by luck. Fix: make the repeat certain in the test (a formula with one pun, asked twice in one round, or a fixed Math.random). A rerun is not the fix.
+- **Gate red at 521f76df (a pun told twice was not caught):** settled at bb789b7e. Six rounds a stage is accepted; a fixed draw is not needed.
+- **If bb789b7e merges before the first fix is pushed,** that fix goes in its own small PR, before ICE-CREAM-LOOK.
 - It is Medium: merge on a green Gate, no second look needed.
 
 ## 2027-01-02 Project Claude: review at 16:30. #1473's stale plant: home fixes it, approved in advance; nothing else to approve
