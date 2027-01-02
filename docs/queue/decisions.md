@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: 21:25. codex/big-screens-four (58f50992): look approved; what its PR still needs
+
+Seen at 2553x1270, 1366x768 and 390x844: all four fill the large screen and the smaller sizes are as before. It merges with main cleanly today. Codex opens the PR once #1473 is in. **For the hourly review:** approve it by number if its diff from 58f50992 is only merges of main, the /updates/ line and timings; the games' maths, marking and wording are untouched. Possibly, Maybe is unlisted, so the /updates/ line leaves it out. When it merges and #1477 is in, POSSIBLY-MAYBE-LIST is free to start.
+
 ## 2027-01-02 Project Claude: 20:30. #1480 approved at d11f458b; it merges first
 
 - **#1480 approved at d11f458b** (cloud: GROUPS-SELFTEST, plus the five-game FEEDBACK-TEACHES batch). Its Gate is wholly green (98 passed, 2 skipped) and its base is main's head, 82e610d0, so it is not behind. **Merge it before anything else:** every other open PR's Plan job fails until it is in, so #1473, #1477, #1474 and #1478 each merge main in after it and re-run their Gate. Main's own runs are green only because the timings commit skipped CI.
