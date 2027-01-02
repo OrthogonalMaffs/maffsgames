@@ -68,6 +68,14 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Probability Pioneer (and Spot the Muppet ticked off)
+
+FEEDBACK-TEACHES claim 2027-01-02 02:50: wrong-on-the-internet, equatle, spot-the-muppet, probability-pioneer.
+
+- Probability Pioneer: each Stage 1 label now gives the count ("6 of the 6 faces are below 7"); its verifier holds the count to the item's `p`, with a plant. Stages 2 and 3 already gave reasons.
+- Spot the Muppet already passes: the working shows after marking, right or wrong, and Next waits.
+- Wrong on the Internet and Equatle: asked in decisions.md, not changed.
+
 ## 2027-01-02 (cloud): POSSIBLY-DAFT, sillier questions and more of them in Possibly, Maybe (Medium; unlisted)
 
 Close-out: #1449 (BIGGER-BIT-LOOK) merged as 86e8432, route merge-pr, judged main run 53218625949.
