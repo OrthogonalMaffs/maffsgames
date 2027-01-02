@@ -331,17 +331,23 @@ def choose_parts(script, tier, start, timings, prev_k=None):
     return need, "chosen from %d timed unit(s)" % len(times)
 
 
-def expand(hdrs=None, timings=None, prev=None):
+def expand(hdrs=None, timings=None, prev=None, games=None):
     """(lines, est, timed, shards) for every declared line, in run order (scripts by file name, then each script's
     ci-lines, then its parts); unknown tiers are left out (errors() reports them).
     lines: [(tier, label, cmd)]; a ci-shards header gives k lines PART_LABEL % (label, i, k), each adding --shard i/k.
     est: {label: seconds}: a ci-line's median (else its tier's default); a part's estimate from its units once they are
     timed, else its own label's median, else the default. timed: the labels whose figure is a timing, not a default.
-    shards: {script: {"parts", "how", "tier", "label"}} for the pack."""
+    shards: {script: {"parts", "how", "tier", "label"}} for the pack.
+    games (CHECK-DIET): the games a change's play checks play (ci_shards.selected_games()); a play check's parts are then
+    chosen from those games' units only, so one game does not start the library's parts."""
     hdrs = headers() if hdrs is None else hdrs
     timings = read_json(TIMINGS) if timings is None else timings
     prev = read_json(PACK) if prev is None else prev
     secs = timings.get("lines", {})
+    if games is not None:
+        units = {s: {u: t for u, t in d.items() if ci_shards.keep(s, u, games)}
+                 for s, d in timings.get("units", {}).items()}
+        timings = dict(timings, units=units)
     lines, est, timed, shards = [], {}, set(), {}
     for name in sorted(hdrs):
         for field, label, cmd in hdrs[name]["lines"]:
@@ -355,7 +361,8 @@ def expand(hdrs=None, timings=None, prev=None):
             t = tier_of(field)
             if not t:
                 continue
-            prev_k = (prev.get("shards", {}).get(name) or {}).get("parts")
+            prev_k = None if games is not None and name in ci_shards.UNIT_GAME else (
+                prev.get("shards", {}).get(name) or {}).get("parts")
             k, how = choose_parts(name, t, start, timings, prev_k)
             shards[name] = {"parts": k, "how": how, "tier": t, "label": label}
             pe = part_estimates(name, k, timings) if unit_medians(name, timings) else None
@@ -454,13 +461,18 @@ def deal(lines, timings, prev, est, aim):
     return out
 
 
-def groups(hdrs=None, timings=None, prev=None):
+def groups(hdrs=None, timings=None, prev=None, games=None, only=None):
     """[{'id', 'tier', 'name', 'timeout', 'lines': [(label, cmd)], 'secs', 'timed', 'shards'}] by tier, then id; lines in
     run order. 'secs' is each line's estimate and 'timed' the lines whose estimate is a timing (expand()); 'shards' is
     expand()'s choice of parts, the same on every group, for the pack."""
     timings = read_json(TIMINGS) if timings is None else timings
     prev = read_json(PACK) if prev is None else prev
-    lines, est, timed, shards = expand(hdrs, timings, prev)
+    lines, est, timed, shards = expand(hdrs, timings, prev, games)
+    if only is not None:
+        # CHECK-DIET: a partial selection packs its own lines. Dropping the empty groups of the full pack left a one-game
+        # change with a job for nearly every group that held one line of its own.
+        lines = [x for x in lines if x[0] == "lock" or script_of(x[2]) in only]
+        prev = {}
     order = {l: i for i, (_, l, _) in enumerate(lines)}
     cmd = {l: c for _, l, c in lines}
     out = []
@@ -905,11 +917,11 @@ def write_pack(gs=None, timings=None):
     return 0
 
 
-def matrix(hdrs=None, timings=None, prev=None):
+def matrix(hdrs=None, timings=None, prev=None, games=None, only=None):
     """The content job's matrix include list: one entry per packed group."""
     return [{"name": g["name"], "timeout": g["timeout"], "job_timeout": g["job_timeout"],
              "checks": "".join("%s|%s\n" % l for l in g["lines"])}
-            for g in groups(hdrs, timings, prev) if g["lines"]]
+            for g in groups(hdrs, timings, prev, games, only) if g["lines"]]
 
 
 def selected_matrix(m, run_all, selected):
@@ -2051,6 +2063,18 @@ def selftest():
         cnt = [l for l in text.split("\n") if l.startswith("selected_count=")]
         check("nothing selected on the real matrix writes only the Answer lock groups, counted in selected_count (they always run)",
               bool(names) and all(n.startswith(LOCK_PREFIX) for n in names) and cnt and cnt[0] != "selected_count=0")
+        # CHECK-DIET: a partial selection packed on its own holds every selected line and every lock line, each once.
+        want_scripts = {"scripts/verify-angle-ace.py", "scripts/check-large-screen.py"}
+        part = matrix(games={"angle-ace"}, only=want_scripts)
+        got = sorted(l for m in part for l in m["checks"].split("\n") if l)
+        want = sorted("%s|%s" % (l, c) for t, l, c in expand(games={"angle-ace"})[0]
+                      if t == "lock" or script_of(c) in want_scripts)
+        check("a partial selection's own pack holds each selected line once, and every lock line", got == want and bool(want))
+        runs = {script_of(l.split("|", 1)[-1]) for l in got}
+        check("a partial selection's own pack keeps both selected scripts", want_scripts <= runs)
+        full_k = expand()[3]["check-large-screen.py"]["parts"]
+        one_k = expand(games={"angle-ace"})[3]["check-large-screen.py"]["parts"]
+        check("one game starts fewer large-screen parts than the library (%d, not %d)" % (one_k, full_k), one_k < full_k)
     print("selftest: %s" % ("FAILED: " + ", ".join(fails) if fails else "PASS"))
     return 1 if fails else 0
 
@@ -2167,6 +2191,8 @@ def main():
             return 1
         full = (a.run_all or "").strip().lower() == "true"
         total = sum(c["checks"].count("\n") for c in m)
+        if not full and chosen is not None:
+            m = matrix(games=ci_shards.selected_games(), only=set(chosen))
         m, n = selected_matrix(m, full, chosen)
         with open(a.github_output, "a", encoding="utf-8", newline='') as f:
             f.write("groups=%s\n" % json.dumps(m))
