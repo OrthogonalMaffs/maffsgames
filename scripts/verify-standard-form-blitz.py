@@ -379,14 +379,10 @@ def flat(tex):
 
 
 def working_checks(fails, bank, work):
-    """Every GCSE item has working and no A-Level item does; every "=" true; each working ends on the key."""
+    """Every item has working; every "=" true; each working ends on the key (or "So" and the key)."""
     for lv in ('gcse', 'alevel'):
         for i, (q, lines) in enumerate(zip(bank[lv], work[lv])):
             where = 'working: %s %d (%s)' % (lv, i + 1, q['q'][:40])
-            if lv == 'alevel':
-                if lines:
-                    fails.append('%s: an A-Level item has working (A-Level is unchanged)' % where)
-                continue
             if not lines:
                 fails.append('%s: no working (its ask fits none of the six kinds)' % where)
                 continue
@@ -399,6 +395,11 @@ def working_checks(fails, bank, work):
                             fails.append('%s line %d: %r is false (%s)' % (where, k, run.strip(), ' = '.join(map(str, vals))))
                 except Exception as e:  # a line this script cannot read fails, never skips
                     fails.append('%s line %d: cannot read %r (%s)' % (where, k, line, e))
+            if lv == 'alevel' and '=' not in lines[-1]:   # ends in words, then the key
+                key = q['correct'].replace('\\text{ km}', '').replace('\\approx', '')
+                if flat(math_runs(lines[-1])[-1]) != flat(key):
+                    fails.append('%s: the working ends %r, the key is %r' % (where, lines[-1], q['correct']))
+                continue
             if q['ask'].startswith('Which '):
                 if lines[-1] != '\\text{So }' + q['correct']:
                     fails.append('%s: the working ends %r, not "So" and the key' % (where, lines[-1]))
@@ -433,7 +434,7 @@ CARD_JS = r"""() => {
       const shown = cards.filter(c => getComputedStyle(c).display !== 'none');
       const want = working(q).length, box = shown[0], got = box ? box.querySelectorAll('.wl').length : 0;
       const next = document.querySelector('#nextMount .maffs-next');
-      if (lv === 'gcse') {
+      {   // SR-36: both levels
         const said = pick === q.correct ? 'answered right' : 'answered wrong';   // SR-36: both show the working
         if (shown.length > 1) out.push([lv, i, pick, said + ': ' + shown.length + ' cards show at once']);
         if (!box || !want || got !== want) out.push([lv, i, pick, said + ': the card shows ' + got + ' of ' + want + ' lines']);
@@ -447,7 +448,7 @@ CARD_JS = r"""() => {
         if (!next) out.push([lv, i, pick, said + ': no Next']);
         else if (box && !(box.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING))
           out.push([lv, i, pick, said + ': the card comes after Next (canon 7.6.1: feedback above Next)']);
-      } else if (shown.length) out.push([lv, i, pick, 'A-Level: the card is shown']);
+      }
       MaffsLock.clearTimers();
     }
   });
