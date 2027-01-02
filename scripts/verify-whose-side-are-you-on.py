@@ -28,7 +28,7 @@ In the page, a played round reads the drawn SVG back and compares it with the da
 
     python scripts/verify-whose-side-are-you-on.py [--no-selftest] [--shard i/k] [--list-units]
 
-Work units (contract SHARD, canon 7.8.1): the engine, a round of every stage at each size, the slow answer, Aa, the hold, the
+Work units (contract SHARD, canon 7.8.1): the engine, a round of every stage at each size, the slow answer, Aa, the wait on Next, the
 lines, the bios, the large screen, the start art, the fit at each of four sizes, then one unit a plant; CI runs them in the parts ci-groups.py chooses, locally all of them.
 """
 import argparse
@@ -88,7 +88,6 @@ OLD_LINES = ["I'm here. I'm always here.", "Oh, I'm opposite today? Splendid.", 
              'I have been the hypotenuse since before you were born.', "Terribly sorry, I think you'll find we swapped.",
              'HYP nods, very slightly.', 'OPP and ADJ bow so politely they bump heads.', 'HYP shows emotion. Once. Never again.',
              'Sides labelled. HYP is quietly proud. He will never say so.', 'The polite two are still bowing at each other in the corridor. Shall we go again?']
-HOLD_MS = 2000
 BIG_SIZES = [(1366, 768), (1920, 1080)]
 # Contract WHOSE-SIDE-FIT (6 Nov 2026, Amendment 1): the fit is judged on a seeded round of every stage at these sizes (no wasted
 # space at the two large sizes, nothing clipped at all four), the question text against the controls at TEXT_SIZES.
@@ -652,6 +651,8 @@ def play_round(page, stage, wrong_at, label, fails):
             fails.append('%s stage %d q%d: the tap marked nothing' % (label, stage, n + 1))
             return
         got = page.evaluate('() => WS.ui.state()')
+        # a second tap on any side still drawn as a target (a double click can miss: the figure is redrawn for the feedback)
+        page.evaluate("() => document.querySelectorAll('#figure .hit').forEach(h => h.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true})))")
         page.wait_for_timeout(60)                   # room for a second click's effect to land, if it is going to
         answers = page.evaluate('() => window.__answers')
         if answers != n + 1:
@@ -695,7 +696,11 @@ def play_round(page, stage, wrong_at, label, fails):
         else:
             check_feedback(page, it, True, '%s stage %d q%d' % (label, stage, n + 1), fails)
             check_no_speech(page, '#game', '%s stage %d q%d right' % (label, stage, n + 1), fails)
-            page.wait_for_function("() => WS.ui.state() !== 'right'", timeout=4000)
+            btn = page.query_selector('.fb-next button')
+            if not btn:
+                fails.append('%s: no Next on a right answer' % label)
+                return
+            btn.click()
     page.wait_for_function("() => document.querySelector('#results').classList.contains('active')", timeout=4000)
     check_no_speech(page, '#results', '%s stage %d results' % (label, stage), fails)
     if page.evaluate('() => document.documentElement.scrollWidth') > w:
@@ -743,9 +748,9 @@ def check_aa(browser, base, fails):
 
 
 def check_hold(browser, base, fails, route=None, stages=(1, 2, 3, 4)):
-    """A right answer on each stage: lit, "Right" and its rule, no Next, for the real 2.0 s (Jon, 6 Nov), measured from the
-    answer to the next question; taps ignored; then the next question by itself. An hour jumped during the hold must not reach the
-    clock or the score. Real timers here: run_page's fast pause would hide all of this."""
+    """A right answer on each stage: lit, "Right", its rule and a Next button, and it waits for that button however long
+    (SR-36; canon 7.6); taps elsewhere do nothing. An hour jumped while it waits must not reach the clock or the score.
+    Real timers here, so an advance by itself would be seen."""
     ctx = browser.new_context(viewport={'width': 390, 'height': 844})
     page = ctx.new_page()
     if route:
@@ -765,7 +770,7 @@ def check_hold(browser, base, fails, route=None, stages=(1, 2, 3, 4)):
           return {mark: h ? h.textContent : null, lit: document.querySelectorAll('#figure line.side.lit').length,
                   next: document.querySelectorAll('.maffs-next-wrap button, .fb-next button').length, bands: document.querySelectorAll('#figure .hit').length, time: document.getElementById('hudTime').textContent,
                   rule: document.querySelectorAll('#feedback .fb-rule, #feedback .fb-line').length}; }""")
-        if look['mark'] != '✓Right' or look['lit'] < 1 or look['next'] or look['bands'] or not look['rule']:
+        if look['mark'] != '✓Right' or look['lit'] < 1 or look['next'] != 1 or look['bands'] or not look['rule']:
             fails.append('stage %d hold: %s' % (stage, look))
         page.evaluate('() => window.__skip(3600)')          # an hour passes on the clock's own time source, during the hold
         page.wait_for_timeout(600)
@@ -774,28 +779,21 @@ def check_hold(browser, base, fails, route=None, stages=(1, 2, 3, 4)):
         held = page.evaluate('() => [WS.ui.state(), WS.ui.question().id, document.getElementById("hudTime").textContent, WS.ui.score()]')
         if held != ['right', first['id'], look['time'], score]:
             fails.append('stage %d: during the hold %s, expected right, %s, %s, %s' % (stage, held, first['id'], look['time'], score))
-        try:
-            page.wait_for_function("(id) => WS.ui.state() === 'asking' && WS.ui.question().id !== id", arg=first['id'], timeout=3000)
-        except Exception:
-            fails.append('stage %d: no next question after the hold' % stage)
+        page.wait_for_timeout(2600)                         # longer than the old hold: nothing moves by itself
+        if page.evaluate('() => [WS.ui.state(), WS.ui.question().id]') != ['right', first['id']]:
+            fails.append('stage %d: a right answer moved on by itself' % stage)
             continue
+        page.click('.fb-next button')
+        page.wait_for_function("(id) => WS.ui.state() === 'asking' && WS.ui.question().id !== id", arg=first['id'], timeout=3000)
         page.wait_for_timeout(600)
         shown = page.evaluate('() => document.getElementById("hudTime").textContent')
         if int(shown.split(':')[0]) >= 30:
-            fails.append('stage %d: the clock ran during the hold: %s' % (stage, shown))
+            fails.append('stage %d: the clock ran while Next waited: %s' % (stage, shown))
         wait_asking(page)
-        # The hold, timed in the page from the answer to the next question (wall clock, not the game's own time source).
-        held_ms = page.evaluate("""() => new Promise(done => { const id = WS.ui.question().id, t0 = Date.now(); let right = false, score = null;
-          WS.ui.answer(true);
-          (function poll() { const s = WS.ui.state(), dt = Date.now() - t0;
-            if (s === 'right' && !right) { right = true; score = WS.ui.score(); }
-            if (right && s === 'asking' && WS.ui.question().id !== id) return done([dt, score]);
-            if (dt > 6000) return done([-1, score]);
-            requestAnimationFrame(poll); })(); })""")
-        if not (HOLD_MS - 30 <= held_ms[0] <= HOLD_MS + 400):
-            fails.append('stage %d: a right answer held %d ms, should be %d' % (stage, held_ms[0], HOLD_MS))
-        if (held_ms[1] or 0) - score < 40:   # 5 seconds or less on the question scores far above this; an hour would not
-            fails.append('stage %d: the hold reached the score: %s after %s' % (stage, held_ms[1], score))
+        before = page.evaluate('() => WS.ui.score()')
+        page.evaluate('() => WS.ui.answer(true)')
+        if page.evaluate('() => WS.ui.score()') - before < 40:   # answered at once: an hour in the figure would not score this
+            fails.append('stage %d: the wait reached the score' % stage)
     ctx.close()
 
 
@@ -1208,7 +1206,6 @@ def check_lines(browser, base, fails, route=None, stages=(1, 2, 3, 4)):
     recomputed from the geometry, and no character line in play or on the results screen."""
     ctx = browser.new_context(viewport={'width': 390, 'height': 844})
     ctx.add_init_script(bc.NO_NEXT_FLOOR_INIT)
-    ctx.add_init_script("(() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms === %d ? 200 : ms, ...a); })();" % HOLD_MS)
     page = ctx.new_page()
     if route:
         page.route('**/games/%s/**' % SLUG, route)
@@ -1230,10 +1227,7 @@ def check_lines(browser, base, fails, route=None, stages=(1, 2, 3, 4)):
                 tapped = [s['id'] for s in it['sides'] if s['id'] != it['key']][0] if stage == 1 and wrong else None   # the side WS.ui.answer(false) taps
                 check_feedback(page, it, not wrong, label, fails, tapped=tapped)
                 check_no_speech(page, '#game', label, fails)
-                if wrong:
-                    page.click('.maffs-next-wrap button, .fb-next button')
-                else:
-                    page.wait_for_function("() => WS.ui.state() !== 'right'", timeout=4000)
+                page.click('.maffs-next-wrap button, .fb-next button')
             page.wait_for_function("() => document.querySelector('#results').classList.contains('active')", timeout=4000)
             check_no_speech(page, '#results', 'lines stage %d results' % stage, fails)
             if page.evaluate('() => { const n = window.__sub.length; window.__sub = []; return n; }') != 1:
@@ -1375,7 +1369,7 @@ def check_big(browser, base, fails, route=None, sizes=TEXT_SIZES, stages=(1, 2, 
     """Large screens (contract WHOSE-SIDE-PERSONALITY item 8, WHOSE-SIDE-FIT item 4b): for every stage, asking, wrong and right,
     the question's text ends at or above the first control below it and no text in the right-hand column overlaps another element
     there; the question and every answer control on screen with nothing to scroll, Next after a wrong answer and the rule
-    in view during the hold; at 1366x768 and 1920x1080 the figure's box at least half the screen's height (its content is
+    in view while it waits on Next; at 1366x768 and 1920x1080 the figure's box at least half the screen's height (its content is
     check_fit's)."""
     for w, h in sizes:
         ctx = browser.new_context(viewport={'width': w, 'height': h})
@@ -1416,6 +1410,8 @@ def check_big(browser, base, fails, route=None, sizes=TEXT_SIZES, stages=(1, 2, 
                     fails.append('%s: the page scrolls (%d x %d in %d x %d)' % (label, m['sw'], m['sh'], w, h))
                 if when == 'wrong' and not m['next']:
                     fails.append('%s: no Next' % label)
+                if when == 'right' and not m['next']:
+                    fails.append('%s: no Next on a right answer' % label)
                 if when == 'right' and not m['rule']:
                     fails.append('%s: no rule in view on a right answer' % label)
         ctx.close()
@@ -1437,8 +1433,6 @@ def check_colours(page, fails):
 def run_page(browser, base, fails, route=None, sizes=SIZES, engine=True, stages=(1, 2, 3, 4)):
     ctx = browser.new_context(viewport={'width': sizes[0][0], 'height': sizes[0][1]})
     ctx.add_init_script(bc.NO_NEXT_FLOOR_INIT)
-    # Test only: the 2.0 s pause on a right answer runs at 250 ms (check_hold keeps the real one), so a round is not mostly waiting.
-    ctx.add_init_script("(() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms === %d ? 250 : ms, ...a); })();" % HOLD_MS)
     for w, h in sizes:
         page = ctx.new_page()
         page.set_viewport_size({'width': w, 'height': h})
@@ -1507,10 +1501,9 @@ PLANTS = [
     ('the old Stage 2 prompt', " Tap a box to empty it, then press Check.", "", 'stage 2'),
     ('the old behaviour: one side in both slots', " || top.dataset.val === val || bottom.dataset.val === val) return;", ") return;", 'stage 2'),
     ('the old behaviour: a second tap answers again', [("    if (state !== 'asking') return;\n    if (stage === 1) {\n      if (!MaffsLock.lock($('qarea'))) return;\n", "    if (stage === 1) {\n"),
-                                                     ("draw.reserve = ok ? RESERVE[stage] : reserveFeedback();", "draw.tap = true; draw.reserve = ok ? RESERVE[stage] : reserveFeedback();")], None),
-    ('a shorter hold', "MaffsLock.timer(advance, HOLD_MS);", "MaffsLock.timer(advance, 200);", 'hold'),
-    ('the old 0.8 s hold', "var HOLD_MS = 2000;", "var HOLD_MS = 800;", 'hold'),
-    ('Next on a right answer', "      MaffsLock.timer(advance, HOLD_MS);\n", "      fb.querySelector('.fb').insertAdjacentHTML('beforeend', '<div class=\"fb-next\"><button type=\"button\">Next</button></div>');\n      MaffsLock.timer(advance, HOLD_MS);\n", 'hold'),
+                                                     ("draw.reserve = reserveFeedback();", "draw.tap = true; draw.reserve = reserveFeedback();")], None),
+    ('a right answer that moves on by itself', "    MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance, floorMs: ok ? 600 : undefined });\n",
+     "    if (ok) MaffsLock.timer(advance, 2000);\n    MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance, floorMs: ok ? 600 : undefined });\n", 'hold'),
     ('the clock runs during the hold', "    askedAt = now();\n    tick();\n", "    tick();\n", 'hold'),
     ('a changed colour', "--opp:#0072B2", "--opp:#0072C2"),
     ('a small coloured word', ".w{font-weight:700;font-size:19px;", ".w{font-weight:700;font-size:15px;"),
@@ -1543,9 +1536,9 @@ PLANTS = [
     ('the scoring line removed', '      <p>Ten quick questions a stage. No lives: a faster right answer scores more, a slow one is still right.</p>\n', '', 'start'),
     ('a strip mapped to the wrong role', [('data-tap="HYP"', 'data-tap="X"'), ('data-tap="ADJ"', 'data-tap="HYP"'), ('data-tap="X"', 'data-tap="ADJ"')], None, 'bios'),
     ('a ramp tap that leaves the bio under the fold', "    if (window.MaffsScroll) MaffsScroll.reveal($('bio'));\n", "", 'bios'),
-    ('a character line left in the right-answer panel', "fb.innerHTML = '<div class=\"fb done\">' + head(true) + rule + '</div>';",
-     "fb.innerHTML = '<div class=\"fb done\">' + head(true) + rule + '<div class=\"fb-line\">OPP: “Spot on. Do carry on.”</div></div>';", 'lines'),
-    ('the rule missing on a right answer', "fb.innerHTML = '<div class=\"fb done\">' + head(true) + rule + '</div>';", "fb.innerHTML = '<div class=\"fb done\">' + head(true) + '</div>';", 'lines'),
+    ('a character line left in the right-answer panel', "fb.innerHTML = '<div class=\"fb ' + (ok ? 'done' : 'wrong') + '\">' + head(ok) + rule + '<div class=\"fb-next\"></div></div>';",
+     "fb.innerHTML = '<div class=\"fb ' + (ok ? 'done' : 'wrong') + '\">' + head(ok) + rule + (ok ? '<div class=\"fb-line\">OPP: “Spot on. Do carry on.”</div>' : '') + '<div class=\"fb-next\"></div></div>';", 'lines'),
+    ('the rule missing on a right answer', "fb.innerHTML = '<div class=\"fb ' + (ok ? 'done' : 'wrong') + '\">' + head(ok) + rule + '<div class=\"fb-next\"></div></div>';", "fb.innerHTML = '<div class=\"fb ' + (ok ? 'done' : 'wrong') + '\">' + head(ok) + (ok ? '' : rule) + '<div class=\"fb-next\"></div></div>';", 'lines'),
     ('numerator and denominator swapped', "fracWords(FN[fn][0], FN[fn][1])", "fracWords(FN[fn][1], FN[fn][0])", 'lines'),
     ('the equation shown as a sentence again', "'<div class=\"fb-rule\">' + tex('\\\\' + fn + '(\\\\theta)=' + fracWords(FN[fn][0], FN[fn][1])) + '</div>'",
      "'<div class=\"fb-rule\">' + rich(fn + ' θ is ' + FN[fn][0] + ' over ' + FN[fn][1] + '.') + '</div>'", 'lines'),
