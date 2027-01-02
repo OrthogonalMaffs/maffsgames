@@ -83,8 +83,8 @@ If a canonical document looks out of date or contradicts another, flag it. Do no
 
 ## Design (summary — detail in canon §7.5)
 
-- **Portal** (root `index.html`): Outfit font, white surfaces, navy `#1a2744`, teal `#0d9488`. Looks like Oak National Academy, not Coolmathgames. No emoji as decoration.
-- **Games:** one adult register for every game (canon §7.5, Jon's ruling 2 Oct 2026): Outfit + JetBrains Mono, no emoji in the header, age-neutral copy, each game its own accent. Light palette if the roster levels include Year 6, KS3 or GCSE, otherwise dark; derived, never chosen. Fun comes from the mechanic, not the font.
+- **Portal and front pages** (root `index.html`): their look comes from `schools/assets/site.css` (the cream palette and its tokens, NEW-LOOK, 10 Dec 2026; canon §7.5). Looks like Oak National Academy, not Coolmathgames. No emoji as decoration.
+- **Games:** one adult register for every game (canon §7.5, Jon's ruling 2 Oct 2026): Outfit + JetBrains Mono, no emoji in the header, age-neutral copy, each game its own accent. One cream palette for every game, whatever its level (`theme.css`, `data-theme="light"`; canon §7.5, Jon's ruling 11 Dec 2026). Fun comes from the mechanic, not the font.
 - **Level colours** are portal chrome, listed in canon §3.1.
 
 ---
