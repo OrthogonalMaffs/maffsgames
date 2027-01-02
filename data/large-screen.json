@@ -9921,6 +9921,125 @@
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
+  },
+  "games/who-ate-all-the-pies/index.html": {
+   "need": 656,
+   "need_aa": 829,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     580.0
+    ],
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     620.0
+    ],
+    [
+     "height",
+     "le",
+     680.0
+    ],
+    [
+     "height",
+     "le",
+     700.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "gcse"
+    ],
+    "starts": [
+     "PIE.ui.start(1)",
+     "PIE.ui.start(2)",
+     "PIE.ui.start(3)",
+     "PIE.ui.start(4)",
+     "PIE.ui.start(5)"
+    ],
+    "variants": [],
+    "sessions": 60,
+    "questions": 600,
+    "answers": 600,
+    "wrong_answers": 600,
+    "tallest": {
+     "what": "the answer controls",
+     "question": 5,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "gcse",
+     "variant": null,
+     "start": "PIE.ui.start(4)"
+    },
+    "aa": {
+     "sessions": 60,
+     "questions": 600,
+     "answers": 600,
+     "wrong_answers": 600,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 4,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "gcse",
+      "variant": null,
+      "start": "PIE.ui.start(4)"
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
   }
  }
 }

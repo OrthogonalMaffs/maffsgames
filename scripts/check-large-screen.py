@@ -246,6 +246,7 @@ MIGRATED = [
     # Contract BIG-SCREENS, driver gaps 4 (31 Dec 2026).
     "games/probability-pioneer/index.html",
     "games/take-a-walk/index.html",
+    "games/who-ate-all-the-pies/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -269,7 +270,7 @@ prisoners-dilemma
 seven-bridges shape-shifter
 spot-the-error stat-attack suvat tax-theft
 trig-wars
-truth-will-set-you-free who-ate-all-the-pies whose-side-are-you-on scale-factor-scaling chart-interrogator
+truth-will-set-you-free whose-side-are-you-on scale-factor-scaling chart-interrogator
 """
 NOT_YET = ["games/%s/index.html" % s for s in NOT_YET_SLUGS.split()]
 
@@ -780,6 +781,11 @@ ROUTES = {
     # The answer controls are named: the typed box with Check, or the option buttons of a choice question.
     "games/as-you-can-see/index.html": {
         "starts": ["ACS.ui.start(%d)" % n for n in range(1, 6)],
+        "controls": "#answer input, #answer #checkBtn, #answer [data-opt]",
+    },
+    # Play all five pie-chart stages, including the multi-box angles questions.
+    "games/who-ate-all-the-pies/index.html": {
+        "starts": ["PIE.ui.start(%d)" % n for n in range(1, 6)],
         "controls": "#answer input, #answer #checkBtn, #answer [data-opt]",
     },
     # Start each stage and step through its worked example, as the page's lock-hint does.
