@@ -116,7 +116,7 @@ body:not(.accessible)[data-scene] .fire-btn.disabled{opacity:1;background:color-
 <strong id="runLength"></strong><br>
 Drag the needle to the target bearing. You have <strong>no readout</strong> — judge it by eye using the tick marks.<br>
 <strong>±5° tolerance</strong> = hit. Outside = miss + depth charge.<br>
-<strong>Three lives.</strong> Lose them all and the surface ships destroy you. After a miss you get the same target again.<br><br>
+<strong>Three lives.</strong> Lose them all and the surface ships destroy you. Miss one and it comes back later.<br><br>
 <em>Remember: bearings are measured clockwise from the top (North).</em>
 </div>
   <div style="text-align:center;color:var(--teal);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
@@ -148,6 +148,10 @@ const canvas=document.getElementById('compassCanvas');
 const ctx=canvas.getContext('2d');
 const CX=160,CY=160,R=145;
 let currentAngle=0,targetBearing=0,livesLeft=3,sunkCount=0,score=0,totalShots=0,gameActive=false;
+// BEARING-RETRY (Jon, 1 Jan 2027): the line-up of ships still to come, the needle frozen from Fire until the next ship is on screen,
+// and a flag that sends the needle back to north after a miss. A missed ship goes back in the line three ships later (RETRY_GAP).
+let line=[],needleFrozen=false,needleHome=false;
+const RETRY_GAP=3,START_CLEAR=15;
 let showTarget=false,targetAngleToShow=0;
 const TOLERANCE=5,MAX_TARGETS=20;
 const bearings=[];
@@ -254,11 +258,11 @@ function getAngleFromEvent(e){
   return Math.round(angle);
 }
 
-canvas.addEventListener('mousedown',e=>{dragging=true;currentAngle=getAngleFromEvent(e);drawCompass()});
-document.addEventListener('mousemove',e=>{if(dragging){currentAngle=getAngleFromEvent(e);drawCompass()}});
+canvas.addEventListener('mousedown',e=>{if(needleFrozen)return;dragging=true;currentAngle=getAngleFromEvent(e);drawCompass()});
+document.addEventListener('mousemove',e=>{if(dragging&&!needleFrozen){currentAngle=getAngleFromEvent(e);drawCompass()}});
 document.addEventListener('mouseup',()=>{dragging=false});
-canvas.addEventListener('touchstart',e=>{e.preventDefault();dragging=true;currentAngle=getAngleFromEvent(e);drawCompass()},{passive:false});
-document.addEventListener('touchmove',e=>{if(dragging){e.preventDefault();currentAngle=getAngleFromEvent(e);drawCompass()}},{passive:false});
+canvas.addEventListener('touchstart',e=>{e.preventDefault();if(needleFrozen)return;dragging=true;currentAngle=getAngleFromEvent(e);drawCompass()},{passive:false});
+document.addEventListener('touchmove',e=>{if(dragging){e.preventDefault();if(needleFrozen)return;currentAngle=getAngleFromEvent(e);drawCompass()}},{passive:false});
 document.addEventListener('touchend',()=>{dragging=false});
 
 function updateLives(){
@@ -270,6 +274,7 @@ function startGame(){
   MaffsLock.newSession();
   generateBearings();
   livesLeft=3;sunkCount=0;score=0;totalShots=0;currentAngle=0;gameActive=true;showTarget=false;
+  line=bearings.slice();needleFrozen=false;needleHome=false;dragging=false;
   showSunk();
   document.getElementById('score').textContent='0';
   updateLives();drawCompass();
@@ -282,7 +287,13 @@ function startGame(){
 
 function nextTarget(){
   if(sunkCount>=MAX_TARGETS||!gameActive){endGame();return}
-  targetBearing=bearings[sunkCount%bearings.length];
+  if(!line.length){endGame();return}
+  targetBearing=line.shift();
+  // The needle starts at north after a miss, and never within START_CLEAR degrees of the ship: then south or north, whichever is further away.
+  if(needleHome){currentAngle=0;needleHome=false}
+  let gap=Math.abs(currentAngle-targetBearing);if(gap>180)gap=360-gap;
+  if(gap<=START_CLEAR){const far=b=>{const d=Math.abs(b-targetBearing);return d>180?360-d:d};currentAngle=far(0)>=far(180)?0:180}
+  needleFrozen=false;
   document.getElementById('targetBearing').textContent=pad3(targetBearing)+'°';
   document.getElementById('fireBtn').classList.remove('disabled');
   document.getElementById('message').className='message';
@@ -297,6 +308,7 @@ function fire(){
   if(!gameActive)return;
   if(!MaffsLock.lock(document.getElementById('game')))return;   // one shot per target (canon 7.6.0): Enter or Space on Fire no longer shoots twice
   document.getElementById('fireBtn').classList.add('disabled');
+  needleFrozen=true;dragging=false;   // the needle stays where it was fired until the next ship is on screen
   totalShots++;
 
   let diff=Math.abs(currentAngle-targetBearing);
@@ -325,6 +337,7 @@ function fire(){
   } else {
     livesLeft--;
     updateLives();
+    line.splice(Math.min(RETRY_GAP,line.length),0,targetBearing);needleHome=true;   // the missed ship comes back three ships later (last if fewer are left); the needle goes to north
     document.getElementById('gameContainer').classList.add('shaking');
     MaffsLock.timer(()=>document.getElementById('gameContainer').classList.remove('shaking'),600);
 
