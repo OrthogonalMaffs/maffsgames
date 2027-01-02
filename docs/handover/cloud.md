@@ -68,6 +68,18 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Trig Wars and four more
+
+FEEDBACK-TEACHES claim 2027-01-02 15:30: trig-wars, expectation-station, standard-form-blitz, growth-and-decay, binomial-blaster.
+
+- Trig Wars (Project Claude's three conditions): a line says where the shell came down, then Next. Its entry in check-answer-lock.py's WRONG_PAUSE_EXEMPT is now stale (a shared file, not edited).
+- Expectation Station: the Stage 1 table waits on Next, and a revealed table shows its working. Its 1 s reset after a wrong first try is unchanged.
+- Standard Form Blitz: A-Level working, authored per item. Binomial Blaster: working for all 100, authored per item; the shared phone fold drops the unused options on a short screen.
+- Growth and Decay: working computed from each model. The verifier caught two misreads before this merged (values written 10,000 or 5×10⁶).
+- Spot the Muppet and Expected Damage already show why after a right answer: ticked, unchanged.
+- Each verifier recomputes the new lines, with plants. No question, option, key, score or event changed.
+- Close-out: #1471 (FEEDBACK-TEACHES, five games) merged as 9b63429f2, route merge-pr; main GREEN, run 53313416397.
+
 ## 2027-01-02 (cloud): FEEDBACK-TEACHES, five games
 
 FEEDBACK-TEACHES claim 2027-01-02 12:00: its-just-base-60-bruv, partial-fractions-duel, truth-will-set-you-free, gradient-hunter, factor-theorem.
