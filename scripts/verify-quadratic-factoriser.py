@@ -130,6 +130,82 @@ GUIDED_JS = r"""(indices) => {
   return out;
 }"""
 
+# SR-36 (FEEDBACK-TEACHES): every pooled item's reason line, and one right answer in each flow: the line is on screen
+# with Next, and the question is still there 1.8 s later.
+WHY_JS = r"""async () => {
+  const P = window.QF_POOLS, sleep = ms => new Promise(r => setTimeout(r, ms));
+  const lines = {
+    gcse: P.gcse.pool.map(q => ({ p: q.p, q: q.q, b: q.b, c: q.c, line: gcseCheckLine(q) })),
+    higher: P.higher.pool.map(q => ({ a: q.a, b: q.b, c: q.c, line: hfExpandLine(q) })),
+    formula: P.formula.pool.map(q => ({ a: q.a, b: q.b, c: q.c, noReal: !!q.noReal,
+      line: q.noReal ? formulaNoRealLine(q.a, q.b, q.c) : formulaSubstitutionMsg(q.a, q.b, q.c, q.root1, q.root2) })),
+  };
+  const flows = {};
+  const see = async (name, mount, box) => {
+    const at = qIndex, next = document.querySelector('#' + mount + ' .maffs-next');
+    await sleep(1800);
+    flows[name] = { next: !!next, stayed: qIndex === at, why: (document.getElementById(box) || {}).textContent || '' };
+  };
+  const ready = () => sleep(MaffsLock.FRESH_MS + 100);
+  currentLevel = 'gcse'; startGame(); await ready();
+  val1 = currentQ.p; val2 = currentQ.q; checkAnswer();
+  await see('gcse', 'nextMount', 'hintText');
+  currentLevel = 'higher'; startGame(); sessionQuestions = [P.higher.pool[0]]; qIndex = 0; hfMode = 'independent';
+  hfBeginRealQuestion(); await ready();
+  const it = currentQ;
+  hfIndependentPicks = { p: it.p, q: it.q, r: it.r, s: it.s, k: it.k || null }; hfIndepCheck();
+  await see('independent', 'hfNextMount', 'higherPanel');
+  MaffsLock.newSession(); startGame(); await ready();
+  sessionQuestions = [P.higher.pool[0]]; qIndex = 1; currentQ = sessionQuestions[0]; hfMode = 'guided'; hfStep = 6; hfRenderStep(); await ready();
+  hfStep6Pick(hfBracketLatex(currentQ.p, currentQ.q, currentQ.r, currentQ.s, currentQ.k));
+  await see('step six', 'hfNextMount', 'higherPanel');
+  currentLevel = 'formula'; startGame(); await ready();
+  if (currentQ.noReal) submitNoReal(); else submitFormulaAnswer(currentQ.root1, currentQ.root2, false);
+  await see('formula', 'fNextMount', 'fHintText');
+  MaffsLock.newSession();
+  return { lines, flows };
+}"""
+
+
+def brackets_of(line):
+    return re.findall(r"\\\((.*?)\\\)", line)
+
+
+def expand_ok(line, a, b, c):
+    """'Check by expanding: (..)(..) = terms = quadratic': all three are the quadratic asked."""
+    got = brackets_of(line)
+    parts = got[0].split("=") if len(got) == 1 else []
+    want = {p: v for p, v in ((2, a), (1, b), (0, c)) if v}
+    return len(parts) == 3 and all(poly(x) == want for x in parts)
+
+
+def verify_why(why):
+    bad = []
+    for q in why["lines"]["gcse"]:
+        m = re.fullmatch(r"Check: \\\((-?\d+) \\times (-?\d+) = (-?\d+)\\\) and \\\((-?\d+) \+ (-?\d+) = (-?\d+)\\\)\.", q["line"])
+        n = [int(x) for x in m.groups()] if m else []
+        if not (n and n[:2] == [q["p"], q["q"]] == n[3:5] and n[0] * n[1] == n[2] == q["c"] and n[3] + n[4] == n[5] == q["b"]):
+            bad.append("why, gcse b=%d c=%d: %r" % (q["b"], q["c"], q["line"]))
+    for q in why["lines"]["higher"]:
+        if not expand_ok(q["line"], q["a"], q["b"], q["c"]):
+            bad.append("why, higher %dx^2 %+dx %+d: %r" % (q["a"], q["b"], q["c"], q["line"]))
+    for q in why["lines"]["formula"]:
+        a, b, c = q["a"], q["b"], q["c"]
+        d = b * b - 4 * a * c
+        if q["noReal"]:
+            ok = d < 0 and brackets_of(q["line"]) == ["b^2-4ac = %d" % d]
+        else:
+            r = [float(x) for x in re.findall(r"= (-?\d+\.\d\d)", q["line"])]
+            ok = d >= 0 and len(r) == 2 and ("\\sqrt{%d}}{%d}" % (d, 2 * a)) in q["line"] and all(
+                abs(x - y) <= 0.0051 for x, y in zip(sorted(r), sorted([(-b - d ** 0.5) / (2 * a), (-b + d ** 0.5) / (2 * a)])))
+        if not ok:
+            bad.append("why, formula %dx^2 %+dx %+d: %r" % (a, b, c, q["line"]))
+    for name, f in why["flows"].items():
+        if not (f["next"] and f["stayed"] and ("Check" in f["why"] or "substitution" in f["why"] or "discriminant" in f["why"])):
+            bad.append("why, %s: a right answer shows no reason, no Next, or moves on by itself: %r" % (name, f))
+    return bad
+
+
 # The Formula level on a phone: its root boxes are on MaffsKeypad, with a minus key that types.
 KEYPAD_JS = r"""async () => {
   currentLevel = 'formula'; startGame();
@@ -362,7 +438,8 @@ def verify_pads(pads, pools):
 PAGES = 4   # the guided steps are played on this many pages at once (each its own renderer process)
 
 
-ALL_PARTS = ("guided", "pads")   # "guided": the guided steps and the Formula keypad; "pads": the number pads
+ALL_PARTS = ("guided", "pads", "why")   # "guided": the guided steps and the Formula keypad; "pads": the number pads;
+# "why": the reason lines and the wait after a right answer
 
 
 async def fetch_pools(html=None, every=1, parts=ALL_PARTS):
@@ -413,8 +490,13 @@ async def fetch_pools(html=None, every=1, parts=ALL_PARTS):
             phone_errors = phone[1]
         if "pads" in parts:
             pads = await check_pads(open_page, browser)
+        why = None
+        if "why" in parts:
+            pg, why_errors = await open_page(await browser.new_context(viewport={"width": 390, "height": 844}))
+            why = await pg.evaluate(WHY_JS)
+            errors.extend(why_errors)
         await browser.close()
-        return pools, guided, keypad, pads, errors + phone_errors
+        return pools, guided, keypad, pads, why, errors + phone_errors
 
 
 def poly(latex):
@@ -905,7 +987,7 @@ def run(html=None, every=1, pools_too=True, parts=ALL_PARTS):
     server, base = bc.start_stub_server()
     PORT = urlsplit(base).port
     try:
-        pools, guided, keypad, pads, errors = asyncio.run(fetch_pools(html, every, parts))
+        pools, guided, keypad, pads, why, errors = asyncio.run(fetch_pools(html, every, parts))
     finally:
         server.terminate()
 
@@ -914,6 +996,9 @@ def run(html=None, every=1, pools_too=True, parts=ALL_PARTS):
         return list(_FAILURES)
     for e in errors[:3]:
         fail("page error: " + e)
+    if "why" in parts:
+        for line in verify_why(why)[:12]:
+            fail(line)
 
     if not pools_too:
         if "guided" in parts:
@@ -952,6 +1037,9 @@ def run(html=None, every=1, pools_too=True, parts=ALL_PARTS):
 # the guided steps and the Formula keypad, or, marked PADS, against the number pads alone: the part it plants in.
 PADS = ("pads",)
 PLANTS = [
+    ("a wrong figure in the expansion line", "k * q.p * q.s, 'x'", "k * q.p * q.s + 1, 'x'", ("why",)),
+    ("a wrong product in the brackets' check line", "= ${q.c}\\\\)", "= ${q.c + 1}\\\\)", ("why",)),
+    ("a right answer moves on by itself", "    rightNext('nextMount', loadQ);", "    MaffsLock.timer(loadQ, 1400);", ("why",)),
     # QF-HCF-FIRST (Jon, 15 Nov 2026): an HCF item takes out k first, then the AC steps run on the bracket. The three
     # step 5 plants are SWEEP-1's turned round: k on the bracket's quadratic is now the fault.
     ("the old HCF flow (no HCF step, the AC steps on the full quadratic, the split kps, kqr)",

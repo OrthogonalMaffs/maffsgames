@@ -1111,6 +1111,10 @@ function formulaSubstitutionMsg(a, b, c, root1, root2) {
     `\\dfrac{${-b} \\pm \\sqrt{${d}}}{${2 * a}}\\), giving \\(x = ${r1}\\) or \\(x = ${r2}\\).`;
 }
 
+function formulaNoRealLine(a, b, c) {
+  return `This quadratic has no real solutions — the discriminant \\(b^2-4ac = ${b * b - 4 * a * c}\\) is negative.`;
+}
+
 /* ----------------------------------------------------------------------------
    Level select / session length (start screen)
    ---------------------------------------------------------------------------- */
@@ -1327,6 +1331,20 @@ function loadQ() {
   MaffsLock.fresh(gcsePanel());   // a new question: a double-click on Next cannot pick or check
 }
 
+// SR-36 (FEEDBACK-TEACHES): why the brackets are right, from the question's own numbers, shown after a right or wrong answer.
+function gcseCheckLine(q) {
+  return `Check: \\(${q.p} \\times ${q.q} = ${q.c}\\) and \\(${q.p} + ${q.q} = ${q.b}\\).`;
+}
+function hfExpandLine(q) {
+  const k = hfK(q), signed = (n, x) => (n < 0 ? ' - ' : ' + ') + (x && Math.abs(n) === 1 ? '' : Math.abs(n)) + x;
+  const terms = `${k * q.p * q.r}x^2` + signed(k * q.p * q.s, 'x') + signed(k * q.q * q.r, 'x') + signed(k * q.q * q.s, '');
+  return `Check by expanding: \\(${hfBracketLatex(q.p, q.q, q.r, q.s, q.k)} = ${terms} = ${formatQuadratic(q.b, q.c, q.a)}\\).`;
+}
+// A finished question stays until the student presses Next; a right answer's floor is short, since it is only read.
+function rightNext(mountId, onAdvance) {
+  MaffsNext.wrong({ mount: document.getElementById(mountId), onAdvance: onAdvance, floorMs: 600 });
+}
+
 function checkAnswer() {
   if (MaffsLock.isLocked(gcsePanel())) return;
   if (val1 === null || val2 === null) {
@@ -1344,15 +1362,14 @@ function checkAnswer() {
     document.getElementById('score').textContent = score;
     fb.textContent = 'CORRECT! 🎉';
     fb.className = 'feedback correct';
-    document.getElementById('hintText').innerHTML = tex(bracketLatex(currentQ.p, currentQ.q));
-    MaffsLock.timer(loadQ, 1400); // correct answers advance briskly (canon 7.6)
+    document.getElementById('hintText').innerHTML = mx(`\\(${bracketLatex(currentQ.p, currentQ.q)}\\). ` + gcseCheckLine(currentQ));
+    rightNext('nextMount', loadQ);
   } else {
     fb.textContent = 'WRONG';
     fb.className = 'feedback wrong';
     // Worked solution shown BEFORE the student can advance (canon 7.6 / MaffsNext).
     document.getElementById('hintText').innerHTML = mx(
-      `The correct factorisation is \\(${bracketLatex(currentQ.p, currentQ.q)}\\). ` +
-      `Check: \\(${currentQ.p} \\times ${currentQ.q} = ${currentQ.c}\\) and \\(${currentQ.p} + ${currentQ.q} = ${currentQ.b}\\).`
+      `The correct factorisation is \\(${bracketLatex(currentQ.p, currentQ.q)}\\). ` + gcseCheckLine(currentQ)
     );
     MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: loadQ });
   }
@@ -1384,7 +1401,8 @@ function hfPanel() { return document.getElementById('higherPanel'); }
 
 function hfBracketLatex(p, q, r, s, k) {
   const sq = q >= 0 ? '+' : '-', ss = s >= 0 ? '+' : '-';
-  const inner = `(${p}x ${sq} ${Math.abs(q)})(${r}x ${ss} ${Math.abs(s)})`;
+  const x = n => n === 1 ? 'x' : n === -1 ? '-x' : `${n}x`;   // never "1x"
+  const inner = `(${x(p)} ${sq} ${Math.abs(q)})(${x(r)} ${ss} ${Math.abs(s)})`;
   return (k && k !== 1) ? `${k}${inner}` : inner;
 }
 // An item is k(px + q)(rx + s). A base item has no k (k = 1). An HCF item's k is 2 to 5 and is its highest common
@@ -1647,7 +1665,8 @@ function hfStep6Pick(chosenLatex) {
   if (chosenLatex === correctLatex) {
     const fb = document.getElementById('hfFeedback');
     fb.textContent = 'Correct!'; fb.className = 'hf-feedback correct';
-    MaffsLock.timer(hfCompleteStepFlow, 700);
+    fb.insertAdjacentHTML('afterend', `<div class="hint-text">${mx(hfExpandLine(currentQ))}</div>`);
+    rightNext('hfNextMount', hfCompleteStepFlow);
   } else {
     hfWrongRetry();
   }
@@ -1663,14 +1682,14 @@ function hfCompleteStepFlow() {
     hfViaShowMethod = false;
     mfg('question_answered', { game_slug: SLUG, level: GA_LEVEL, mode: currentLevel, correct: true, question_index: qIndex, question_text: formatQuadratic(currentQ.b, currentQ.c, currentQ.a) });
     score += 15; correctCount++; document.getElementById('score').textContent = score;
-    MaffsLock.timer(hfBeginRealQuestion, 1200);
+    hfBeginRealQuestion();
     return;
   }
   mfg('question_answered', { game_slug: SLUG, level: GA_LEVEL, mode: currentLevel, correct: true, question_index: qIndex, question_text: formatQuadratic(currentQ.b, currentQ.c, currentQ.a) });
   score += 15; correctCount++; document.getElementById('score').textContent = score;
   hfConsecCorrect++;
   if (hfConsecCorrect >= 2) { hfMode = 'independent'; hfConsecCorrect = 0; hfConsecWrong = 0; }
-  MaffsLock.timer(hfBeginRealQuestion, 1200);
+  hfBeginRealQuestion();
 }
 
 function hfRenderIndependent() {
@@ -1748,12 +1767,13 @@ function hfIndepCheck() {
     hfConsecWrong = 0;
     score += 15; correctCount++; document.getElementById('score').textContent = score;
     fb.textContent = 'CORRECT! 🎉'; fb.className = 'hf-feedback correct';
-    MaffsLock.timer(hfBeginRealQuestion, 1400);
+    fb.insertAdjacentHTML('afterend', `<div class="hint-text">${mx(hfExpandLine(currentQ))}</div>`);
+    rightNext('hfNextMount', hfBeginRealQuestion);
   } else {
     hfConsecWrong++;
     fb.textContent = 'WRONG'; fb.className = 'hf-feedback wrong';
     const worked = hfBracketLatex(currentQ.p, currentQ.q, currentQ.r, currentQ.s, currentQ.k);
-    fb.insertAdjacentHTML('afterend', `<div class="hint-text">${mx(`The correct factorisation is \\(${worked}\\).`)}</div>`);
+    fb.insertAdjacentHTML('afterend', `<div class="hint-text">${mx(`The correct factorisation is \\(${worked}\\). ` + hfExpandLine(currentQ))}</div>`);
     if (hfConsecWrong >= 2) { hfMode = 'guided'; hfConsecWrong = 0; hfConsecCorrect = 0; }
     MaffsNext.wrong({ mount: document.getElementById('hfNextMount'), onAdvance: hfBeginRealQuestion });
   }
@@ -1859,12 +1879,13 @@ function submitFormulaAnswer(n1, n2, saidNoReal) {
     document.getElementById('score').textContent = score;
     fb.textContent = 'CORRECT! 🎉';
     fb.className = 'feedback correct';
-    MaffsLock.timer(loadFormulaQ, 1400); // correct answers advance briskly (canon 7.6)
+    hint.innerHTML = mx(noReal ? formulaNoRealLine(a, b, c) : formulaSubstitutionMsg(a, b, c, root1, root2));
+    rightNext('fNextMount', loadFormulaQ);
   } else {
     fb.textContent = 'WRONG';
     fb.className = 'feedback wrong';
     if (noReal) {
-      hint.innerHTML = mx(`This quadratic has no real solutions — the discriminant \\(b^2-4ac = ${b * b - 4 * a * c}\\) is negative.`);
+      hint.innerHTML = mx(formulaNoRealLine(a, b, c));
     } else if (saidNoReal) {
       hint.innerHTML = mx('This quadratic DOES have real solutions. ' + formulaSubstitutionMsg(a, b, c, root1, root2));
     } else {
