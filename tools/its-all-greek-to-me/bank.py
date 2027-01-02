@@ -8,6 +8,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 
 PAGE = os.path.join(os.path.dirname(__file__), '..', '..', 'games', 'its-all-greek-to-me', 'index.html')
@@ -320,10 +321,51 @@ def make(stage, key, target, rng, n):
             si_tex = {k_: standard(x[k_] * vals[k_][4]) for k_ in vals}
             si_tex = {k_: ('(%s)' % t_) if r'\times' in t_ else t_ for k_, t_ in si_tex.items()}
             sub = '%s = %s' % (T[lhs], SUB[key].format(**si_tex))
+        else:
+            nums = {s_: standard(given[s_] * (vals[s_][4] if s_ in vals else outf)) for s_ in given}
+            tx = {T[s_]: t_ for s_, t_ in nums.items()}
+            if key == 'pressure':
+                tx['g'] = '9.81'
+            sub = '%s = %s' % (T[target], fill3(options((key, target))[0], tx))
         item = {'id': 'g%d_%03d' % (stage, n), 'stage': stage, 'f': key, 'find': (lhs if stage == 1 else target), 'title': title,
                 'tex': tex, 'prompt': prompt, 'values': values, 'convert': [c for c in conv if c], 'sub': sub, 'answer': a, 'unit': unit, 'slips': slips}
         return item
     raise SystemExit('no item for %s %s stage %d' % (key, target, stage))
+
+
+def fill3(t, vals):
+    """The rearranged formula with each letter's base-unit number put in: the working's substituted line, as Stage 1 has."""
+    t = t.replace(r'\,', '')
+    syms = sorted(vals, key=len, reverse=True)
+    pieces, i, txt = [], 0, ''
+    while i < len(t):
+        hit = next((s_ for s_ in syms if t.startswith(s_, i)), None)
+        if hit:
+            if txt:
+                pieces.append(('t', txt))
+                txt = ''
+            pieces.append(('v', vals[hit]))
+            i += len(hit)
+            continue
+        m = re.match(r'\\[A-Za-z]+', t[i:])
+        step = len(m.group(0)) if m else 1
+        txt += t[i:i + step]
+        i += step
+    if txt:
+        pieces.append(('t', txt))
+    pieces = [p_ for n_, p_ in enumerate(pieces) if not (p_[0] == 't' and not p_[1].strip() and 0 < n_ < len(pieces) - 1
+              and pieces[n_ - 1][0] == 'v' and pieces[n_ + 1][0] == 'v')]
+    out, prev = '', None
+    for kind, s_ in pieces:
+        if kind == 'v':
+            if prev == 'v' or (prev == 't' and out[-1:].isdigit()):
+                out += r' \times '
+            out += ('(%s)' % s_) if r'\times' in s_ else s_
+        else:
+            out += s_
+        prev = kind
+    assert not re.search(r'[A-Za-z]', re.sub(r'\\[A-Za-z]+', '', out)), 'a letter left in ' + out
+    return out
 
 
 def ctx_for(key):
@@ -352,7 +394,7 @@ def a_level(item):
     al = {'prompt': item['prompt'].replace('g = 9.81 m/s²', 'g = 9.8 m/s²'), 'answer': a, 'slips': slips}
     assert al['prompt'] != item['prompt']
     if item['sub']:
-        al['sub'] = item['sub'].replace(r'\times 9.81 ', r'\times 9.8 ')
+        al['sub'] = item['sub'].replace('9.81', '9.8')
         assert al['sub'] != item['sub']
     item['al'] = al
     return item

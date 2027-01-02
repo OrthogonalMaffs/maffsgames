@@ -3047,8 +3047,8 @@
    }
   },
   "games/its-all-greek-to-me/index.html": {
-   "need": 554,
-   "need_aa": 659,
+   "need": 718,
+   "need_aa": 696,
    "thresholds": [
     [
      "height",
@@ -3059,6 +3059,21 @@
      "height",
      "le",
      620.0
+    ],
+    [
+     "height",
+     "le",
+     700.0
+    ],
+    [
+     "width",
+     "ge",
+     600.0
+    ],
+    [
+     "width",
+     "ge",
+     700.0
     ],
     [
      "width",
@@ -3086,8 +3101,8 @@
     "widths": [
      1280,
      1366,
-     1920,
-     2560
+     1476,
+     1600
     ],
     "heights": [
      720
@@ -3114,13 +3129,13 @@
     "wrong_answers": 0,
     "tallest": {
      "what": "Next after an answer",
-     "question": 8,
+     "question": 10,
      "seed": 1,
      "window": [
       1280,
       720
      ],
-     "level": "level4",
+     "level": "level3",
      "variant": null,
      "start": "GREEK.ui.start(1)"
     },
@@ -3131,15 +3146,15 @@
      "wrong_answers": 0,
      "tallest": {
       "what": "Next after an answer",
-      "question": 8,
-      "seed": 1,
+      "question": 10,
+      "seed": 2,
       "window": [
        1280,
        720
       ],
       "level": "level3",
       "variant": null,
-      "start": "GREEK.ui.start(1)"
+      "start": "GREEK.ui.start(3)"
      },
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
