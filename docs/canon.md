@@ -2036,6 +2036,12 @@ at 5m17s of 6m; each fix was another hand-made group (B5, E2), which only bought
   a fault in a game the pull request did not touch is found by the nightly. `check-large-screen.py` plays each page at
   2560x1310, normal and Aa (Firefox and WebKit for `POINTER_VERIFIED` only); whole sessions and the other sizes were
   retired (in a week they found two Next buttons 11 and 14 px low for most of its 232 machine minutes).
+- **A test is proved when the test changes** (CHECK-DIET, Jon, 2 Jan 2027). Plants and self-tests run when their script, or
+  a module it imports, changes (`ci-deps.py plant_scripts()`, `MAFFS_PLANTS`), not when a game does and not nightly. The
+  one switch is in `ci-groups.py`: a `--selftest` step beside a real step is dropped, a script's own `--no-selftest` or
+  `--no-plants` flag is added, and `ci_shards.py` drops units named as plants. A script whose self-test is all it has keeps
+  it. A plant's last known time is kept in `ci-timings.json` so a run that needs it is still sized for it. A roster change
+  selects the games whose rows changed and every check that reads the roster whole.
 - **A long verifier's parts are chosen by `ci-groups.py` from its work units' times, never by hand** (SHARD, Jon's
   contract 27 Oct 2026). The verifier declares `# ci-shards: [<tier> |] <label> | <args> | <parts until timed>`, lists
   its work as named units and runs the slice `--shard i/k` gives it (`scripts/ci_shards.py`, re-exported by

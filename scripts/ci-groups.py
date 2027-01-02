@@ -331,7 +331,44 @@ def choose_parts(script, tier, start, timings, prev_k=None):
     return need, "chosen from %d timed unit(s)" % len(times)
 
 
-def expand(hdrs=None, timings=None, prev=None, games=None):
+PLANT_ROOM_MAX = 20     # changed scripts up to which each gets double room (expand())
+SELFTEST_ARG = re.compile(r"(?<!\S)--selftest(?![-\w])")
+NO_PLANTS = re.compile(r"""['"](--no-(?:selftest|plants))['"]""")
+_NO_FLAG = {}
+
+
+def no_plants_flag(script):
+    """The flag that skips a script's plants, as its source declares it, or None."""
+    if script not in _NO_FLAG:
+        try:
+            with open(os.path.join(ROOT, script), encoding="utf-8") as f:
+                m = NO_PLANTS.search(f.read())
+        except OSError:
+            m = None
+        _NO_FLAG[script] = m.group(1) if m else None
+    return _NO_FLAG[script]
+
+
+def plant_command(cmd, plants, real, flag=no_plants_flag):
+    """A line's command when only `plants`' plants run (CHECK-DIET PR 2), or None: nothing of it runs. A --selftest
+    step is dropped only when its script has another step that is not one (`real`): where the self-test is all a script
+    has, it is that script's check and stays. Any other step takes the script's own --no-selftest / --no-plants."""
+    out = []
+    for step in cmd.split(" && "):
+        s = script_of(step)
+        if s and s.split("/")[-1] not in plants:
+            if SELFTEST_ARG.search(step):
+                if s in real:
+                    continue
+            else:
+                f = flag(s)
+                if f and f not in step:
+                    step = "%s %s" % (step, f)
+        out.append(step)
+    return " && ".join(out) or None
+
+
+def expand(hdrs=None, timings=None, prev=None, games=None, plants=None):
     """(lines, est, timed, shards) for every declared line, in run order (scripts by file name, then each script's
     ci-lines, then its parts); unknown tiers are left out (errors() reports them).
     lines: [(tier, label, cmd)]; a ci-shards header gives k lines PART_LABEL % (label, i, k), each adding --shard i/k.
@@ -344,8 +381,8 @@ def expand(hdrs=None, timings=None, prev=None, games=None):
     timings = read_json(TIMINGS) if timings is None else timings
     prev = read_json(PACK) if prev is None else prev
     secs = timings.get("lines", {})
-    if games is not None:
-        units = {s: {u: t for u, t in d.items() if ci_shards.keep(s, u, games)}
+    if games is not None or plants is not None:
+        units = {s: {u: t for u, t in d.items() if ci_shards.keep(s, u, games, plants)}
                  for s, d in timings.get("units", {}).items()}
         timings = dict(timings, units=units)
     lines, est, timed, shards = [], {}, set(), {}
@@ -376,6 +413,20 @@ def expand(hdrs=None, timings=None, prev=None, games=None):
                     est[l] = secs.get(l, TIERS[t][3])
                     if l in secs:
                         timed.add(l)
+    if plants is not None:
+        real = {script_of(step) for _, _, c in lines for step in c.split(" && ") if not SELFTEST_ARG.search(step)}
+        kept = []
+        for t, l, c in lines:
+            cut = plant_command(c, plants, real)
+            if cut is None:
+                continue
+            kept.append((t, l, cut))
+            # A script whose plants run takes longer than main's plant-less median: room for it. Not when a shared
+            # module changed (hundreds of scripts): doubling them all would pass GitHub's job cap, and a group packed
+            # to 70% of a budget that is 75% of its timeout already has 1.9 times its estimate before it is stopped.
+            if len(plants) <= PLANT_ROOM_MAX and (script_of(c) or "").split("/")[-1] in plants:
+                est[l] = est[l] * 2
+        lines = kept
     return lines, est, timed, shards
 
 
@@ -461,13 +512,15 @@ def deal(lines, timings, prev, est, aim):
     return out
 
 
-def groups(hdrs=None, timings=None, prev=None, games=None, only=None):
+def groups(hdrs=None, timings=None, prev=None, games=None, only=None, plants=None):
     """[{'id', 'tier', 'name', 'timeout', 'lines': [(label, cmd)], 'secs', 'timed', 'shards'}] by tier, then id; lines in
     run order. 'secs' is each line's estimate and 'timed' the lines whose estimate is a timing (expand()); 'shards' is
     expand()'s choice of parts, the same on every group, for the pack."""
     timings = read_json(TIMINGS) if timings is None else timings
     prev = read_json(PACK) if prev is None else prev
-    lines, est, timed, shards = expand(hdrs, timings, prev, games)
+    lines, est, timed, shards = expand(hdrs, timings, prev, games, plants)
+    if plants is not None:
+        prev = {}
     if only is not None:
         # CHECK-DIET: a partial selection packs its own lines. Dropping the empty groups of the full pack left a one-game
         # change with a job for nearly every group that held one line of its own.
@@ -917,11 +970,11 @@ def write_pack(gs=None, timings=None):
     return 0
 
 
-def matrix(hdrs=None, timings=None, prev=None, games=None, only=None):
+def matrix(hdrs=None, timings=None, prev=None, games=None, only=None, plants=None):
     """The content job's matrix include list: one entry per packed group."""
     return [{"name": g["name"], "timeout": g["timeout"], "job_timeout": g["job_timeout"],
              "checks": "".join("%s|%s\n" % l for l in g["lines"])}
-            for g in groups(hdrs, timings, prev, games, only) if g["lines"]]
+            for g in groups(hdrs, timings, prev, games, only, plants) if g["lines"]]
 
 
 def selected_matrix(m, run_all, selected):
@@ -1186,6 +1239,16 @@ def medians(history):
     return out
 
 
+def keep_plant_times(out, existing):
+    """A plant runs only when its script changes (CHECK-DIET PR 2), so its time can age out of the history. Its last
+    known figure stays: a pull request that runs it again is then dealt into parts that fit it."""
+    for script, d in (existing.get("units") or {}).items():
+        for uid, t in d.items():
+            if ci_shards.PLANT_UNIT.search(uid) and script in out.get("units", {}):
+                out["units"][script].setdefault(uid, t)
+    return out
+
+
 def add_run(existing, rec, keep=HISTORY):
     """The new ci-timings.json content: existing (the file's content) with the run record rec added to its history,
     the last `keep` runs kept, and the top-level fields the medians. A file from before the history (one run's
@@ -1199,7 +1262,7 @@ def add_run(existing, rec, keep=HISTORY):
     hist = hist[-keep:]
     out = medians(hist)
     out["history"] = hist
-    return out
+    return keep_plant_times(out, existing)
 
 
 def write_timings(timings):
@@ -2075,6 +2138,23 @@ def selftest():
         full_k = expand()[3]["check-large-screen.py"]["parts"]
         one_k = expand(games={"angle-ace"})[3]["check-large-screen.py"]["parts"]
         check("one game starts fewer large-screen parts than the library (%d, not %d)" % (one_k, full_k), one_k < full_k)
+        # CHECK-DIET PR 2: what a line becomes when its script's plants do not run.
+        flag = lambda s: "--no-selftest" if s == "scripts/a.py" else None  # noqa: E731
+        real = {"scripts/a.py", "scripts/b.py"}
+        for name, cmd, plants, want in (
+                ("a flag is added", "python scripts/a.py --shard 1/2", set(), "python scripts/a.py --shard 1/2 --no-selftest"),
+                ("a changed script is left as written", "python scripts/a.py", {"a.py"}, "python scripts/a.py"),
+                ("a self-test step beside a real one is dropped", "python scripts/b.py --selftest && python scripts/b.py", set(),
+                 "python scripts/b.py"),
+                ("a self-test line beside a real line is dropped", "python scripts/b.py --selftest", set(), None),
+                ("a script that only self-tests keeps it", "python scripts/c.py --selftest", set(), "python scripts/c.py --selftest")):
+            got = plant_command(cmd, plants, real, flag)
+            check("plants off: " + name, got == want)
+        planted = expand(plants=set())[0]
+        check("plants off drops lines and never a script", len(planted) < len(expand()[0])
+              and {script_of(c) for _, _, c in planted} == {script_of(c) for _, _, c in expand()[0]})
+        kept = keep_plant_times({"units": {"v.py": {"a": 1}}}, {"units": {"v.py": {"a": 9, "plant: x": 5, "gone": 2}}})
+        check("a plant's last time stays when no run timed it", kept["units"]["v.py"] == {"a": 1, "plant: x": 5})
     print("selftest: %s" % ("FAILED: " + ", ".join(fails) if fails else "PASS"))
     return 1 if fails else 0
 
@@ -2191,8 +2271,11 @@ def main():
             return 1
         full = (a.run_all or "").strip().lower() == "true"
         total = sum(c["checks"].count("\n") for c in m)
+        plants = ci_shards.selected_plants()
         if not full and chosen is not None:
-            m = matrix(games=ci_shards.selected_games(), only=set(chosen))
+            m = matrix(games=ci_shards.selected_games(), only=set(chosen), plants=plants)
+        elif plants is not None:
+            m = matrix(plants=plants)
         m, n = selected_matrix(m, full, chosen)
         with open(a.github_output, "a", encoding="utf-8", newline='') as f:
             f.write("groups=%s\n" % json.dumps(m))
