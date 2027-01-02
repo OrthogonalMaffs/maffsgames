@@ -16,7 +16,7 @@ W = json.load(open(os.path.join(HERE, "wrappers.json")))
 WF = {r["file"]: r for r in W}
 
 roster = []
-for l in open(os.path.join(ROOT, ".claude/rules/game-roster.md")):
+for l in open(os.path.join(ROOT, *bc.ROSTER_REL.split("/"))):
     if not l.startswith("|"):
         continue
     c = [x.strip() for x in l.strip().strip("|").split("|")]

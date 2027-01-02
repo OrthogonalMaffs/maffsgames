@@ -45,7 +45,9 @@ import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FINDINGS = os.path.join('docs', 'audits', 'findings')
 REGISTER = os.path.join('docs', 'audits', 'REGISTER.md')
-ROSTER = os.path.join('.claude', 'rules', 'game-roster.md')
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+import bank_common as _bc  # noqa: E402  RULES-MOVE: the roster's one path
+ROSTER = os.path.join(*_bc.ROSTER_REL.split('/'))
 WORKFLOW = os.path.join('.github', 'workflows', 'check-site.yml')
 
 SEVERITIES = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']

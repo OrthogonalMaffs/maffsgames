@@ -173,7 +173,7 @@ the guide is for?
 | trigonometry (GCSE) | Play Trig Wars | `trig-wars` | yes | yes (GCSE, A-Level) | yes | One content set, no level param | YES | Partial: an artillery game (angle and power, V<sub>x</sub>/V<sub>y</sub> resolution). The guide calls it "fast rounds"; the game's briefing says "your first shot is not supposed to hit" |
 | trigonometry (GCSE) | Play Trig Worms | `trig-worms` | yes | yes (GCSE, A-Level) | yes | One content set | YES | Good: SOH CAH TOA |
 | circle-theorems (GCSE) | Practise Now on MaffsGames | `circle-theorem-spotter` | yes | yes (GCSE) | yes (`gcse`) | One content set | YES | Good. Open defect: to-do §1.3, Q48 has no solution |
-| standard-form (GCSE) | Practise Now on MaffsGames | `standard-form-blitz` | yes | yes (GCSE, A-Level) | yes | `gcse` | YES | Good. The guide says "against the clock"; `.claude/rules/timer-policy.md` lists this game as a hidden count-up |
+| standard-form (GCSE) | Practise Now on MaffsGames | `standard-form-blitz` | yes | yes (GCSE, A-Level) | yes | `gcse` | YES | Good. The guide says "against the clock"; `docs/rules/timer-policy.md` lists this game as a hidden count-up |
 | indices-surds (GCSE) | Index Laws Game → | `index-laws` | yes | yes (GCSE, A-Level) | yes | One content set | YES | Good |
 | indices-surds (GCSE) | Surd Simplifier Game → | `surd-simplifier` | yes | yes (GCSE, A-Level) | yes | `gcse` | YES | Good |
 | graphs-transformations (GCSE) | Graph Transformer Game → | `graph-transformer` | yes | yes (GCSE, A-Level) | yes | `gcse`: "Translations and reflections only" | YES | Good. The game's scope is right and the guide's is not; see that guide |
@@ -892,7 +892,7 @@ the portal:
 | "We know sin(30°) = 0.5" | OK | DfE G21 exact values |
 | "The method your child follows is always the same three steps: label, choose, rearrange and solve … use a calculator" | CHECK | The guide says trigonometry finds "sides and angles", but never shows finding an angle, which needs the inverse functions (sin⁻¹ etc.). The index card promises both |
 | "This is the single most common mistake" / "number one source of wrong answers" | CHECK | — |
-| Trig Wars described as "Battle-style trig practice — fast rounds, instant feedback" | CHECK | Trig Wars is an artillery game (set angle and power; V<sub>x</sub>/V<sub>y</sub> panel), not quick SOH CAH TOA rounds (`.claude/rules/help-audit.md`) |
+| Trig Wars described as "Battle-style trig practice — fast rounds, instant feedback" | CHECK | Trig Wars is an artillery game (set angle and power; V<sub>x</sub>/V<sub>y</sub> panel), not quick SOH CAH TOA rounds (`docs/rules/help-audit.md`) |
 
 **(e) "How schools teach it" claims**
 
@@ -980,7 +980,7 @@ DfE N9 is standard (both tiers).
 | "The power tells you 'how many zeros' in a sense — 10⁶ means a million" | CHECK | The "number of zeros" reading is the misconception teachers try to head off: 3.4 × 10⁶ = 3,400,000 has five zeros. True only of the bare power of 10 |
 | "when multiplying, add the powers. When dividing, subtract them. And always check the result is still in standard form." | OK | The front numbers multiply too; the example shows it |
 | "This loses marks every time." (34 × 10⁵) | CHECK | An assessment claim |
-| Practise blurb: "convert numbers against the clock" / "a fast-paced challenge" | CHECK | `.claude/rules/timer-policy.md` lists Standard Form Blitz under **hidden count-up**: no visible clock, time shown only on the results screen |
+| Practise blurb: "convert numbers against the clock" / "a fast-paced challenge" | CHECK | `docs/rules/timer-policy.md` lists Standard Form Blitz under **hidden count-up**: no visible clock, time shown only on the results screen |
 
 **(e) "How schools teach it" claims**
 

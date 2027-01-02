@@ -149,10 +149,7 @@ class Report:
         self.fails.append('%s %s: %s' % (sid, what, detail))
 
 
-INIT = """(() => {
-  const st = window.setTimeout;
-  window.setTimeout = function(f, d, ...a) { return st(f, d === 800 ? 0 : d, ...a); };
-})();"""
+INIT = ""  # nothing to shorten: a right step waits on Next
 
 WRAP_MFG = """(() => {
   window.__mfg = [];
@@ -166,7 +163,8 @@ STATE = """() => ({
   instruction: document.getElementById('stepInstruction').textContent,
   bands: document.getElementById('stepBands').style.display === 'none' ? '' : document.getElementById('stepBands').textContent,
   fbClass: document.getElementById('feedback').className,
-  fbText: document.getElementById('feedback').textContent,
+  fbText: (document.getElementById('feedback').firstChild || {}).textContent || '',
+  how: (document.querySelector('#feedback .how') || {}).textContent || '',
   input: document.getElementById('stepInput').value,
   events: window.__mfg.length,
   correct: _ttCorrectCount,
@@ -221,6 +219,9 @@ def submit(page, raw):
 
 
 def wait_advance(page, idx):
+    nxt = page.locator('#feedback .maffs-next')
+    if nxt.count():
+        nxt.click(timeout=5000)      # waits out the control's own short floor
     page.wait_for_function('(i) => currentStepIndex > i || '
                            'document.getElementById("completionScreen").style.display === "block"',
                            arg=idx, timeout=5000)
@@ -285,6 +286,7 @@ def play(page, rep, diff, gross, verbose=False, probes=True):
                 return
             if 'wrong' not in after['fbClass']:
                 rep.fail(where, 'wrong', '%s was not marked wrong: %r' % (raw, after['fbText'][:100]))
+            check_how(rep, where, after['how'], key, False)
             if TWELFTH_HINT in after['fbText'] and not (key > 0 and abs(key + delta - key / 12) <= 2):
                 rep.fail(where, 'hint', '%s (key %s) got the factor-of-12 hint: %r' % (raw, plain(key), after['fbText'][:100]))
         # The right answer, rightly written
@@ -301,6 +303,11 @@ def play(page, rep, diff, gross, verbose=False, probes=True):
                                     ' return s.key !== undefined ? (s.key / 100).toFixed(2) : String(Math.round(s.expected)); })()')
                 if 'correct' not in submit(page, own)['fbClass']:
                     return
+        if probes:
+            check_how(rep, where, after['how'], key, True)
+            page.wait_for_timeout(900)
+            if page.evaluate(STATE)['idx'] != i:
+                rep.fail(where, 'wait', 'a right step moved on before Next was pressed')
         wait_advance(page, i)
         shown = page.evaluate('(id) => document.getElementById(id).textContent', PAYSLIP[sk])
         # The payslip is annual: its net row is the year's net pay (Jon's ruling, 13 Oct 2026)
@@ -334,6 +341,37 @@ def play(page, rep, diff, gross, verbose=False, probes=True):
             rep.fail(sid, 'allowance line', 'PA is zero but the line says %r' % end['wry'])
         if gross < 125140 and (entirely or 'reduced' not in end['wry'] or money(k['pa']) not in end['wry']):
             rep.fail(sid, 'allowance line', 'PA is reduced to %s but the line says %r' % (money(k['pa']), end['wry']))
+
+
+def sum_value(text):
+    """The value of a sum as the page writes it ("£27,500.00 − £12,570.00"), to the penny, half up."""
+    floored = text.endswith(' (not below £0)')
+    text = text.replace(' (not below £0)', '')
+    expr = re.sub(r'£?(\d[\d,]*(?:\.\d+)?)%', lambda m: 'F("%s")/100' % m.group(1).replace(',', ''), text)
+    expr = re.sub(r'£(\d[\d,]*(?:\.\d+)?)', lambda m: 'F("%s")' % m.group(1).replace(',', ''), expr)
+    expr = re.sub(r'÷ (\d+)', r'/ \1', expr).replace('−', '-').replace('×', '*').replace('+', '+')
+    if re.sub(r'F\("[\d.]+"\)|/100|\d+|[-+*/() ]', '', expr):
+        return None
+    try:
+        v = eval(expr, {'__builtins__': {}, 'F': F})
+    except Exception:  # noqa: BLE001
+        return None
+    if floored and v > 0:
+        return None          # the note is only for a sum that would go below £0
+    v = max(v, F(0)) if floored else v
+    return F((v * 100 + F(1, 2)).__floor__(), 100)
+
+
+def check_how(rep, where, how, key, right):
+    """SR-36: after a right answer the sum with its result; after a wrong one the same sum without it."""
+    if right:
+        parts = how.split(' = ')
+        if len(parts) != 2 or sum_value(parts[0]) != key or parts[1] != money(key):
+            rep.fail(where, 'working', 'after a right answer %r, which should work out to %s' % (how, money(key)))
+    else:
+        m = re.fullmatch(r'Work out: ([^=]+)', how)
+        if not m or sum_value(m.group(1)) != key:
+            rep.fail(where, 'working', 'after a wrong answer %r, which should be the sum for %s without its result' % (how, money(key)))
 
 
 def check_params(rep, sal, rules, year):
@@ -372,6 +410,10 @@ def run(patch_js=None, only=None, verbose=False):
             page.goto(base + '/games/' + SLUG + '/?cb=verify', wait_until='load', timeout=20000)
             page.wait_for_function('typeof SALARIES !== "undefined" && typeof startGame === "function"', timeout=8000)
             page.evaluate(WRAP_MFG)
+            # No scores are sent: with Firebase reachable (CI), the initials box for one salary's score opens late, over
+            # the next salary's step, and takes its clicks.
+            page.evaluate('() => { window.MaffsLeaderboard = window.MaffsLeaderboard || {};'
+                          ' MaffsLeaderboard.submitScore = () => Promise.resolve(); }')
             if patch_js:
                 page.evaluate(patch_js)
             sal = page.evaluate('JSON.parse(JSON.stringify(SALARIES))')
@@ -428,6 +470,8 @@ def selftest():
         return real(v, e, s); }; })(getHint); })()""", only=[('hard', 130000)])
     expect('the old Easy closing line', "WRY_LINES.easy = 'Welcome to adulthood.'", only=[('easy', 14000)])
     expect('"You Keep" with no period', "sumKeep.parentElement.querySelector('.stat-label').textContent = 'You Keep'")
+    expect('a wrong figure in a step\'s sum', """(() => { const real = stepSum;
+        stepSum = function (id, g, k) { return real(id, id === 'taxable' ? g + 100 : g, k); }; })()""")
     # ANSWER-BOX-TEXT: the markup back to a number box (moneyInput would hide it at run time) must fail the markup check
     page_html = open(os.path.join(ROOT, 'games', SLUG, 'index.html'), encoding='utf-8').read()
     planted = page_html.replace('<input type="text" inputmode="decimal" class="step-input" id="stepInput"',

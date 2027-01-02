@@ -2202,7 +2202,7 @@ TIER3_INIT = r"""
 
   // Every game already narrates itself. 94 of the 95 game folders call
   // mfg('question_answered', {question_index: n}), 94 call mfg('game_completed'),
-  // and .claude/rules/analytics.md is the contract for both. That is a far better
+  // and docs/rules/analytics.md is the contract for both. That is a far better
   // progress signal than watching the DOM for a change, because "the options are
   // different now" is simply false for a binary game: prime-or-composite renders
   // the same two buttons, PRIME and COMPOSITE, for every question it ever asks,

@@ -10,7 +10,7 @@ This is the single home for agent-neutral mechanics. Codex loads it directly; Cl
 - Apply canon §0.3 standing rulings before asking for decisions; list applied SR numbers in the PR. Contract STOP IF and “Still stops for Jon” remain binding.
 - Change only what the brief or EXACT CHANGE names: no unrelated refactoring, renaming, reformatting or tidying. No new collection, dependencies or changes to canon §0 principles. Unsafe work or access: stop and report.
 - Before each task, pull main and read docs/queue/next.md and the open PRs; never pick from memory. A report is a handover line, not a turn end: take your lane's next item unless a stop rule applies. Canon §12, KEEP-GOING.
-- Codex skips the planner's `.claude/rules/project-claude.md`. Claude Code's role clarification is in CLAUDE.md. Read saved contracts only when starting their item, never the contracts directory at session start.
+- Codex skips the planner's `docs/rules/project-claude.md`. Claude Code's role clarification is in CLAUDE.md. Read saved contracts only when starting their item, never the contracts directory at session start.
 
 ## Platform principles (bind every task)
 
@@ -121,10 +121,11 @@ Before working in an area below, read its file. If a trigger is ambiguous, retai
 |---|---|
 | Scripts, verifiers, CI or local-check planning | `docs/rules/scripts.md` |
 | Local rendering, previewing or browser tests | `docs/rules/local-testing.md` |
-| Games, banks, findings, claims or listing/relisting | `docs/rules/games.md` and `.claude/rules/game-roster.md` |
+| Games, banks, findings, claims or listing/relisting | `docs/rules/games.md` and `docs/rules/game-roster.md` |
 | Escape-room code or artwork | `docs/rules/escape-rooms.md` |
-| Analytics or event logging | `.claude/rules/analytics.md` |
-| Timers or scoring clocks | `.claude/rules/timer-policy.md` |
-| Help or instructions | `.claude/rules/help-audit.md` |
+| Analytics or event logging | `docs/rules/analytics.md` |
+| Timers or scoring clocks | `docs/rules/timer-policy.md` |
+| Help or instructions | `docs/rules/help-audit.md` |
+| The planner's role, mission, audience, platform or design principles | `docs/rules/project-claude.md` |
 
 Current-state pointers: both handovers; `docs/todo.md`; canon §0 (principles), §7 (technical), §11 (rooms), §12 (engineering); findings in `docs/audits/findings/`. Tech Stack: canon §12, “Tech Stack”.
