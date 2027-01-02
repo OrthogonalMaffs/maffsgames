@@ -68,6 +68,17 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Tax Theft and Quadratic Factoriser
+
+FEEDBACK-TEACHES claim 2027-01-02 00:45: tax-theft, quadratic-factoriser.
+
+Close-out: #1451 (POSSIBLY-DAFT) merged as d17a099, route merge-pr, judged main run 53230521057.
+
+- Tax Theft: a right step shows its sum and waits on Next; a wrong step shows the hint, then the sum without its result, brought on screen. Its verifier recomputes both on all 20 salaries, with a wrong-figure plant.
+- Quadratic Factoriser: a right answer in all three levels (and the last guided step) shows its check or working and waits on Next; "1x" is now "x" in its brackets. Its verifier recomputes the line on every pooled item, with three plants.
+- #1366 already covered Unit Converter, Percentage Flip and Seven Bridges. Still set aside: trig-wars, standard-form-blitz, its-just-base-60-bruv.
+- Noticed, not changed: Tax Theft sends one `question_answered` per try, not one per step (ruling of 13-14 Nov 2026); a wrong guided step in Higher Quadratic Factoriser names no mistake.
+
 ## 2027-01-02 (cloud): POSSIBLY-DAFT, sillier questions and more of them in Possibly, Maybe (Medium; unlisted)
 
 Close-out: #1449 (BIGGER-BIT-LOOK) merged as 86e8432, route merge-pr, judged main run 53218625949.
