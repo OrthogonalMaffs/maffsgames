@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: Finder (the home page's one card per game, Most played in count order and its fallback, Daily, All games, the six lesson tiles, chips and Clear, every view hash, level links the games accept, 44 px controls and no sideways scroll at 320 px, the phone Menu and the total under the trust line; planted faults caught) | --selftest
-# ci-deps: index.html schools/assets/site.css schools/assets/search.js schools/assets/answer-count.js scripts/check-levels.py scripts/check-meta.py .claude/rules/game-roster.md
+# ci-deps: index.html schools/assets/site.css schools/assets/search.js schools/assets/answer-count.js scripts/check-levels.py scripts/check-meta.py docs/rules/game-roster.md
 """The home page's finder (contract NEW-LOOK-A2, 10 Dec 2026, with Amendment 1).
 
     python scripts/verify-finder.py [--selftest]

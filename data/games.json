@@ -1,7 +1,7 @@
 {
  "_comment": [
   "THE source of every game page's search title and meta description, and their og:/twitter: copies (Jon, 5 Oct 2026).",
-  "One entry per numbered row of .claude/rules/game-roster.md; slugs equal the roster's set exactly.",
+  "One entry per numbered row of docs/rules/game-roster.md; slugs equal the roster's set exactly.",
   "Game names and levels are NOT held here: levels come from the roster's Levels column.",
   "The rules live in scripts/check-meta.py (its docstring): titles at most 60 characters, descriptions at most 155,",
   "  'Year 6' never shown, the levels sentence and 'Free, no sign-up.' generated.",

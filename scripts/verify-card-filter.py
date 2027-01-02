@@ -42,7 +42,7 @@ JS = os.path.join(ROOT, 'schools', 'assets', 'card-filter.js')
 CSS = os.path.join(ROOT, 'schools', 'assets', 'card-filter.css')
 TOPICS = ['number', 'algebra', 'ratio', 'geometry', 'probability', 'statistics', 'technique']
 CALC_VALUES = {'non-calc', 'calc', 'both'}
-ROSTER = os.path.join(ROOT, '.claude', 'rules', 'game-roster.md')
+ROSTER = os.path.join(ROOT, *bc.ROSTER_REL.split('/'))
 ROW = re.compile(r'^\|\s*(?:\d+|\u2014)\s*\|[^|]*\|\s*`([a-z0-9-]+)`\s*\|.*\|\s*([^|]*?)\s*\|\s*$')
 STAGES = re.compile(r'<script type="application/json" id="maffs-calc-stages">(.*?)</script>', re.S)
 

@@ -4,7 +4,7 @@
     python scripts/check-calculator.py                  # CI
     python scripts/check-calculator.py --root <copy of the repo>   # testing
 
-The calculator tag (canon §4.4) is the last column of .claude/rules/game-roster.md. A game whose
+The calculator tag (canon §4.4) is the last column of docs/rules/game-roster.md. A game whose
 field is `required` shows the "Calculator required" badge on its start screen and loads the shared
 on-screen calculator, schools/assets/calculator.js (MaffsCalc), because many resit students do not
 own a scientific calculator. The roster is not served, so a page cannot read it at run time: each
@@ -53,7 +53,9 @@ Stdlib only; about a second. A self-test runs first on every run.
 import json, argparse, pathlib, re, shutil, sys, tempfile
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
-ROSTER = ".claude/rules/game-roster.md"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import bank_common as _bc  # noqa: E402  RULES-MOVE: the roster's one path is bank_common.ROSTER_REL
+ROSTER = _bc.ROSTER_REL
 VALUES = {"required", "scientific", "not allowed", "optional", "untagged", "by stage"}
 STAGE_VALUES = {"required", "scientific", "not allowed", "optional"}   # a `by stage` map's values
 CALC_VALUES = {"required", "scientific", "optional"}   # the values that load the on-screen calculator (CALC-OPTIONAL, 28 Oct 2026)
@@ -234,7 +236,7 @@ def selftest():
 
     def scratch():
         d = pathlib.Path(tempfile.mkdtemp(prefix="calc-check-"))
-        (d / ".claude/rules").mkdir(parents=True)
+        (d / "docs/rules").mkdir(parents=True)
         shutil.copy(BASE / ROSTER, d / ROSTER)
         for s in (r, o):
             (d / "games" / s).mkdir(parents=True)

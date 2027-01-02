@@ -203,7 +203,7 @@ function levelName(key){
 var LOWER_IS_BETTER = MaffsLeaderboard.LOWER_IS_BETTER;
 var MIXED_UNRELIABLE = MaffsLeaderboard.MIXED_UNRELIABLE;
 
-/* slug -> { name, levels[] }. Levels sourced from .claude/rules/game-roster.md,
+/* slug -> { name, levels[] }. Levels sourced from docs/rules/game-roster.md,
    overridden with the literal level string where the game's own submitScore()
    call site hardcodes one (ground truth over roster intent). ENFORCED since
    30 Sep 2026: scripts/check-leaderboard-coverage.js fails CI if a game that

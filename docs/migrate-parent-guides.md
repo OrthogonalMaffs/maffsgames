@@ -261,7 +261,7 @@ briefing says "your first shot is not supposed to hit".
 ### 15. Standard Form — **FIXED** (no WRONG findings)
 
 Carried as CHECK: "against the clock" / "fast-paced challenge" for Standard Form Blitz,
-which `.claude/rules/timer-policy.md` lists as a **hidden count-up** with no visible clock.
+which `docs/rules/timer-policy.md` lists as a **hidden count-up** with no visible clock.
 **Worth Jon's eye** — it describes a game behaviour that does not exist.
 
 ### 16. Indices & Surds — **FIXED**
@@ -422,7 +422,7 @@ tree, not taken from either side:
 
 | Count | PR #9 said | Now | Computed from |
 |---|---|---|---|
-| Games on the portal | 94 | **95** | roster rows (`.claude/rules/game-roster.md`) |
+| Games on the portal | 94 | **95** | roster rows (`docs/rules/game-roster.md`) |
 | `games/` directories | 95 | **96** | `games/*/` (the extra is `the-perfect-prank`) |
 | `sitemap.xml` URLs | 130 | **132** = 95 games + 8 rooms + 8 pages + 21 parents | `<loc>` entries, all distinct |
 | `/parents/` URLs | 20 | **21** (20 guides + hub) | `parents/*/index.html` + hub; sitemap agrees |

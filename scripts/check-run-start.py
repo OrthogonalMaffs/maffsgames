@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: Run start (every function that begins a new run, by MaffsLock.newSession(), reaches a game_started or is judged in scripts/run-start-state.json as not starting one: a menu, an exit; Equatle's old Next Puzzle and Free play switch planted and caught) | --selftest && --check
-# ci-deps: games/ .claude/rules/game-roster.md scripts/bank_common.py scripts/check-level-logged.py scripts/run-start-state.json
+# ci-deps: games/ docs/rules/game-roster.md scripts/bank_common.py scripts/check-level-logged.py scripts/run-start-state.json
 # ci-deps: per-page
 """Does every way of beginning a run say so?  (contract RUN-START, 23 Dec 2026.)
 
@@ -13,7 +13,7 @@ another (its free-play Next Puzzle, its Daily / Free play switch). A visit of 16
 completions, and the daily email reports Equatle at "1600%". Abandons after the first run are lost too. The same shape in
 any game is the same fault, so the class is closed here, not in Equatle alone.
 
-Rule. For every live game page (each numbered row of .claude/rules/game-roster.md, listed and unlisted), find the named
+Rule. For every live game page (each numbered row of docs/rules/game-roster.md, listed and unlisted), find the named
 functions in its inline scripts. A function that calls MaffsLock.newSession() begins a new run (answer-lock.js: "A new run
 (Start, Play again)"). It is fine when game_started is sent in its own body or by any function it calls, by name, directly
 or further down (the page's own wrapper round mfg counts: any call whose first argument is the literal 'game_started').

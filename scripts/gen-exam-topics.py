@@ -31,7 +31,7 @@ of its own (a figure on a page is a claim); scripts/verify-the-6-ps.py holds bot
   COMING_SOON  a topic with no game that can run it as a burst yet ("in development"), shown on the page with its
                marks and offered in the results' tick-list. Never drawn into a session.
 
-Game names are read from .claude/rules/game-roster.md (the one copy), never typed here.
+Game names are read from docs/rules/game-roster.md (the one copy), never typed here.
 """
 import argparse
 import json
@@ -41,7 +41,9 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "schools", "assets", "exam-topics-ocr-foundation.json")
-ROSTER = os.path.join(ROOT, ".claude", "rules", "game-roster.md")
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import bank_common as _bc  # noqa: E402  RULES-MOVE: the roster's one path
+ROSTER = os.path.join(ROOT, *_bc.ROSTER_REL.split("/"))
 
 SOURCE = "From 18 OCR GCSE Foundation papers, June 2025 back to November 2022."
 PAPERS = 18

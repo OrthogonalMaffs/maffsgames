@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: Look sign-off (listed games require Jon's approval; planted faults) | --selftest && --check
-# ci-deps: .claude/rules/game-roster.md
+# ci-deps: docs/rules/game-roster.md
 """LOOK-STAGE, Jon, 2 Nov 2026: visual approval is recorded in the roster.
 
 A listed game without "Look signed off by Jon, ..." in its Description fails. Every numbered roster row, in every
@@ -19,7 +19,8 @@ import re
 import plant_common as pc
 
 ROOT = Path(__file__).resolve().parent.parent
-ROSTER = '.claude/rules/game-roster.md'
+import bank_common as _bc  # noqa: E402  RULES-MOVE: the roster's one path is bank_common.ROSTER_REL
+ROSTER = _bc.ROSTER_REL
 ROW = re.compile(r'^\|\s*\d+\s*\|[^|]*\|\s*`([a-z0-9-]+)`\s*\|')
 NUMBERED = re.compile(r'^\|\s*\d+\s*\|')
 HEADER = re.compile(r'^\|\s*#\s*\|')

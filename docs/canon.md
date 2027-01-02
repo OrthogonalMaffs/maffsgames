@@ -1,6 +1,6 @@
 # MaffsGames — Canonical Data Document
 
-*Source of truth for platform facts. Update here first — except the per-game roster, which lives in `.claude/rules/game-roster.md`. See below.*
+*Source of truth for platform facts. Update here first — except the per-game roster, which lives in `docs/rules/game-roster.md`. See below.*
 
 Each section carries its own date; git log is the record.
 
@@ -10,7 +10,7 @@ Each section carries its own date; git log is the record.
 > the unmerged branch `claude/wizardly-gauss-uxv4v4`, is resolved: it was merged on 24-25 Sep with both
 > sides kept (todo, "Done") and `MIN_QUESTIONS_FOR_LEADERBOARD` no longer exists anywhere in the code.
 
-**What is authoritative where.** This document is the source of truth for platform facts — IDs, policies, structure, curriculum coverage, the escape rooms and the backlog. It deliberately does **not** hold the per-game table: that is `.claude/rules/game-roster.md`, which is maintained and has all 93 rows with descriptions. Canon carried its own 60-row copy until 8 September 2026, by which point it was 33 games behind. Do not reintroduce a second roster here — see §4.
+**What is authoritative where.** This document is the source of truth for platform facts — IDs, policies, structure, curriculum coverage, the escape rooms and the backlog. It deliberately does **not** hold the per-game table: that is `docs/rules/game-roster.md`, which is maintained and has all 93 rows with descriptions. Canon carried its own 60-row copy until 8 September 2026, by which point it was 33 games behind. Do not reintroduce a second roster here — see §4.
 
 | **Property** | **Value** |
 | --- | --- |
@@ -19,7 +19,7 @@ Each section carries its own date; git log is the record.
 | GA4 Measurement ID | G-992JLHLP2D |
 | Sheets Endpoint | Google Apps Script (see docs/apps-script-endpoint.js) |
 | Contact | contact@maffsgames.co.uk |
-| Total games | **No count is kept here (§7.5.3): the games are `.claude/rules/game-roster.md`'s listed sections, and the one listed item that is not a game, The 6 P's, is in `data/games.json` "pages"** (27 Oct 2026, contract SIX-PS-LAUNCH, Jon: `/the-6-ps/` is a page, not a game under `games/`, so it has no roster row; it is listed through `data/games.json` "pages", the portal's GCSE section, the sitemap, a pinned featured card on /essentials/ (`schools/assets/featured.js`, data `schools/assets/featured-items.json`: a second featured item is a data entry), /updates/, and a homepage-only "100 games" sash that ends itself on 10 Nov 2026 (`schools/assets/launch-sash.js`, `scripts/check-launch-sash.py`)). Listings since 8 Oct: (30 Oct 2026: i-found-a-mark and who-ate-all-the-pies listed on Jon's approval; 24 Oct 2026: `squared-squirrel` listed on Jon's approval; 23 Oct 2026, contract TAKE-A-WALK-LIST: `take-a-walk` listed on Jon's approval; contract HMP-LIST: `how-many-parts` listed on Jon's approval; 9 Oct 2026, contract DOCS-9OCT: `factor-theorem` relisted under SR-21, A-Level only; contract RELIST-SR: `screening-room` relisted under SR-21; 8 Oct, contract RELIST-3: `just-pythag-it-bruv` listed on Jon's approval, `expectation-station` and `truth-buster` relisted under SR-21). Games live at their URL but off the portal are the roster's "Unlisted" section (`glorious-gantt` pending its audit fixes, canon SR-20 and SR-21; the others merged unlisted for Jon to play). `regression-rumble` is **withdrawn** behind a `noindex` holding page pending its data rebuild (todo §1.26). Per-game detail in `.claude/rules/game-roster.md` (numbered rows, plus Unlisted and Withdrawn sections). `games/` holds one directory per roster row (the Withdrawn section's `regression-rumble` is a holding page) plus `the-perfect-prank`, the unlisted escape-room prototype, deliberately not on the portal and not in the roster. Because the roster is where `scripts/check-site.py` reads each game's levels, that game is only ever loaded bare; it is recorded under `roster_exceptions` in `scripts/checker-allowlist.json` so the gap is declared rather than silent |
+| Total games | **No count is kept here (§7.5.3): the games are `docs/rules/game-roster.md`'s listed sections, and the one listed item that is not a game, The 6 P's, is in `data/games.json` "pages"** (27 Oct 2026, contract SIX-PS-LAUNCH, Jon: `/the-6-ps/` is a page, not a game under `games/`, so it has no roster row; it is listed through `data/games.json` "pages", the portal's GCSE section, the sitemap, a pinned featured card on /essentials/ (`schools/assets/featured.js`, data `schools/assets/featured-items.json`: a second featured item is a data entry), /updates/, and a homepage-only "100 games" sash that ends itself on 10 Nov 2026 (`schools/assets/launch-sash.js`, `scripts/check-launch-sash.py`)). Listings since 8 Oct: (30 Oct 2026: i-found-a-mark and who-ate-all-the-pies listed on Jon's approval; 24 Oct 2026: `squared-squirrel` listed on Jon's approval; 23 Oct 2026, contract TAKE-A-WALK-LIST: `take-a-walk` listed on Jon's approval; contract HMP-LIST: `how-many-parts` listed on Jon's approval; 9 Oct 2026, contract DOCS-9OCT: `factor-theorem` relisted under SR-21, A-Level only; contract RELIST-SR: `screening-room` relisted under SR-21; 8 Oct, contract RELIST-3: `just-pythag-it-bruv` listed on Jon's approval, `expectation-station` and `truth-buster` relisted under SR-21). Games live at their URL but off the portal are the roster's "Unlisted" section (`glorious-gantt` pending its audit fixes, canon SR-20 and SR-21; the others merged unlisted for Jon to play). `regression-rumble` is **withdrawn** behind a `noindex` holding page pending its data rebuild (todo §1.26). Per-game detail in `docs/rules/game-roster.md` (numbered rows, plus Unlisted and Withdrawn sections). `games/` holds one directory per roster row (the Withdrawn section's `regression-rumble` is a holding page) plus `the-perfect-prank`, the unlisted escape-room prototype, deliberately not on the portal and not in the roster. Because the roster is where `scripts/check-site.py` reads each game's levels, that game is only ever loaded bare; it is recorded under `roster_exceptions` in `scripts/checker-allowlist.json` so the gap is declared rather than silent |
 | Escape rooms | Live at `/escape-rooms/`, indexed, in the sitemap and led from the front page. Not counted in the games total. Which rooms are live or withdrawn is §11.1, the only list. Teacher pages stay `noindex` deliberately — they hold every answer. |
 | Parent guides | **20 at `/parents/`**, plus the hub: 21 indexed URLs, in the sitemap and linked from the portal footer. Ported from MathsWins on 28 Sep 2026 and corrected again on 29 Sep against Jon's approved wording; the findings are in `docs/audit-parent-guides.md` and the fix-by-fix record is in `docs/migrate-parent-guides.md`. `averages` links Distinctly Average at `?level=ks3`. The section has one template: `parents/guide.css` and `parents/guide.js`, portal theme, adult register (the game theme, §7.5, does not apply -- the reader is the parent). **GCSE tier badge:** one component in `parents/guide.js` (its `TIERS` table, built from bold parts of `data/dfe-gcse-parts.json`) on exactly four guides and their hub cards; partly-Higher guides mark each Higher section in the body. `scripts/verify-parent-guides.py` reads every checked value back from the pages. **`scripts/check-site.py` does not discover these pages**: `build_page_list()` globs `games/` and `escape-rooms/` and otherwise walks a hard-coded list of root pages |
 
@@ -83,7 +83,7 @@ Jon" list below. Where a ruling and a canon section say more, the section has th
 | SR-20 | **When a game is unlisted.** A game is unlisted until its verifier merges when a level reaches CRITICAL (10%+ of its items mark a correct answer wrong or a wrong one right) or 3+ items mark a correct answer wrong. Jon may unlist beyond this (tranche 5: all eleven). An existing game unlisted for faults keeps its page live and indexed (no noindex, so existing and Google Classroom links and search results still work) and carries the correction notice (`<!-- maffs-correction-notice -->`, `scripts/audit-register.py`), which goes when it is relisted. Exception: SR-32. Exception (Jon, 2 Dec 2026; contract GRAPH-SKETCHER-NOINDEX): a game Jon unlists because he judges it not good enough, rather than for audit faults, carries a robots noindex until it is relisted, so a search never makes it a visitor's first impression of the site; the pages that carry noindex are check-meta.py's NOINDEX list, and relisting removes the entry and the tag. | 6 Oct 2026 | Jon, 6 Oct 2026 (20:30), rulings on audit tranches 3-6 |
 | SR-21 | **Relisting an unlisted game.** A game unlisted for audit faults is ready to relist when its verifier runs in CI and the findings register has no open CRITICAL or HIGH entry for it. The home lane relists every ready game in one batched docs PR. That PR puts back everything the unlisting removed: the roster row in its old section, the portal cards and weekly-fact links, the sitemap, the spec map, the leaderboard hub row (out of `NOT_ON_HUB`), and `/resit/` and parent-guide links. Open MEDIUM and LOW entries do not hold a game back; they stay in the register. A game still on the cloud lane's `cloud-remaining` list (`scripts/answer-lock-state.json`) waits until it comes off it, and Jon may hold a named game (expectation-station, 7 Oct). | 7 Oct 2026; the list's file, 19 Oct 2026 | Jon, 7 Oct 2026, contract F1; Jon, 19 Oct 2026, contract ANSWER-LOCK-STATE |
 | SR-22 | **One leaderboard per mode or session length.** Where a game's modes or session lengths have different maxima or measure different things, each has its own board (its own level key in the leaderboard name); runs never share a board with a mode they cannot be compared to. Prime Sprint's board key (its session length) is shown on the hub, so a student sees which board a score is on. Prisoner's Dilemma ranks the tournament total only: single matches against one opponent are not submitted. New level keys are added; existing keys never change (SR-11). Open entries it decides: proof-builder-t5-023 and prisoners-dilemma-t4-001 (code still to change). | 7 Oct 2026 | Jon, 7 Oct 2026, his ruling R15 |
-| SR-23 | **Timers follow `.claude/rules/timer-policy.md`.** A game listed under Hidden Count-Up runs a silent clock with no score multiplier, its time shown on the results screen only. Trig Identity Duel and Glorious Gantt Game follow it, as listed (their timers are visible now and Trig Identity Duel's feeds the score); scores before the change will not compare with scores after it, and that is accepted. Open entries it decides: trig-identity-duel-t2-010 and the timer part of glorious-gantt's entry at :783/:968 (code still to change). | 7 Oct 2026 | Jon, 7 Oct 2026, timer ruling |
+| SR-23 | **Timers follow `docs/rules/timer-policy.md`.** A game listed under Hidden Count-Up runs a silent clock with no score multiplier, its time shown on the results screen only. Trig Identity Duel and Glorious Gantt Game follow it, as listed (their timers are visible now and Trig Identity Duel's feeds the score); scores before the change will not compare with scores after it, and that is accepted. Open entries it decides: trig-identity-duel-t2-010 and the timer part of glorious-gantt's entry at :783/:968 (code still to change). | 7 Oct 2026 | Jon, 7 Oct 2026, timer ruling |
 | SR-24 | **A counterexample must refute the statement as written, not a softer one.** For Spot the Error-type games; read with SR-16 and SR-18. | 8 Oct 2026 | Jon, 8 Oct 2026 (contract CTX's "For Jon" list; first written in a CLAUDE.md handover, 5 Oct 2026, SR-14 fix batch) |
 | SR-25 | **Words, figure and key must agree.** A question's text, its drawn figure and its key describe the same thing (Circle Theorem Spotter Q19: the figure drew the point on the minor arc while the text said major; a centreCirc `inside` flag puts C inside the marked angle). SR-8 covers what follows a changed key; this covers text against figure. | 8 Oct 2026 | Jon, 8 Oct 2026 (contract CTX's "For Jon" list; first written in a CLAUDE.md handover, 3 Oct 2026, PR #11) |
 | SR-26 | **Growing banks.** "A bank that is too small, or holds duplicates, is fixed by growing it, never by swapping single items. Growth is generated from parameters, so duplicates cannot occur and every distractor comes from a nameable student error. New real-world contexts still stop for Jon. A game's bank is grown only after its verifier runs in CI, so every new item is checked as it arrives." | 12 Oct 2026 | Jon, 12 Oct 2026 (chat, VERIFIERS-20) |
@@ -436,7 +436,7 @@ Cards carry a `data-topics` attribute; the portal filters on these six tokens, a
 | `applied` | Applied |
 | `reasoning` | Reasoning |
 
-**Which games carry which topics is in `.claude/rules/game-roster.md`, not here.** Canon used to list games
+**Which games carry which topics is in `docs/rules/game-roster.md`, not here.** Canon used to list games
 per topic and the lists went stale silently as the roster grew from 60 to 93.
 
 **A game appears on more than one card.** Games are duplicated across level sections and the "New for
@@ -511,7 +511,7 @@ Entries are in Jon's voice (§0.3, "Still stops for Jon").
 
 # 4. Complete Game Roster
 
-**The roster lives in `.claude/rules/game-roster.md`** — 96 numbered rows (plus a Withdrawn section), with slug, levels, topics and a
+**The roster lives in `docs/rules/game-roster.md`** — 96 numbered rows (plus a Withdrawn section), with slug, levels, topics and a
 one-line description each. It is maintained; this document is not the place for a second copy.
 
 Canon held its own 60-row table until 8 September 2026. By then it was **33 games behind**, still
@@ -550,7 +550,7 @@ should have a leaderboard, so it is wired and **held** rather than excluded — 
 ## 4.4 The calculator tag
 
 **Every game carries a Calculator field (Jon's contract, 4 Oct 2026),** the last column of
-`.claude/rules/game-roster.md`. It matters for paper-specific revision: every GCSE maths
+`docs/rules/game-roster.md`. It matters for paper-specific revision: every GCSE maths
 exam has a non-calculator paper and calculator papers.
 
 | **Value** | **Means** | **Start screen** |
@@ -711,7 +711,7 @@ in as its live switches and its class names are kept. So there is one copy of th
 
 # 5. Timer Policy
 
-**The per-game lists are in `.claude/rules/timer-policy.md`**, which is the maintained copy. The policy
+**The per-game lists are in `docs/rules/timer-policy.md`**, which is the maintained copy. The policy
 itself:
 
 | **Timer type** | **When it applies** |
@@ -1545,7 +1545,7 @@ the same look whatever the age. This reasoning was first ruled for the resit str
 **The palette rule.** Every game takes `data-theme="light"`, the cream palette of `theme.css`
 (Jon's ruling, 11 Dec 2026, 09:44, "yes change the rule", reversing his ruling of 2 Oct 2026, which
 had A-Level, A-Level Year 2, Further, Core, L3 and L4 games dark; the dark palette is retired, contract
-NEW-LOOK-C1b). The value is **derived from the Levels column of `.claude/rules/game-roster.md`**,
+NEW-LOOK-C1b). The value is **derived from the Levels column of `docs/rules/game-roster.md`**,
 never chosen and never set by editing the roster: the only copy of the rule is `palette()` in
 `scripts/check-theme.py`, which gives light for every level the roster uses, and a level label it does
 not know fails CI rather than taking a default.
@@ -2215,7 +2215,7 @@ reconciling this document against the repo, having been shipped without the back
   built from `docs/factor-theorem-learn-practice-spec.md` as the first Learn + Practice template
 
 **The lesson, not the list.** Four games shipped and four backlog lines stayed open, in two documents,
-for months. When a game closes a gap, clear it in `.claude/rules/game-roster.md` **and** §6.1 **and**
+for months. When a game closes a gap, clear it in `docs/rules/game-roster.md` **and** §6.1 **and**
 here in the same commit.
 
 ## 8.2 Games — Content
@@ -2575,7 +2575,7 @@ this specific defect. The "4 collisions" count is a floor, not a guaranteed tota
   and `levelLabel('all')` is `''` there as on the ticker. Individual games still keep their own
   in-game level-name maps (14 of them at 30 Sep 2026; todo).
 - **A roster label becomes a level key in one place (30 Sep 2026): `scripts/roster-levels.json`.**
-  `.claude/rules/game-roster.md` names levels with display labels ("L4", "A-Level Year 2") and the
+  `docs/rules/game-roster.md` names levels with display labels ("L4", "A-Level Year 2") and the
   keys cannot be derived from them. `bank_common.roster_levels()` reads the table for `check-site.py`
   and `extract-banks.py`; `check-leaderboard-coverage.js` reads the same file, which is JSON because
   it cannot import Python. **A roster label the table does not list is an error in both readers**,
@@ -3168,7 +3168,7 @@ code **runs** — `chart-interrogator` and `modular-battle` were dead for six mo
 is the missing layer:
 
 - **Tier 1** loads every game, room, teacher page and portal page in headless Chromium — bare and
-  once per `?level=` the game declares in `.claude/rules/game-roster.md` (a roster label becomes a
+  once per `?level=` the game declares in `docs/rules/game-roster.md` (a roster label becomes a
   level key in `scripts/roster-levels.json`, the one table; an unlisted label is an error). FAIL on an uncaught
   exception, a `console.error`, a 404 on a local asset, or a main thread that stops answering
   (an infinite loop). External-CDN trouble is WARN, not FAIL. **Tier 1 also presses every level
@@ -3494,7 +3494,7 @@ const QUESTIONS = { ks3: [...], gcse: [...], alevel: [...], further: [...], leve
 
 ## Project Overview (moved from CLAUDE.md, 1 Nov 2026, contract CONTEXT-SLIM)
 
-Free curriculum-aligned maths games for UK schools, and escape rooms. The games are `.claude/rules/game-roster.md`'s listed sections, plus The 6 P's, a page listed 27 Oct 2026 through `data/games.json` "pages"; the rooms are §11.1, whose live ones the hub `escape-rooms/index.html` shows (Regression Rumble withdrawn 30 Sep 2026 pending a data rebuild). No count is kept here (§7.5.3). Separate from MathsWins (mathswins.co.uk).
+Free curriculum-aligned maths games for UK schools, and escape rooms. The games are `docs/rules/game-roster.md`'s listed sections, plus The 6 P's, a page listed 27 Oct 2026 through `data/games.json` "pages"; the rooms are §11.1, whose live ones the hub `escape-rooms/index.html` shows (Regression Rumble withdrawn 30 Sep 2026 pending a data rebuild). No count is kept here (§7.5.3). Separate from MathsWins (mathswins.co.uk).
 
 - **Repo:** https://github.com/OrthogonalMaffs/maffsgames
 - **Live site:** maffsgames.co.uk (GitHub Pages)
