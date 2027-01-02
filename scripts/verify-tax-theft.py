@@ -410,6 +410,10 @@ def run(patch_js=None, only=None, verbose=False):
             page.goto(base + '/games/' + SLUG + '/?cb=verify', wait_until='load', timeout=20000)
             page.wait_for_function('typeof SALARIES !== "undefined" && typeof startGame === "function"', timeout=8000)
             page.evaluate(WRAP_MFG)
+            # No scores are sent: with Firebase reachable (CI), the initials box for one salary's score opens late, over
+            # the next salary's step, and takes its clicks.
+            page.evaluate('() => { window.MaffsLeaderboard = window.MaffsLeaderboard || {};'
+                          ' MaffsLeaderboard.submitScore = () => Promise.resolve(); }')
             if patch_js:
                 page.evaluate(patch_js)
             sal = page.evaluate('JSON.parse(JSON.stringify(SALARIES))')
