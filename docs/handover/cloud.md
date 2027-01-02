@@ -74,7 +74,7 @@ FEEDBACK-TEACHES claim 2027-01-02 12:00: its-just-base-60-bruv, partial-fraction
 
 - Base 60 and Partial Fractions: a right answer shows the working and waits on Next. Partial Fractions' working is new (50 items), in a panel that opens where it fits; large-screen re-measured.
 - Truth Table: after the expression, a row where a wrong option fails. Gradient Hunter: which way and how much for each step. Factor Theorem: working for the 19 single-answer items and 10 test questions.
-- Each verifier checks the new text, with a planted fault. Trig Wars is a question in decisions.md.
+- Each verifier checks the new text, with a planted fault. Trig Wars is answered (decisions.md, 2 Jan 14:30, three conditions) and is in the next batch.
 - Close-out: #1469 (KEYPAD-LAST, five games) merged as bfa7461, route merge-pr; main GREEN, run 53303096442.
 
 ## 2027-01-02 (cloud): KEYPAD-LAST, Fermi Lab's keyboard; train in

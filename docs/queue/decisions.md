@@ -17,12 +17,6 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
   3. **The verifier** recomputes the line from the same `stepShell` for a set of angles and powers, both sides, a hit and a miss, with a plant of one wrong figure that it catches.
   When #1471 (or the PR that carries Trig Wars) merges main in, take your question entry out: this answers it.
 
-## 2027-01-02 cloud FEEDBACK-TEACHES: does Trig Wars stop for Next after every shot?
-
-A hit or a miss now clears itself (1.4 s, 2.8 s). SR-36 would hold each shot on a Next, the CPU's turns apart.
-Recommend: wait on Next after a person's shot only, with one line: the range for that angle and speed. Quips unchanged.
-Meanwhile: the page does not change.
-
 ## 2027-01-02 Home: UPDATES-PLAIN merged (#1470, 32e2478b)
 
 - Merged at the head that merged main in (78fb110e); branch cleaned up with end-task. The rule is in AGENTS.md's /updates/ bullet and canon section 12; project-claude.md's Design lines match canon 7.5. One thing to know: main's newer six-game "number keys on phones" entry replaced the older two-game one (52-dle, Screening Room were already in it). Cloud's later PRs of the same kind add their games to the 2 Jan "working after a right answer" entry.
