@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Possibly, Maybe (the 60-question fixed-seed bank and 20 seeds of every slot recomputed from each question's own data and ask, never from the bank's or the game's code: counts of sectors and counters, listed outcomes by enumeration, products, complements, expected numbers, relative frequencies, the fair-dice rule, every tree probability by exact fractions; fractions typed in two boxes marked by value against an independent marker on probe answers; every picture read back from its SVG; the page played at six sizes; planted faults each caught) | | 5
+# ci-shards: Possibly, Maybe (the fixed-seed bank of 40 or more a stage and 20 seeds of every slot recomputed from each question's own data and ask, never from the bank's or the game's code: counts of sectors and counters, listed outcomes by enumeration, products, complements, expected numbers, relative frequencies, the fair-dice rule, every tree probability by exact fractions; fractions typed in two boxes marked by value against an independent marker on probe answers; every picture read back from its SVG; the page played at six sizes; planted faults each caught) | | 5
 # ci-deps: games/possibly-maybe/ schools/assets/probability-game.js schools/assets/probability-generator.js schools/assets/fraction-input.js
 """Independent verification for Possibly, Maybe (games/possibly-maybe/), built 27 Oct 2026 (contract POSSIBLY-MAYBE, Jon).
 SR-30: checked from its first PR.
@@ -20,7 +20,12 @@ the bank's or the game's own arithmetic):
   Slips    every named slip is a value different from the right answer, no two the same, each a legal typed answer.
   Marking  MaffsProbabilityGame.mark() against an independent marker on probe answers (the key, every equivalent fraction, each
            slip, off-by-one values, unreadable input, 2/4 for a lowest-terms question): the same verdict.
-  Bank     60 questions with the fixed seed, 12 distinct to a stage; the game's files copy no bank question text.
+  Bank     at least 40 distinct questions a stage with the fixed seed, all 12 kinds among them; the game's files copy no bank
+           question text. The thirteen fixed Stage 1 questions against this script's own verbatim copy (contract POSSIBLY-DAFT):
+           wording, answer, and the hamster's three lines, each only with its own question. Every question about dice, a coin,
+           cards, a bag or a spinner has it drawn.
+  Rounds   over many seeds: ten different questions; Stage 1 has two or three of the fixed ones, at least one not 0; never both
+           "ends in Y" questions; two rounds running are almost wholly different.
   Pictures every drawn spinner, bag, scale, grid, table and tree read back from its SVG against its data; all text at least 12 px;
            nothing leaving the picture; a key naming every colour.
   Page     one worked example then ten questions a stage; boxes, keys and Next above the fold at 390x844, 375x667, 360x640, 320x568,
@@ -58,6 +63,24 @@ FILES = {'probability-game.js': os.path.join(ASSETS, 'probability-game.js'),
          'probability-generator.js': os.path.join(ASSETS, 'probability-generator.js'),
          'fraction-input.js': os.path.join(ASSETS, 'fraction-input.js')}
 SEEDS = 20
+# The thirteen questions as Jon approved them (31 Dec 2026): (id, the question, the answer).
+FIXED = [
+    ('cardiff', "A spinner is spun in a classroom in Cardiff. What's the probability it lands in Newcastle?", F(0)),
+    ('king-dice', "An ordinary dice is rolled. What's the probability it shows the king of hearts?", F(0)),
+    ('wednesday', "A coin is flipped. What's the probability it lands on Wednesday?", F(0)),
+    ('badger-none', "A bag has 5 red counters and 3 blue counters. What's the probability you pull out a badger?", F(0)),
+    ('month', "A month is picked at random. What's the probability it has 32 days?", F(0)),
+    ('raffle', "50 raffle tickets are sold. Dave forgot to buy one. What's the probability Dave wins?", F(0)),
+    ('total-one', "Two dice are rolled. What's the probability the total is 1?", F(0)),
+    ('sausages', "A bag has 6 sausage rolls in it and nothing else. What's the probability you pull out a sausage roll?", F(1)),
+    ('ends-in-y', "A day of the week is picked at random. What's the probability it ends in Y?", F(1)),
+    ('under-seven', "An ordinary dice is rolled. What's the probability it shows less than 7?", F(1)),
+    ('badger-in', "A bag has 3 sausage rolls and 1 badger in it. You pull one out without looking. What's the probability it's the badger?", F(1, 4)),
+    ('wheel', "Pythagoras's wheel has 4 equal sections: Newcastle, Cardiff, Leeds and Tuesday. What's the probability it lands on Newcastle?", F(1, 4)),
+    ('king-cards', "A card is picked from an ordinary pack of 52. What's the probability it's the king of hearts?", F(1, 52)),
+]
+ASIDES = {'cardiff': "I'd say 50/50. Either it's Newcastle or it isn't.", 'badger-in': "I've met that badger. I'd say 100%.",
+          'raffle': "Dave always wins. I'm Dave's accountant."}
 CANT = "You can't tell"
 BIG = (390, 844)
 SMALL = [(375, 667), (360, 640), (320, 568), (1280, 720), (1366, 768)]
@@ -106,7 +129,7 @@ def cells(chart, row=0):
 def event_word(e):
     t = {'The sun rises tomorrow': 'certain', 'You roll a 7 on an ordinary dice': 'impossible', 'A fair coin lands on heads': 'evens',
          'You roll a 6 on a fair dice': 'unlikely', 'You roll a number less than 6 on a fair dice': 'likely',
-         'The next baby born is a girl or a boy': 'certain', 'A person picked at random has three heads': 'impossible',
+         'A day of the week picked at random ends in Y': 'certain', 'A person picked at random has three heads': 'impossible',
          'You pick a red card from a pack with one red card and 19 blue cards': 'unlikely',
          'You pick a blue card from a pack with one red card and 19 blue cards': 'likely'}
     return t[e]
@@ -145,6 +168,8 @@ def solve(q):
     """The right answer as ('frac', Fraction) | ('num', Fraction) | ('choice', option), from ask and chart."""
     a, ch, op = q['ask'], q['chart'], q['ask']['op']
     t = q['answer']['type']
+    if op == 'fixed':
+        return ('frac', [v for i, _, v in FIXED if i == a['id']][0])
     if op == 'share':
         if ch['type'] == 'spinner':
             n = sum(1 for s in ch['sectors'] if s['name'] == a['of'])
@@ -305,7 +330,7 @@ def solve(q):
 
 def key_of(ans):
     """The bank's answer as the same kind of tuple."""
-    if ans['type'] == 'fraction':
+    if ans['type'] in ('fraction', 'probability'):
         return ('frac', F(ans['num'], ans['den']))
     if ans['type'] == 'number':
         return ('num', F(ans['key']))
@@ -336,6 +361,9 @@ def check_question(q):
             errs.append('%s: an illegal typed fraction %d/%d' % (tag, ans['num'], ans['den']))
         if ans['simplest'] and gcd(ans['num'], ans['den']) != 1:
             errs.append('%s: asks for lowest terms but the stored key %d/%d is not' % (tag, ans['num'], ans['den']))
+    elif ans['type'] == 'probability':
+        if ans['den'] <= 0 or not 0 <= F(ans['num'], ans['den']) <= 1:
+            errs.append('%s: a probability answer %s/%s outside 0 to 1' % (tag, ans['num'], ans['den']))
     elif ans['type'] == 'number':
         if not re.fullmatch(r'\d+(\.\d+)?', ans['key']):
             errs.append('%s: the typed key %r is not a plain number' % (tag, ans['key']))
@@ -402,6 +430,22 @@ def py_mark(q, raw):
             return 'right'
         opt = a['options'][i] if 0 <= i < len(a['options']) else None
         return 'slip' if any(s['answer']['option'] == opt for s in q['slips']) else 'wrong'
+    if a['type'] == 'probability':
+        want = F(a['num'], a['den'])
+        m = re.fullmatch(r'(\d+)/(\d+)', raw)
+        if m:
+            if int(m.group(2)) == 0:
+                return 'unreadable'
+            return 'right' if F(int(m.group(1)), int(m.group(2))) == want else 'wrong'
+        pct = raw.endswith('%')
+        body = raw[:-1].strip() if pct else raw
+        if not NUMRAW.fullmatch(body):
+            return 'unreadable'
+        v, w = F(body.rstrip('.')), want * (100 if pct else 1)
+        if v == w:
+            return 'right'
+        dp = len(body.split('.')[1]) if '.' in body else 0
+        return 'format' if dp and abs(v - w) <= F(1, 2 * 10 ** dp) else 'wrong'
     if a['type'] == 'number':
         if raw == '' or not NUMRAW.fullmatch(raw):
             return 'unreadable'
@@ -424,6 +468,13 @@ def probes(q, rng):
     out = []
     if a['type'] == 'choice':
         out = [str(i) for i in range(len(a['options']))] + ['x', '-1', str(len(a['options']))]
+    elif a['type'] == 'probability':
+        n, d = a['num'], a['den']
+        pc = F(100 * n, d)
+        out = ['%d/%d' % (n, d), '%d/%d' % (2 * n, 2 * d), '%d/%d' % (3 * n, 3 * d), '%d/%d' % (n + 1, d), '0', '1', '0%', '100%', '0.0',
+               '0/8', '0.5', '50%', '1/2', '0.25', '25%', '0.019', '0.0192', '1.9%', '', 'x', '%', '1/0', '1/2%', '.', '12abc']
+        if pc.denominator == 1:
+            out.append('%d%%' % pc)
     elif a['type'] == 'number':
         k = F(a['key'])
         out = [a['key'], a['key'] + '0' if '.' in a['key'] else a['key'] + '.0', '%g' % (float(k) + 1), '%g' % (float(k) * 10), '0', '', 'abc', '1,250', '.', '12abc']
@@ -445,7 +496,7 @@ def probes(q, rng):
 # Pages
 # ---------------------------------------------------------------------------------------------------------------------------
 SVG_JS = """() => {
-  const svg = [...document.querySelectorAll('#figure svg, #exFigure svg')].find(x => x.getClientRects().length);
+  const svg = [...document.querySelectorAll('#figure svg:not([data-art]), #exFigure svg:not([data-art])')].find(x => x.getClientRects().length);
   if (!svg) return null;
   const vb = svg.viewBox.baseVal, box = svg.getBoundingClientRect();
   const txt = [...svg.querySelectorAll('text')].map(t => ({ s: t.textContent, px: parseFloat(getComputedStyle(t).fontSize), x: t.getBBox().x, y: t.getBBox().y,
@@ -497,7 +548,7 @@ QUESTIONS_JS = """(seeds) => {
   const B = window.MaffsProbability, out = [];
   for (let st = 1; st <= 5; st++) for (let sl = 0; sl < 12; sl++) for (let seed = 1; seed <= seeds; seed++)
     out.push(B.question(st, sl, B.makeRng(seed * 7919 + st * 31 + sl)));
-  return out;
+  return out.concat(B.pool(1).filter(q => q.fixed));
 }"""
 
 MARK_JS = """(items) => {
@@ -506,27 +557,84 @@ MARK_JS = """(items) => {
 }"""
 
 
+def check_drawn(q):
+    """A question about dice, a coin, cards, a bag or a spinner shows one, as its chart or beside it."""
+    t, chart, art = q['stem'].lower(), (q['chart'] or {}).get('type'), q.get('art', [])
+    need = [(r'two (fair )?dice', 'dice'), (r'\b(a|fair|ordinary|same) dice\b', 'die'), (r'\bcoins?\b', 'coin'), (r'\bcards?\b', 'card'),
+            (r'\bbag\b', 'bag'), (r'\b(spinners?|spins?|spun|wheel)\b', 'wheel')]
+    errs = []
+    for pat, thing in need:
+        drawn = thing in art or (thing == 'bag' and chart == 'bag') or (thing == 'wheel' and chart == 'spinner')
+        if thing == 'die' and re.search(r'two (fair )?dice', t):
+            continue
+        if re.search(pat, t) and not drawn:
+            errs.append('%s: the question names a %s and none is drawn: %s' % (q['kind'], thing, q['stem'][:60]))
+    return errs
+
+
+ROUNDS_JS = """(n) => {
+  const B = window.MaffsProbability, G = window.MaffsProbabilityGame, out = [];
+  for (let seed = 1; seed <= n; seed++) for (let st = 1; st <= 5; st++) {
+    const seen = {}, two = [G.session(st, seed, 10, seen), G.session(st, seed + 100000, 10, seen)];
+    out.push({ st, seed, rounds: two.map(r => r.map(q => ({ key: B.keyOf(q.bank), fixed: q.bank.fixed || null, zero: q.bank.answer.num === 0, stem: q.stem }))) });
+  }
+  return out;
+}"""
+
+
+def check_rounds(page, n=300):
+    out, repeats, total = [], 0, 0
+    for r in page.evaluate(ROUNDS_JS, n):
+        tag = 'stage %d seed %d' % (r['st'], r['seed'])
+        for rnd in r['rounds']:
+            if len(rnd) != 10 or len({q['key'] for q in rnd}) != 10:
+                out.append('%s: a round of %d questions, %d different' % (tag, len(rnd), len({q['key'] for q in rnd})))
+            fx = [q for q in rnd if q['fixed']]
+            if r['st'] == 1 and (len(fx) not in (2, 3) or all(q['zero'] for q in fx)):
+                out.append('%s: %d fixed questions, %d of them not 0' % (tag, len(fx), sum(not q['zero'] for q in fx)))
+            if sum('ends in y' in q['stem'].lower() for q in rnd) > 1:
+                out.append('%s: both "ends in Y" questions in one round' % tag)
+        repeats += len({q['key'] for q in r['rounds'][0]} & {q['key'] for q in r['rounds'][1]})
+        total += 10
+        if len(out) > 8:
+            break
+    if repeats > total * 0.02:
+        out.append('a second round repeats the first too often: %d of %d questions' % (repeats, total))
+    return out
+
+
 def check_bank(page, out, seeds=SEEDS):
     qs = page.evaluate(QUESTIONS_JS, seeds)
     per = {}
     for q in qs:
         out.extend(check_question(q))
-    fixed = page.evaluate("() => MaffsProbability.bank()")
-    if len(fixed) != 60:
-        out.append('the fixed-seed bank has %d questions, not 60' % len(fixed))
+    bank = page.evaluate("() => MaffsProbability.bank()")
     for st in range(1, 6):
-        mine = [q for q in fixed if q['stage'] == st]
-        stems = {q['stem'] for q in mine}
-        kinds = {q['kind'] for q in mine}
-        if len(stems) < 12 or len(kinds) < 12:
-            out.append('stage %d: only %d distinct stems and %d kinds in the fixed bank, not 12' % (st, len(stems), len(kinds)))
-        per[st] = (len(stems), len(kinds))
-    for q in fixed:
+        mine = [q for q in bank if q['stage'] == st]
+        keys = {(q['stem'], json.dumps(q['ask'], sort_keys=True)) for q in mine}
+        kinds = {q['kind'] for q in mine if q['ask']['op'] != 'fixed'}
+        if len(keys) < 40 or len(keys) != len(mine):
+            out.append('stage %d: %d distinct questions of %d in the bank, not at least 40 with none twice' % (st, len(keys), len(mine)))
+        if len(kinds) < 12:
+            out.append('stage %d: only %d kinds in the bank, not 12' % (st, len(kinds)))
+        per[st] = len(keys)
+    for q in bank:
         out.extend(check_question(q))
+        out.extend(check_drawn(q))
+    got = [(q['ask']['id'], q['stem'], F(q['answer']['num'], q['answer']['den'])) for q in bank if q['ask']['op'] == 'fixed']
+    if got != FIXED:
+        out.append('the fixed questions are not the thirteen Jon approved: %s' % [g for g in got if g not in FIXED][:3])
+    for q in bank:
+        want = ASIDES.get(q['ask'].get('id'))
+        if q.get('aside') != want:
+            out.append('%s: the hamster\'s own line is %r, expected %r' % (q['kind'], q.get('aside'), want))
+        if 'baby' in q['stem'] or 'baby' in json.dumps(q['ask']):
+            out.append('%s: the next-baby event is still asked' % q['kind'])
+    out.extend(check_rounds(page))
     # the twelve slots really are twelve different questions at every seed
     for st in range(1, 6):
         for si in range(min(seeds, 8)):
-            ss = {q['stem'] for i, q in enumerate(qs) if q['stage'] == st and i % seeds == si}
+            ss = {q['stem'] for i, q in enumerate(qs) if q['stage'] == st and q['ask']['op'] != 'fixed' and i % seeds == si}
             if len(ss) < 12:
                 out.append('stage %d seed %d: only %d distinct stems over the 12 slots' % (st, si + 1, len(ss)))
     return {'questions': len(qs), 'fixed': per}
@@ -552,7 +660,12 @@ def check_marking(page, out, seeds=6):
                 out.append('mark() said %s, the independent marker says %s for %s' % (g, e, t))
     if bad > 25:
         out.append('... and %d more marking differences' % (bad - 25))
-    # the game's files copy no bank question text
+    # a wrong answer with no named line: the right answer first, then that question's own reason
+    taught = page.evaluate("""(items) => items.map(([b, raw]) => { const G = window.MaffsProbabilityGame, r = G.mark(G.adapt(b), [raw]);
+        return r.kind === 'wrong' ? [r.why.indexOf('The answer is ') === 0 && r.why.slice(-b.why.length) === b.why, r.why] : null; })""", items)
+    plain = [(w[1], t) for w, t in zip(taught, tags) if w and not w[0]]
+    if plain:
+        out.append('%d wrong answers are not told the answer and the reason, e.g. %r for %s' % (len(plain), plain[0][0][:80], plain[0][1]))
     return {'probes': len(items)}
 
 
@@ -641,8 +754,22 @@ def check_screen(page, q, out, where, qtag, fold):
             out.append('%s %s: no picture on screen' % (where, qtag))
         else:
             check_svg(fig, q, out, '%s %s (%s)' % (where, qtag, q['kind']))
-    elif page.evaluate("() => !!document.querySelector('#figure svg')"):
+    elif page.evaluate("() => !!document.querySelector('#figure svg:not([data-art])')"):
         out.append('%s %s (%s): a picture on a question that has none' % (where, qtag, q['kind']))
+    art = page.evaluate("""() => { const a = document.querySelector('#figure svg[data-art]'); return a && { what: a.getAttribute('data-art'), alt: a.getAttribute('aria-label') || '',
+        seen: a.getClientRects().length > 0 }; }""")
+    if q.get('art') and (not art or art['what'] != ' '.join(q['art']) or not art['alt'].startswith('Pictured: ') or not art['seen']):
+        out.append('%s %s (%s): %s should be drawn with alt text, got %s' % (where, qtag, q['kind'], q['art'], art))
+    if not q.get('art') and art:
+        out.append('%s %s (%s): a drawing of %s on a question about none' % (where, qtag, q['kind'], art['what']))
+    if q['chart'] and q['chart']['type'] == 'spinner':
+        # the pointer is inside a section, never on a line between two
+        on_line = page.evaluate("""() => { const s = document.querySelector('#figure svg:not([data-art])'), tip = s.querySelector('.ptr').getBBox();
+            const x = tip.x + tip.width / 2;
+            return [...s.querySelectorAll('.wedge')].some(w => { const m = /M([\\d.]+) ([\\d.]+) L([\\d.]+) ([\\d.]+)/.exec(w.getAttribute('d'));
+              return Math.abs(+m[3] - x) < 2 && +m[4] < +m[2]; }); }""")
+        if on_line:
+            out.append('%s %s (%s): the wheel\'s pointer is on a line between sections' % (where, qtag, q['kind']))
 
 
 def font(page):
@@ -661,8 +788,8 @@ def fit_all(base, size, out, seeds=(1,), sources=None):
             font(page)
         try:
             for st in range(1, 6):
-                for slot in range(12):
-                    for seed in seeds:
+                for slot in range(12 + (len(FIXED) if st == 1 else 0)):
+                    for seed in (seeds if slot < 12 else (1,)):
                         page.evaluate('PM.ui.preview(%d, %d, %d)' % (st, slot, seed))
                         page.wait_for_function("PM.ui.state() === 'asking'", timeout=8000)
                         q = page.evaluate('PM.ui.question()')
@@ -769,7 +896,11 @@ def play_stage(page, st, size, out, n, full):
                     note = next(s['line'] for s in q['slips'] if s['option'] == q['options'][pick])
             page.evaluate('PM.ui.type(%d)' % pick)
         else:
-            if q['type'] == 'fraction':
+            if q['type'] == 'probability':
+                good = '%d/%d' % (key['num'], key['den']) if key['den'] != 1 else str(key['num'])
+                bad = '3/7'
+                kind = 'right' if kind == 'right' else 'wrong'
+            elif q['type'] == 'fraction':
                 good = '%d/%d' % (key['num'], key['den'])
                 if not q['simplest'] and qn % 2 == 1:
                     good = '%d/%d' % (2 * key['num'], 2 * key['den'])        # an equivalent fraction is equal
@@ -883,13 +1014,16 @@ def check_lines(base, out, sources=None):
                     page.evaluate('PM.ui.answer(%s)' % ('true' if right else 'false'))
                     page.wait_for_timeout(60)
                     h = page.evaluate(HOST_JS)
-                    pool = RIGHT if right else WRONG
                     name = 'right' if right else 'wrong'
+                    own = ASIDES.get((page.evaluate('PM.ui.question()') or {}).get('bank', {}).get('ask', {}).get('id'))
+                    pool = [own] if own else (RIGHT if right else WRONG)
+                    if not own and h['host'] in ASIDES.values():
+                        out.append('lines: %r was said after another question' % h['host'])
                     if h['host'] not in pool or h['kind'] != name:
                         out.append('lines: question %d answered %s showed %r (%s), not a %s line' % (qn + 1, name, h['host'], h['kind'], name))
-                    elif h['host'] in seen[name] and len(seen[name]) < len(pool):
+                    elif not own and h['host'] in seen[name] and len(seen[name]) < len(pool):
                         out.append('lines: %r came twice in one run before the %s pool (%d) was used up' % (h['host'], name, len(pool)))
-                    if h['host']:
+                    if h['host'] and not own:
                         seen[name].append(h['host'])
                     if not h['above']:
                         out.append('lines: question %d: the hamster\'s line is not above the game\'s own line' % (qn + 1))
@@ -961,11 +1095,11 @@ PLANTS = [
     ('a lowest-terms question marked on 2/4 (the page counts a format answer)', 'page',
      [("if (r.kind === 'unreadable' || r.kind === 'format') {", "if (r.kind === 'unreadable') {")], 'view', r'unsimplified fraction was marked'),
     ('the hamster\'s line below the game\'s own line', 'page',
-     [("fb.innerHTML = '<div class=\"fb done\">' + said(deal('right'), 'right') + '<div class=\"fb-line\">Correct. '", "fb.innerHTML = '<div class=\"fb done\"><div class=\"fb-line\">Correct. '"),
-      ("'<div class=\"fb-next\"><button class=\"btn solid\" id=\"nextBtn\" type=\"button\">'", "said(deal('right'), 'right') + '<div class=\"fb-next\"><button class=\"btn solid\" id=\"nextBtn\" type=\"button\">'")],
+     [("fb.innerHTML = '<div class=\"fb done\">' + said(Q.aside || deal('right'), 'right') + '<div class=\"fb-line\">Correct. '", "fb.innerHTML = '<div class=\"fb done\"><div class=\"fb-line\">Correct. '"),
+      ("'<div class=\"fb-next\"><button class=\"btn solid\" id=\"nextBtn\" type=\"button\">'", "said(Q.aside || deal('right'), 'right') + '<div class=\"fb-next\"><button class=\"btn solid\" id=\"nextBtn\" type=\"button\">'")],
      'lines', r'not above the game'),
     ('a wrong answer given a right line', 'page',
-     [("said(deal('wrong'), 'wrong')", "said(deal('right'), 'wrong')")], 'lines', r'answered wrong showed'),
+     [("said(Q.aside || deal('wrong'), 'wrong')", "said(Q.aside || deal('right'), 'wrong')")], 'lines', r'answered wrong showed'),
     ('lines repeating inside a run', 'page',
      [("d.last = d.cards.pop();", "d.last = d.cards[0];")], 'lines', r'came twice in one run'),
     ('the results band one out', 'page',
@@ -974,6 +1108,19 @@ PLANTS = [
      [("    $('exHost').innerHTML = '<b>Pythagoras:</b> ' + esc(LINES.intro[n]);\n", "")], 'lines', r'intro is'),
     ('a line altered from Jon\'s wording', 'page',
      [("Called it. Probably.", "Called it.")], 'lines', r'not the lines Jon approved'),
+    ('the king of hearts one in thirteen (the bank)', 'probability-generator.js',
+     [("{ id: 'king-cards', n: 1, d: 52,", "{ id: 'king-cards', n: 1, d: 13,")], 'engine', r'fixed'),
+    ('a percentage not accepted (the game)', 'probability-game.js',
+     [("var want = (pct ? 100 : 1) * q.key.num", "var want = q.key.num")], 'engine', r'mark\(\) said'),
+    ('a wrong answer not told the answer (the game)', 'probability-game.js',
+     [("function teach(q) { return 'The answer is ' + answerText(q).replace(/\\.$/, '') + '. ' + q.why; }", "function teach(q) { return q.why; }")], 'engine', r'not told the answer'),
+    ('the zero questions only (the game)', 'probability-game.js',
+     [("take(fx.filter(function (b) { return b.answer.num !== 0; })[0]);", "take(fx.filter(function (b) { return b.answer.num === 0; })[0]);"),
+      ("for (i = 0; i < fx.length && picked.length < fixedWanted; i++) take(fx[i]);", "for (i = 0; i < fx.length && picked.length < fixedWanted; i++) if (!fx[i].answer.num) take(fx[i]);")], 'engine', r'of them not 0'),
+    ('a thing named and not drawn (the bank)', 'probability-generator.js',
+     [("if (/\\bcoins?\\b/.test(t)) out.push('coin');", "")], 'engine', r'names a coin'),
+    ('the wheel pointer on a line (the page)', 'page',
+     [("var a0 = -Math.PI / 2 + 2 * Math.PI * (i - 0.5) / n, a1 = -Math.PI / 2 + 2 * Math.PI * (i + 0.5) / n", "var a0 = -Math.PI / 2 + 2 * Math.PI * i / n, a1 = -Math.PI / 2 + 2 * Math.PI * (i + 1) / n")], 'view', r'pointer is on a line'),
 ]
 
 
