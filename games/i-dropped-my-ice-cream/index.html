@@ -137,6 +137,60 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 .start-art{display:block;width:auto;max-width:min(100%, 600px);height:auto;margin:.4rem auto .7rem;border-radius:14px;justify-self:center;align-self:center}
 /* Short screens (600 px tall or less): the picture capped at 120 px (Jon, 2 Nov 2026). */
 @media (max-height:600px){.start-art{max-height:120px}}
+/* The parlour (ICE-CREAM-LOOK; Jon approved the mock-up, 31 Dec 2026). Decoration only, in CSS and inline SVG, and none of it in Aa: pale
+   parlour stripes, a striped awning, a counter along the bottom, and the question, diagram, formulas, answer box and feedback on one chalkboard
+   in a wooden frame. The real controls and headings are kept; nothing moves. */
+:root{--ch-board:#26352f;--ch-frame:#9a6534;--ch-chalk:#fdfbf3;--ch-soft:#d6dfd3;--ch-pink:#ffb3cb;--ch-scoop:#f59ab9;--ch-wafer:#d79a4e;--ch-lattice:#f2c98a;--ch-yellow:#fff27a;
+  --ch-mint:#cfeee6;--ch-mint2:#c2e6dc;--ch-awn:#e85d8a;--ch-counter:#f5b9cd;--ch-white:#fff;--ch-btn:#b3164f;--ch-ok:#9be8a8;--ch-bad:#ffb4a8;--ch-warn:#ffd479;
+  --ch-ink:#000;--ch-dust:#ffffff12;--ch-rule:#fdfbf366;--ch-shade:#0005;--ch-awn-shade:#0003}
+.awn,.counter{display:none}
+.c-wafer,.c-waffle,.c-scoop{display:none}
+body:not(.accessible){background-color:var(--ch-mint);background-image:linear-gradient(90deg,var(--ch-mint2) 50%,transparent 50%);background-size:80px 80px;background-attachment:fixed}
+body:not(.accessible) .awn{display:block;height:62px;background:repeating-linear-gradient(90deg,var(--ch-awn) 0 60px,var(--ch-white) 60px 120px);-webkit-mask:radial-gradient(circle at 30px 32px,var(--ch-ink) 30px,transparent 31px) 0 0/60px 62px,linear-gradient(var(--ch-ink) 0 32px,transparent 32px);mask:radial-gradient(circle at 30px 32px,var(--ch-ink) 30px,transparent 31px) 0 0/60px 62px,linear-gradient(var(--ch-ink) 0 32px,transparent 32px);box-shadow:0 4px 6px var(--ch-awn-shade);margin-bottom:.5rem}
+body:not(.accessible) .counter{display:block;position:fixed;left:0;right:0;bottom:44px;height:86px;background:linear-gradient(var(--ch-white) 0 14px,var(--ch-counter) 14px);z-index:-1}
+body:not(.accessible) .c-wafer{display:inline;fill:var(--ch-wafer);fill-opacity:.45;stroke:none}
+body:not(.accessible) .c-waffle{display:inline;fill:none;stroke:var(--ch-lattice);stroke-width:2;opacity:.6}
+body:not(.accessible) .c-scoop{display:inline;fill:var(--ch-scoop);stroke:none}
+body:not(.accessible) .qcard,body:not(.accessible) .header,body:not(.accessible) .panel,body:not(.accessible) .results{background-color:var(--ch-board);background-image:radial-gradient(ellipse at 25% 30%,var(--ch-dust),transparent 55%),radial-gradient(ellipse at 80% 75%,var(--ch-dust),transparent 50%);border:12px solid var(--ch-frame);border-radius:10px;box-shadow:0 8px 18px var(--ch-shade);color:var(--ch-chalk)}
+body:not(.accessible) .qcard{border-width:16px;padding:1rem 1.4rem;margin-top:.4rem}
+body:not(.accessible) .results{padding:1rem;margin:.8rem auto}
+body:not(.accessible) .header{margin-bottom:.4rem;padding:.6rem .8rem}
+body:not(.accessible) .header h1,body:not(.accessible) .stage-label,body:not(.accessible) .final-score{color:var(--ch-pink)}
+body:not(.accessible) .header .sub,body:not(.accessible) .mode-h,body:not(.accessible) .note,body:not(.accessible) .prompt,body:not(.accessible) .stats,body:not(.accessible) .final-of,body:not(.accessible) .ans-box .unit{color:var(--ch-soft)}
+body:not(.accessible) .stats b,body:not(.accessible) .ans-box .lab,body:not(.accessible) .ask,body:not(.accessible) .menu-info{color:var(--ch-chalk)}
+body:not(.accessible) .ask{font-weight:600;text-wrap:balance}
+body:not(.accessible) .formulas{border:0;border-top:2px dashed var(--ch-rule);border-radius:0;background:transparent;color:var(--ch-pink);flex-direction:column;align-items:flex-start;gap:.3rem;padding:.5rem .2rem 0}
+body:not(.accessible) .ans-box input{background:var(--ch-white);color:var(--ch-board);border-color:var(--ch-scoop)}
+body:not(.accessible) .msg{color:var(--ch-warn)}
+body:not(.accessible) .fb{background:transparent;border:2px dashed var(--ch-rule);color:var(--ch-chalk)}
+body:not(.accessible) .fb.right .fb-head{color:var(--ch-ok)}
+body:not(.accessible) .fb.wrong .fb-head{color:var(--ch-bad)}
+body:not(.accessible) .fb-trap{color:var(--ch-pink)}
+body:not(.accessible) :is(.qcard,.panel,.results) .btn.solid{background:var(--ch-btn);border-color:var(--ch-btn);color:var(--ch-white)}
+body:not(.accessible) :is(.qcard,.panel,.results) .btn:not(.solid){background:var(--ch-chalk);border-color:var(--ch-chalk);color:var(--ch-board)}
+body:not(.accessible) #calcWrap{color:var(--text)}
+body:not(.accessible) a.back-link,body:not(.accessible) .lb-link a{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0 .8rem;color:var(--text)}
+body:not(.accessible) .lb-link a{display:inline-block;padding:.3rem .8rem;color:var(--accent)}
+body:not(.accessible) .c-line{stroke:var(--ch-chalk)}
+body:not(.accessible) .c-back{stroke:var(--ch-chalk)}
+body:not(.accessible) .c-dash,body:not(.accessible) .c-thin{stroke:var(--ch-soft)}
+body:not(.accessible) .c-rad{stroke:var(--ch-yellow)}
+body:not(.accessible) .c-dot{fill:var(--ch-yellow)}
+body:not(.accessible) .c-head{fill:var(--ch-soft)}
+body:not(.accessible) .c-t{fill:var(--ch-chalk);stroke:var(--ch-board)}
+body:not(.accessible) .c-t.unk{fill:var(--ch-yellow)}
+@media (min-width:900px){
+  body:not(.accessible) .qcard{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);column-gap:1.6rem;align-items:center}
+  body:not(.accessible) .qcard>*{grid-column:1/-1}
+  body:not(.accessible) .qcard .fig{grid-column:1;grid-row:3/span 5}
+  body:not(.accessible) .qcard :is(.formulas,.prompt,#ansBlock,.msg){grid-column:2}
+}
+@media (max-width:600px){
+  body:not(.accessible) .awn{height:36px;-webkit-mask:radial-gradient(circle at 18px 19px,var(--ch-ink) 18px,transparent 19px) 0 0/36px 36px,linear-gradient(var(--ch-ink) 0 19px,transparent 19px);mask:radial-gradient(circle at 18px 19px,var(--ch-ink) 18px,transparent 19px) 0 0/36px 36px,linear-gradient(var(--ch-ink) 0 19px,transparent 19px)}
+  body:not(.accessible) .qcard{border-width:9px;padding:.6rem .6rem}
+  body:not(.accessible) .header,body:not(.accessible) .panel,body:not(.accessible) .results{border-width:8px}
+}
+@media (max-height:700px){body:not(.accessible) .awn,body:not(.accessible) .counter{display:none}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -165,12 +219,14 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script src="../../schools/assets/calculator.js"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
-<script src="/schools/assets/large-screen.js" data-need="671" data-need-aa="735" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="635" data-need-aa="735" data-pointer="none"></script>
 </head>
 <body>
+<div class="counter" aria-hidden="true"></div>
 <div class="container">
   <a href="../../" class="back-link">← Back to Games</a>
   <div id="menu" class="screen active">
+    <div class="awn" aria-hidden="true"></div>
     <div class="header"><h1>I Dropped My Ice Cream</h1><div class="sub" id="tagline">Am I painting it or am I filling it? Surface area, volume, length. 3 different dimensions, 3 different calculations. You can move from one to the other if you're careful.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
     <img class="start-art" src="assets/start.webp" width="1600" height="873" alt="A sad ice cream cone upside down on a school corridor floor, its point to the sky, in a round puddle of melted strawberry ice cream">
     <div class="panel menu-info">
@@ -205,6 +261,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <div class="hud-item"><div class="hud-label">Question</div><div class="hud-val" id="hudQ">1/8</div></div>
       <div class="hud-item"><div class="hud-label">Score</div><div class="hud-val" id="hudScore">0</div></div>
     </div>
+    <div class="awn" aria-hidden="true"></div>
     <div class="qcard" id="qcard">
       <div class="stage-label" id="stageLabel"></div>
       <div class="ask" id="ask"></div>
@@ -224,6 +281,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   </div>
 
   <div id="results" class="screen">
+    <div class="awn" aria-hidden="true"></div>
     <div class="results">
       <h2 id="resTitle">Stage done</h2>
       <div class="final-score" id="resScore">0</div>
@@ -640,6 +698,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var svg = el('svg', { viewBox: '0 0 ' + VW + ' ' + f1(H), role: 'img', 'aria-label': 'A cone with base diameter ' + d + ' ' + u + ' and height ' + h + ' ' + u });
     host.appendChild(svg);
     var L = { x: cx - rx, y: baseY }, Rt = { x: cx + rx, y: baseY }, Ap = { x: cx, y: top };
+    if (/ice cream/i.test(q.prompt)) wafer(svg, Ap, L, Rt);
     // The base: front half solid, back half dashed.
     el('path', { d: 'M' + f1(L.x) + ' ' + f1(baseY) + ' A' + f1(rx) + ' ' + f1(ry) + ' 0 0 1 ' + f1(Rt.x) + ' ' + f1(baseY), class: 'c-back' }, svg);
     el('path', { d: 'M' + f1(L.x) + ' ' + f1(baseY) + ' A' + f1(rx) + ' ' + f1(ry) + ' 0 0 0 ' + f1(Rt.x) + ' ' + f1(baseY), class: 'c-line' }, svg);
@@ -745,11 +804,28 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     across(svg, q, cx, cy, R, ry + (dome ? 18 : 16));   // under the equator, clear of both its halves
     return { svg: svg };
   }
+  // The wafer of a cone that is an ice cream: a wash and a diamond lattice inside the triangle apex A, corners L and R, drawn first so
+  // every line and label sits on it. A point is a A + b L + c R; a line of constant b (or c) is parallel to the edge opposite.
+  function wafer(svg, A, L, R) {
+    var mix = function (a, P, b, Q) { return { x: a * P.x + b * Q.x, y: a * P.y + b * Q.y }; };
+    el('path', { d: 'M' + f1(L.x) + ' ' + f1(L.y) + ' L' + f1(A.x) + ' ' + f1(A.y) + ' L' + f1(R.x) + ' ' + f1(R.y) + ' Z', class: 'c-wafer' }, svg);
+    var d = '';
+    for (var k = 1; k <= 3; k++) {
+      var b = k / 4, p1 = mix(1 - b, A, b, L), p2 = mix(1 - b, R, b, L), p3 = mix(1 - b, A, b, R), p4 = mix(1 - b, L, b, R);
+      d += 'M' + f1(p1.x) + ' ' + f1(p1.y) + ' L' + f1(p2.x) + ' ' + f1(p2.y) + ' M' + f1(p3.x) + ' ' + f1(p3.y) + ' L' + f1(p4.x) + ' ' + f1(p4.y) + ' ';
+    }
+    el('path', { d: d, class: 'c-waffle' }, svg);
+  }
   function drawIce(host, q) {
     var r = radiusOf(q), h = q.given.h, sc = Math.min(150 / (2 * r), 180 / (h + r)), rx = r * sc, hh = h * sc;
     var ry = Math.max(4, Math.min(rx * 0.22, 16)), cx = 135, join = 34 + rx, tip = join + hh;
     var svg = frame(host, tip + 14, 'An ice cream: a cone with ' + (q.given.d !== undefined ? 'diameter ' + q.given.d : 'radius ' + q.given.r) + ' ' + q.unit + ' and height ' + h + ' ' + q.unit + ', with a hemisphere on top');
-    el('path', { d: 'M' + f1(cx - rx) + ' ' + f1(join) + ' A' + f1(rx) + ' ' + f1(rx) + ' 0 0 1 ' + f1(cx + rx) + ' ' + f1(join), class: 'c-line' }, svg);
+    var dome = 'M' + f1(cx - rx) + ' ' + f1(join) + ' A' + f1(rx) + ' ' + f1(rx) + ' 0 0 1 ' + f1(cx + rx) + ' ' + f1(join);
+    if (/ice cream/i.test(q.prompt)) {   // an ice cream has its wafer and its scoop; a hemisphere on a cone that is not one does not
+      wafer(svg, { x: cx, y: tip }, { x: cx - rx, y: join }, { x: cx + rx, y: join });
+      el('path', { d: dome + ' Z', class: 'c-scoop' }, svg);
+    }
+    el('path', { d: dome, class: 'c-line' }, svg);
     half(svg, cx, join, rx, ry, false, 'c-back'); half(svg, cx, join, rx, ry, true, 'c-line');
     seg(svg, cx - rx, join, cx, tip, 'c-line c-side'); seg(svg, cx + rx, join, cx, tip, 'c-line c-side');
     across(svg, q, cx, join, rx, -rx - 16);   // above the dome, clear of every line

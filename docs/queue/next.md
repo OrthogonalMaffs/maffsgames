@@ -73,9 +73,18 @@ Why: Jon, 2 Jan, 16:00: "audit and see which ones don't add value, lets cut this
 Proof, in each PR: planted changes to one game, one shared asset, one bank and the roster select what they should and nothing that should not be missed; then real figures before and after for #1466's file list and for everything selected. Aim: a one-game PR at 30 jobs or fewer; the full content set at 250 machine minutes or fewer and 110 groups or fewer.
 Limit, accepted: a fault in a game the PR did not touch is found by the nightly, not by the PR. Of seven game failures this check named since 21 December, five were in games the PR touched and two were not.
 
+## BIGGER-BIT-LIST, then POSSIBLY-MAYBE-LIST: two games go on the site (lane: home; tier: Shared, one PR each; Project Claude, 2 Jan 2027)
+
+Jon played both and said yes, 2 Jan, 17:05: "Bigger bit is also much better, I'm happy for that to be listed also. Please list both."
+
+What, for each: the same files as RTFQ-LIST (#1385, ab5ac34d8), so nothing is missed: portal card with the New badge, sitemap, leaderboard hub (every stage board, out of NOT_ON_HUB), spec map, the roster row moved out of Unlisted with "Look signed off by Jon, 2027-01-02." and the counts, the scripts' unlisted lists, the todo row, and an /updates/ line dated the UK date of the merge. If /essentials/ has a topic section it belongs in, a card there too (Bigger Bit's stages 1 to 4 are Foundation; 5 and 6 are Higher, and the card says so). No change to questions, lines, scores or events.
+
+1. **BIGGER-BIT-LIST: now, before ICE-CREAM-LOOK.** GCSE, Algebra. Cover: the one it shows (docs/art/covers/bigger-bit.webp). Card line: "Someone got the bigger slice. Prove it." Spec map: inequalities only, the rows its six stages truly practise, named in the PR for Project Claude to check. Calculator: whatever the page declares; if it declares none, the row stays untagged.
+2. **POSSIBLY-MAYBE-LIST: waits for two things.** Codex's large-screen PR (codex/big-screens-four) merged, because Jon said it "needs to be bigger"; and its cover, #1477, approved by Jon on 2 Jan. KS3 and GCSE, Statistics, no calculator. The cover also becomes its start picture, as Bigger Bit's did. Card line: "Pythagoras the hamster is 142% sure he's good at this." Spec map: probability only, rows named in the PR.
+
 ## HOME ORDER (Project Claude, 2 Jan 2027, 15:50)
 
-1. GREEK-LINES. 2. ICE-CREAM-LOOK. 3. BIG-SCREENS after Codex's four. CALC-SKILLS-2 has only the PLUS pair left, which waits for Casio's guide from Jon.
+1. GREEK-LINES. 2. BIGGER-BIT-LIST. 3. ICE-CREAM-LOOK. 4. POSSIBLY-MAYBE-LIST once its two waits are over. 5. BIG-SCREENS after Codex's four. CALC-SKILLS-2 has only the PLUS pair left, which waits for Casio's guide from Jon.
 An ID named in an entry and not listed in this file (TYPE-READY, SETTINGS-FIVE, SCENES-THREE, BUS-REPLAY and so on) is finished; its text is in this file's history at 9b63429f.
 
 ## CLOUD ORDER (Project Claude, 2 Jan 2027, 15:50)
