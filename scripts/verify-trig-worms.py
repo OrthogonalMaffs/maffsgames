@@ -301,6 +301,7 @@ def check(fails, html, label='', losses=None):
 
 
 PLANTS = [
+    ("a hit that moves on by itself", "      MaffsNext.wrong({mount: document.getElementById('expText').parentNode,", "      if(hit){ MaffsLock.timer(cb,400); return; }\n      MaffsNext.wrong({mount: document.getElementById('expText').parentNode,"),
     ("the θ arc a fixed 22 px (s1-001)", "const arcR=Math.min(22,triAdj*0.6);", "const arcR=22;"),
     ("θ shown to 1 d.p. beside a key rounded down (s1-003)", "function thetaShown(theta,key){", "function thetaShown(theta,key){return theta.toFixed(1);"),
     ("the adjacent question labelled O=? (t1-002)", "labels={H:'H='+hyp,A:'A=?'}", "labels={H:'H='+hyp,O:'O=?'}"),
@@ -311,6 +312,35 @@ PLANTS = [
     ("the pool without the TRIG-WORMS-FILTER pass (52 slips served)",
      "POOL.angle=POOL.angle.filter(", "POOL.angle.filter("),
 ]
+
+
+def check_right(fails, html):
+    """SR-36: a hit shows the working and waits for Next; it never moves on by itself."""
+    from playwright.sync_api import sync_playwright
+    proc, base = bc.start_stub_server()
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            ctx = browser.new_context(viewport={'width': 390, 'height': 844})
+            ctx.add_init_script(bc.NO_LOCK_FRESH_INIT)
+            ctx.route(lambda url: not url.startswith(base), lambda route: route.abort())
+            ctx.route(lambda url: url.split('?')[0].endswith('/games/%s/' % SLUG), lambda route: route.fulfill(
+                status=200, content_type='text/html; charset=utf-8', body=html))
+            page = ctx.new_page()
+            page.goto(base + '/games/%s/?cb=right' % SLUG, wait_until='load', timeout=20000)
+            page.wait_for_function('typeof questionFrom === "function" && typeof POOL === "object"', timeout=8000)
+            page.evaluate('() => { startGame(); }')
+            page.evaluate('() => [...document.querySelectorAll("#choices .choice-btn")]'
+                          '.find(b => b.textContent === currentQ.correct).click()')
+            page.wait_for_timeout(3000)
+            got = page.evaluate('() => [qNum, document.getElementById("expText").textContent.length,'
+                                ' !!document.getElementById("expText").parentNode.querySelector(".maffs-next")]')
+            if got[0] != 0 or not got[1] or not got[2]:
+                fails.append('a right answer does not show its working and wait for Next: [question, working, Next] %s' % got)
+            browser.close()
+    finally:
+        proc.terminate()
+        proc.wait()
 
 
 def check_legacy(fails, html):
@@ -367,6 +397,7 @@ def main():
     losses = {}
     if 'function questionFrom(' in html:
         n = check(fails, html, losses=losses)
+        check_right(fails, html)
     else:
         n = check_legacy(fails, html)
     print('%s: %d servable outcomes recomputed (mpmath), drawn and marked in Chromium at 390px' % (SLUG, n))
@@ -383,7 +414,9 @@ def main():
                 ok = False
                 continue
             rep = []
-            check(rep, html.replace(old, new))
+            planted = html.replace(old, new)
+            check(rep, planted)
+            check_right(rep, planted)
             ok = ok and bool(rep)
             print('  self-test %-58s %s' % (what, ('caught: ' + rep[0][:100]) if rep else '*** MISSED ***'))
     for f in fails[:60]:
