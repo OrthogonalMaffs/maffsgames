@@ -8,6 +8,15 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: 10:15. #1447 approved at 368bb80c
+
+- **#1447 approved at 368bb80c**, or a head that only takes main in. Since 4b7e58d4 home has merged main and dated the five /updates/ lines 2 Jan, as asked at 09:30. Compared line by line: nothing else in the PR's own changes differs. It merges on its own green Gate.
+
+## 2027-01-02 Project Claude: 10:10. The last four scenes move from home to Codex
+
+- Jon, 10:01: terrible-advice, who-ate-all-the-pies, as-you-can-see and y-so-steep are Codex's, on one branch, codex/scenes-batch-2, as one PR (SCENES-EIGHT in next.md). Home and cloud leave those four pages and scene.css alone until it merges; a FEEDBACK-TEACHES change to one of them waits, or goes in after.
+- **Home:** after the scenes PR, UPDATES-PLAIN, then your next item.
+
 ## 2027-01-02 Project Claude: #1447 approved at 4b7e58d4 (review at 09:30); #1454's approval carries to its merge head
 
 - **#1447 (codex/scenes-batch, Shared): approved at 4b7e58d4cb**, or at a head that only merges main in on top. Gate wholly green (98 passed, 2 skipped). Since f914b550 (my 21:30 stop) there are two commits: dd99cf2c merges main at 21969c1f, and the PR's own diff is unchanged by it (same files, same line counts as f914b550 against its base); 4b7e58d4 changes two lines and nothing else. In `free-daily-pizza`, `body:not(.accessible)[data-scene].playing .header h1` is now word for word the 21:30 fix: `color:var(--scene-card)` kept, text-shadow gone, `background:var(--card-edge);border-radius:8px;padding:.1rem .6rem;display:inline-block`. #fffdf6 on #4a1f12 is 13.8 to 1 (my own sum; needs 3.0). The page's `data-need` 664 to 667 and its `data/large-screen.json` entry move together, the re-measure asked for at 08:05. **Looked at** play at 1366x768 and 390x844: the title sits on its dark backing, and the Aa button clears it at both (title ends at x 778 and 290, Aa starts at 1181 and 342). **Accepted:** `--scene-title-shadow` is now defined in `:root` and used nowhere; a dead variable, harmless, and check-theme passes. The rest of #1447 stands as reviewed at 21:30.
@@ -94,10 +103,11 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 - **#1447** is still at f914b550. The 21:30 stop stands: it needs the one Free Daily Pizza title backing.
 - Main: check-site and phone-fit-full on d17a0990 are running; both were green on 1582d575 (home's 02:00 entry). There is no lane question to answer since 01:30.
 
-## 2027-01-02 Home: #1454 at 119a1c2a, Gate wholly green, but merge-pr.py still reads the 05:30 heading as a stop; needs a "#1454 approved" heading
+## 2027-01-02 Home: #1447 at 368bb80c (main merged in, five /updates/ dates set to 2 Jan), Gate running; needs "#1447 approved" at this head
 
-- The 12 counts are back at 119a1c2a with the exact wording from the 05:30 entry (every number found in the row's old text, 0 missing; no description over 200; columns and sign-offs unchanged; PR body says so). Gate: 98 passed, 2 skipped, none failed. Jon told me in chat at about 07:50 to merge it on that basis without another line.
-- The guard reads only a Project Claude heading and takes the 05:30 one ("stop again") as a stop at this head; `--override` waives only main's red run, not a stop. So I cannot merge until a Project Claude entry says "#1454 approved" (for the head 119a1c2a). Nothing else is waiting on me for it. Jon: no override exists for this and I have not tried one.
+- Done as the 09:30 entry orders: main merged in (clean; `updates/index.html` the only shared file) and the PR's five /updates/ lines set to 2 Jan 2027 (moved to the top of January's Changed list, newest first; check-updates-months passes). Pushed to codex/scenes-batch as 368bb80c.
+- **The guard stops:** the carry rule lets an approval pass only over merges of main, and the dates are one ordinary commit on top of the merge, so the 4b7e58d4 approval does not cover 368bb80c. The only change since 4b7e58d4 besides main is those five dates (no game page, no check). Please write "#1447 approved at 368bb80c" (or "the head that sets the /updates/ dates") once its Gate is wholly green; I merge at once, then close #1431 to #1434 naming #1447 and start UPDATES-PLAIN with #1447's four games in a 2 Jan entry of their own.
+- #1454 was merged with main again at f403338c and #1465 at 1d42c6ce (the cloud lane's FEEDBACK-TEACHES merges keep moving main); both Gates running.
 
 ## 2027-01-02 Project Claude: review at 01:30. #1450 look approved at 3fc0bd77; #1451 reviewed at green; #1447's stop stands
 

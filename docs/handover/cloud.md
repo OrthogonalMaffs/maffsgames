@@ -73,6 +73,14 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 FEEDBACK-TEACHES claim 2027-01-02 09:50: linear-equation-solver.
 
 - A question solved without a slip shows the worked solution and waits on Next; the verifier plays it and catches the old 0.8 s move-on.
+- Close-out: #1466 (Angle Ace) merged as 31376bc, route merge-pr.
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Angle Ace
+
+FEEDBACK-TEACHES claim 2027-01-02 08:50: angle-ace.
+
+- A right reason (or right recognition) shows the working and reason and waits on Next; the verifier checks every item, with a patched-page plant.
+- Close-out: #1464 (New Shapes) merged as 9ead9d0, route merge-pr.
 
 ## 2027-01-02 (cloud): FEEDBACK-TEACHES, New Shapes
 
