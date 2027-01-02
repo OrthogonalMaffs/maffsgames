@@ -470,8 +470,7 @@ function handleCounterAnswer(btn,q){
     sayMark('Correct.');
     if(streak>bestStreak)bestStreak=streak;
     updateHUD();
-    qIdx++;
-    MaffsLock.timer(nextQ,900);
+    showRightPanel('Why',q.steps,'',closeSolutionAndNext);
   } else {
     btn.classList.add('wrong');
     streak=0;updateHUD();
@@ -566,8 +565,7 @@ function checkSorterAnswer(jumbled,selectedOrder,q,sortArea,checkBtn){
     sayMark('Correct.');
     if(streak>bestStreak)bestStreak=streak;
     updateHUD();
-    qIdx++;
-    MaffsLock.timer(nextQ,1200);
+    showRightPanel('The proof',q.lines.map((line,i)=>(i+1)+'. '+line),q.misconception,closeSolutionAndNext);
   } else {
     streak=0;updateHUD();
     const sol=document.getElementById('solution');
@@ -603,7 +601,7 @@ function renderIndStage(q){
     if(streak>bestStreak)bestStreak=streak;
     updateHUD();
     qIdx++;
-    MaffsLock.timer(nextQ,900);
+    nextQ();
     return;
   }
   const stage=q.stages[indStageIdx];
@@ -636,7 +634,14 @@ function handleIndAnswer(btn,stage,q){
     btn.classList.add('correct');
     sayMark('Correct.');
     indStageIdx++;
-    MaffsLock.timer(()=>renderIndStage(q),700);
+    // The time spent reading the reason is not the student's answering time: it is taken out of the score's clock.
+    const shown=Date.now();
+    showRightPanel('Why',stage.steps,'',()=>{
+      MaffsNext.clear(document.getElementById('solution'));
+      document.getElementById('solution').className='solution';
+      qStartTime+=Date.now()-shown;
+      renderIndStage(q);
+    });
   } else {
     btn.classList.add('wrong');
     streak=0;updateHUD();
@@ -646,6 +651,15 @@ function handleIndAnswer(btn,stage,q){
 }
 
 // ─── SHARED ───
+// SR-36 (FEEDBACK-TEACHES): a right answer says why, and waits for Next (canon 7.6); the floor is short.
+function showRightPanel(title,steps,note,onAdvance){
+  const sol=document.getElementById('solution');
+  let html='<h3>'+title+'</h3>';
+  (steps||[]).forEach(step=>{html+=`<div class="step">${M(step)}</div>`});
+  if(note){html+=`<div class="misconception">${M(note)}</div>`}
+  sol.innerHTML=html;sol.className='solution show';
+  MaffsNext.wrong({mount:sol,onAdvance:onAdvance,floorMs:600});
+}
 function showSolutionPanel(q,isIndStage){
   sayMark('Not right. The worked solution is shown below.');
   const sol=document.getElementById('solution');

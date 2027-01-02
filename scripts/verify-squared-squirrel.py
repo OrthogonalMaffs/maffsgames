@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Football Pitches per Squared Squirrel (Stage 1 the fixed ramp in order; every pool question's key recomputed from its data by units and dimensions, its unit the quantity asked, its named slips recomputed and none equal to the key, Stages 2-3 friendly whole numbers, at least 40 a stage, sessions easiest first; no nonsense unit or squirrel in any question, option, hint or worked line; no formula-triangle wording or drawing; every stage played to its results screen at 1280 and 320 px: the worked example logs nothing, Stage 1's retry keeps the mark, the no-unit "squirrels" message loud, spaced from the unit buttons, marking nothing and cleared by picking a unit, the wrong unit marks nothing, named slips, the calculator in Stages 4-5 only, no sideways scroll; fault-injection self-test: twelve planted faults, each caught) | | 4
+# ci-shards: Football Pitches per Squared Squirrel (Stage 1 the fixed ramp in order; every pool question's key recomputed from its data by units and dimensions, its unit the quantity asked, its named slips recomputed and none equal to the key, Stages 2-3 friendly whole numbers, at least 40 a stage, sessions easiest first; no nonsense unit or squirrel in any question, option, hint or worked line; no formula-triangle wording or drawing; every stage played to its results screen at 1280 and 320 px: the worked example logs nothing, Stage 1's retry keeps the mark, the no-unit "squirrels" message loud, spaced from the unit buttons, marking nothing and cleared by picking a unit, the wrong unit marks nothing, named slips, the calculator in Stages 4-5 only, no sideways scroll; fault-injection self-test: thirteen planted faults, each caught) | | 4
 # ci-deps: games/squared-squirrel/
 """Independent verification for Football Pitches per Squared Squirrel (games/squared-squirrel/), built 23 Oct 2026
 (contract FOOTBALL-PITCHES, Jon). SR-30: checked from its first PR.
@@ -309,6 +309,26 @@ def check_question(q, out, where):
         friendly(q, out, where)
 
 
+def right_next(page, out, where, q, option):
+    """SR-36: a right answer shows why (the ramp's reason, or every worked step) and waits on Next, which is pressed."""
+    fb = page.evaluate("""() => { const f = document.querySelector('#feedback .fb.right');
+        const why = f && f.querySelector('[data-help="why"]');
+        return f ? { why: why ? why.textContent : null, steps: f.querySelectorAll('.steps li').length,
+                     next: !!f.querySelector('.fb-next button') } : null; }""")
+    n = page.evaluate('(t) => SQS.steps(t).length', q) if option is None else 0
+    want = {'why': q.get('why') if option is not None else None, 'steps': n, 'next': True}
+    if option is not None and not q.get('why'):
+        out.append('%s: a Stage 1 question holds no reason for its right reading' % where)
+    if fb != want:
+        out.append('%s: a right answer does not show why and Next: %s, not %s' % (where, fb, want))
+    page.wait_for_timeout(1300)
+    if page.evaluate('SQS.ui.state()') != 'right':
+        out.append('%s: a right answer moved on by itself' % where)
+        return
+    page.click('#feedback .fb-next button')
+    page.wait_for_function("SQS.ui.state() !== 'right'", timeout=8000)
+
+
 def check_steps(q, steps, answer_text, out, where):
     if not steps or not steps[-1]['text'].rstrip('.').endswith(answer_text):
         out.append('%s: the working does not end on the answer %r: %r' % (where, answer_text, steps[-1]['text'] if steps else None))
@@ -527,7 +547,7 @@ def play_ramp(page, size, out, tag):
             else:
                 page.click('#opts [data-i="%d"]' % right_i)
                 right += 1
-            page.wait_for_function("SQS.ui.state() !== 'right'", timeout=8000)
+            right_next(page, out, where, q, q['options'][right_i]['text'])
         else:
             right += play_typed(page, size, out, where, q, wrong=False, check_units=True)
     return right
@@ -633,7 +653,7 @@ def play_typed(page, size, out, where, q, wrong, check_units, named_n=None):
         if st != 'right':
             out.append('%s: the key %s %s was not marked right (%s; %r)' % (where, val, q['unit'], st, page.inner_text('#msg')))
             return 0
-        page.wait_for_function("SQS.ui.state() !== 'right'", timeout=8000)
+        right_next(page, out, where, q, None)
         return 1
     if st != 'wrong':
         out.append('%s: a wrong answer %s was not marked wrong (%s)' % (where, val, st))
@@ -763,6 +783,9 @@ def check(html, out, engine=True, sizes=(), sessions=SESSIONS, shard=None):
 # every such question out of the pool (and nothing wrong would be served).
 FILTER = ("    if (H.errorIsKey(q)) return false;\n", "")
 PLANTS = [
+    ('a right answer moves on by itself',
+     [("    state = 'right';\n    correctCount++;\n", "    state = 'right';\n    correctCount++;\n    setTimeout(function () { if (state === 'right') nextQuestion(); }, 500);\n")],
+     'play', r'right answer moved on by itself'),
     ('a key computed by multiplying where it should divide',
      [("      case 'divi': return G[0].v / G[1].v;", "      case 'divi': return G[0].v * G[1].v;"), FILTER], 'engine',
      r':divi:.*key \S+, recomputed from its data'),
@@ -796,8 +819,8 @@ PLANTS = [
        "    ['price', 'gbp', 'm', 'gbpm', [2, 3, 4, 5], [3, 6, 10]],\n    ['price', 'pitch', 'sq', 'psq', [2, 3], [2, 3]]\n  ];")], 'engine',
      r'stage-3 .*psq.*(a nonsense unit in a question|squirrel)'),
     ('the old Stage 1 question 9',
-     [("{ text: 'people/km² is…', right: 'people ÷ (km × km)', wrong: [",
-       "{ text: 'Football pitches per squared squirrel is…', right: 'football pitches ÷ (squirrel × squirrel)', wrong: [")], 'engine',
+     [("{ text: 'people/km² is…', right: 'people ÷ (km × km)', why:",
+       "{ text: 'Football pitches per squared squirrel is…', right: 'football pitches ÷ (squirrel × squirrel)', why:")], 'engine',
      r'Stage 1 question 9 is .*Football pitches'),
     ('the no-unit message in the old muted style',
      [(".msg.no-unit{color:var(--accent);font-weight:700;font-size:1.05rem}\n", "")], 'play', r'the no-unit message is not loud'),
