@@ -68,6 +68,10 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2027-01-02 (cloud): KEYPAD-LAST, Fermi Lab's keyboard; train in
+
+- Project Claude 12:30: Fermi Lab and Factor Theorem come off row 3.21 as exceptions. Fermi Lab's step box was `inputmode="decimal"`, so its own suffixes could not be typed on a phone; now `text`. #1469 carries five games.
+
 ## 2027-01-02 (cloud): KEYPAD-LAST, Chart Interrogator and Estimation Golf; merges held
 
 - Both mount MaffsKeypad and were driven by touch at 390x844 and 320x568; no new phone-fit entry. They ride in #1469 (four games, one merge).

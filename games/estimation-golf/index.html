@@ -120,8 +120,8 @@ h1 {
 .start-screen[hidden], .game-wrap[hidden] { display: none; }
 .start-lede { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin: 4px 0 12px; }
 .start-btn { background: var(--gold); color: var(--text); border: 1px solid var(--gold); border-radius: 8px; padding: 12px 28px; font-size: 1rem; font-weight: 700; font-family: inherit; cursor: pointer; }
-.start-art { display: block; width: 100%; max-width: 100%; height: auto; margin: 14px auto 8px; border-radius: 14px; }
-@media (max-height: 600px) { .start-art { max-height: 120px; object-fit: cover; object-position: center; } }
+.start-art { display: block; width: auto; max-width: 100%; height: auto; margin: 14px auto 8px; border-radius: 14px;justify-self:center;align-self:center}
+@media (max-height: 600px) { .start-art { max-height: 120px } }
 
 /* ── MAIN LAYOUT ── */
 .game-wrap {

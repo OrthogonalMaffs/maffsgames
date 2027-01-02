@@ -122,7 +122,7 @@ PRESS_JS = r"""(pts) => {
 SHOT_JS = r"""([t, n]) => {
   startGame(); MaffsLock.clearTimers();
   const before = document.getElementById('sunk').textContent;
-  bearings.length = 0; bearings.push(t); sunkCount = 0; nextTarget();
+  line = [t]; sunkCount = 0; nextTarget();
   const shown = document.getElementById('targetBearing').textContent;
   currentAngle = n; drawCompass();
   document.getElementById('fireBtn').click();
@@ -159,6 +159,49 @@ WIN_JS = r"""(offs) => {
   }
   return {ts: ts, counters: counters, title: document.getElementById('resultTitle').textContent, score: document.getElementById('finalScore').textContent,
           stats: document.getElementById('statsLine').textContent};
+}"""
+
+
+RETRY_JS = r"""() => {
+  const out = {};
+  const press = (type, target, x, y) => target.dispatchEvent(new MouseEvent(type, {clientX: x, clientY: y, bubbles: true}));
+  startGame(); MaffsLock.clearTimers();
+  const r = canvas.getBoundingClientRect();     // read with the game screen up (on the menu the canvas has no size)
+  const at = (b) => [r.left + (160 + 130 * Math.sin(b * Math.PI / 180)) * r.width / 320, r.top + (160 - 130 * Math.cos(b * Math.PI / 180)) * r.height / 320];
+  const fire = (a) => { currentAngle = a; drawCompass(); document.getElementById('fireBtn').click(); MaffsLock.clearTimers(); };
+  // a miss on the ship 120: a drag begun before Fire, then drags during the feedback; then three hits; then the missed ship
+  line = [120, 100, 200, 300, 50, 260]; sunkCount = 0; nextTarget();
+  const seq = [];
+  currentAngle = 240; drawCompass();
+  press('mousedown', canvas, ...at(240));                     // a drag begun before Fire
+  document.getElementById('fireBtn').click(); MaffsLock.clearTimers();
+  const fired = currentAngle;
+  press('mousemove', document, ...at(200)); press('mouseup', document);
+  out.frozen_begun = currentAngle === fired;
+  press('mousedown', canvas, ...at(270)); press('mousemove', document, ...at(300)); press('mouseup', document);
+  out.frozen_same = currentAngle === fired;
+  for (let k = 0; k < 3; k++) {                               // the three ships after the miss
+    nextTarget(); seq.push(targetBearing); if (k === 0) out.home = currentAngle; fire(targetBearing);
+  }
+  out.back = [sunkCount];
+  nextTarget(); seq.push(targetBearing);                      // the missed ship
+  const before = score; fire(targetBearing); out.back.push(sunkCount); out.score_back = score - before;
+  nextTarget(); seq.push(targetBearing);                      // then the rest of the line
+  out.seq = seq;
+  // fewer than three ships left, and one left
+  startGame(); MaffsLock.clearTimers(); line = [300, 200, 250]; nextTarget();
+  fire((targetBearing + 90) % 360);
+  const sh = []; for (let k = 0; k < 3; k++) { nextTarget(); sh.push(targetBearing); fire(targetBearing); }
+  out.short = sh;
+  startGame(); MaffsLock.clearTimers(); line = [77]; nextTarget(); const o1 = targetBearing; fire((o1 + 90) % 360); nextTarget();
+  out.only = [o1, targetBearing];
+  // the needle's start: never within 15 degrees of the ship
+  const starts = [];
+  for (const [cur, t] of [[0, 10], [175, 170], [0, 195], [0, 350], [180, 185]]) {
+    startGame(); MaffsLock.clearTimers(); line = [t]; currentAngle = cur; sunkCount = 0; nextTarget(); starts.push(currentAngle);
+  }
+  out.clear = starts;
+  return out;
 }"""
 
 
@@ -231,7 +274,7 @@ def play(fails, html):
                         break
             # dead on through the real compass: a press at the target's own bearing, then the game's Fire button
             for t in (0, 45, 90, 180, 270, 359, 123):
-                page.evaluate('([t]) => { startGame(); MaffsLock.clearTimers(); bearings.length = 0; bearings.push(t); sunkCount = 0; nextTarget(); }', [t])
+                page.evaluate('([t]) => { startGame(); MaffsLock.clearTimers(); line = [t]; sunkCount = 0; nextTarget(); }', [t])
                 left, top, w, h = page.evaluate(RECT_JS)
                 cx, cy = press_point(t, left, top, w, h)
                 page.evaluate(PRESS_JS, [[t, cx, cy]])
@@ -284,6 +327,21 @@ def play(fails, html):
                 fails.append('flow: twenty hits end %r, score %r (expected %d), %r' % (win['title'], win['score'], total, win['stats']))
             if win['counters'] != [counter(k) for k in range(1, 21)]:
                 fails.append('counter: the twenty hits read %r, expected "1 / 20" .. "20 / 20"' % win['counters'])
+            # BEARING-RETRY (Jon, 1 Jan 2027): the needle is frozen from Fire until the next ship is up; a miss goes back in the line three
+            # ships later and the needle to north; no ship starts with the needle within 15 degrees of it
+            rt = page.evaluate(RETRY_JS)
+            if rt['frozen_same'] is not True or rt['frozen_begun'] is not True:
+                fails.append('retry: the needle moved after Fire (a drag during the feedback: %s; a drag begun before Fire: %s)' % (rt['frozen_same'], rt['frozen_begun']))
+            if rt['seq'] != [100, 200, 300, 120, 50]:
+                fails.append('retry: after a miss on 120 the ships came in the order %r; expected 100, 200, 300, 120 (three ships later), 50' % rt['seq'])
+            if rt['home'] != 0:
+                fails.append('retry: the needle starts at %r after a miss, expected 0 (north)' % rt['home'])
+            if rt['back'] != [3, 4] or rt['score_back'] != 200:
+                fails.append('retry: the returned ship is not a full shot (sunk %r, score %r; expected 3 then 4 ships and +200)' % (rt['back'], rt['score_back']))
+            if rt['short'] != [200, 250, 300] or rt['only'] != [77, 77]:
+                fails.append('retry: a miss with fewer than three ships left, or with one left, put it back wrongly (%r, %r)' % (rt['short'], rt['only']))
+            if rt['clear'] != [180, 0, 0, 180, 0]:
+                fails.append('retry: the needle start for targets 010, 170, 195, 350 and 185 (from 0, 175, 0, 0, 180) is %r; expected 180, 0, 0, 180, 0' % rt['clear'])
             # SWEEP-1 (bearing-blitz-s1-002, R1): "Survived with 1 life", "... 2 lives"
             for lives, want in ((1, 'Survived with 1 life'), (2, 'Survived with 2 lives')):
                 surv = page.evaluate(SURV_JS, lives)
@@ -298,8 +356,8 @@ def play(fails, html):
                 fails.append('start: the start screen\'s first line reads %r (%s), expected %r in bold' % (first['lead'], first['tag'], START_LINE))
             if 'Fire first.' not in menu or 'Fire or die' in menu:
                 fails.append('start: the subtitle must read "Fire first." (SR-14: no "Fire or die", bearing-blitz-s1-001)')
-            if 'same target again' not in menu:
-                fails.append('start: the start screen must say that after a miss you get the same target again (bearing-blitz-s1-003)')
+            if 'Miss one and it comes back later.' not in menu or 'same target again' in menu:
+                fails.append('start: the start screen must say "Miss one and it comes back later." (BEARING-RETRY; bearing-blitz-s1-003)')
             for bad in ('💀', 'DESTROYED!'):
                 if bad in html:
                     fails.append('start: the page still carries %r (SR-14 death imagery, bearing-blitz-s1-005)' % bad)
@@ -317,7 +375,14 @@ PLANTS = [
     ('s1-001: "Fire or die" back', 'start:', [("Fire first.</div>", "Fire or die.</div>")]),
     ('s1-005: the skull and DESTROYED back', 'start:', [("msg.textContent='HIT! Surface", "msg.textContent='💀 DESTROYED! Surface")]),
     ('s1-002: "Survived with 1 lives" back', 'flow:', [("(livesLeft===1?' life':' lives')", "' lives'")]),
-    ('s1-003: a repeated target not mentioned', 'start:', [(" After a miss you get the same target again.", "")]),
+    ('s1-003: a returning target not mentioned', 'start:', [(" Miss one and it comes back later.", "")]),
+    ('the needle can be dragged after Fire', 'retry:', [("canvas.addEventListener('mousedown',e=>{if(needleFrozen)return;", "canvas.addEventListener('mousedown',e=>{"),
+                                                      ("if(dragging&&!needleFrozen){currentAngle", "if(dragging){currentAngle")]),
+    ('a missed ship never comes back', 'retry:', [("line.splice(Math.min(RETRY_GAP,line.length),0,targetBearing);", "")]),
+    ('a missed ship comes back at once', 'retry:', [("const RETRY_GAP=3,", "const RETRY_GAP=0,")]),
+    ('a missed ship comes back after one ship', 'retry:', [("const RETRY_GAP=3,", "const RETRY_GAP=1,")]),
+    ('the needle not sent back to north after a miss', 'retry:', [("needleHome=true;   //", "needleHome=false;   //")]),
+    ('the needle allowed to start on the ship', 'retry:', [("if(gap<=START_CLEAR){", "if(false){")]),
     ('a tolerance of 8 degrees', 'marking:', [("const TOLERANCE=5,MAX_TARGETS=20;", "const TOLERANCE=8,MAX_TARGETS=20;")]),
     ('no wrap at 0/360 (359 is 359 off 0)', 'marking:', [("if(diff>180)diff=360-diff;", "")]),
     ('the 100-point band at 2 degrees', 'marking:', [("else if(diff<=3)pts=100;", "else if(diff<=2)pts=100;")]),
