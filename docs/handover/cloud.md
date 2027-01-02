@@ -68,6 +68,14 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Tax Theft
+
+FEEDBACK-TEACHES claim 2027-01-02 00:45: tax-theft.
+
+- Done: a right step shows its sum and waits on Next; a wrong step shows the hint, then the sum without its result, brought on screen. `verify-tax-theft.py` recomputes both on all 20 salaries, with a wrong-figure plant.
+- #1366 already covered Unit Converter, Percentage Flip and Seven Bridges. Still set aside for their own PRs: trig-wars, standard-form-blitz, quadratic-factoriser, its-just-base-60-bruv.
+- Noticed, not changed (this item changes no events): Tax Theft sends one `question_answered` per try, not one per step (Jon's ruling of 13-14 Nov 2026 says one per question).
+
 ## 2027-01-01 (cloud): BIGGER-BIT-LOOK, the party table (Medium)
 
 Close-out: #1448 (PROCESS-JAN 4) merged as dbeea08, route merge-pr --await-approval (approved at f0e0bbb).

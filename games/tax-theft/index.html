@@ -370,6 +370,9 @@ body {
   border: 1px solid var(--red-edge);
 }
 
+.feedback .how { margin-top: 4px; font-family: var(--font-num); }
+.feedback .fb-next { display: flex; justify-content: center; margin-top: 8px; }
+
 /* Right amount, wrongly written: neither marked right nor wrong */
 .feedback.format {
   display: block;
@@ -933,6 +936,23 @@ function computeKeys(gross) {
   };
 }
 
+// SR-36 (FEEDBACK-TEACHES): each step's sum, on the payslip's own figures. Shown in full after a right answer and, without its
+// result, under the hint after a wrong one (the step is tried again).
+function stepSum(id, gross, k) {
+  const m = function (pounds) { return fmtPence(Math.round(pounds * 100)); };
+  if (id === 'pa') return m(TAX_RULES.personalAllowance) + ' \u2212 (' + m(gross) + ' \u2212 ' + m(TAX_RULES.paReducesAbove) + ') \u00f7 2' + (k.pa ? '' : ' (not below \u00a30)');
+  if (id === 'taxable') return m(gross) + ' \u2212 ' + fmtPence(k.pa);
+  if (id === 'tax') {
+    const parts = [m(k.basic) + ' \u00d7 20%'];
+    if (k.higher) parts.push(m(k.higher) + ' \u00d7 40%');
+    if (k.additional) parts.push(m(k.additional) + ' \u00d7 45%');
+    return parts.join(' + ');
+  }
+  if (id === 'ni') return m(k.niMain) + ' \u00d7 8%' + (k.niUpper ? ' + ' + m(k.niUpper) + ' \u00d7 2%' : '');
+  if (id === 'deductions') return fmtPence(k.tax) + ' + ' + fmtPence(k.ni);
+  return '(' + m(gross) + ' \u2212 ' + fmtPence(k.deductions) + ') \u00f7 12';
+}
+
 function buildSteps(gross, diff) {
   const k = computeKeys(gross);
   const stepsArr = [];
@@ -1089,8 +1109,10 @@ function showStep() {
   document.getElementById('stepInput').focus();
 
   var fb = document.getElementById('feedback');
+  if (window.MaffsNext) MaffsNext.clear(fb);
+  fb.textContent = '';
   fb.className = 'feedback';
-  fb.style.display = 'none';
+  fb.style.display = '';
 
   document.getElementById('submitBtn').disabled = false;
 }
@@ -1138,6 +1160,7 @@ function checkAnswer() {
     answers[step.id] = step.key;
     fb.textContent = 'Correct \u2014 ' + fmtPence(step.key);
     fb.className = 'feedback correct';
+    addLine(fb, 'how', stepSum(step.id, currentSalary, computeKeys(currentSalary)) + ' = ' + fmtPence(step.key));
 
     // Update payslip
     var payEl = document.getElementById(step.payslipField);
@@ -1165,24 +1188,36 @@ function checkAnswer() {
 
     document.getElementById('submitBtn').disabled = true;
 
-    MaffsLock.timer(function() {
+    // The sum stays until the student presses Next (FEEDBACK-TEACHES: right answers wait too).
+    var mount = addLine(fb, 'fb-next', '');
+    MaffsNext.wrong({ mount: mount, floorMs: 600, label: currentStepIndex + 1 < steps.length ? 'Next step' : 'See your payslip', onAdvance: function () {
       currentStepIndex++;
       if (currentStepIndex < steps.length) {
         showStep();
       } else {
         showCompletion();
       }
-    }, 800);
+    } });
   } else {
     // Wrong
     mfg('question_answered',{game_slug:'tax-theft',level:resolvedLevel,correct:false,question_index:currentStepIndex+1,question_id:step.id+':'+currentSalary});
     var hint = getHint(val, step.key / 100, step);
     fb.textContent = hint;
     fb.className = 'feedback wrong';
+    addLine(fb, 'how', 'Work out: ' + stepSum(step.id, currentSalary, computeKeys(currentSalary)));
     input.value = '';
     MaffsLock.fresh(area);
-    input.focus();
+    input.focus({ preventScroll: true });
+    if (window.MaffsScroll) MaffsScroll.reveal(fb);   // the hint and its sum on screen (canon 7.6.1)
   }
+}
+
+function addLine(box, cls, text) {
+  var line = document.createElement('div');
+  line.className = cls;
+  line.textContent = text;
+  box.appendChild(line);
+  return line;
 }
 
 function getHint(val, expected, step) {
