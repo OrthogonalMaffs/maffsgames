@@ -248,6 +248,7 @@ MIGRATED = [
     "games/take-a-walk/index.html",
     "games/who-ate-all-the-pies/index.html",
     "games/possibly-maybe/index.html",
+    "games/expectation-station/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -261,7 +262,7 @@ boolean-blitz cast-away
 complex-converter component-crusher constructions-lab
 
 curling-friction decimal-detective
-estimation-golf expectation-station
+estimation-golf
 four-quadrant-explorer
 given-that glorious-gantt graph-sketcher
 i-found-a-mark
@@ -793,6 +794,59 @@ ROUTES = {
     "games/possibly-maybe/index.html": {
         "starts": ["PM.ui.start(%d)" % n for n in range(1, 6)],
         "controls": "#answer input, #answer #checkBtn, #answer [data-opt]",
+    },
+    # Each question plays all three stages. The table auto-advances; finish the retries in the other
+    # stages before looking for Continue or Next so a reset between attempts is never treated as a new step.
+    "games/expectation-station/index.html": {
+        "start": "startGame()",
+        "starts": ["startGame()"],
+        "controls": "#probTable .missing, #stage1Tiles .tile, #checkStage1, #exFormula .ex-slot, #stage2Tiles .tile, "
+                    "#checkStage2, #interpCards .interp-card:not(.disabled-interp), #checkStage3",
+        "ready": "document.getElementById('gameScreen').classList.contains('active') && "
+                 "document.getElementById('checkStage' + currentStage).getClientRects().length > 0",
+        "answer": """
+            return (async () => {
+                const stage = currentStage;
+                const wrap = document.getElementById('stage' + stage + 'Wrap');
+                const check = document.getElementById('checkStage' + stage);
+                const right = stage === 1 || i === 0;
+                const tile = (bank, value, keyOf) => {
+                    const available = [...document.querySelectorAll('#' + bank + ' .tile:not(.used)')];
+                    const choice = available.find(b => (keyOf(b) === value) === right);
+                    (choice || available[0]).click();
+                };
+                const fill = () => {
+                    if (stage === 1) {
+                        currentQ.table.forEach((row, k) => {
+                            if (row.given || filledCells[k] !== undefined) return;
+                            document.getElementById('cell_' + k).click();
+                            tile('stage1Tiles', ratKey(completedTable[k].pr), b => ratKey(ratFromString(b.textContent)));
+                        });
+                    } else if (stage === 2) {
+                        productRats().forEach((product, k) => {
+                            if (filledSlots[k] !== undefined) return;
+                            document.getElementById('slot_' + k).click();
+                            tile('stage2Tiles', ratKey(product), b => b.dataset.val);
+                        });
+                    } else {
+                        const k = currentQ._shuffledInterps.findIndex((option, n) => option.correct === right &&
+                            !document.getElementById('interp_' + n).classList.contains('disabled-interp'));
+                        document.getElementById('interp_' + k).click();
+                    }
+                    check.click();
+                };
+                fill();
+                if (right) return;
+                while (check.getClientRects().length && (MaffsLock.isLocked(wrap) || MaffsLock.isFresh(wrap))) {
+                    await new Promise(requestAnimationFrame);
+                }
+                if (currentStage === stage && check.getClientRects().length) fill();
+            })();
+        """,
+        "next": "#contStage2, #nextBtn",
+        "cont": "const button = [...document.querySelectorAll('#contStage2, #nextBtn')]"
+                ".find(b => b.getClientRects().length); if (button) button.click();",
+        "done": "document.getElementById('resultsScreen').classList.contains('active')",
     },
     # Start each stage and step through its worked example, as the page's lock-hint does.
     "games/take-a-walk/index.html": {
