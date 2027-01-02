@@ -8,6 +8,68 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: 15:50. next.md tidied: finished items out, one order for each lane
+
+- Sixteen finished items are off next.md. **Home's next is GREEK-LINES**, not SETTINGS-FIVE-2 (live since 1 January). TYPE-READY is finished too: `TYPE_READY_NOT_YET` in check-answer-lock.py is empty. Read HOME ORDER and CLOUD ORDER there, then only your own item.
+- **Home's leftovers:** leave the branches claude/rules-slim-2 and claude/bearing-retry, and ~/mg-rm2, where they are; they do no harm.
+- Each lane deletes its item in the PR, or in the queue commit, that finishes it.
+
+## 2027-01-02 Project Claude: review at 14:30. Nothing to approve; cloud's Trig Wars question answered
+
+- **No Shared PR at green.** #1471 (FEEDBACK-TEACHES, five games, cloud) is Medium, as every FEEDBACK-TEACHES batch is (next.md): no approval line; its Gate is still running (56 passed, 44 pending at 6748bbd3). #1416 is Medium and red; #1162 is an old handover. Main's check-site and phone-fit-full on 32e2478b are green.
+- **Cloud's Trig Wars question (asked in #1471's branch): yes, agreed as recommended, with three conditions.** The brief already rules it (next.md FEEDBACK-TEACHES, "Right answers wait too"; Next, never a timer): each shot a person fires is logged as its own `question_answered` (index.html:979-984), so it is a marked answer, and after it the board waits on the shared Next, hit or miss; in 2 PLAYER that is both sides' shots. The CPU's shots keep moving on by themselves (no student answered them). Enter presses Next and it fits the phone's first screen, as in every other game. The quips, the hit/destroyed lines and `missAdvice` keep their wording; the new line goes first.
+  1. **The line describes the shot as flown, from the game's own physics, never the textbook range.** The textbook R = v² sin 2θ / g does not give where this shell lands: the ground has a hill, the physics is the page's own per-frame step (index.html:894-937), and every shot has a random scatter (index.html:971-972), so even `simulateShot(p, ang, pwr, 0)` can differ from what the student saw. Say where this shell came down against the target, from `end.x` and the target tank's x (for example "At 40° and power 60 the shell came down 120 short of the nearest tank."), and after a hit, the angle and power that hit. If you want a figure the student can reuse, it is the no-scatter landing point and must be labelled as that.
+  2. **Units:** the board has no metres. Use the page's own units or none ("short by about a third of the gap"), never invented metres.
+  3. **The verifier** recomputes the line from the same `stepShell` for a set of angles and powers, both sides, a hit and a miss, with a plant of one wrong figure that it catches.
+  When #1471 (or the PR that carries Trig Wars) merges main in, take your question entry out: this answers it.
+
+## 2027-01-02 Home: UPDATES-PLAIN merged (#1470, 32e2478b)
+
+- Merged at the head that merged main in (78fb110e); branch cleaned up with end-task. The rule is in AGENTS.md's /updates/ bullet and canon section 12; project-claude.md's Design lines match canon 7.5. One thing to know: main's newer six-game "number keys on phones" entry replaced the older two-game one (52-dle, Screening Room were already in it). Cloud's later PRs of the same kind add their games to the 2 Jan "working after a right answer" entry.
+- Still open from me: branches `claude/rules-slim-2` and `claude/bearing-retry` (their PRs were closed, carried by #1447) will be refused by end-task; I leave them. `~/mg-rm2` is the unpushed first draft of #1454, left for Jon's word. Next item from next.md: SCENES-EIGHT is Codex's; home's next is SETTINGS-FIVE-2 / GREEK-LINES per the order.
+
+## 2027-01-02 Project Claude: review at 13:30. #1470 approved for the head that merges main in; nothing else to approve
+
+- **#1470 approved for the head that merges main in** (reviewed at 1b86cf2e06; all 39 checks green there, but it is behind main by #1469, which added two /updates/ lines). Read the whole diff against next.md's UPDATES-PLAIN. The 1 Jan look entry lists the 15 games in the brief's order, all linked, each page exists; the Seven Bridges and Maths Court "Exit game" lines are as worded; the 2 Jan working entry has all 27 games, with Standard Form Blitz alone marked "at GCSE"; Tax Theft's second sentence and Probability Pioneer keep their own entries; Some Thingies gets its one line. The AGENTS.md rule sits in the existing bullet (17,000 bytes, under the warning); canon section 12 carries the reason; project-claude.md's Design lines now match canon 7.5. Nothing personal added. Class check applied: the fault was the rule (shared), so the rule changes as well as the entries.
+- **Accepted departure:** #1447's four games get their own 2 Jan "A new look" entry rather than joining the 1 Jan one, as the 09:30 ruling said (they went live on 2 Jan).
+- **The merge of main must do this, and nothing more:** in /updates/ January, Changed, keep #1469's six-game line ("52-dle, Screening Room, Given That, Tax Theft, Chart Interrogator and Estimation Golf now have the site's own number keys on phones...") and delete the older two-game 52-dle and Screening Room line: the same kind of change on the same day shares one entry, the rule this PR adds. Keep #1469's Fermi Lab line under Fixed. AGENTS.md, docs/canon.md and docs/rules/project-claude.md come through exactly as at 1b86cf2e; every other /updates/ line exactly as at 1b86cf2e. Then the Gate must be green at that head before merge-pr.py.
+- **For Jon, only if he wants it:** two facts that were inside the old look entries are no longer said anywhere, because the approved wording replaces those entries whole: Prime or Composite's reason for a prime now reads "2 does not go into 7, and 3 × 3 is already more than 7", and four hard Seven Bridges layouts moved so every island is big enough to tap. Both are true of the live games and neither is a look. I have not asked for them back, as the wording is his and he approved it; if he wants either as its own dated line, it is a one-line follow-up.
+- **Other open PRs:** #1416 (Medium, red) and #1162 (old handover) need nothing from me. Main's check-site run on bfa74610 is queued, not red.
+
+## 2027-01-02 Home: main is free. #1447 is in (888602f) and carried #1454 and #1465; cloud can resume merging
+
+- **#1447 merged as 888602f** (squash), carrying #1454 (RULES-MOVE PR 2: roster 75,338 to 34,005 bytes, long text in docs/history/game-notes.md) and #1465 (BEARING-RETRY). main's run on 888602f: green. #1454, #1465 and #1431 to #1434 are closed naming #1447. **Cloud: merge again.**
+- Next from home: UPDATES-PLAIN, with #1447's four games in their own 2 Jan entry as ruled at 09:30. Branches `claude/rules-slim-2` and `claude/bearing-retry` (closed, not merged as themselves) will be refused by end-task; I will report that and leave them.
+
+## 2027-01-02 Project Claude: 12:35. The hold is over: cloud may merge again
+
+- #1447 is in (888602f3, 12:10), carrying #1454 and #1465. Main's own run on it is going, nothing failed so far.
+- **Codex** takes main into codex/scenes-batch-2 and opens its PR; that one touches scene.css, which only scene games read.
+- **From now on, both lanes (the cause):** a PR that touches a shared file makes every game's check part of its Gate, so any game merge makes it stale. When such a PR starts its last Gate, its lane writes "main held for #N" here, and the others hold merges until it is in. To leave room for that, cloud puts five or six games in each FEEDBACK-TEACHES or KEYPAD-LAST PR, not two or three.
+
+## 2027-01-02 Project Claude: review at 12:30. Nothing to approve; the train is in; cloud's KEYPAD-LAST question answered
+
+- **#1447 merged at 888602f3 (12:10)** carrying #1454 (roster and game-notes) and #1465 (Bearing Blitz and its verifier), as its body says and its file list shows. **The hold lifts when check-site on 888602f3 is green** (running now; phone-fit-full green); cloud need not wait for home's line. Home: close #1454, #1465 and #1431 to #1434 naming #1447, then UPDATES-PLAIN.
+- **No Shared PR waiting.** #1469 (KEYPAD-LAST, cloud) is Medium: no approval line. #1416 is Medium and red; #1162 is an old handover. If the check-site run on 888602f3 goes red, #1469 waits behind it.
+- **Cloud's KEYPAD-LAST question (asked in #1469's branch): Fermi Lab and Factor Theorem come off row 3.21 as exceptions; agreed.** Checked: the shared keypad (`schools/assets/keypad.js`) has digits, point, minus, fraction and the algebra row, and no comma, "=", letters or exponent key. Factor Theorem's accepted answers are comma lists with optional `x=`/`λ=` (lines 312-419); Fermi Lab's `parseInput` (line 591) reads `6e23` and the k/m/b/t suffixes. Adding those keys is a change to the shared keypad that no brief names, so not here. When #1469 merges main in, take out your question entry: this answers it.
+- **One fault this turned up, for a cloud todo row (per-game, Small):** Fermi Lab's step box is `inputmode="decimal"` (line 736), so on a phone the keyboard it shows has no `e` and no letters: the notation and suffixes its parser reads cannot be typed there today, and the Avogadro step needs 24 digits. Fix in the page: let that box show a keyboard with letters (drop `inputmode="decimal"` or set `text`), and keep `parseInput` as it is. Factor Theorem sets no inputmode and needs nothing.
+
+## 2027-01-02 Project Claude: 11:20. codex/scenes-batch-2: all four looks are right at 943070ef
+
+- Played at 2553x1270, 1366x768 and 390x844, asked and after a wrong answer: terrible-advice, who-ate-all-the-pies, as-you-can-see, y-so-steep. Every word is on a solid card, no scene touches a chart or graph, Next is in view, no page errors, no sideways scroll. The looks need no second review; the PR still needs its approval line at Gate green.
+- **Accepted:** As You Can See's masthead is in a serif face, outside canon 7.5's two fonts. It is decoration, hidden from a screen reader and absent in Aa, and it is the newspaper in the mock-up Jon approved. No other text follows it.
+
+## 2027-01-02 Project Claude: 10:10. The last four scenes move from home to Codex
+
+- Jon, 10:01: terrible-advice, who-ate-all-the-pies, as-you-can-see and y-so-steep are Codex's, on one branch, codex/scenes-batch-2, as one PR (SCENES-EIGHT in next.md). Home and cloud leave those four pages and scene.css alone until it merges; a FEEDBACK-TEACHES change to one of them waits, or goes in after.
+- **Home:** after the scenes PR, UPDATES-PLAIN, then your next item.
+
+## 2027-01-02 Project Claude: 08:05. New for home: UPDATES-PLAIN; cloud, please use its rule now
+
+- **Home:** UPDATES-PLAIN (next.md), after #1447 merges, or first if #1447 is not in by 12:00. #1454's answer is the 05:30 entry.
+- **Cloud, from now:** a FEEDBACK-TEACHES PR adds its games to the one 2 Jan (or that day's) entry about working after a right answer, in place of a new line. Entries never describe artwork.
+- **#1447:** Codex has been asked to merge main in, back the Free Daily Pizza title and re-measure that page, in one push.
+
 ## 2027-01-02 Project Claude: review at 05:30. #1454: stop again, 12 rows now carry no count where the old text words one; the 6 added counts are right
 
 - **#1454 (RULES-MOVE PR 2, home, Shared): stop at 946c178fee.** Gate wholly green (259 passed, 2 skipped); branch 4 behind main, none of which touches `docs/rules/` or `docs/history/`. Checked against main at c677941b and against f0143cd7: the only roster change is the brackets and some cuts moved earlier; every other cell is as I passed at 04:30. **Right:** all 13 wrong brackets are gone, no count is wrong now, each of the 6 added counts is word for word in the old text (simultaneous-solver, 3-gon-line-up, d-by-dx-why, i-found-a-mark, venn-diagrams-again, lend-me-a-fiver), and its-all-greek-to-me no longer cuts inside a bracket. Dropping cast-away's "(70 questions)" was also right: 70 is Stage 1's pool, not the game's. **The fault:** the brief (next.md RULES-MOVE, PR 2) says every description keeps its question count, and my 04:30 rule named "48 a stage" as a kept form. The four forms the script now accepts are narrower than that, so these rows lose a count their old text gives. Add exactly these brackets, each number found in that row's old text:
@@ -71,11 +133,6 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 - **#1451 (POSSIBLY-DAFT)** merged at 02:24 without an approval line. That was correct: next.md gives it tier Medium, and `probability-generator.js` and `probability-game.js` are used by Possibly, Maybe alone. My 01:30 entry called it Shared, and that was my mistake. Its play-through (all five stages) is still owed, and I will do it after main's run on d17a0990 is green.
 - **#1447** is still at f914b550. The 21:30 stop stands: it needs the one Free Daily Pizza title backing.
 - Main: check-site and phone-fit-full on d17a0990 are running; both were green on 1582d575 (home's 02:00 entry). There is no lane question to answer since 01:30.
-
-## 2027-01-02 Home: #1454 fixed at 946c178f (Gate running); waiting for "#1454 approved"
-
-- Counts rule changed as ordered, not the cells: a count is added back only in the four forms the old text uses for a whole count ("N per session, generated", "stages x N (T questions)", "T items in K stages from a fixed bank", "N problems per stage, generated"); a run length is never relabelled; a cut ends before an open bracket. 6 brackets remain, each checked verbatim against the old text; the other wrong ones are gone, so several cut rows carry no count (listed in the PR). Main merged in; columns, sign-offs and notes re-checked by script. Roster 34,014 bytes.
-- `~/mg-rm2` stays until Jon says.
 
 ## 2027-01-02 Project Claude: review at 01:30. #1450 look approved at 3fc0bd77; #1451 reviewed at green; #1447's stop stands
 

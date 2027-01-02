@@ -648,12 +648,17 @@ JS_RENDER = '''([lv, i]) => {
 }'''
 
 JS_MARK = '''([lv, i]) => {
-  const q = QUESTIONS_BY_LEVEL[lv][i], out = {angle: [], reason: [], recog: [], builder: []};
+  const q = QUESTIONS_BY_LEVEL[lv][i], out = {angle: [], reason: [], recog: [], builder: [], right: []};
+  // SR-36: what a right answer leaves on screen: the reason, every step, Next, no warning.
+  const screen = () => { const s = document.getElementById('solution');
+    out.right.push(s.classList.contains('show') && s.querySelectorAll('.step').length > (q.steps || []).length
+      && !!s.querySelector('.maffs-next') && !s.querySelector('.misconception')); };
   const show = () => { pool = [q]; qIdx = 0; total = 0; nextQ(); };
   const fake = v => { const b = document.createElement('button'); b.className = 'opt-btn'; b.dataset.val = v;
                       document.getElementById('options').appendChild(b); return b; };
   if (q.isRecognition) {
-    for (const v of q.recognitionOpts) { show(); const b = fake(v); handleRecognition(b); out.recog.push([v, b.classList.contains('correct')]); }
+    for (const v of q.recognitionOpts) { show(); const b = fake(v); handleRecognition(b); out.recog.push([v, b.classList.contains('correct')]);
+      if (b.classList.contains('correct')) screen(); }
     return out;
   }
   for (const v of q.angleOpts) {
@@ -670,6 +675,7 @@ JS_MARK = '''([lv, i]) => {
     show(); angleCorrect = true; showPhase2();
     document.getElementById('options').innerHTML = '';
     const b = fake(r); handlePhase2(b); out.reason.push([r, b.classList.contains('correct')]);
+    if (b.classList.contains('correct')) screen();
   }
   return out;
 }'''
@@ -728,6 +734,8 @@ def run_page(chromium=None, against=None, patches=None):
 
 
 def check_marks(q, m, where, fail):
+    if not m['right'] or not all(m['right']):
+        fail(where, 'right', 'a right answer does not show its reason and wait on Next')
     if q.get('isRecognition'):
         for v, ok in m['recog']:
             if ok != (v == q['answer']):
@@ -877,6 +885,9 @@ PATCH_EXTERIOR = '''(() => {
 })()'''
 
 
+PATCH_MOVES_ON = '''(() => { const real = showExplain; showExplain = (type, ok) => { if (!ok) real(type); else window.setTimeout(nextQ, 1000); }; })()'''
+
+
 def main():
     try:
         sys.stdout.reconfigure(encoding='utf-8')
@@ -915,6 +926,14 @@ def main():
         first = min(k[1] for k in extra)
         extra = {k: v for k, v in extra.items() if k[1] == first}
         s_ok, lines = selftest(banks, reasons, renders, marks, extra)
+        # SR-36: a page that moves on after a right answer, marked again.
+        _, _, _, moved = run_page(args.chromium, None, PATCH_MOVES_ON)
+        seen = Report()
+        for (lv, i), m in moved.items():
+            check_marks(banks[lv][i], m, label(lv, i, banks[lv][i]), seen)
+        caught = any('[right]' in f for f in seen.fails)
+        lines.append('  %s  a right answer that moves on by itself' % ('caught' if caught else '*** MISSED ***'))
+        s_ok = s_ok and caught
         print('\nFault-injection self-test (planted in recordings or a patched page; the file is never touched):')
         for ln in lines:
             print(ln)

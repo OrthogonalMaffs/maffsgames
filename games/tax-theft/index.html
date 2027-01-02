@@ -1319,7 +1319,8 @@ document.getElementById('stepInput').addEventListener('keydown', function(e) {
 </script>
 <script src="../../schools/assets/teacher-invite.js"></script>
 <script>MaffsInvite.mount(document.getElementById('teacherInvite'), 'tax-theft');</script>
-<script>if(window.MaffsCalc)MaffsCalc.mount(document.getElementById('calc'),{dock:document.querySelector('.step-area')});</script>
+<script>if(window.MaffsCalc)MaffsCalc.mount(document.getElementById('calc'),{dock:document.querySelector('.step-area'),
+  answer:document.getElementById('stepInput'),keepInView:document.querySelector('.input-row')});</script>
 <footer class="site-footer"><a href="/about/">About</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/leaderboards/">Leaderboards</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/spec-map/">Spec Map</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/parents/">Parent guides</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/updates/">What's changed</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/ugh-stats/">Ugh, stats</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/printables/">Printable packs</a><span class="sep">&middot;</span><a href="mailto:contact@maffsgames.co.uk">Contact</a><span class="sep">&middot;</span><a href="/privacy/">Privacy</a><span class="sep">&middot;</span><a href="/feedback/">Feedback</a></footer>
 </body>
 </html>

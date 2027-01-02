@@ -240,6 +240,51 @@ LOCK2_JS = r"""async () => {
 KATEX_DIR = None
 
 
+# SR-36: every option of every item picked; the reason line read back.
+WHY_JS = r"""() => {
+  const out = [];
+  QUESTION_LIBRARY.forEach((q, i) => {
+    [q.expr, ...q.distractors].forEach(pick => {
+      QUESTIONS = [q]; qIndex = 0; loadQuestion();
+      document.getElementById('expressionSection').style.display = 'none';
+      if (window.MaffsLock) { MaffsLock.FRESH_MS = 0; MaffsLock.fresh(document.getElementById('expressionSection')); }
+      showExpression();
+      if (window.MaffsLock) MaffsLock.fresh(document.getElementById('expressionSection'));
+      handleExprAnswer([...document.querySelectorAll('#expressionSection .opt-btn')][window._exprOpts.indexOf(pick)],
+                       window._exprOpts.indexOf(pick));
+      const w = document.querySelector('#expressionSection .why');
+      out.push([i, pick, w ? w.dataset.other : null, w ? +w.dataset.row : -1, w ? w.textContent : '',
+                !!document.querySelector('#expressionSection .katex-error'), document.documentElement.scrollWidth]);
+    });
+  });
+  return out;
+}"""
+
+
+def check_why(fails, lib, seen):
+    """The reason line compares the answer with a wrong option (the one picked, or the first) on a row where that
+    option and the item's table really differ, and says so in the row's own values."""
+    for i, pick, other, k, text, bad, width in seen:
+        q, w = lib[i], where(i) + ': the reason after %s' % pick
+        want = q['distractors'][0] if pick == q['expr'] else pick
+        if other != want:
+            fails.append('%s is missing or compares %r, not %r' % (w, other, want))
+            continue
+        key = table(parse(q['expr'], q['inputs'])[0], q['inputs'])
+        got = table(parse(other, q['inputs'])[0], q['inputs'])
+        diff = [n for n in range(len(key)) if key[n] != got[n]]
+        if not diff or k != diff[0]:
+            fails.append('%s names row %s; the first row where it differs is %s' % (w, k, diff[:1]))
+            continue
+        row = list(itertools.product([0, 1], repeat=len(q['inputs'])))[k]
+        says = 'gives %d when %s, where the table has %d.' % (
+            got[k], ', '.join('%s = %d' % z for z in zip(q['inputs'], row)), key[k])
+        if says not in text:
+            fails.append('%s reads %r, without %r' % (w, text, says))
+        if bad or width > 390:
+            fails.append('%s does not render cleanly at 390 px (width %s)' % (w, width))
+
+
 def play(fails, html):
     from playwright.sync_api import sync_playwright
     proc, base = bc.start_stub_server()
@@ -308,6 +353,10 @@ def play(fails, html):
                 fails.append('the results screen submitted %d scores (MaffsLock.finishOnce)' % lk['submits'])
             if errors:
                 fails.append('page errors: %s' % '; '.join(errors[:3]))
+            page.reload(wait_until='load')
+            page.wait_for_function('typeof QUESTION_LIBRARY !== "undefined" && typeof katex !== "undefined"',
+                                   timeout=15000)
+            check_why(fails, lib, page.evaluate(WHY_JS))
             ctx.close()
             browser.close()
     finally:
@@ -317,6 +366,8 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('library[0]', 'SR-36: a reason naming a row that agrees', 'while (k < out.length && out[k] === q.outputs[k]) k++;',
+     'k = 0;'),
     ('library', 't6-001: a point for every cell',
      """      correct++;
       totalPoints++;

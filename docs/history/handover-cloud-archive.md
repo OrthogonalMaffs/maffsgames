@@ -6,6 +6,58 @@ and the last three entries; older entries move here, newest first, unchanged.
 
 ## Moved 2027-01-02 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
 
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Differentiation Duel, Dimension Checker, Complex Converter
+
+FEEDBACK-TEACHES claim 2027-01-02 06:30: chart-interrogator, complex-converter, differentiation-duel, dimension-checker.
+
+- Close-out: #1457 (Characteristic Quest, Eigenvalue Extractor, Better Value) merged as b658bf1, route merge-pr.
+- A right answer shows the same working as a wrong one and waits on Next; each verifier checks it, with a plant. Complex Converter: Form Roulette only (Triples is a timed matching game; Argand Sniper already waits).
+- Set aside: chart-interrogator (a right reading needs new reason lines; its own PR).
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Characteristic Quest, Eigenvalue Extractor, Better Value
+
+FEEDBACK-TEACHES claim 2027-01-02 05:40: bearing-blitz, better-value, characteristic-quest, eigenvalue-extractor.
+
+- Close-out: #1456 (Word Problem Decoder, Eigenvector Engine, Squared Squirrel, Proof Builder) merged as c677941, route merge-pr.
+- A right answer shows the same working as a wrong one and waits on Next; each verifier checks it, with a plant. Bearing Blitz already shows its reason: ticked off.
+- Set aside: binomial-blaster (the bank holds no working; needs a computed reason for each question type, its own PR).
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Word Problem Decoder, Eigenvector Engine, Squared Squirrel, Proof Builder
+
+FEEDBACK-TEACHES claim 2027-01-02 03:10: word-problem-decoder, proof-builder, squared-squirrel, eigenvector-engine.
+
+- Done: a right answer shows the same why as a wrong one and waits on Next. Squirrel's nine fixed Stage 1 readings each hold a one-line reason. Each verifier checks it, with a plant.
+- Close-out: #1455 (Probability Pioneer) merged as 7608a8d, route merge-pr.
+- Proof Builder: counter-examples show their steps, a right proof order shows the proof (and its note where it has one), each right induction step shows its steps; all wait on Next. The reading time at an induction step is taken out of the score's clock.
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Probability Pioneer (and Spot the Muppet ticked off)
+
+FEEDBACK-TEACHES claim 2027-01-02 02:50: wrong-on-the-internet, equatle, spot-the-muppet, probability-pioneer.
+
+- Probability Pioneer: each Stage 1 label now gives the count ("6 of the 6 faces are below 7"); its verifier holds the count to the item's `p`, with a plant. Stages 2 and 3 already gave reasons.
+- Spot the Muppet already passes: the working shows after marking, right or wrong, and Next waits.
+- Wrong on the Internet and Equatle: asked in decisions.md, not changed.
+- Close-out: #1453 (Tax Theft, Quadratic Factoriser) merged as f5a2a00, route merge-pr.
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Tax Theft and Quadratic Factoriser
+
+FEEDBACK-TEACHES claim 2027-01-02 00:45: tax-theft, quadratic-factoriser.
+
+Close-out: #1451 (POSSIBLY-DAFT) merged as d17a099, route merge-pr, judged main run 53230521057.
+
+- Tax Theft: a right step shows its sum and waits on Next; a wrong step shows the hint, then the sum without its result, brought on screen. Its verifier recomputes both on all 20 salaries, with a wrong-figure plant.
+- Quadratic Factoriser: a right answer in all three levels (and the last guided step) shows its check or working and waits on Next; "1x" is now "x" in its brackets. Its verifier recomputes the line on every pooled item, with three plants.
+- #1366 already covered Unit Converter, Percentage Flip and Seven Bridges. Still set aside: trig-wars, standard-form-blitz, its-just-base-60-bruv.
+- Noticed, not changed: Tax Theft sends one `question_answered` per try, not one per step (ruling of 13-14 Nov 2026); a wrong guided step in Higher Quadratic Factoriser names no mistake.
+
+## 2027-01-02 (cloud): POSSIBLY-DAFT, sillier questions and more of them in Possibly, Maybe (Medium; unlisted)
+
+Close-out: #1449 (BIGGER-BIT-LOOK) merged as 86e8432, route merge-pr, judged main run 53218625949.
+
+The thirteen questions verbatim (one box: fraction, decimal or %), Pythagoras's three lines after their own questions only, the next-baby event replaced, a pool of at least 40 a stage with no round repeating the last, an unnamed wrong answer told the answer and that question's reason, drawings for dice, coin, card, bag and wheel, and the cage look. The keypad has no % key (shared file; the brief is Medium): a percentage can be typed on a keyboard, and 0 or 0/8 on the pad. `verify-chart-drawings.py` plant anchor updated with the wedge class. Owed: Project Claude plays all five stages.
+
+## Moved 2027-01-02 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
+
 ## 2027-01-01 (cloud): BIGGER-BIT-LOOK, the party table (Medium)
 
 Close-out: #1448 (PROCESS-JAN 4) merged as dbeea08, route merge-pr --await-approval (approved at f0e0bbb).

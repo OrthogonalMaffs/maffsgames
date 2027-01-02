@@ -706,10 +706,15 @@ def play_cases(fails, ctx, base):
                 fails.append('%s (%s): Next is below the fold at 390x844' % (qid, what))
             nxt.tap()
         sol = page.locator('#solution.show .maffs-next-wrap button')   # the worked solution's Next is MaffsNext (canon 7.6)
-        if want_streak == 0:
+        # SR-36: clean or not, the finished question shows its working and waits on Next
+        try:
             sol.wait_for(state='visible', timeout=8000)
-        else:
-            page.wait_for_function('document.getElementById("streakVal").textContent !== "0"', timeout=8000)
+            page.wait_for_timeout(1200)                       # longer than the old 0.8 s move-on
+            waited = sol.is_visible()
+        except PWTimeout:
+            waited = False
+        if not waited:
+            fails.append('%s: %s: a finished question does not show its working and wait on Next' % (qid, what))
         score = int(page.locator('#score').text_content())
         streak = int(page.locator('#streakVal').text_content())
         if score != want or streak != want_streak:
@@ -915,6 +920,17 @@ def main():
                 hit = [f for f in rep if f.startswith(prefix)]
                 ok = ok and bool(hit)
                 print('  self-test %-58s %s' % (what, ('caught: ' + hit[0][:100]) if hit else '*** MISSED ***'))
+        # SR-36: the played cases again, on a page where a clean question moves on by itself
+        what, call = 'a clean question that moves on past its working', 'showSolution(!qMissed);'
+        if html.count(call) != 1:
+            print('  self-test %-58s *** CANNOT PLANT ***' % what)
+            ok = False
+        else:
+            rep = []
+            play(rep, html.replace(call, 'if(qMissed) showSolution(); else MaffsLock.timer(nextQuestion, 800);'))
+            hit = [f for f in rep if 'wait on Next' in f]
+            ok = ok and bool(hit)
+            print('  self-test %-58s %s' % (what, ('caught: ' + hit[0][:100]) if hit else '*** MISSED ***'))
     for f in fails:
         print('FAIL  ' + f)
     if not ok:

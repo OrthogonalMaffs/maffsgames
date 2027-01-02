@@ -762,7 +762,7 @@ function handleRecognition(btn){
     btn.classList.add('correct');
     const s=(Date.now()-qStart)/1000;const m=1/(1+T_K*Math.log(1+s));
     score+=Math.max(1,Math.round(BASE*m));fullMarks++;
-    updateHUD();MaffsLock.timer(nextQ,1000);
+    updateHUD();showExplain(2,true);
   } else {
     btn.classList.add('wrong');
     showExplain(2);
@@ -807,7 +807,7 @@ function handlePhase2(btn){
     btn.classList.add('correct');
     const s=(Date.now()-qStart)/1000;const m=1/(1+T_K*Math.log(1+s));
     score+=Math.max(1,Math.round(BASE*m));fullMarks++;
-    updateHUD();MaffsLock.timer(nextQ,1000);
+    updateHUD();showExplain(1,true);
   } else {
     btn.classList.add('wrong');
     // Partial credit for angle only
@@ -816,21 +816,23 @@ function handlePhase2(btn){
   }
 }
 
-function showExplain(type){
-  // type 0 = wrong angle, type 1 = right angle wrong reason, type 2 = wrong recognition
+function showExplain(type,ok){
+  // type 0 = wrong angle, type 1 = reason phase, type 2 = recognition. ok (SR-36): a right answer shows the same
+  // working and reason, without the warning.
   const sol=document.getElementById('solution');
   let html='';
-  if(type===2)html+='<h3>Not quite — here\'s how to spot it</h3>';
+  if(ok)html+='<h3>Why</h3>';
+  else if(type===2)html+='<h3>Not quite — here\'s how to spot it</h3>';
   else if(type===1)html+='<h3>Angle correct — but wrong reason!</h3><div class="step" style="border-left-color:var(--accent)">In the exam, you would lose marks for an incorrect or missing reason.</div>';
   else html+='<h3>Worked solution</h3>';
   (currentQ.steps||[]).forEach(st=>{html+='<div class="step">'+st+'</div>'});
   html+='<div class="step" style="border-left-color:var(--correct)"><strong>Reason:</strong> '+currentQ.reason+'</div>';
   const also=validReasons(currentQ).filter(r=>r!==currentQ.reason);
   if(also.length)html+='<div class="step" style="border-left-color:var(--correct)"><strong>Also accepted:</strong> '+also.join('; ')+'</div>';
-  if(currentQ.misconception)html+='<div class="misconception">⚠ '+currentQ.misconception+'</div>';
+  if(currentQ.misconception&&!ok)html+='<div class="misconception">⚠ '+currentQ.misconception+'</div>';
   sol.innerHTML=html;sol.className='solution show';
   // canon 7.6: the working is up; Next waits for the student (and advances once).
-  MaffsNext.wrong({mount:sol,onAdvance:closeSol,label:'Got it — next question'});
+  MaffsNext.wrong({mount:sol,onAdvance:closeSol,label:ok?'Next →':'Got it — next question',floorMs:ok?600:undefined});
 }
 
 window.addEventListener('resize',()=>{if(currentQ&&document.getElementById('game').classList.contains('active'))drawFig(currentQ)});

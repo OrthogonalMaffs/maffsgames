@@ -169,6 +169,7 @@ body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color
 .opt-btn:disabled{cursor:default}
 .opt-btn.opt-right::after{content:' \2713';color:var(--correct);font-weight:700}
 .opt-btn.opt-wrong::after{content:' \2717';color:var(--wrong);font-weight:700}
+.worked-lines{margin:.6rem 0;text-align:center;font-size:.9rem;line-height:1.8;color:var(--body);overflow-wrap:anywhere}
 .opt-explain{margin-top:.6rem;padding:.6rem .8rem;border-left:3px solid var(--primary);background:var(--primary-dim);border-radius:0 6px 6px 0;font-size:.82rem;color:var(--body);line-height:1.5}
 
 /* ── Results ── */
@@ -505,6 +506,13 @@ function markOptions(group, key) {
   });
   return right;
 }
+// SR-36: the working, under the feedback line, after a right or a wrong answer.
+function showWorked(after, lines) {
+  const d = document.createElement('div');
+  d.className = 'worked-lines';
+  d.innerHTML = lines.map(l => '<div class="wl">' + MaffsText.html(l) + '</div>').join('');
+  after.insertAdjacentElement('afterend', d);
+}
 function showExplain(after, text) {
   const d = document.createElement('div');
   d.className = 'opt-explain';
@@ -723,41 +731,41 @@ const CONTENT = {
         finalAnswer:'(x+2)(x+3)(x-1)',hints:['Confirm f(\u22122) = 0','Divide by (x + 2)','Factorise x\u00B2 + 2x \u2212 3'] },
 
       // ── Tier 4: Answer only, hints available (Q21–Q30) ──
-      { id:21, tier:4, prompt:'Fully factorise f(x) = \\(x^3 - x^2 - 14x + 24\\).',
+      { id:21, tier:4, working:['\\(f(2) = 0\\), so \\((x - 2)\\) is a factor','Divide: \\(f(x) = (x - 2)(x^{2} + x - 12)\\)','Factorise the quadratic: \\(f(x) = (x - 2)(x + 4)(x - 3)\\)'], prompt:'Fully factorise f(x) = \\(x^3 - x^2 - 14x + 24\\).',
         scaffoldSteps:[], finalAnswer:'(x-2)(x+4)(x-3)',
         hints:['Try x = 2','After dividing by (x \u2212 2), you get x\u00B2 + x \u2212 12','x\u00B2 + x \u2212 12 = (x + 4)(x \u2212 3)'] },
-      { id:22, tier:4, prompt:'Fully factorise f(x) = \\(6x^3 + x^2 - 5x - 2\\).',
+      { id:22, tier:4, working:['\\(f(-\\tfrac{1}{2}) = 0\\), so \\((2 x + 1)\\) is a factor','Divide: \\(f(x) = (2 x + 1)(3 x^{2} - x - 2)\\)','Factorise the quadratic: \\(f(x) = (2 x + 1)(3 x + 2)(x - 1)\\)'], prompt:'Fully factorise f(x) = \\(6x^3 + x^2 - 5x - 2\\).',
         scaffoldSteps:[], finalAnswer:'(2x+1)(3x+2)(x-1)',
         hints:['The leading coefficient is 6, so try fractions too: x = \u2212\u00BD','f(\u2212\u00BD) = 0, so (2x + 1) is a factor','Quotient is 3x\u00B2 \u2212 x \u2212 2 = (3x + 2)(x \u2212 1)'] },
-      { id:23, tier:4, prompt:'The impedance of a circuit is Z(\u03C9) = \\(\\omega^3 - 6\\omega^2 + 11\\omega - 6\\). Find all values of \u03C9 where \\(Z = 0\\).',
+      { id:23, tier:4, working:['\\(f(1) = 0\\), so \\((\\omega - 1)\\) is a factor','Divide: \\(f(\\omega) = (\\omega - 1)(\\omega^{2} - 5 \\omega + 6)\\)','Factorise the quadratic: \\(f(\\omega) = (\\omega - 1)(\\omega - 2)(\\omega - 3)\\)','Each bracket gives a root: \\(\\omega = 1,\\; 2,\\; 3\\)'], prompt:'The impedance of a circuit is Z(\u03C9) = \\(\\omega^3 - 6\\omega^2 + 11\\omega - 6\\). Find all values of \u03C9 where \\(Z = 0\\).',
         scaffoldSteps:[], finalAnswer:'\u03C9=1, \u03C9=2, \u03C9=3',
         hints:['Try \u03C9 = 1','Divide by (\u03C9 \u2212 1) to get \u03C9\u00B2 \u2212 5\u03C9 + 6','Factorise: (\u03C9 \u2212 2)(\u03C9 \u2212 3)'] },
-      { id:24, tier:4, prompt:'Fully factorise f(x) = \\(x^3 + 2x^2 - x - 2\\).',
+      { id:24, tier:4, working:['\\(f(1) = 0\\), so \\((x - 1)\\) is a factor','Divide: \\(f(x) = (x - 1)(x^{2} + 3 x + 2)\\)','Factorise the quadratic: \\(f(x) = (x - 1)(x + 1)(x + 2)\\)'], prompt:'Fully factorise f(x) = \\(x^3 + 2x^2 - x - 2\\).',
         scaffoldSteps:[], finalAnswer:'(x-1)(x+1)(x+2)',
         hints:['Try x = 1','Quotient is x\u00B2 + 3x + 2','= (x + 1)(x + 2)'] },
-      { id:25, tier:4, prompt:'f(x) = \\(x^3 - x^2 - 8x + 12\\). Fully factorise. (This has a repeated root.)',
+      { id:25, tier:4, working:['\\(f(2) = 0\\), so \\((x - 2)\\) is a factor','Divide: \\(f(x) = (x - 2)(x^{2} + x - 6)\\)','Factorise the quadratic: \\(f(x) = (x - 2)(x - 2)(x + 3)\\)'], prompt:'f(x) = \\(x^3 - x^2 - 8x + 12\\). Fully factorise. (This has a repeated root.)',
         scaffoldSteps:[], finalAnswer:'(x-2)^2(x+3)',
         hints:['Try x = 2','Quotient is x\u00B2 + x \u2212 6','= (x + 3)(x \u2212 2) \u2014 repeated factor!'] },
-      { id:26, tier:4, prompt:'f(x) = \\(x^3 - 3x^2 - 10x + 24\\). Fully factorise.',
+      { id:26, tier:4, working:['\\(f(2) = 0\\), so \\((x - 2)\\) is a factor','Divide: \\(f(x) = (x - 2)(x^{2} - x - 12)\\)','Factorise the quadratic: \\(f(x) = (x - 2)(x + 3)(x - 4)\\)'], prompt:'f(x) = \\(x^3 - 3x^2 - 10x + 24\\). Fully factorise.',
         scaffoldSteps:[], finalAnswer:'(x-2)(x+3)(x-4)',
         hints:['Try x = 2','Quotient is x\u00B2 \u2212 x \u2212 12','= (x + 3)(x \u2212 4)'] },
-      { id:27, tier:4, prompt:'f(x) = \\(2x^3 - 5x^2 - 4x + 3\\). Fully factorise.',
+      { id:27, tier:4, working:['\\(f(3) = 0\\), so \\((x - 3)\\) is a factor','Divide: \\(f(x) = (x - 3)(2 x^{2} + x - 1)\\)','Factorise the quadratic: \\(f(x) = (x - 3)(2 x - 1)(x + 1)\\)'], prompt:'f(x) = \\(2x^3 - 5x^2 - 4x + 3\\). Fully factorise.',
         scaffoldSteps:[], finalAnswer:'(x-3)(2x-1)(x+1)',
         hints:['Try x = 3','Quotient is 2x\u00B2 + x \u2212 1','= (2x \u2212 1)(x + 1)'] },
-      { id:28, tier:4, prompt:'f(x) = \\(x^3 + 6x^2 + 11x + 6\\). Fully factorise. (All roots are negative.)',
+      { id:28, tier:4, working:['\\(f(-1) = 0\\), so \\((x + 1)\\) is a factor','Divide: \\(f(x) = (x + 1)(x^{2} + 5 x + 6)\\)','Factorise the quadratic: \\(f(x) = (x + 1)(x + 2)(x + 3)\\)'], prompt:'f(x) = \\(x^3 + 6x^2 + 11x + 6\\). Fully factorise. (All roots are negative.)',
         scaffoldSteps:[], finalAnswer:'(x+1)(x+2)(x+3)',
         hints:['Try x = \u22121','Quotient is x\u00B2 + 5x + 6','= (x + 2)(x + 3)'] },
-      { id:29, tier:4, prompt:'The torque on a shaft is T(x) = \\(x^3 - 7x + 6\\). Find all values of x where \\(T = 0\\).',
+      { id:29, tier:4, working:['\\(f(1) = 0\\), so \\((x - 1)\\) is a factor','Divide: \\(f(x) = (x - 1)(x^{2} + x - 6)\\)','Factorise the quadratic: \\(f(x) = (x - 1)(x + 3)(x - 2)\\)','Each bracket gives a root: \\(x = 1,\\; -3,\\; 2\\)'], prompt:'The torque on a shaft is T(x) = \\(x^3 - 7x + 6\\). Find all values of x where \\(T = 0\\).',
         scaffoldSteps:[], finalAnswer:'x=1, x=2, x=-3',
         hints:['Try x = 1','Quotient is x\u00B2 + x \u2212 6','= (x + 3)(x \u2212 2)'] },
-      { id:30, tier:4, prompt:'Given f(x) = x\u00B3 + ax\u00B2 + bx \u2212 12, f(2) = 0 and f(\u22121) = \u221218. Find a and b.',
+      { id:30, tier:4, working:['\\(f(2) = 8 + 4a + 2b - 12 = 0\\), so \\(2a + b = 2\\)','\\(f(-1) = -1 + a - b - 12 = -18\\), so \\(a - b = -5\\)','Add the two: \\(3a = -3\\)','\\(a = -1\\) and \\(b = 4\\)'], prompt:'Given f(x) = x\u00B3 + ax\u00B2 + bx \u2212 12, f(2) = 0 and f(\u22121) = \u221218. Find a and b.',
         scaffoldSteps:[], finalAnswer:'a=-1, b=4',
         hints:['f(2) = 0 gives 8 + 4a + 2b \u2212 12 = 0, so 2a + b = 2','f(\u22121) = \u221218 gives \u22121 + a \u2212 b \u2212 12 = \u221218, so a \u2212 b = \u22125','Solve simultaneously: a = \u22121, b = 4'] },
 
       // ── Tier 5: No hints (Q31–Q40) ──
-      { id:31, tier:5, prompt:'Fully factorise \\(2x^3 - x^2 - 18x + 9\\).',
+      { id:31, tier:5, working:['\\(f(3) = 0\\), so \\((x - 3)\\) is a factor','Divide: \\(f(x) = (x - 3)(2 x^{2} + 5 x - 3)\\)','Factorise the quadratic: \\(f(x) = (x - 3)(x + 3)(2 x - 1)\\)'], prompt:'Fully factorise \\(2x^3 - x^2 - 18x + 9\\).',
         scaffoldSteps:[], finalAnswer:'(x-3)(x+3)(2x-1)', hints:[] },
-      { id:32, tier:5, prompt:'f(x) = \\(x^3 + 2x^2 - 9x - 18\\). Fully factorise.',
+      { id:32, tier:5, working:['\\(f(-2) = 0\\), so \\((x + 2)\\) is a factor','Divide: \\(f(x) = (x + 2)(x^{2} - 9)\\)','Factorise the quadratic: \\(f(x) = (x + 2)(x - 3)(x + 3)\\)'], prompt:'f(x) = \\(x^3 + 2x^2 - 9x - 18\\). Fully factorise.',
         scaffoldSteps:[], finalAnswer:'(x-3)(x+2)(x+3)', hints:[] },
       // Four answer buttons, marked by dataset.val (Jon, 9 Oct 2026, FT-FIX: a proof is not machine-marked as text).
       { id:33, tier:5, prompt:'Let \\(f(x) = x^n - 2^n\\). Prove that \\((x - 2)\\) is a factor of \\(f(x)\\) for all positive integers n. Which line proves it?',
@@ -768,69 +776,69 @@ const CONTENT = {
           '\\(f(2) = 0\\), so \\((x + 2)\\) is a factor.',
           '\\(f(0) = -2^n\\), so \\((x - 2)\\) is not a factor.'],
         explain:'The factor theorem: \\((x - a)\\) is a factor exactly when \\(f(a) = 0\\). Here \\(a = 2\\), and \\(2^n - 2^n = 0\\) for every n.' },
-      { id:34, tier:5, prompt:'Torque: T(\u03B8) = \\(4\\theta^3 - 8\\theta^2 - \\theta + 2\\). Find all values of \u03B8 where torque is zero.',
+      { id:34, tier:5, working:['\\(f(2) = 0\\), so \\((\\theta - 2)\\) is a factor','Divide: \\(f(\\theta) = (\\theta - 2)(4 \\theta^{2} - 1)\\)','Factorise the quadratic: \\(f(\\theta) = (\\theta - 2)(2 \\theta - 1)(2 \\theta + 1)\\)','Each bracket gives a root: \\(\\theta = 2,\\; \\tfrac{1}{2},\\; -\\tfrac{1}{2}\\)'], prompt:'Torque: T(\u03B8) = \\(4\\theta^3 - 8\\theta^2 - \\theta + 2\\). Find all values of \u03B8 where torque is zero.',
         scaffoldSteps:[], finalAnswer:'\u03B8=2, \u03B8=1/2, \u03B8=-1/2', hints:[] },
-      { id:35, tier:5, prompt:'f(x) = \\(x^3 - 2x^2 - 4x + 8\\). Fully factorise.',
+      { id:35, tier:5, working:['\\(f(2) = 0\\), so \\((x - 2)\\) is a factor','Divide: \\(f(x) = (x - 2)(x^{2} - 4)\\)','Factorise the quadratic: \\(f(x) = (x - 2)(x - 2)(x + 2)\\)'], prompt:'f(x) = \\(x^3 - 2x^2 - 4x + 8\\). Fully factorise.',
         scaffoldSteps:[], finalAnswer:'(x-2)^2(x+2)', hints:[] },
-      { id:36, tier:5, prompt:'f(x) = \\(3x^3 + 10x^2 + 9x + 2\\). Fully factorise.',
+      { id:36, tier:5, working:['\\(f(-1) = 0\\), so \\((x + 1)\\) is a factor','Divide: \\(f(x) = (x + 1)(3 x^{2} + 7 x + 2)\\)','Factorise the quadratic: \\(f(x) = (x + 1)(3 x + 1)(x + 2)\\)'], prompt:'f(x) = \\(3x^3 + 10x^2 + 9x + 2\\). Fully factorise.',
         scaffoldSteps:[], finalAnswer:'(x+1)(3x+1)(x+2)', hints:[] },
-      { id:37, tier:5, prompt:'f(x) = \\(x^3 + px^2 + qx - 6\\). \\(f(1) = 0\\) and \\(f(-3) = 0\\). Find p and q, and fully factorise.',
+      { id:37, tier:5, working:['\\(f(1) = 1 + p + q - 6 = 0\\), so \\(p + q = 5\\)','\\(f(-3) = -27 + 9p - 3q - 6 = 0\\), so \\(3p - q = 11\\)','Add the two: \\(4p = 16\\), so \\(p = 4\\) and \\(q = 1\\)','\\(f(x) = (x - 1)(x + 2)(x + 3)\\)'], prompt:'f(x) = \\(x^3 + px^2 + qx - 6\\). \\(f(1) = 0\\) and \\(f(-3) = 0\\). Find p and q, and fully factorise.',
         scaffoldSteps:[], finalAnswer:'p=4, q=1, (x-1)(x+2)(x+3)', hints:[] },
-      { id:38, tier:5, prompt:'f(x) = \\(x^3 - 13x + 12\\). Fully factorise.',
+      { id:38, tier:5, working:['\\(f(1) = 0\\), so \\((x - 1)\\) is a factor','Divide: \\(f(x) = (x - 1)(x^{2} + x - 12)\\)','Factorise the quadratic: \\(f(x) = (x - 1)(x - 3)(x + 4)\\)'], prompt:'f(x) = \\(x^3 - 13x + 12\\). Fully factorise.',
         scaffoldSteps:[], finalAnswer:'(x-1)(x-3)(x+4)', hints:[] },
-      { id:39, tier:5, prompt:'f(x) = \\(2x^3 + 3x^2 - 8x + 3\\). Fully factorise.',
+      { id:39, tier:5, working:['\\(f(1) = 0\\), so \\((x - 1)\\) is a factor','Divide: \\(f(x) = (x - 1)(2 x^{2} + 5 x - 3)\\)','Factorise the quadratic: \\(f(x) = (x - 1)(2 x - 1)(x + 3)\\)'], prompt:'f(x) = \\(2x^3 + 3x^2 - 8x + 3\\). Fully factorise.',
         scaffoldSteps:[], finalAnswer:'(x-1)(2x-1)(x+3)', hints:[] },
-      { id:40, tier:5, prompt:'f(x) = \\(x^3 + ax^2 + bx + c\\). The roots are 1, \u22122, and 5. Find a, b, and c.',
+      { id:40, tier:5, working:['The roots give the factors: \\(f(x) = (x - 1)(x + 2)(x - 5)\\)','Expand: \\(f(x) = x^3 - 4x^2 - 7x + 10\\)','\\(a = -4, \\; b = -7, \\; c = 10\\)'], prompt:'f(x) = \\(x^3 + ax^2 + bx + c\\). The roots are 1, \u22122, and 5. Find a, b, and c.',
         scaffoldSteps:[], finalAnswer:'a=-4, b=-7, c=10', hints:[] }
     ]
   },
   test: {
     questions: [
-      { id:'T1', marks:4, prompt:'f(x) = \\(x^3 - 3x - 2\\)',
+      { id:'T1', marks:4, working:['\\(f(-1) = -1 + 3 - 2 = 0\\), so \\((x + 1)\\) is a factor','\\(f(x) = (x + 1)(x^2 - x - 2) = (x + 1)^2(x - 2)\\)','Roots: \\(x = -1,\\; 2\\)'], prompt:'f(x) = \\(x^3 - 3x - 2\\)',
         parts:[
           {label:'(a) Show that (x + 1) is a factor of f(x).',marks:1,answer:'0',answerLabel:'f(\u22121) ='},
           {label:'(b) Hence fully factorise f(x).',marks:2,answer:'(x+1)^2(x-2)',answerLabel:'f(x) ='},
           {label:'(c) Solve f(x) = 0.',marks:1,answer:'x=-1, x=2',answerLabel:'x ='}],
         learnRef:0 },
-      { id:'T2', marks:3, prompt:'f(x) = \\(2x^3 + ax^2 - 5x + 3\\)',
+      { id:'T2', marks:3, working:['\\(f(1) = 2 + a - 5 + 3 = 0\\), so \\(a = 0\\)','\\(f(-2) = 2(-8) - 5(-2) + 3 = -3\\)'], prompt:'f(x) = \\(2x^3 + ax^2 - 5x + 3\\)',
         parts:[
           {label:'(a) Given that (x \u2212 1) is a factor, find a.',marks:2,answer:'0',answerLabel:'a ='},
           {label:'(b) Find the remainder when f(x) is divided by (x + 2).',marks:1,answer:'-3',answerLabel:'Remainder ='}],
         learnRef:0 },
-      { id:'T3', marks:5, prompt:'f(x) = \\(6x^3 + 5x^2 - 3x - 2\\)',
+      { id:'T3', marks:5, working:['\\(f(1) = 6 + 5 - 3 - 2 = 6\\)','\\(f(-\\tfrac{1}{2}) = -\\tfrac{3}{4} + \\tfrac{5}{4} + \\tfrac{3}{2} - 2 = 0\\)','\\(f(x) = (2x + 1)(3x^2 + x - 2) = (2x + 1)(3x - 2)(x + 1)\\)','Roots: \\(x = -\\tfrac{1}{2},\\; \\tfrac{2}{3},\\; -1\\)'], prompt:'f(x) = \\(6x^3 + 5x^2 - 3x - 2\\)',
         parts:[
           {label:'(a) Show that f(1) \u2260 0.',marks:1,answer:'6',answerLabel:'f(1) ='},
           {label:'(b) Show that (2x + 1) is a factor.',marks:1,answer:'0',answerLabel:'f(\u2212\u00BD) ='},
           {label:'(c) Fully factorise f(x).',marks:2,answer:'(2x+1)(3x-2)(x+1)',answerLabel:'f(x) ='},
           {label:'(d) Solve f(x) = 0.',marks:1,answer:'x=-1/2, x=2/3, x=-1',answerLabel:'x ='}],
         learnRef:2 },
-      { id:'T4', marks:4, prompt:'p(x) = \\(x^3 + ax + b\\)',
+      { id:'T4', marks:4, working:['\\(p(3) = 27 + 3a + b = 0\\)','\\(p(1) = 1 + a + b = 12\\)','Subtract: \\(26 + 2a = -12\\), so \\(a = -19\\) and \\(b = 30\\)','\\(p(x) = (x - 3)(x^2 + 3x - 10) = (x - 3)(x - 2)(x + 5)\\)'], prompt:'p(x) = \\(x^3 + ax + b\\)',
         parts:[
           {label:'(a) p(x) = x\u00B3 + ax + b has a factor (x \u2212 3) and leaves remainder 12 when divided by (x \u2212 1). Find a and b.',marks:3,answer:'a=-19, b=30',answerLabel:'a, b ='},
           {label:'(b) Fully factorise p(x).',marks:1,answer:'(x-3)(x-2)(x+5)',answerLabel:'p(x) ='}],
         learnRef:3 },
-      { id:'T5', marks:3, prompt:'The characteristic equation of a matrix is \\(\\lambda^3 - 6\\lambda^2 + 11\\lambda - 6 = 0\\).',
+      { id:'T5', marks:3, working:['\\(f(1) = 1 - 6 + 11 - 6 = 0\\)','\\((\\lambda - 1)(\\lambda^2 - 5\\lambda + 6) = (\\lambda - 1)(\\lambda - 2)(\\lambda - 3)\\)','\\(\\lambda = 1,\\; 2,\\; 3\\)'], prompt:'The characteristic equation of a matrix is \\(\\lambda^3 - 6\\lambda^2 + 11\\lambda - 6 = 0\\).',
         parts:[
           {label:'Find all eigenvalues.',marks:3,answer:'\u03BB=1, \u03BB=2, \u03BB=3',answerLabel:'\u03BB ='}],
         learnRef:1 },
-      { id:'T6', marks:3, prompt:'f(x) = \\(x^3 - 7x + 6\\)',
+      { id:'T6', marks:3, working:['\\(f(3) = 27 - 21 + 6 = 12\\)','\\(f(1) = 1 - 7 + 6 = 0\\)','\\(f(x) = (x - 1)(x^2 + x - 6) = (x - 1)(x - 2)(x + 3)\\)'], prompt:'f(x) = \\(x^3 - 7x + 6\\)',
         parts:[
           {label:'(a) Find the remainder when f(x) is divided by (x \u2212 3).',marks:1,answer:'12',answerLabel:'Remainder ='},
           {label:'(b) Fully factorise f(x).',marks:2,answer:'(x-1)(x-2)(x+3)',answerLabel:'f(x) ='}],
         learnRef:0 },
-      { id:'T7', marks:4, prompt:'f(x) = \\(2x^3 - x^2 - 18x + 9\\)',
+      { id:'T7', marks:4, working:['\\(f(3) = 54 - 9 - 54 + 9 = 0\\)','\\(f(x) = (x - 3)(2x^2 + 5x - 3) = (x - 3)(x + 3)(2x - 1)\\)','Roots: \\(x = 3,\\; -3,\\; \\tfrac{1}{2}\\)'], prompt:'f(x) = \\(2x^3 - x^2 - 18x + 9\\)',
         parts:[
           {label:'(a) Show that (x \u2212 3) is a factor.',marks:1,answer:'0',answerLabel:'f(3) ='},
           {label:'(b) Fully factorise f(x).',marks:2,answer:'(x-3)(x+3)(2x-1)',answerLabel:'f(x) ='},
           {label:'(c) Solve f(x) = 0.',marks:1,answer:'x=3, x=-3, x=1/2',answerLabel:'x ='}],
         learnRef:2 },
-      { id:'T8', marks:5, prompt:'f(x) = \\(x^3 + kx^2 - 4x - 12\\)',
+      { id:'T8', marks:5, working:['\\(f(-2) = -8 + 4k + 8 - 12 = 0\\), so \\(k = 3\\)','\\(f(x) = (x + 2)(x^2 + x - 6) = (x + 2)(x + 3)(x - 2)\\)','Roots: \\(x = -2,\\; -3,\\; 2\\)'], prompt:'f(x) = \\(x^3 + kx^2 - 4x - 12\\)',
         parts:[
           {label:'(a) Given that (x + 2) is a factor, find k.',marks:2,answer:'3',answerLabel:'k ='},
           {label:'(b) Hence fully factorise f(x).',marks:2,answer:'(x+2)(x+3)(x-2)',answerLabel:'f(x) ='},
           {label:'(c) Write down the roots of f(x) = 0.',marks:1,answer:'x=-2, x=-3, x=2',answerLabel:'x ='}],
         learnRef:3 },
-      { id:'T9', marks:4, prompt:'A displacement is modelled by \\(s(t) = t^3 - 9t^2 + 26t - 24\\).',
+      { id:'T9', marks:4, working:['\\(s(2) = 8 - 36 + 52 - 24 = 0\\)','\\(s(t) = (t - 2)(t^2 - 7t + 12) = (t - 2)(t - 3)(t - 4)\\)','Displacement is zero at \\(t = 2,\\; 3,\\; 4\\)'], prompt:'A displacement is modelled by \\(s(t) = t^3 - 9t^2 + 26t - 24\\).',
         parts:[
           {label:'(a) Find s(2).',marks:1,answer:'0',answerLabel:'s(2) ='},
           {label:'(b) Find all values of t where displacement is zero.',marks:2,answer:'t=2, t=3, t=4',answerLabel:'t ='},
@@ -842,7 +850,7 @@ const CONTENT = {
               'The object\'s acceleration is zero at t = 2 and 4.'],
             explain:'\\(s(t) = 0\\) means the displacement is zero: the object is at the origin. Each root is a single root, so s changes sign and the object passes through. At rest would need \\(v = \\frac{ds}{dt} = 0\\), and \\(v = 3t^2 - 18t + 26\\) is not zero at any of them (at \\(t = 3\\), \\(v = -1\\)).'}],
         learnRef:1 },
-      { id:'T10', marks:6, prompt:'f(x) = \\(2x^3 + x^2 - 13x + 6\\)',
+      { id:'T10', marks:6, working:['\\(f(2) = 16 + 4 - 26 + 6 = 0\\)','\\(f(x) = (x - 2)(2x^2 + 5x - 3) = (x - 2)(2x - 1)(x + 3)\\)','Roots: \\(x = 2,\\; \\tfrac{1}{2},\\; -3\\)','\\(f(-1) = -2 + 1 + 13 + 6 = 18\\)'], prompt:'f(x) = \\(2x^3 + x^2 - 13x + 6\\)',
         parts:[
           {label:'(a) Show that (x \u2212 2) is a factor of f(x).',marks:1,answer:'0',answerLabel:'f(2) ='},
           {label:'(b) Hence fully factorise f(x).',marks:2,answer:'(x-2)(2x-1)(x+3)',answerLabel:'f(x) ='},
@@ -1164,6 +1172,7 @@ function focusBox(t) {
     practiceState.answers.push(correct);
     document.getElementById('p-score').textContent = `${practiceState.score} / ${practiceState.maxScore}`;
     document.getElementById('checkBtn').style.display = 'none';
+    if (q.working) showWorked(document.getElementById('feedback'), q.working);
     if (correct) {
       document.getElementById('nextQBtn').style.display = 'block';
       document.getElementById('nextQBtn').focus();
@@ -1370,6 +1379,7 @@ function renderTest() {
 
     feedback.className = 'feedback-msg ' + (allCorrect ? 'correct-msg' : 'wrong-msg');
     feedback.textContent = `${qScore} / ${q.marks} marks`;
+    showWorked(feedback, q.working);
 
     document.getElementById('tCheckBtn').style.display = 'none';
     if (allCorrect) {

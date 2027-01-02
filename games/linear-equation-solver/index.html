@@ -702,10 +702,10 @@ function finishQuestion(){
   mfg('question_answered',{game_slug:SLUG,level:level,correct:!qMissed,question_id:currentQ.id,question_index:qIdx+1});
   $('askLine').textContent = '';
   $('options').innerHTML = '';
-  if(qMissed) showSolution(); else MaffsLock.timer(nextQuestion, 800);
+  showSolution(!qMissed);   // SR-36: a clean question shows the working too, and waits on Next
 }
 
-function showSolution(){
+function showSolution(ok){
   let html = '<h3>Worked solution</h3>';
   currentQ.sol.forEach(s=>{ html += '<div class="step">' + rk(s) + '</div>'; });
   // Every other route that is just as quick (moves.r[0] is the worked solution's own route).
@@ -720,7 +720,8 @@ function showSolution(){
   sol.className = 'solution show';
   // The advance goes through MaffsNext (canon 7.6), which moves on once however it is triggered: a plain
   // onclick here was only hidden after use, so a second Enter skipped the next question unseen.
-  MaffsNext.wrong({mount: $('nextMount'), onAdvance: nextQuestion, label: 'Got it — next question'});
+  MaffsNext.wrong({mount: $('nextMount'), onAdvance: nextQuestion, label: ok ? 'Next →' : 'Got it — next question',
+    floorMs: ok ? 600 : undefined});
 }
 
 function nextQuestion(){
