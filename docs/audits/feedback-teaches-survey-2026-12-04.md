@@ -254,6 +254,7 @@ Word Problem Decoder, Eigenvector Engine, Squared Squirrel and Proof Builder pas
 
 Bearing Blitz (done already, 29 Dec), Better Value, Characteristic Quest and Eigenvalue Extractor pass (2 Jan 2027). Binomial Blaster is set aside: its bank holds no working.
 Differentiation Duel, Dimension Checker and Complex Converter (Form Roulette) pass (2 Jan 2027). Chart Interrogator is set aside: a right reading needs a reason for each reading type, which the bank does not hold.
+Formula Plug-In, Formula Unlocked, Integration Duel and Index Laws pass (2 Jan 2027). Force Resolver and Moments Master are set aside: many of their items hold no working beyond the answer. Equatle passes (Project Claude, 2 Jan 2027 04:30). Wrong on the Internet waits for its line per wrong option.
 
 Log Laws, Matrix Crunch and Scale Factor Scaling pass (2 Jan 2027). Proportion Blaster and Partial Fractions Duel are set aside: they hold no working beyond the answer.
 

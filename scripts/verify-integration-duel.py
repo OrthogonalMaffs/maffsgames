@@ -311,7 +311,12 @@ SWEEP_JS = r"""() => {
       const fb = document.getElementById('feedback').textContent;
       if (/ \+ c$/.test(q.correct) && pick === q.correct.replace(/ \+ c$/, '') && !/\+ c is missing/.test(fb))
         out.push([lv, i, pick, 'the missing constant is not named: ' + JSON.stringify(fb)]);
-      if (window.MaffsNext) MaffsNext.clear(document.getElementById('explanation').parentNode);
+      // SR-36: right or wrong, the explanation shows and waits on Next.
+      const ex = document.getElementById('explanation');
+      if (!ex.textContent.trim() || !ex.parentNode.querySelector('.maffs-next'))
+        out.push([lv, i, pick, 'no explanation with Next after a ' + (right ? 'right' : 'wrong') + ' answer']);
+      if (window.MaffsNext) MaffsNext.clear(ex.parentNode);
+      ex.textContent = '';
     }
   });
   return out;
@@ -356,6 +361,8 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('level4[0]', 'a right answer moves on by itself', '  MaffsNext.wrong({mount:document.getElementById(\'explanation\').parentNode,',
+     '  if(correct){ MaffsLock.timer(nextQ,1800); return; }\n  MaffsNext.wrong({mount:document.getElementById(\'explanation\').parentNode,'),
     ('level4[21]', 't5-001: the impulse integral keyed 8/3',
      "correct:'\\\\frac{16}{3}',\n      wrong:['-\\\\frac{16}{3}'", "correct:'\\\\frac{8}{3}',\n      wrong:['-\\\\frac{16}{3}'"),
     ('alevel[24]', "t5-002: 'ln x + c' as a wrong option", "'-x^{-2} + c','x^{-1} + c']", "'\\\\ln(x) + c','x^{-1} + c']"),

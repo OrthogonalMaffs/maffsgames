@@ -74,6 +74,16 @@ FEEDBACK-TEACHES claim 2027-01-02 07:40: log-laws, matrix-crunch, scale-factor-s
 
 - A right answer (and in Matrix Crunch a right singular flag) keeps its working up until Next; each verifier checks it, with a plant.
 - Set aside: proportion-blaster and partial-fractions-duel (no working held; new reason lines are content, their own PR).
+- Close-out: #1459 (Formula Plug-In, Formula Unlocked, Integration Duel, Index Laws) merged as a3b7bf3, route merge-pr.
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Formula Plug-In, Formula Unlocked, Integration Duel, Index Laws
+
+FEEDBACK-TEACHES claim 2027-01-02 06:55: force-resolver, moments-master, formula-plug-in, formula-unlocked, integration-duel, index-laws.
+
+- A right answer shows the same working as a wrong one and waits on Next; each verifier checks it, with a plant.
+- Close-out: #1458 (Differentiation Duel, Dimension Checker, Complex Converter) merged as 7945f0f, route merge-pr.
+- Equatle ticked off and Wrong on the Internet left for its bank of lines (Project Claude's ruling, 2 Jan 04:30).
+- Set aside: force-resolver and moments-master (many items hold no working beyond the answer; new reason lines are content, their own PR).
 
 ## 2027-01-02 (cloud): FEEDBACK-TEACHES, Differentiation Duel, Dimension Checker, Complex Converter
 

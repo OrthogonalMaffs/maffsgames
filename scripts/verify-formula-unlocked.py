@@ -300,6 +300,13 @@ SWEEP_JS = r"""() => {
       btn.click();
       const right = btn.classList.contains('correct');
       if (right !== (pick === key)) out.push([name, i, pick, right ? 'marked right' : 'marked wrong']);
+      const sol = document.getElementById('solution');
+      // SR-36: a right answer shows every worked step and waits on Next, without the wrong-answer warning.
+      if (pick === key && !(sol.classList.contains('show') && (q.steps || []).length && sol.querySelectorAll('.step').length === q.steps.length
+          && sol.querySelector('.maffs-next') && !sol.querySelector('.misconception')))
+        out.push([name, i, pick, 'a right answer does not show its working and Next']);
+      if (window.MaffsNext) MaffsNext.clear(sol);
+      sol.className = 'solution';
     }
   });
   return out;
@@ -391,6 +398,7 @@ def run(html, with_sessions=True):
 
 
 PLANTS = [
+    ('Q_GCSE[0]', 'a right answer moves on by itself', "updateHUD();showExplain(q,true);", "updateHUD();MaffsLock.timer(nextQ,1000);"),
     ('Q_ALEVEL[0]', 'r-001: s/t - at/2 offered beside the key',
      "d:['u = \\\\dfrac{s}{t} - \\\\dfrac{1}{2}at^2',", "d:['u = \\\\dfrac{s}{t} - \\\\dfrac{1}{2}at',"),
     ('Q_LEVEL4[10]', 'f0-001: g(T/(2 pi)) beside gT/(2 pi)',
