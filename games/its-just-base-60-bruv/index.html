@@ -285,10 +285,7 @@ body:not(.accessible) .stage-exit-row a.back-link,body:not(.accessible) .stage-e
 <script>
 (function () {
   'use strict';
-  // RIGHT_MS: how long a right answer shows before moving on. 3000, not 1000 (BASE-60-PLAY, point 1c): the head now carries a
-  // cuckoo line, the longest 11 words, about 2.8 s at 238 words a minute (the average adult silent reading rate for
-  // non-fiction, Brysbaert 2019); 1000 ms would not let anyone read it.
-  var SLUG = 'its-just-base-60-bruv', PER = 10, RIGHT_MS = 3000;
+  var SLUG = 'its-just-base-60-bruv', PER = 10;
   var MODES = ['stage-1', 'stage-2', 'stage-3', 'stage-4'];
   // One level of content; the roster lists KS3 and GCSE (Take a Walk's pattern): the stages are boards, not levels, each
   // its own analytics mode.
@@ -753,18 +750,20 @@ body:not(.accessible) .stage-exit-row a.back-link,body:not(.accessible) .stage-e
       }
     }
     mark(null); at('.opt');
-    mark(Q.answer); fb.innerHTML = rightHtml(deck[dealt % deck.length]); at('.opt'); at('.fb');
     c.classList.add('maffs-fb-open');
-    for (var j = 0; j < bs.length; j++) {
-      var v = bs[j].dataset.val;
-      if (v === Q.answer) continue;
-      mark(v);
-      fb.innerHTML = wrongHtml(errOf(v));
+    function screen(chosen, html) {
+      mark(chosen);
+      fb.innerHTML = html;
       // Next's footprint: MaffsNext's 44 px control with its 11 px and 2 px margins, its padding, border, font and label
       // (next-control.js), appended after the "Working" control as MaffsNext appends it, so the row wraps where the real one
       // does (fold.css's .maffs-fb-row); its own bottom edge is what must clear the fold, as the real Next's is.
       fb.querySelector('.fb-next').insertAdjacentHTML('beforeend', '<div class="maffs-next-wrap" style="display:flex"><div class="ck-next" style="display:inline-flex;align-items:center;box-sizing:border-box;height:44px;min-width:44px;margin:11px auto 2px;padding:0 26px;border:2px solid transparent;font-size:15px;font-weight:700;line-height:1;white-space:nowrap">' + esc(qi >= qs.length ? 'See results →' : 'Next →') + '</div></div>');
       at('.opt'); at('.ck-next');
+    }
+    screen(Q.answer, rightHtml(deck[dealt % deck.length]));
+    for (var j = 0; j < bs.length; j++) {
+      var v = bs[j].dataset.val;
+      if (v !== Q.answer) screen(v, wrongHtml(errOf(v)));
     }
     c.parentNode.removeChild(c);
     return low;
@@ -848,14 +847,19 @@ body:not(.accessible) .stage-exit-row a.back-link,body:not(.accessible) .stage-e
   }
   // The feedback's markup, one function each, so fitCuckoo() measures exactly what marking draws.
   function rightHtml(said) {
-    return '<div class="fb right" data-why="right" data-cuckoo="' + esc(said) + '"><div class="fb-head">' + esc('Right: ' + Q.answer + '. ' + said) + '</div></div>';
+    return '<div class="fb right" data-why="right" data-cuckoo="' + esc(said) + '"><div class="fb-head">' + esc('Right: ' + Q.answer + '. ' + said) + '</div>' +
+      workedHtml() + '</div>';
+  }
+  // The working and the row Next goes in, the same under a right and a wrong answer (canon SR-36).
+  function workedHtml() {
+    return '<div class="worked maffs-fb-more" id="b60-worked">' + Q.working.map(function (w) { return '<div class="w-line">' + line(w) + '</div>'; }).join('') + '</div>' +
+      '<div class="fb-next maffs-fb-row"><button type="button" class="maffs-fb-more-btn" aria-expanded="false" aria-controls="b60-worked">Working</button></div>';
   }
   function wrongHtml(err) {
     return '<div class="fb wrong" data-why="wrong" data-err="' + esc(err) + '">' +
       '<div class="fb-err">' + esc(LINES[err]) + '</div>' +
       '<div class="fb-ans">The answer is <b>' + esc(Q.answer) + '</b></div>' + PICS[Q.stage](Q) +
-      '<div class="worked maffs-fb-more" id="b60-worked">' + Q.working.map(function (w) { return '<div class="w-line">' + line(w) + '</div>'; }).join('') + '</div>' +
-      '<div class="fb-next maffs-fb-row"><button type="button" class="maffs-fb-more-btn" aria-expanded="false" aria-controls="b60-worked">Working</button></div></div>';
+      workedHtml() + '</div>';
   }
   // An option's mark once `chosen` (a dataset.val) is picked: right, wrong (the one chosen) or spare (neither; fold.css's
   // .maffs-spare folds it away on a short or Aa phone while the feedback shows). pick() and fitCuckoo's reach() both use it.
@@ -878,12 +882,14 @@ body:not(.accessible) .stage-exit-row a.back-link,body:not(.accessible) .stage-e
       markOpt(b, val);
     }
     ev('question_answered', { game_slug: SLUG, level: level, mode: mode, question_index: qi, question_id: Q.id, correct: right });
+    var label = qi >= qs.length ? 'See results →' : 'Next →';
     if (right) {
-      // One line, then on after a moment (canon §7.6: a right answer keeps a brisk delay).
+      // The cuckoo's line, then the working; it waits on Next (canon SR-36).
       var said = deck[dealt++ % deck.length];
+      $('qcard').classList.add('maffs-fb-open');
       cuckoo('right');
       fb.innerHTML = rightHtml(said);
-      MaffsLock.timer(advance, RIGHT_MS);
+      MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance, keep: $('ask'), label: label, floorMs: 600 });
       return;
     }
     // A wrong answer, in order: the line for the error chosen, the answer, the working, then Next (it waits).
@@ -891,8 +897,7 @@ body:not(.accessible) .stage-exit-row a.back-link,body:not(.accessible) .stage-e
     $('qcard').classList.add('maffs-fb-open');
     cuckoo('wrong');
     fb.innerHTML = wrongHtml(err);
-    MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance, keep: $('ask'),
-      label: qi >= qs.length ? 'See results →' : 'Next →' });
+    MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance, keep: $('ask'), label: label });
   }
   function advance() {
     if (state !== 'done' && state !== 'wrong') return;
@@ -939,7 +944,7 @@ body:not(.accessible) .stage-exit-row a.back-link,body:not(.accessible) .stage-e
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
   function item(id) { for (var i = 0; i < BANK.length; i++) if (BANK[i].id === id) return BANK[i]; return null; }
   window.B60 = {
-    SLUG: SLUG, MODES: MODES, PER: PER, STAGES: copy(STAGES), LINES: copy(LINES), CUCKOO: copy(CUCKOO), RIGHT_MS: RIGHT_MS,
+    SLUG: SLUG, MODES: MODES, PER: PER, STAGES: copy(STAGES), LINES: copy(LINES), CUCKOO: copy(CUCKOO),
     bank: function () { return copy(BANK); },
     ui: {
       state: function () { return state; },

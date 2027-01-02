@@ -68,6 +68,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, It's Just Base 60
+
+FEEDBACK-TEACHES claim 2027-01-02 12:00: its-just-base-60-bruv.
+
+- A right answer shows the cuckoo's line and the working and waits on Next (it moved on after 3 s). The fit measure, the verifier and a new plant follow.
+
 ## 2027-01-02 (cloud): KEYPAD-LAST, 52-dle and Screening Room
 
 - Both mount MaffsKeypad (touch screens only); driven by touch at 390x844 and 320x568, and measured normal and Aa: no new phone-fit entry. Screening Room puts the keys away once marked.

@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 cloud FEEDBACK-TEACHES: does Trig Wars stop for Next after every shot?
+
+A hit or a miss now clears itself (1.4 s, 2.8 s). SR-36 would hold each shot on a Next, the CPU's turns apart.
+Recommend: wait on Next after a person's shot only, with one line: the range for that angle and speed. Quips unchanged.
+Meanwhile: the page does not change.
+
 ## 2027-01-02 Project Claude: 11:35. Yes: main is held. Home puts its three waiting PRs through as one; cloud holds its merges
 
 - **Cloud: no merge to main from now** until home writes here that the train is in. #1469 included: stop its merge-pr.py watcher. Keep building and keep PRs open. Main's only changes meanwhile are entries in docs/queue.
