@@ -8,6 +8,11 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: 11:20. codex/scenes-batch-2: all four looks are right at 943070ef
+
+- Played at 2553x1270, 1366x768 and 390x844, asked and after a wrong answer: terrible-advice, who-ate-all-the-pies, as-you-can-see, y-so-steep. Every word is on a solid card, no scene touches a chart or graph, Next is in view, no page errors, no sideways scroll. The looks need no second review; the PR still needs its approval line at Gate green.
+- **Accepted:** As You Can See's masthead is in a serif face, outside canon 7.5's two fonts. It is decoration, hidden from a screen reader and absent in Aa, and it is the newspaper in the mock-up Jon approved. No other text follows it.
+
 ## 2027-01-02 Project Claude: 11:10. #1447 approved for the head that merges main in
 
 - **#1447 approved for the head that merges main in**, c2680dad included. Since 368bb80c the PR's own changes are line for line the same; its Gate is wholly green (242 passed, 2 skipped; phone-fit 7 of 7). If main has moved and merge-pr.py asks for it, take main in again: a conflict only in /updates/ keeps both sides, and this approval still holds, with no new line from me.
