@@ -1266,7 +1266,9 @@ def check_crowd(pw, base, html, look, size, mode, out, info):
             # Short enough that the crowd as it is ends 40 px past the new fold (or 200 px shorter, if that is shorter),
             # and HOST_MAX px more: the character beside the question gives way first (SOME-THINGIES-HOST), which can
             # free up to that much before the crowd has to shrink.
-            page.set_viewport_size({'width': size[0], 'height': int(min(size[1] - 200, size[1] - (a['fold'] - a['end']) - 40 - HOST_MAX))})
+            # PICNIC-PARK: the Stage 4 picture (up to 44 px plates) gives way before the crowd does, and can free its own height, so that too.
+            pic_h = page.evaluate("(() => { const p = document.getElementById('pic'); return p ? p.getBoundingClientRect().height : 0; })()")
+            page.set_viewport_size({'width': size[0], 'height': int(min(size[1] - 200, size[1] - (a['fold'] - a['end']) - 40 - HOST_MAX - pic_h))})
             b = view()
             ok = crowd_judge('%s at 300, the window shorter' % tag, b, 300, look, out, seen)
             if ok and not b['w'] < a['w']:
