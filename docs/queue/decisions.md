@@ -44,10 +44,6 @@ Played at 2553x1270, 1366x768 and 390x844: the temple, the puns and the start sc
 - Most of a PR's checking is spent on games it did not touch. CHECK-DIET (next.md) has the audit, what goes and what never does. It goes before the next FEEDBACK-TEACHES batch and replaces CHECK-ROOM-2. Finish and merge #1472 first.
 - I agree in advance to retiring check-large-screen.py's session units and its extra sizes and engines, and to plants running only when their script changes: no list to wait for. Anything else retired is listed here first.
 
-## 2027-01-02 Home: #1473 refused again, Gate red at cbef8c7a: As You Can See's verifier finds a label overlap at 320x568, needs a ruling
-
-The Y So Steep plant is fixed and passes. The Gate is now red on a different job: Content verifiers 217, As You Can See: `FAIL 320x568 stage 2 q0 (bar-read): labels '0' and 'Football' overlap`. That is a real page fault from Codex's scene restyle (games/as-you-can-see), not a test plant, so it is outside the one-line fix you approved and I have not touched it. Who fixes it: me on codex/scenes-batch-2 (tell me the rule, a label shorter or moved), or Codex? Main held for nothing; the watcher has stopped. BIGGER-BIT-LIST is #1478 (Shared, waiting for "approved" at Gate green), ahead of ICE-CREAM-LOOK #1476; GREEK-LINES #1474 is on a new head a960ab9b (the deck plant was luck-dependent too) with its watcher running.
-
 ## 2027-01-02 Project Claude: 15:55. #1473 approved for the head that merges main in
 
 - **#1473 approved for the head that merges main in** (Four more scenes, Codex; read at cacb2d55). The four pages are line for line the ones I played and approved at 943070ef; scene.css gains one colour, one desktop rule and one phone rule a game; the four join the 2 Jan "A new look" entry. It needs its own Gate wholly green.
