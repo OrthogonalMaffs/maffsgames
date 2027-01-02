@@ -253,6 +253,15 @@ def wait(page, js, ms=20000):
     page.wait_for_function(js, timeout=ms)
 
 
+NEXT = '.maffs-next:not([disabled])'
+
+
+def press_next(page):
+    """A person's shot stays on the board until Next (SR-36); press it, unless the battle is over."""
+    wait(page, "() => over || !!document.querySelector('%s')" % NEXT)
+    page.evaluate("() => { const b = document.querySelector('%s'); if (b) b.click(); }" % NEXT)
+
+
 def battle(page, mode, p1_hits, p2_hits):
     """Play one battle to the end. Each side fires its sure miss or a hitting shot. Returns (events, submits, hist)."""
     page.evaluate("(m) => { setMode(m); }", mode)
@@ -277,6 +286,7 @@ def battle(page, mode, p1_hits, p2_hits):
             page.evaluate("(s) => { window.__cpu = s; }", list(aim(st['tanks'], 2, p2_hits)))
         set_shot(page, p, ang, pwr)
         page.evaluate("(p) => document.getElementById('p' + p + 'fire').click()", p)
+        press_next(page)
         if mode == 'cpu':       # back to Player 1 once the CPU has replied
             wait(page, "() => over || (turn === 1 && !document.getElementById('p1fire').disabled)")
         else:                   # the other side's turn
@@ -408,6 +418,7 @@ def fire_at(page, tanks, ang, pwr):
         draw(); }""", js_tanks(tanks))
     set_shot(page, 1, ang, pwr)
     page.evaluate("() => { const r = Math.random; Math.random = () => 0.5; document.getElementById('p1fire').click(); Math.random = r; }")
+    press_next(page)
     wait(page, "() => turn === 2 || over")
     return page.evaluate("() => tanks[2].some(t => !t.alive)")
 
@@ -462,6 +473,7 @@ def check_advice(fails, page):
                     page.evaluate("() => { const r = Math.random; let first = true; "
                                   "Math.random = () => first ? (first = false, 0.5) : r(); "
                                   "document.getElementById('p1fire').click(); Math.random = r; }")
+                    press_next(page)
                     wait(page, "() => turn === 2 || over")
                     # the miss message, as the game set it (it clears it again before the next turn)
                     text = page.evaluate("() => (window.__msgs.find(m => m[0] === 1 && m[1]) || [1, ''])[1]")
@@ -478,6 +490,86 @@ def check_advice(fails, page):
                                                                   'the advised angle change' if da else 'the advised power change'))
     if bad > 4:
         fails.append('trig-wars-t2-004: %d more false pieces of advice in %d misses read' % (bad - 4, seen))
+
+
+def expected_line(tanks, p, ang, pwr):
+    """SR-36: the line for a shot with no scatter, from this file's own copy of the flight."""
+    hit, lx = outcome(tanks, p, ang, pwr)
+    who = 'At %d° and power %d your shell ' % (ang, pwr)
+    if hit is not None:
+        return who + 'hit the tank.'
+    if lx <= -9.5 or lx >= BW + 9.5:
+        return who + 'flew off the board, beyond the nearest tank.'
+    alive = [t for t in tanks[p] if t['alive']]
+    src = (alive[-1] if p == 1 else alive[0])['x']
+    tgt = min((t['x'] for t in tanks[2 if p == 1 else 1] if t['alive']), key=lambda e: abs(lx - e))
+    past = (lx - tgt) * (1 if p == 1 else -1)
+    pct = math.floor(abs(past) / abs(tgt - src) * 100 + 0.5)
+    return who + 'came down %s the nearest tank, by %s%% of the distance to it.' % (
+        'short of' if past < 0 else 'beyond', 'less than 1' if pct < 1 else pct)
+
+
+SHOT_JS = r"""([t, mode, p, ang, pwr]) => {
+  setMode(mode); window.cpuShot = function () {};
+  for (const q of [1, 2]) t[q].forEach((v, i) => { tanks[q][i].x = v.x; tanks[q][i].y = v.y; tanks[q][i].alive = true; });
+  turn = p; setButtons(true);
+  if (p === 2) document.getElementById('p2fire').disabled = false;
+  MaffsLock.fresh(firePanel(p));
+  document.getElementById('p' + p + 'ang').value = ang; document.getElementById('p' + p + 'pwr').value = pwr;
+  const r = Math.random; let first = true; Math.random = () => first ? (first = false, 0.5) : r();
+  fire(p); Math.random = r;
+}"""
+
+
+def check_line(fails, page):
+    tag = 'trig-wars-sr36'
+    seen = {'hit': 0, 'short of': 0, 'beyond': 0, 'off the board': 0}
+    bad = 0
+    for p1, p2 in ((30, 760), (90, 840)):
+        tanks = {1: [{'x': p1 + 46 * k, 'y': ty(p1 + 46 * k), 'alive': True} for k in range(3)],
+                 2: [{'x': p2 + 46 * k, 'y': ty(p2 + 46 * k), 'alive': True} for k in range(3)]}
+        for p in (1, 2):
+            shots = [(a, w) for a in (20, 38, 45, 63, 80) for w in (30, 55, 68, 80, 100)] + [aim(tanks, p)]
+            want = [expected_line(tanks, p, a, w) for a, w in shots]
+            got = page.evaluate("""([t, p, shots]) => { setMode('human');
+                for (const q of [1, 2]) t[q].forEach((v, i) => { tanks[q][i].x = v.x; tanks[q][i].y = v.y; });
+                return shots.map(([a, w]) => { const e = simulateShot(p, a, w, 0), s = shotSource(p).x;
+                  const tg = e.hit || nearestEnemy(p, e.x); return shotLine(p, a, w, e, s, tg.x); }); }""",
+                                [js_tanks(tanks), p, shots])
+            for (a, w), x, y in zip(shots, want, got):
+                for k in seen:
+                    seen[k] += k in x
+                if x != y:
+                    bad += 1
+                    if bad <= 3:
+                        fails.append('%s: P%d at %d deg, V %d: the line says "%s", the flight gives "%s"' % (tag, p, a, w, y, x))
+    if not all(seen.values()):
+        fails.append('%s: the shots checked never give every kind of line (%s)' % (tag, seen))
+    # On the board: a person's shot shows the line and waits on Next; the CPU's does neither.
+    for mode, p, a, w in (('cpu', 1, 85, 20), ('cpu', 1) + aim(tanks, 1), ('human', 2, 45, 55), ('cpu', 2, 45, 55)):
+        page.evaluate(SHOT_JS, [js_tanks(tanks), mode, p, a, w])
+        person = mode == 'human' or p == 1
+        if person:
+            try:
+                wait(page, "() => !!document.querySelector('.maffs-next')", ms=5000)
+            except Exception:       # noqa: BLE001
+                fails.append("%s: %s, P%d's shot moved on with no Next" % (tag, mode, p))
+                continue
+            page.wait_for_timeout(300)
+            r = page.evaluate("(p) => [document.getElementById('p' + p + 'line').textContent, turn, "
+                              "document.querySelectorAll('#p' + p + 'next .maffs-next').length]", p)
+            if r != [expected_line(tanks, p, a, w), p, 1]:
+                fails.append('%s: %s, P%d at %d deg, V %d: line, turn, Next = %s (the shot\'s own line, the same turn, '
+                             'one Next)' % (tag, mode, p, a, w, r))
+            press_next(page)
+            page.wait_for_function("(p) => turn !== p", arg=p, timeout=5000)
+            if page.evaluate("(p) => document.getElementById('p' + p + 'line').textContent", p):
+                fails.append('%s: the line stays after Next' % tag)
+        else:
+            page.wait_for_function("() => turn === 1", timeout=8000)
+            if page.evaluate("() => !!document.querySelector('.maffs-next') || "
+                             "!!document.getElementById('p2line').textContent"):
+                fails.append("%s: the CPU's shot showed a line or a Next" % tag)
 
 
 def run(html):
@@ -502,7 +594,7 @@ def run(html):
             page.wait_for_function("typeof fire === 'function' && typeof refreshTrig === 'function'", timeout=8000)
             page.evaluate("() => { window.__msgs = []; const m0 = msg; "
                           "msg = function (p, t) { window.__msgs.push([p, t]); return m0(p, t); }; }")
-            for check in (check_scoring, check_panel, check_triangle, check_hits, check_advice):
+            for check in (check_scoring, check_panel, check_triangle, check_hits, check_advice, check_line):
                 try:
                     check(fails, page)
                 except Exception as e:      # a page that never reaches the state a check waits for fails it
@@ -526,6 +618,10 @@ PLANTS = [
      'const vxV=(pwr*cosV).toFixed(1);', 'const vxV=(pwr*cosV*0.28).toFixed(1);'),
     ('trig-wars-t2-003', 't2-003: the ground tested before the hit',
      'if(hit && tHit<=tGround) return', 'if(hit && tGround>1) return'),
+    ('trig-wars-sr36', 'SR-36: a miss measured from the wrong tank',
+     'Math.abs(past)/Math.abs(tgtX - srcX)*100', 'Math.abs(past)/Math.abs(tgtX)*100'),
+    ('trig-wars-sr36', 'SR-36: a person\'s shot moving on by itself',
+     'if(personFires(p)) MaffsNext.wrong(', 'if(false) MaffsNext.wrong('),
 ]
 # The sweep's text, planted back: checked by text_fails alone (no battle needed).
 TEXT_PLANTS = [

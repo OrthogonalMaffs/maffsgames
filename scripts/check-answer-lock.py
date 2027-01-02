@@ -1367,12 +1367,13 @@ def st_network_old(games):
     return []
 
 
-# WRONG-PAUSE-NEXT's plants: the pause game as it is passes; each change below must FAIL the pause check.
+# WRONG-PAUSE-NEXT's plants: the pause game as it is passes; each change below must FAIL the pause check. Each plant
+# rides on the shared Next control's include, never on the game's own handler text, which a game may rightly rewrite.
 PAUSE_GAME = 'binomial-blaster'
 NEXT_INCLUDE = '<script src="../../schools/assets/next-control.js"></script>\n'
 PAUSE_PLANTS = (
-    ("its wrong path back to MaffsLock.timer(adv,1000)",
-     'if(ok)MaffsLock.timer(adv,1000);else showAnswer(q)', 'MaffsLock.timer(adv,1000)'),
+    ("a wrong answer back on a 1 s timer, with no Next",
+     NEXT_INCLUDE, NEXT_INCLUDE + '<script>MaffsNext.wrong=function(o){MaffsLock.timer(o.onAdvance,1000)};</script>\n'),
     ("a Next that advances by itself in under 2 s (MaffsNext's fallback at 400 ms)",
      NEXT_INCLUDE, NEXT_INCLUDE + '<script>(function(){var w=MaffsNext.wrong;MaffsNext.wrong=function(o){'
                                   'o.fallbackMs=400;return w(o)}})();</script>\n'),
