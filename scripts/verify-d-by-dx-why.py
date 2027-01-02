@@ -159,6 +159,7 @@ PER = 8
 PER_STAGE = 12
 FOOTER = 40
 SIZES = [(375, 667), (390, 844), (1280, 720), (1366, 768), (1920, 1080), (2560, 1440)]   # the last two under the large-screen zoom
+SIZES = bc.replay_sizes(SIZES, GAME)    # CHECK-DIET: the layouts this page itself has
 SMALL = (320, 568)   # canon §7.6.1's smallest phone: normal mode only (Aa at 320 x 568 is the recorded exception)
 PLAY_SIZES = [(375, 667), (1280, 720)]
 START_SIZES = [(320, 568), (375, 667), (1280, 720), (1920, 1080)]

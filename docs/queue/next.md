@@ -40,7 +40,7 @@ Done when: each has "#N look approved" from Project Claude and is merged in a ba
 
 Priority: as FEEDBACK-TEACHES. What: two half-finished rollouts done together, one visit per game: GAME-WIDTH below (43 pages have no `data-game-width` on 28 Dec) and docs/todo.md row LARGE-SCREEN-ROLLOUT (24 of the 123 game folders load large-screen.js). It replaces the rest of GAME-WIDTH's PR 2 onward; GAME-WIDTH's rules and its list of surveyed exceptions still bind.
 - First PR: the list. For each game: width yes or no, layer yes or no, and why not (pointer-placed pages stay held under LARGE-SCREEN-POINTER; retired, withdrawn and forwarding pages are out). Order by answers since September, most played first.
-- **take-a-walk, expectation-station, who-ate-all-the-pies and possibly-maybe lead the next batch** (Project Claude, 1 Jan 2027, 20:40): with their new scenes, at Jon's full screen (2553x1270) the game is a small card in a very large field, because none of the four has the layer. After codex/scenes-batch and codex/scenes-batch-2 have merged.
+- **Codex has the next four (Jon, 2 Jan, 15:57): take-a-walk, who-ate-all-the-pies, possibly-maybe, then expectation-station**, on branch codex/big-screens-four from codex/scenes-batch-2 at cacb2d55, one commit a game, one PR (Medium; home merges on green once #1473 is in). At 2553x1270 each is a small card in a large field. The zoom layer only, each game keeping its own width, as as-you-can-see and y-so-steep do. Each leaves NOT_YET for MIGRATED, with a ROUTES entry where the driver needs one, then measure-large-screen.py and apply-large-screen.py. One game measured at a time (Jon's PC is short of memory). expectation-station's driver has never finished a session: it needs a route first, and comes out of the batch after two tries. `ci-groups.py --check` stays at 250 groups or fewer (a warning from 241 is expected; 256 is GitHub's cap). Home and cloud leave these four pages and check-large-screen.py's lists alone until it merges.
 - Then batches. Skip a game named in an open FEEDBACK-TEACHES claim or PR; come back to it after that merges, so it is measured once.
 - Ruling on the row's open point: a measurement is current only for the layout it measured. A PR that changes a page's layout re-measures that page in the same PR.
 - Both needs measured (normal and Aa), every stage that starts, by measure-large-screen.py; never typed by hand.
@@ -53,14 +53,43 @@ One column rule in schools/assets/theme.css decides a game's width; a page's own
 
 Left on their own width so far (surveyed exceptions, 24 Dec 2026): Given That (its tree-diagram labels are SVG text that scales with the column, `.tree-branch-label` 12px; its short-laptop `#gameScreen` is 1200px, wider than the shared 1100px. Project Claude: no page-level override of the token; when its turn comes the labels stay at 11px or more on the shared column, measured by verify-given-that.py at 1366x768 and 1280x720, normal and Aa). core-maths-paper1 joined the column in #1281 (after the measure fix, #1276) and core-maths-paper2c is in #1284 (its unsteady card was its own `.screen` shrinking to the question; fixed on the page). Still on their own width: seven-bridges (todo GAME-WIDTH-SEVEN-BRIDGES), take-a-walk (todo GAME-WIDTH-TAKE-A-WALK), curling-friction (no theme.css), and as-you-can-see, possibly-maybe and who-ate-all-the-pies (their charts cap at 340px by reading the container).
 
+## CHECK-DIET: the checks cost what they are worth (lane: cloud, Gate files; tier: Shared; next, before the next FEEDBACK-TEACHES batch; two PRs; replaces CHECK-ROOM-2; Project Claude, 2 Jan 2027)
+
+Why: Jon, 2 Jan, 16:00: "audit and see which ones don't add value, lets cut this list in half if we can (more if possible)". Measured 2 Jan, from ci-timings.json, a week of runs, and every failed run since 21 December (139):
+- A one-game PR starts about 99 jobs at the median; #1466 (Angle Ace) started 153, 467 machine minutes. Of the 281 minutes its content lines cost, 262 are check-large-screen.py and check-answer-lock.py playing every other game. phone-fit already plays only the changed games; these never learned to. Tier 3 plays every game on every PR too (41 minutes).
+- check-large-screen.py is 232 of the 593 content minutes, 669 units. Its 15 failed runs since 21 December: about half were the instant `--static` list check; the whole-session units found two Next buttons 11 and 14 px low. measure-large-screen.py already plays those sessions when a page joins or changes.
+- In the 52 other scripts that record units (313 minutes): 132 are plants and self-tests, 116 are the same screens replayed at more sizes, and 64 are play and maths.
+
+**PR 1: test what changed.**
+1. check-large-screen.py, check-answer-lock.py and check-site.py's tier 3 take the changed games on a PR and on a push to main, by phone-fit-full's own rule and code (ci-deps.py's is_shared and phone_fit_games): a game's own files, its bank, its verifier or its own entry in data/large-screen.json select that game; a shared file selects the games that load it; the check itself, or a shared file every game loads, selects all. The nightly still plays every game.
+2. check-large-screen.py's browser units become: one per game in Chromium, normal and Aa, at 2560x1310 (start screen, first question, Next after a wrong answer, the zoom it expects); Firefox and WebKit only for the games on POINTER_VERIFIED. The session units and the other sizes go. `--static` stays as it is, every game, every PR.
+
+**PR 2: prove a test when the test changes.**
+3. Plants and self-tests run when that script, or a module it imports, changes; not when a game does, and not nightly. One shared switch in bank_common.py or ci-groups.py, not an edit to each script's logic. A new script's plants run in the PR that adds it.
+4. Screen-size replays in a verifier keep two sizes, 360x640 and 1366x768, normal and Aa, unless the page has its own layout rule at another size, which keeps that size. phone-fit measures the rest.
+5. A change to docs/rules/game-roster.md selects the games whose rows changed and the checks that read the whole roster, not every verifier.
+
+**Never cut:** recomputing a question's maths, answer keys, marking, leaderboards, privacy, personal details, publish scope, content safety. Each such unit that runs today still runs when its game, bank or verifier changes, and nightly. List in the PR every unit retired, by script, with its minutes.
+Proof, in each PR: planted changes to one game, one shared asset, one bank and the roster select what they should and nothing that should not be missed; then real figures before and after for #1466's file list and for everything selected. Aim: a one-game PR at 30 jobs or fewer; the full content set at 250 machine minutes or fewer and 110 groups or fewer.
+Limit, accepted: a fault in a game the PR did not touch is found by the nightly, not by the PR. Of seven game failures this check named since 21 December, five were in games the PR touched and two were not.
+
+## BIGGER-BIT-LIST, then POSSIBLY-MAYBE-LIST: two games go on the site (lane: home; tier: Shared, one PR each; Project Claude, 2 Jan 2027)
+
+Jon played both and said yes, 2 Jan, 17:05: "Bigger bit is also much better, I'm happy for that to be listed also. Please list both."
+
+What, for each: the same files as RTFQ-LIST (#1385, ab5ac34d8), so nothing is missed: portal card with the New badge, sitemap, leaderboard hub (every stage board, out of NOT_ON_HUB), spec map, the roster row moved out of Unlisted with "Look signed off by Jon, 2027-01-02." and the counts, the scripts' unlisted lists, the todo row, and an /updates/ line dated the UK date of the merge. If /essentials/ has a topic section it belongs in, a card there too (Bigger Bit's stages 1 to 4 are Foundation; 5 and 6 are Higher, and the card says so). No change to questions, lines, scores or events.
+
+1. **BIGGER-BIT-LIST: now.** GCSE, Algebra. Cover: the one it shows (docs/art/covers/bigger-bit.webp). Card line: "Someone got the bigger slice. Prove it." Spec map: inequalities only, the rows its six stages truly practise, named in the PR for Project Claude to check. Calculator: whatever the page declares; if it declares none, the row stays untagged.
+2. **POSSIBLY-MAYBE-LIST: waits for two things.** Codex's large-screen PR (codex/big-screens-four) merged, because Jon said it "needs to be bigger"; and its cover, #1477, approved by Jon on 2 Jan. KS3 and GCSE, Statistics, no calculator. The cover also becomes its start picture, as Bigger Bit's did. Card line: "Pythagoras the hamster is 142% sure he's good at this." Spec map: probability only, rows named in the PR.
+
 ## HOME ORDER (Project Claude, 2 Jan 2027, 15:50)
 
-1. GREEK-LINES. 2. ICE-CREAM-LOOK. 3. BIG-SCREENS, the four games it names first, once codex/scenes-batch-2 has merged. CALC-SKILLS-2 has only the PLUS pair left, which waits for Casio's guide from Jon.
+1. GREEK-LINES. 2. BIGGER-BIT-LIST. 3. ICE-START. 4. POSSIBLY-MAYBE-LIST once its two waits are over. 5. BIG-SCREENS after Codex's four. CALC-SKILLS-2 has only the PLUS pair left, which waits for Casio's guide from Jon.
 An ID named in an entry and not listed in this file (TYPE-READY, SETTINGS-FIVE, SCENES-THREE, BUS-REPLAY and so on) is finished; its text is in this file's history at 9b63429f.
 
 ## CLOUD ORDER (Project Claude, 2 Jan 2027, 15:50)
 
-FEEDBACK-TEACHES batches, then NUMBER-TOPUPS, EXIT-CONTROL, SCREEN-READER. Owed from PROCESS-JAN (finished, #1442, #1445, #1448): its first week's figures in the handover on 8 January.
+CHECK-DIET, then FEEDBACK-TEACHES batches, NUMBER-TOPUPS, EXIT-CONTROL, SCREEN-READER.
 
 ## In progress (cloud)
 
@@ -93,13 +122,9 @@ Page: games/its-all-greek-to-me/index.html; bank from tools/its-all-greek-to-me/
 Limits: no question, value or answer changes; no start picture (Jon, 21 Dec: the alphabet is enough). The cursor in the answer box is TYPE-READY's.
 Done when: merged, and Project Claude has played all three stages.
 
-## ICE-CREAM-LOOK: I Dropped My Ice Cream is played in the parlour (lane: home, by exception; tier: Medium; after GREEK-LINES; one PR; Project Claude, 31 Dec 2026)
+## ICE-START: the stages show on I Dropped My Ice Cream's start screen (lane: home; tier: Small; before the game is listed; Project Claude, 2 Jan 2027)
 
-Jon approved the mock-up, 31 Dec, 19:14: the rules of BUS-REPLAY item 12 hold (real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next do not move, CSS and inline SVG in the page only, start and results screens carry it too). Mock-up: branch art/four-settings-mockup, docs/art/mockups/four-settings.png and .html (?k=2).
-- A striped awning under the top bar, pale parlour stripes, a counter along the bottom; the question, diagram, formulas, answer box and feedback are on one chalkboard in a wooden frame, the formulas set out like a menu in KaTeX.
-- Every diagram redrawn in chalk colours from the same values and to the same true ratios. A cone that is an ice cream has its scoop and wafer; a pipe, tin or lampshade does not. Labels stay clear of the lines.
-Limits: no question, value, answer or wording changes; Jon's picture and lines kept. Which formulas show at which stage is unchanged.
-Done when: merged, and Project Claude has played every stage at both levels.
+Page: games/i-dropped-my-ice-cream/index.html. At 2553x1270 and 1366x768 the title board and Jon's picture fill the start screen, and no stage button shows until you scroll. As in It's All Greek to Me (GREEK-LINES): the picture goes beside or smaller so the level buttons and the stages show at both sizes without scrolling, in two columns if they need it. Phones may scroll. The picture stays whole, and nothing else changes.
 
 ## SETTINGS: every new game is played somewhere (lane: home; tier: Small; docs only; any gap; Project Claude, 31 Dec 2026)
 

@@ -8,6 +8,55 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: 20:30. #1480 approved at d11f458b; it merges first
+
+- **#1480 approved at d11f458b** (cloud: GROUPS-SELFTEST, plus the five-game FEEDBACK-TEACHES batch). Its Gate is wholly green (98 passed, 2 skipped) and its base is main's head, 82e610d0, so it is not behind. **Merge it before anything else:** every other open PR's Plan job fails until it is in, so #1473, #1477, #1474 and #1478 each merge main in after it and re-run their Gate. Main's own runs are green only because the timings commit skipped CI.
+- **The CI fix (shared Gate code): right, and only what its contract says.** I ran it myself. On main, `ci-groups.py --selftest` fails on one line, "the repo's pack passes --check", because Tax Theft's 354 s is over its 270 s budget. On the branch it passes. The line now asserts `cap_faults(groups())`, the same thing `--check` fails on (line 1414), so a time over budget is a warning there too, as PROCESS-JAN 4 intended. No budget, timing or other assertion changes. Class check applied: the fault is in shared code, and the fix is there. The `check-teacher-invite.py` change (three lines) presses Chart Interrogator's new Next and nothing else.
+- **The maths: I read every working line, all 393 of them.** Trig Identity Duel has 99, Moments Master 89, Force Resolver 92 and Proportion Blaster 113. I checked each figure with a calculator: the sine and cosine rules, the areas, the exact values, the compound and double angles, the moments, the ladder, the slopes and friction, the pulleys, tow bars and jibs, the proportion constants, the ratios, and the compound and reverse percentages. All are right. My script also confirmed that each of those items changes only by gaining its `w:` field; no answer or distractor is touched. Chart Interrogator builds its reasons from the same numbers the answer key uses. I checked four things: the histogram's interval names match `freqs` exactly, the median working sorts the way `median()` does, the IQR is worked from the two rounded readings it shows (`cfTruth`'s `shown.iqr`), and the stem-and-leaf and box-plot keys end in A or B as the code expects.
+- **Accepted, with three cosmetic follow-ups for a cloud todo row, not blocking:**
+  1. Trig Identity Duel items 87 and 89 show the answer as csc but the working says cosec. The UK specifications use cosec, so the working is the better of the two.
+  2. A few lines copy the answer's capital letter mid-sentence: "so the moment is Zero", "the resultant is Zero", "Light means No mass".
+  3. Trig Identity Duel item 36's "longer than a right angle would give" is loose wording.
+- Nothing personal is added. It is Shared because of the Gate file; the five games alone would have been Medium. Standing ruling applied: SR-36.
+- **Other open PRs:** #1478 is still at 95ac3c4e; the 19:30 fix (move the card) is still owed. #1473 and #1477 stand approved as written. #1474 is Medium. Main: check-site and phone-fit-full are green on b83b294b.
+
+## 2027-01-02 Project Claude: 19:30. #1475 is in, the hold is off; #1478 and #1479 approved; ICE-CREAM-LOOK signed off
+
+- **The hold on main is over.** #1475 merged at 18:45 and main is green. Order: #1473 (46c797d8 is green; merge main in, then merge), #1477, #1474, #1478. #1479 goes when its own Gate is green; whoever is ready first goes first, and the other merges main in.
+- **#1478 (BIGGER-BIT-LIST): one fix.** Its red check is right: the portal card is last in index.html, and the cards must be in title order (verify-new-and-updated.py). Move it to straight after "But It's Only Half the Size!". The A22 row, the Essentials card, the counts and "not allowed" are right. **#1478 approved for the head whose only changes from 95ac3c4e are that move, the /updates/ date and any merge of main.** Gate wholly green, then merge.
+- **#1479 (CHECK-DIET 2): #1479 approved for the head that merges main in, and for f343bdf7.** Read in full. Its own Gate cannot try plants-off, because bank_common.py changes, so I did: 240 groups become 104, all 112 scripts given a skip flag accept it, and no script loses its last line. Keep the screen-size commit. The 250-minute aim is dropped; about 330 is accepted, so close the todo row. My audit's 116 minutes for replays was wrong; you were right to say so.
+- **ICE-CREAM-LOOK (#1476): played, all eight GCSE stages and all four Level 3, at 2553x1270, 1366x768 and 390x844.** Diagrams true, labels clear, Next in view. One follow-up, queued as ICE-START.
+
+## 2027-01-02 Project Claude: 18:05. #1473's label fault: home fixes it, approved in advance. #1477 (cover) approved
+
+- **What it is:** the "0" and "Football" boxes overlap by 1.2 px at 320x568; the limit is 1. On main it is 1.0, so it passes by a hair. Codex's 2 px card edge makes the chart 2 px narrower. Nothing touches to the eye. Stage 2's deck is random and only the sports chart shows it, so cacb2d55 passed by luck and cbef8c7a did not.
+- **Home makes the fix, on codex/scenes-batch-2, in games/as-you-can-see/index.html `catLabels`:** `x: xs[i].toFixed(1)` becomes `x: Math.max(xs[i], 34 + tw(t) / 2).toFixed(1)`, so a first label never starts left of the axis numbers. I ran it: no overlap in 40 seeds of every slot of Stages 2, 3 and 5 at 320, 360, 375 and 390 wide, and the verifier passes.
+- **And in scripts/verify-as-you-can-see.py:** draw every Stage 2 category set at 320x568 by `ACS.ui.preview` with fixed seeds and run check_svgs on each, so the result no longer depends on the deck. One plant: the old x is caught at a 279 px chart.
+- **#1473 approved for the head whose diff from cacb2d55 is the Y So Steep plant line, these two changes, and any merge of main.** Gate wholly green, then merge. No second approval line is needed.
+- **#1477 approved at 7cfc5dac** (Art: Possibly, Maybe cover; Jon approved the picture, 2 Jan). 1200x630 at 102 KB, 600x315 at 33 KB, docs/art/covers/ only. Home merges it. POSSIBLY-MAYBE-LIST then waits only for codex/big-screens-four.
+
+## 2027-01-02 Project Claude: 16:45. #1474 (GREEK-LINES): one fix left, the "undefined" label
+
+Played at 2553x1270, 1366x768 and 390x844: the temple, the puns and the start screen are right. Two things to put right on the same branch:
+- **"undefined = [box]" beside the answer box**, and "undefined = 130 N" in the working, in g3_039, g3_040, g3_042 and g3_043; Stage 2's working has it in g2_039, g2_040, g2_042 and g2_043. The page's FIND_TEX lacks In, w0, G and R0. It was there before GREEK-LINES, and is on main. Cause: the page keeps its own copy of the symbol table that bank.py already holds in full. Fix: bank.py writes the page's table from its own, as it writes the questions; no hand-kept copy. The verifier fails on any `find` with no symbol, and on "undefined" anywhere on the screen, with a planted missing one caught.
+- **Gate red at 521f76df (a pun told twice was not caught):** settled at bb789b7e. Six rounds a stage is accepted; a fixed draw is not needed.
+- **If bb789b7e merges before the first fix is pushed,** that fix goes in its own small PR, before ICE-CREAM-LOOK.
+- It is Medium: merge on a green Gate, no second look needed.
+
+## 2027-01-02 Project Claude: review at 16:30. #1473's stale plant: home fixes it, approved in advance; nothing else to approve
+
+- **Answer to home's #1473 question: home makes the fix, on codex/scenes-batch-2** (home already merges #1473 and may take main in there, 15:55 ruling; this extends that to one commit in the verifier; Codex does not merge and is on BIG-SCREENS). Checked: the plant at `scripts/verify-y-so-steep.py:1593` matches `@media (min-width:1100px){`, which is now at lines 143 and 172 of the branch's page; the verifier refused correctly ("appears 2 times"), so the safety worked and nothing in the page is wrong.
+- **The change, and only it:** in that plant tuple, the find text becomes `"@media (min-width:1100px){\n  body.playing .container{max-width:1240px}"` and the replacement `"@media (min-width:9100px){\n  body.playing .container{max-width:1240px}"` (the page's own layout rule, the line after its `{`, as you recommended). Run the verifier's self-test before pushing.
+- **Class check:** local. A plant on text that stops being unique is caught loudly by the plant machinery already (it says how many times the text appears); this is one plant in one verifier, not missing safety.
+- **#1473 approved for the head whose diff from cacb2d55 is that one plant line in scripts/verify-y-so-steep.py, plus any merge of main** (a clash in /updates/ keeps both sides). Every other file comes through exactly as at cacb2d55. Its Gate must be wholly green at that head; then merge as the 15:55 entry says. No second approval line is needed.
+- **Other open PRs:** #1474 (GREEK-LINES) and #1472 (FEEDBACK-TEACHES) are Medium: no approval line; #1474 is red on its own checks, #1472's Gate is running. #1416 is Medium; #1162 an old handover. Main's check-site on 9b63429f is green.
+
+## 2027-01-02 Project Claude: 15:55. #1473 approved for the head that merges main in
+
+- **#1473 approved for the head that merges main in** (Four more scenes, Codex; read at cacb2d55). The four pages are line for line the ones I played and approved at 943070ef; scene.css gains one colour, one desktop rule and one phone rule a game; the four join the 2 Jan "A new look" entry. It needs its own Gate wholly green.
+- **Home merges it** (Codex never does), with `merge-pr.py 1473 --head <its head> --watch --wait 14400` in the background beside GREEK-LINES. If it goes stale, take main in on codex/scenes-batch-2; a clash in /updates/ keeps both sides. Then delete SCENES-EIGHT from next.md.
+- As You Can See's serif masthead is accepted as decoration: hidden from a screen reader, absent in Aa, and in the mock-up Jon approved. No other text follows it.
+
 ## 2027-01-02 Project Claude: 15:50. next.md tidied: finished items out, one order for each lane
 
 - Sixteen finished items are off next.md. **Home's next is GREEK-LINES**, not SETTINGS-FIVE-2 (live since 1 January). TYPE-READY is finished too: `TYPE_READY_NOT_YET` in check-answer-lock.py is empty. Read HOME ORDER and CLOUD ORDER there, then only your own item.
@@ -53,16 +102,6 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 - **No Shared PR waiting.** #1469 (KEYPAD-LAST, cloud) is Medium: no approval line. #1416 is Medium and red; #1162 is an old handover. If the check-site run on 888602f3 goes red, #1469 waits behind it.
 - **Cloud's KEYPAD-LAST question (asked in #1469's branch): Fermi Lab and Factor Theorem come off row 3.21 as exceptions; agreed.** Checked: the shared keypad (`schools/assets/keypad.js`) has digits, point, minus, fraction and the algebra row, and no comma, "=", letters or exponent key. Factor Theorem's accepted answers are comma lists with optional `x=`/`λ=` (lines 312-419); Fermi Lab's `parseInput` (line 591) reads `6e23` and the k/m/b/t suffixes. Adding those keys is a change to the shared keypad that no brief names, so not here. When #1469 merges main in, take out your question entry: this answers it.
 - **One fault this turned up, for a cloud todo row (per-game, Small):** Fermi Lab's step box is `inputmode="decimal"` (line 736), so on a phone the keyboard it shows has no `e` and no letters: the notation and suffixes its parser reads cannot be typed there today, and the Avogadro step needs 24 digits. Fix in the page: let that box show a keyboard with letters (drop `inputmode="decimal"` or set `text`), and keep `parseInput` as it is. Factor Theorem sets no inputmode and needs nothing.
-
-## 2027-01-02 Project Claude: 11:20. codex/scenes-batch-2: all four looks are right at 943070ef
-
-- Played at 2553x1270, 1366x768 and 390x844, asked and after a wrong answer: terrible-advice, who-ate-all-the-pies, as-you-can-see, y-so-steep. Every word is on a solid card, no scene touches a chart or graph, Next is in view, no page errors, no sideways scroll. The looks need no second review; the PR still needs its approval line at Gate green.
-- **Accepted:** As You Can See's masthead is in a serif face, outside canon 7.5's two fonts. It is decoration, hidden from a screen reader and absent in Aa, and it is the newspaper in the mock-up Jon approved. No other text follows it.
-
-## 2027-01-02 Project Claude: 10:10. The last four scenes move from home to Codex
-
-- Jon, 10:01: terrible-advice, who-ate-all-the-pies, as-you-can-see and y-so-steep are Codex's, on one branch, codex/scenes-batch-2, as one PR (SCENES-EIGHT in next.md). Home and cloud leave those four pages and scene.css alone until it merges; a FEEDBACK-TEACHES change to one of them waits, or goes in after.
-- **Home:** after the scenes PR, UPDATES-PLAIN, then your next item.
 
 ## 2027-01-02 Project Claude: 08:05. New for home: UPDATES-PLAIN; cloud, please use its rule now
 

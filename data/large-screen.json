@@ -4995,7 +4995,7 @@
    }
   },
   "games/i-dropped-my-ice-cream/index.html": {
-   "need": 671,
+   "need": 635,
    "need_aa": 735,
    "thresholds": [
     [
@@ -5007,6 +5007,16 @@
      "height",
      "le",
      620.0
+    ],
+    [
+     "height",
+     "le",
+     700.0
+    ],
+    [
+     "width",
+     "ge",
+     900.0
     ],
     [
      "width",
@@ -5039,8 +5049,9 @@
     "widths": [
      1280,
      1366,
-     1920,
-     2560
+     1476,
+     1536,
+     1600
     ],
     "heights": [
      720
@@ -5058,10 +5069,10 @@
      null
     ],
     "variants": [],
-    "sessions": 24,
-    "questions": 192,
-    "answers": 192,
-    "wrong_answers": 192,
+    "sessions": 30,
+    "questions": 240,
+    "answers": 240,
+    "wrong_answers": 240,
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
@@ -5070,15 +5081,15 @@
       1280,
       720
      ],
-     "level": "level3",
+     "level": "gcse",
      "variant": null,
      "start": null
     },
     "aa": {
-     "sessions": 24,
-     "questions": 192,
-     "answers": 192,
-     "wrong_answers": 192,
+     "sessions": 30,
+     "questions": 240,
+     "answers": 240,
+     "wrong_answers": 240,
      "tallest": {
       "what": "Next after an answer",
       "question": 1,

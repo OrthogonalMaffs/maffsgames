@@ -21,6 +21,7 @@
 <script src="../../schools/assets/answer-count.js" defer></script>
 <script src="../../schools/assets/answer-lock.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
+<script src="../../schools/assets/mathtext.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game.
 {}
 -->
@@ -79,7 +80,7 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
 .incorrect::after { content: ' \2717'; font-size: 0.85em; opacity: 0.8; }
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
 /* The answer after a wrong one (canon 7.6): beside Next (above it when the row is too narrow), which waits for the student */
-#after{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:.75rem}#after .maffs-next-wrap{width:auto}#after .maffs-next{margin:4px 0}.options:has(+ #after .fb:not(:empty)){margin-bottom:.5rem}.fb{text-align:center;font-size:.95rem;color:var(--text);margin:0}.fb:empty{display:none}.fb .fb-lbl{color:var(--muted);font-weight:600;margin-right:.35rem}.fb .katex{font-size:1.1em!important}
+#after{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:.75rem}#after .maffs-next-wrap{width:auto}#after .maffs-next{margin:4px 0}.options:has(+ #after .fb:not(:empty)){margin-bottom:.5rem}.fb{text-align:center;font-size:.95rem;color:var(--text);margin:0}.fb:empty{display:none}.fb:has(.worked){flex-basis:100%;min-width:0;max-width:100%}.worked{margin:.15rem 0;line-height:1.55;overflow-wrap:anywhere}.worked .wl{position:relative;overflow-x:auto;overflow-y:hidden}.worked .katex{font-size:1em!important}.fb .fb-lbl{color:var(--muted);font-weight:600;margin-right:.35rem}.fb .katex{font-size:1.1em!important}
 /* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
 @media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 </style>
@@ -148,107 +149,107 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
 <script>
 const QUESTIONS={
 gcse:[
-  {ctx:'',q:'\\sin(30\u00b0)',ask:'Exact value',correct:'\\dfrac{1}{2}',d:['\\dfrac{\\sqrt{3}}{2}','\\dfrac{1}{\\sqrt{2}}','1']},
-  {ctx:'',q:'\\cos(30\u00b0)',ask:'Exact value',correct:'\\dfrac{\\sqrt{3}}{2}',d:['\\dfrac{1}{2}','\\dfrac{1}{\\sqrt{2}}','\\sqrt{3}']},
-  {ctx:'',q:'\\tan(30\u00b0)',ask:'Exact value',correct:'\\dfrac{1}{\\sqrt{3}}',d:['\\sqrt{3}','\\dfrac{1}{2}','1']},
-  {ctx:'',q:'\\sin(45\u00b0)',ask:'Exact value',correct:'\\dfrac{1}{\\sqrt{2}}',d:['\\dfrac{1}{2}','\\dfrac{\\sqrt{3}}{2}','1']},
-  {ctx:'',q:'\\cos(45\u00b0)',ask:'Exact value',correct:'\\dfrac{1}{\\sqrt{2}}',d:['\\dfrac{1}{2}','\\dfrac{\\sqrt{3}}{2}','0']},
-  {ctx:'',q:'\\tan(45\u00b0)',ask:'Exact value',correct:'1',d:['\\dfrac{1}{\\sqrt{2}}','\\sqrt{3}','0']},
-  {ctx:'',q:'\\sin(60\u00b0)',ask:'Exact value',correct:'\\dfrac{\\sqrt{3}}{2}',d:['\\dfrac{1}{2}','\\dfrac{1}{\\sqrt{2}}','\\sqrt{3}']},
-  {ctx:'',q:'\\cos(60\u00b0)',ask:'Exact value',correct:'\\dfrac{1}{2}',d:['\\dfrac{\\sqrt{3}}{2}','\\dfrac{1}{\\sqrt{2}}','0']},
-  {ctx:'',q:'\\tan(60\u00b0)',ask:'Exact value',correct:'\\sqrt{3}',d:['\\dfrac{1}{\\sqrt{3}}','1','\\dfrac{\\sqrt{3}}{2}']},
-  {ctx:'',q:'\\sin(0\u00b0)',ask:'Exact value',correct:'0',d:['1','\\dfrac{1}{2}','-1']},
-  {ctx:'',q:'\\cos(90\u00b0)',ask:'Exact value',correct:'0',d:['1','\\dfrac{1}{2}','-1']},
-  {ctx:'',q:'\\sin(90\u00b0)',ask:'Exact value',correct:'1',d:['0','\\dfrac{1}{2}','-1']},
-  {ctx:'Triangle: A = 30\u00b0, a = 5 cm, B = 45\u00b0.',q:'\\dfrac{a}{\\sin(A)} = \\dfrac{b}{\\sin(B)}',ask:'Find b (to 1 d.p.)',correct:'7.1',d:['5.0','3.5','10.0']},
-  {ctx:'Triangle: A = 40\u00b0, a = 8 cm, B = 60\u00b0.',q:'\\dfrac{a}{\\sin(A)} = \\dfrac{b}{\\sin(B)}',ask:'Find b (to 1 d.p.)',correct:'10.8',d:['6.9','12.4','9.2']},
-  {ctx:'Triangle: a = 10, sin A = 0.5, sin B = 0.8.',q:'\\dfrac{a}{\\sin(A)} = \\dfrac{b}{\\sin(B)}',ask:'Find b',correct:'16',d:['12.5','8','20']},
-  {ctx:'Triangle: A = 30\u00b0, B = 90\u00b0, a = 6.',q:'\\dfrac{a}{\\sin(A)} = \\dfrac{b}{\\sin(B)}',ask:'Find b',correct:'12',d:['6','3','6\\sqrt{3}']},
-  {ctx:'Triangle: A = 45\u00b0, a = 10 cm, B = 60\u00b0.',q:'\\dfrac{a}{\\sin(A)} = \\dfrac{b}{\\sin(B)}',ask:'Find b (to 1 d.p.)',correct:'12.2',d:['8.2','14.1','10.0']},
-  {ctx:'Triangle: a = 12, b = 8, A = 50\u00b0.',q:'\\dfrac{\\sin(B)}{b} = \\dfrac{\\sin(A)}{a}',ask:'Find angle B (to 1 d.p.)',correct:'30.7\u00b0',d:['40.0\u00b0','25.3\u00b0','60.0\u00b0']},
-  {ctx:'Triangle: A = 60\u00b0, a = 7, B = 80\u00b0.',q:'',ask:'Find b (to 1 d.p.)',correct:'8.0',d:['6.1','9.2','7.5']},
-  {ctx:'Triangle: B = 35\u00b0, b = 9, C = 70\u00b0.',q:'',ask:'Find c (to 1 d.p.)',correct:'14.7',d:['11.3','18.0','12.5']},
-  {ctx:'Triangle: a = 15, A = 40\u00b0, B = 55\u00b0.',q:'',ask:'Find b (to 1 d.p.)',correct:'19.1',d:['12.4','22.3','16.8']},
-  {ctx:'Triangle: b = 20, B = 65\u00b0, C = 45\u00b0.',q:'',ask:'Find c (to 1 d.p.)',correct:'15.6',d:['14.1','18.2','20.0']},
-  {ctx:'Triangle: a = 6, b = 6, A = 40\u00b0.',q:'',ask:'Find angle B',correct:'40\u00b0',d:['50\u00b0','60\u00b0','80\u00b0']},
-  {ctx:'Triangle: a = 10, A = 30\u00b0, b = 10.',q:'',ask:'Find angle B',correct:'30\u00b0',d:['60\u00b0','90\u00b0','150\u00b0']},
-  {ctx:'Triangle: a = 5, b = 7, C = 60\u00b0.',q:'c^2 = a^2 + b^2 - 2ab\\cos(C)',ask:'Find c (to 1 d.p.)',correct:'6.2',d:['8.6','5.0','7.4']},
-  {ctx:'Triangle: a = 8, b = 6, C = 90\u00b0.',q:'c^2 = a^2 + b^2 - 2ab\\cos(C)',ask:'Find c',correct:'10',d:['14','100','48']},
-  {ctx:'Triangle: a = 3, b = 4, C = 120\u00b0.',q:'',ask:'Find c (to 1 d.p.)',correct:'6.1',d:['5.0','7.0','4.6']},
-  {ctx:'Triangle: a = 10, b = 12, c = 15.',q:'\\cos(C) = \\dfrac{a^2+b^2-c^2}{2ab}',ask:'Find angle C (to 1 d.p.)',correct:'85.5\u00b0',d:['90.0\u00b0','75.3\u00b0','95.0\u00b0']},
-  {ctx:'Triangle: a = 7, b = 9, c = 11.',q:'',ask:'Find the largest angle (to 1 d.p.)',correct:'85.9\u00b0',d:['90.0\u00b0','78.5\u00b0','95.0\u00b0']},
-  {ctx:'Triangle: a = 5, b = 5, C = 60\u00b0.',q:'',ask:'Find c',correct:'5',d:['5\\sqrt{3}','10','\\sqrt{50}']},
-  {ctx:'Triangle: a = 4, b = 6, C = 45\u00b0.',q:'',ask:'Find c\u00b2 (exact)',correct:'52 - 24\\sqrt{2}',d:['52','28','52 + 24\\sqrt{2}']},
-  {ctx:'Triangle: a = 8, b = 8, C = 120\u00b0.',q:'',ask:'Find c (to 1 d.p.)',correct:'13.9',d:['16.0','11.3','8.0']},
-  {ctx:'Triangle: a = 6, b = 10, c = 8.',q:'',ask:'Find angle A (to 1 d.p.)',correct:'36.9\u00b0',d:['30.0\u00b0','45.0\u00b0','53.1\u00b0']},
-  {ctx:'Triangle: a = 3, b = 5, c = 7.',q:'',ask:'Find angle C (to 1 d.p.)',correct:'120.0\u00b0',d:['90.0\u00b0','135.0\u00b0','150.0\u00b0']},
-  {ctx:'Triangle: sides 12, 13, 5.',q:'',ask:'Is this a right-angled triangle?',correct:'Yes',d:['No','Cannot tell','Only if C = 90\u00b0']},
-  {ctx:'Triangle: sides 7, 8, 12.',q:'',ask:'Is the largest angle obtuse?',correct:'Yes',d:['No','Exactly 90\u00b0','Cannot tell']},
-  {ctx:'Triangle: a = 6, b = 8, C = 30\u00b0.',q:'\\text{Area} = \\tfrac{1}{2}ab\\sin(C)',ask:'Find the area',correct:'12',d:['24','6\\sqrt{3}','48']},
-  {ctx:'Triangle: a = 10, b = 7, C = 90\u00b0.',q:'',ask:'Find the area',correct:'35',d:['70','17','\\dfrac{70}{\\sqrt{2}}']},
-  {ctx:'Triangle: a = 5, b = 12, C = 60\u00b0.',q:'',ask:'Find the area (exact)',correct:'15\\sqrt{3}',d:['30\\sqrt{3}','30','60']},
-  {ctx:'Triangle: a = 8, b = 8, C = 45\u00b0.',q:'',ask:'Find the area (exact)',correct:'16\\sqrt{2}',d:['32','32\\sqrt{2}','64']},
-  {ctx:'Triangle: a = 4, b = 9, C = 150\u00b0.',q:'',ask:'Find the area',correct:'9',d:['18','36','4.5']},
-  {ctx:'Triangle: a = 10, b = 10, C = 120\u00b0.',q:'',ask:'Find the area (exact)',correct:'25\\sqrt{3}',d:['50\\sqrt{3}','50','100']},
-  {ctx:'Parallelogram: sides 6 and 10, included angle 30\u00b0.',q:'',ask:'Find the area',correct:'30',d:['60','15','30\\sqrt{3}']},
-  {ctx:'Triangle: area = 20, a = 8, b = 10.',q:'20 = \\tfrac{1}{2}(8)(10)\\sin(C)',ask:'Find sin C',correct:'0.5',d:['0.25','1','\\dfrac{1}{\\sqrt{2}}']},
-  {ctx:'Triangle: area = 20, a = 8, b = 10, angle C is acute.',q:'',ask:'Find angle C',correct:'30\u00b0',d:['45\u00b0','60\u00b0','90\u00b0']},
-  {ctx:'Triangle: a = 14, b = 9, C = 60\u00b0.',q:'',ask:'Find the area (to 1 d.p.)',correct:'54.6',d:['63.0','31.5','109.1']},
-  {ctx:'Equilateral triangle side 6.',q:'',ask:'Find the area (exact)',correct:'9\\sqrt{3}',d:['18\\sqrt{3}','36','18']},
-  {ctx:'Triangle: a = 5, b = 5, C = 90\u00b0.',q:'',ask:'Find the area',correct:'12.5',d:['25','10','5\\sqrt{2}']},
-  {ctx:'Triangle: a = 3, b = 4, C = 90\u00b0.',q:'',ask:'Find the area',correct:'6',d:['12','5','7']},
-  {ctx:'A kite is made of two congruent triangles, each with sides 8 and 8 and an angle of 60\u00b0 between them.',q:'',ask:'Area of the kite (exact)',correct:'32\\sqrt{3}',d:['64','64\\sqrt{3}','16\\sqrt{3}']},
+  {ctx:'',q:'\\sin(30\u00b0)',ask:'Exact value',correct:'\\dfrac{1}{2}',d:['\\dfrac{\\sqrt{3}}{2}','\\dfrac{1}{\\sqrt{2}}','1'],w:['Halve an equilateral triangle of side 2: the sides are \\(1,\\; \\sqrt{3},\\; 2\\).','Sine is opposite over hypotenuse, so \\(\\sin(30°) = \\dfrac{1}{2}\\).']},
+  {ctx:'',q:'\\cos(30\u00b0)',ask:'Exact value',correct:'\\dfrac{\\sqrt{3}}{2}',d:['\\dfrac{1}{2}','\\dfrac{1}{\\sqrt{2}}','\\sqrt{3}'],w:['Halve an equilateral triangle of side 2: the sides are \\(1,\\; \\sqrt{3},\\; 2\\).','Cosine is adjacent over hypotenuse, so \\(\\cos(30°) = \\dfrac{\\sqrt{3}}{2}\\).']},
+  {ctx:'',q:'\\tan(30\u00b0)',ask:'Exact value',correct:'\\dfrac{1}{\\sqrt{3}}',d:['\\sqrt{3}','\\dfrac{1}{2}','1'],w:['Halve an equilateral triangle of side 2: the sides are \\(1,\\; \\sqrt{3},\\; 2\\).','Tangent is opposite over adjacent, so \\(\\tan(30°) = \\dfrac{1}{\\sqrt{3}}\\).']},
+  {ctx:'',q:'\\sin(45\u00b0)',ask:'Exact value',correct:'\\dfrac{1}{\\sqrt{2}}',d:['\\dfrac{1}{2}','\\dfrac{\\sqrt{3}}{2}','1'],w:['Take a right-angled triangle with two sides of 1: the sides are \\(1,\\; 1,\\; \\sqrt{2}\\).','Sine is opposite over hypotenuse, so \\(\\sin(45°) = \\dfrac{1}{\\sqrt{2}}\\).']},
+  {ctx:'',q:'\\cos(45\u00b0)',ask:'Exact value',correct:'\\dfrac{1}{\\sqrt{2}}',d:['\\dfrac{1}{2}','\\dfrac{\\sqrt{3}}{2}','0'],w:['Take a right-angled triangle with two sides of 1: the sides are \\(1,\\; 1,\\; \\sqrt{2}\\).','Cosine is adjacent over hypotenuse, so \\(\\cos(45°) = \\dfrac{1}{\\sqrt{2}}\\).']},
+  {ctx:'',q:'\\tan(45\u00b0)',ask:'Exact value',correct:'1',d:['\\dfrac{1}{\\sqrt{2}}','\\sqrt{3}','0'],w:['Take a right-angled triangle with two sides of 1: the sides are \\(1,\\; 1,\\; \\sqrt{2}\\).','The two sides are equal, so \\(\\tan(45°) = 1\\).']},
+  {ctx:'',q:'\\sin(60\u00b0)',ask:'Exact value',correct:'\\dfrac{\\sqrt{3}}{2}',d:['\\dfrac{1}{2}','\\dfrac{1}{\\sqrt{2}}','\\sqrt{3}'],w:['Halve an equilateral triangle of side 2: the sides are \\(1,\\; \\sqrt{3},\\; 2\\).','Sine is opposite over hypotenuse, so \\(\\sin(60°) = \\dfrac{\\sqrt{3}}{2}\\).']},
+  {ctx:'',q:'\\cos(60\u00b0)',ask:'Exact value',correct:'\\dfrac{1}{2}',d:['\\dfrac{\\sqrt{3}}{2}','\\dfrac{1}{\\sqrt{2}}','0'],w:['Halve an equilateral triangle of side 2: the sides are \\(1,\\; \\sqrt{3},\\; 2\\).','Cosine is adjacent over hypotenuse, so \\(\\cos(60°) = \\dfrac{1}{2}\\).']},
+  {ctx:'',q:'\\tan(60\u00b0)',ask:'Exact value',correct:'\\sqrt{3}',d:['\\dfrac{1}{\\sqrt{3}}','1','\\dfrac{\\sqrt{3}}{2}'],w:['Halve an equilateral triangle of side 2: the sides are \\(1,\\; \\sqrt{3},\\; 2\\).','Tangent is opposite over adjacent, so \\(\\tan(60°) = \\sqrt{3}\\).']},
+  {ctx:'',q:'\\sin(0\u00b0)',ask:'Exact value',correct:'0',d:['1','\\dfrac{1}{2}','-1'],w:['At 0° the opposite side has no height, so \\(\\sin(0°) = 0\\).']},
+  {ctx:'',q:'\\cos(90\u00b0)',ask:'Exact value',correct:'0',d:['1','\\dfrac{1}{2}','-1'],w:['At 90° the adjacent side has no length, so \\(\\cos(90°) = 0\\).']},
+  {ctx:'',q:'\\sin(90\u00b0)',ask:'Exact value',correct:'1',d:['0','\\dfrac{1}{2}','-1'],w:['At 90° the opposite side is the whole hypotenuse, so \\(\\sin(90°) = 1\\).']},
+  {ctx:'Triangle: A = 30\u00b0, a = 5 cm, B = 45\u00b0.',q:'\\dfrac{a}{\\sin(A)} = \\dfrac{b}{\\sin(B)}',ask:'Find b (to 1 d.p.)',correct:'7.1',d:['5.0','3.5','10.0'],w:['Sine rule: \\(\\dfrac{b}{\\sin(45°)} = \\dfrac{5}{\\sin(30°)}\\)','\\(b = \\dfrac{5 \\times \\sin(45°)}{\\sin(30°)} \\approx 7.1\\) cm.']},
+  {ctx:'Triangle: A = 40\u00b0, a = 8 cm, B = 60\u00b0.',q:'\\dfrac{a}{\\sin(A)} = \\dfrac{b}{\\sin(B)}',ask:'Find b (to 1 d.p.)',correct:'10.8',d:['6.9','12.4','9.2'],w:['Sine rule: \\(\\dfrac{b}{\\sin(60°)} = \\dfrac{8}{\\sin(40°)}\\)','\\(b = \\dfrac{8 \\times \\sin(60°)}{\\sin(40°)} \\approx 10.8\\) cm.']},
+  {ctx:'Triangle: a = 10, sin A = 0.5, sin B = 0.8.',q:'\\dfrac{a}{\\sin(A)} = \\dfrac{b}{\\sin(B)}',ask:'Find b',correct:'16',d:['12.5','8','20'],w:['Sine rule: \\(\\dfrac{b}{0.8} = \\dfrac{10}{0.5}\\)','\\(b = 20 \\times 0.8 = 16\\).']},
+  {ctx:'Triangle: A = 30\u00b0, B = 90\u00b0, a = 6.',q:'\\dfrac{a}{\\sin(A)} = \\dfrac{b}{\\sin(B)}',ask:'Find b',correct:'12',d:['6','3','6\\sqrt{3}'],w:['Sine rule: \\(\\dfrac{b}{\\sin(90°)} = \\dfrac{6}{\\sin(30°)}\\)','\\(b = 6 \\div 0.5 = 12\\).']},
+  {ctx:'Triangle: A = 45\u00b0, a = 10 cm, B = 60\u00b0.',q:'\\dfrac{a}{\\sin(A)} = \\dfrac{b}{\\sin(B)}',ask:'Find b (to 1 d.p.)',correct:'12.2',d:['8.2','14.1','10.0'],w:['Sine rule: \\(\\dfrac{b}{\\sin(60°)} = \\dfrac{10}{\\sin(45°)}\\)','\\(b = \\dfrac{10 \\times \\sin(60°)}{\\sin(45°)} \\approx 12.2\\) cm.']},
+  {ctx:'Triangle: a = 12, b = 8, A = 50\u00b0.',q:'\\dfrac{\\sin(B)}{b} = \\dfrac{\\sin(A)}{a}',ask:'Find angle B (to 1 d.p.)',correct:'30.7\u00b0',d:['40.0\u00b0','25.3\u00b0','60.0\u00b0'],w:['Sine rule: \\(\\sin(B) = \\dfrac{8 \\times \\sin(50°)}{12} \\approx 0.5107\\)','\\(B \\approx 30.7°\\).']},
+  {ctx:'Triangle: A = 60\u00b0, a = 7, B = 80\u00b0.',q:'',ask:'Find b (to 1 d.p.)',correct:'8.0',d:['6.1','9.2','7.5'],w:['Sine rule: \\(\\dfrac{b}{\\sin(80°)} = \\dfrac{7}{\\sin(60°)}\\)','\\(b = \\dfrac{7 \\times \\sin(80°)}{\\sin(60°)} \\approx 8.0\\).']},
+  {ctx:'Triangle: B = 35\u00b0, b = 9, C = 70\u00b0.',q:'',ask:'Find c (to 1 d.p.)',correct:'14.7',d:['11.3','18.0','12.5'],w:['Sine rule: \\(\\dfrac{c}{\\sin(70°)} = \\dfrac{9}{\\sin(35°)}\\)','\\(c = \\dfrac{9 \\times \\sin(70°)}{\\sin(35°)} \\approx 14.7\\).']},
+  {ctx:'Triangle: a = 15, A = 40\u00b0, B = 55\u00b0.',q:'',ask:'Find b (to 1 d.p.)',correct:'19.1',d:['12.4','22.3','16.8'],w:['Sine rule: \\(\\dfrac{b}{\\sin(55°)} = \\dfrac{15}{\\sin(40°)}\\)','\\(b = \\dfrac{15 \\times \\sin(55°)}{\\sin(40°)} \\approx 19.1\\).']},
+  {ctx:'Triangle: b = 20, B = 65\u00b0, C = 45\u00b0.',q:'',ask:'Find c (to 1 d.p.)',correct:'15.6',d:['14.1','18.2','20.0'],w:['Sine rule: \\(\\dfrac{c}{\\sin(45°)} = \\dfrac{20}{\\sin(65°)}\\)','\\(c = \\dfrac{20 \\times \\sin(45°)}{\\sin(65°)} \\approx 15.6\\).']},
+  {ctx:'Triangle: a = 6, b = 6, A = 40\u00b0.',q:'',ask:'Find angle B',correct:'40\u00b0',d:['50\u00b0','60\u00b0','80\u00b0'],w:['Sides \\(a\\) and \\(b\\) are equal, so the angles opposite them are equal.','So \\(B = A = 40°\\).']},
+  {ctx:'Triangle: a = 10, A = 30\u00b0, b = 10.',q:'',ask:'Find angle B',correct:'30\u00b0',d:['60\u00b0','90\u00b0','150\u00b0'],w:['Sides \\(a\\) and \\(b\\) are equal, so the angles opposite them are equal.','So \\(B = A = 30°\\).']},
+  {ctx:'Triangle: a = 5, b = 7, C = 60\u00b0.',q:'c^2 = a^2 + b^2 - 2ab\\cos(C)',ask:'Find c (to 1 d.p.)',correct:'6.2',d:['8.6','5.0','7.4'],w:['Cosine rule: \\(c^2 = 5^2 + 7^2 - 2 \\times 5 \\times 7 \\times \\cos(60°)\\)','\\(c^2 = 25 + 49 - 35 = 39\\)','\\(c = \\sqrt{39} \\approx 6.2\\).']},
+  {ctx:'Triangle: a = 8, b = 6, C = 90\u00b0.',q:'c^2 = a^2 + b^2 - 2ab\\cos(C)',ask:'Find c',correct:'10',d:['14','100','48'],w:['Cosine rule with \\(\\cos(90°) = 0\\) is Pythagoras.','\\(c^2 = 8^2 + 6^2 = 100\\), so \\(c = 10\\).']},
+  {ctx:'Triangle: a = 3, b = 4, C = 120\u00b0.',q:'',ask:'Find c (to 1 d.p.)',correct:'6.1',d:['5.0','7.0','4.6'],w:['Cosine rule: \\(c^2 = 3^2 + 4^2 - 2 \\times 3 \\times 4 \\times \\cos(120°)\\)','\\(c^2 = 9 + 16 + 12 = 37\\)','\\(c = \\sqrt{37} \\approx 6.1\\).']},
+  {ctx:'Triangle: a = 10, b = 12, c = 15.',q:'\\cos(C) = \\dfrac{a^2+b^2-c^2}{2ab}',ask:'Find angle C (to 1 d.p.)',correct:'85.5\u00b0',d:['90.0\u00b0','75.3\u00b0','95.0\u00b0'],w:['Cosine rule: \\(\\cos(C) = \\dfrac{10^2 + 12^2 - 15^2}{2 \\times 10 \\times 12} = \\dfrac{19}{240}\\)','\\(C \\approx 85.5°\\).']},
+  {ctx:'Triangle: a = 7, b = 9, c = 11.',q:'',ask:'Find the largest angle (to 1 d.p.)',correct:'85.9\u00b0',d:['90.0\u00b0','78.5\u00b0','95.0\u00b0'],w:['The largest angle is opposite the longest side, 11.','\\(\\cos(C) = \\dfrac{7^2 + 9^2 - 11^2}{2 \\times 7 \\times 9} = \\dfrac{9}{126}\\)','\\(C \\approx 85.9°\\).']},
+  {ctx:'Triangle: a = 5, b = 5, C = 60\u00b0.',q:'',ask:'Find c',correct:'5',d:['5\\sqrt{3}','10','\\sqrt{50}'],w:['Two equal sides with 60° between them make an equilateral triangle.','So \\(c = 5\\).']},
+  {ctx:'Triangle: a = 4, b = 6, C = 45\u00b0.',q:'',ask:'Find c\u00b2 (exact)',correct:'52 - 24\\sqrt{2}',d:['52','28','52 + 24\\sqrt{2}'],w:['Cosine rule: \\(c^2 = 4^2 + 6^2 - 2 \\times 4 \\times 6 \\times \\cos(45°)\\)','\\(c^2 = 16 + 36 - 48 \\times \\dfrac{\\sqrt{2}}{2} = 52 - 24\\sqrt{2}\\)']},
+  {ctx:'Triangle: a = 8, b = 8, C = 120\u00b0.',q:'',ask:'Find c (to 1 d.p.)',correct:'13.9',d:['16.0','11.3','8.0'],w:['Cosine rule: \\(c^2 = 8^2 + 8^2 - 2 \\times 8 \\times 8 \\times \\cos(120°)\\)','\\(c^2 = 64 + 64 + 64 = 192\\)','\\(c = \\sqrt{192} \\approx 13.9\\).']},
+  {ctx:'Triangle: a = 6, b = 10, c = 8.',q:'',ask:'Find angle A (to 1 d.p.)',correct:'36.9\u00b0',d:['30.0\u00b0','45.0\u00b0','53.1\u00b0'],w:['Cosine rule: \\(\\cos(A) = \\dfrac{10^2 + 8^2 - 6^2}{2 \\times 10 \\times 8} = 0.8\\)','\\(A \\approx 36.9°\\).']},
+  {ctx:'Triangle: a = 3, b = 5, c = 7.',q:'',ask:'Find angle C (to 1 d.p.)',correct:'120.0\u00b0',d:['90.0\u00b0','135.0\u00b0','150.0\u00b0'],w:['Cosine rule: \\(\\cos(C) = \\dfrac{3^2 + 5^2 - 7^2}{2 \\times 3 \\times 5} = -0.5\\)','\\(C = 120.0°\\).']},
+  {ctx:'Triangle: sides 12, 13, 5.',q:'',ask:'Is this a right-angled triangle?',correct:'Yes',d:['No','Cannot tell','Only if C = 90\u00b0'],w:['Test Pythagoras on the longest side: \\(5^2 + 12^2 = 169\\) and \\(13^2 = 169\\).','They are equal, so the answer is Yes.']},
+  {ctx:'Triangle: sides 7, 8, 12.',q:'',ask:'Is the largest angle obtuse?',correct:'Yes',d:['No','Exactly 90\u00b0','Cannot tell'],w:['Compare the squares: \\(7^2 + 8^2 = 113\\) but \\(12^2 = 144\\).','The longest side is longer than a right angle would give, so Yes.']},
+  {ctx:'Triangle: a = 6, b = 8, C = 30\u00b0.',q:'\\text{Area} = \\tfrac{1}{2}ab\\sin(C)',ask:'Find the area',correct:'12',d:['24','6\\sqrt{3}','48'],w:['Area \\(= \\dfrac{1}{2} \\times 6 \\times 8 \\times \\sin(30°)\\)','\\(= 24 \\times 0.5 = 12\\)']},
+  {ctx:'Triangle: a = 10, b = 7, C = 90\u00b0.',q:'',ask:'Find the area',correct:'35',d:['70','17','\\dfrac{70}{\\sqrt{2}}'],w:['At 90° the two sides are base and height.','Area \\(= \\dfrac{1}{2} \\times 10 \\times 7 = 35\\)']},
+  {ctx:'Triangle: a = 5, b = 12, C = 60\u00b0.',q:'',ask:'Find the area (exact)',correct:'15\\sqrt{3}',d:['30\\sqrt{3}','30','60'],w:['Area \\(= \\dfrac{1}{2} \\times 5 \\times 12 \\times \\sin(60°)\\)','\\(= 30 \\times \\dfrac{\\sqrt{3}}{2} = 15\\sqrt{3}\\)']},
+  {ctx:'Triangle: a = 8, b = 8, C = 45\u00b0.',q:'',ask:'Find the area (exact)',correct:'16\\sqrt{2}',d:['32','32\\sqrt{2}','64'],w:['Area \\(= \\dfrac{1}{2} \\times 8 \\times 8 \\times \\sin(45°)\\)','\\(= 32 \\times \\dfrac{\\sqrt{2}}{2} = 16\\sqrt{2}\\)']},
+  {ctx:'Triangle: a = 4, b = 9, C = 150\u00b0.',q:'',ask:'Find the area',correct:'9',d:['18','36','4.5'],w:['Area \\(= \\dfrac{1}{2} \\times 4 \\times 9 \\times \\sin(150°)\\)','\\(= 18 \\times 0.5 = 9\\)']},
+  {ctx:'Triangle: a = 10, b = 10, C = 120\u00b0.',q:'',ask:'Find the area (exact)',correct:'25\\sqrt{3}',d:['50\\sqrt{3}','50','100'],w:['Area \\(= \\dfrac{1}{2} \\times 10 \\times 10 \\times \\sin(120°)\\)','\\(= 50 \\times \\dfrac{\\sqrt{3}}{2} = 25\\sqrt{3}\\)']},
+  {ctx:'Parallelogram: sides 6 and 10, included angle 30\u00b0.',q:'',ask:'Find the area',correct:'30',d:['60','15','30\\sqrt{3}'],w:['A parallelogram is two of these triangles, so area \\(= ab\\sin(C)\\)','\\(= 6 \\times 10 \\times \\sin(30°) = 30\\)']},
+  {ctx:'Triangle: area = 20, a = 8, b = 10.',q:'20 = \\tfrac{1}{2}(8)(10)\\sin(C)',ask:'Find sin C',correct:'0.5',d:['0.25','1','\\dfrac{1}{\\sqrt{2}}'],w:['Area: \\(20 = \\dfrac{1}{2} \\times 8 \\times 10 \\times \\sin(C)\\)','\\(20 = 40 \\sin(C)\\), so \\(\\sin(C) = 0.5\\).']},
+  {ctx:'Triangle: area = 20, a = 8, b = 10, angle C is acute.',q:'',ask:'Find angle C',correct:'30\u00b0',d:['45\u00b0','60\u00b0','90\u00b0'],w:['Area: \\(20 = \\dfrac{1}{2} \\times 8 \\times 10 \\times \\sin(C)\\), so \\(\\sin(C) = 0.5\\).','C is acute, so \\(C = 30°\\).']},
+  {ctx:'Triangle: a = 14, b = 9, C = 60\u00b0.',q:'',ask:'Find the area (to 1 d.p.)',correct:'54.6',d:['63.0','31.5','109.1'],w:['Area \\(= \\dfrac{1}{2} \\times 14 \\times 9 \\times \\sin(60°)\\)','\\(= 63 \\times \\dfrac{\\sqrt{3}}{2} \\approx 54.6\\)']},
+  {ctx:'Equilateral triangle side 6.',q:'',ask:'Find the area (exact)',correct:'9\\sqrt{3}',d:['18\\sqrt{3}','36','18'],w:['Area \\(= \\dfrac{1}{2} \\times 6 \\times 6 \\times \\sin(60°)\\)','\\(= 18 \\times \\dfrac{\\sqrt{3}}{2} = 9\\sqrt{3}\\)']},
+  {ctx:'Triangle: a = 5, b = 5, C = 90\u00b0.',q:'',ask:'Find the area',correct:'12.5',d:['25','10','5\\sqrt{2}'],w:['At 90° the two sides are base and height.','Area \\(= \\dfrac{1}{2} \\times 5 \\times 5 = 12.5\\)']},
+  {ctx:'Triangle: a = 3, b = 4, C = 90\u00b0.',q:'',ask:'Find the area',correct:'6',d:['12','5','7'],w:['At 90° the two sides are base and height.','Area \\(= \\dfrac{1}{2} \\times 3 \\times 4 = 6\\)']},
+  {ctx:'A kite is made of two congruent triangles, each with sides 8 and 8 and an angle of 60\u00b0 between them.',q:'',ask:'Area of the kite (exact)',correct:'32\\sqrt{3}',d:['64','64\\sqrt{3}','16\\sqrt{3}'],w:['One triangle: \\(\\dfrac{1}{2} \\times 8 \\times 8 \\times \\sin(60°) = 16\\sqrt{3}\\)','Two of them: \\(2 \\times 16\\sqrt{3} = 32\\sqrt{3}\\)']},
 ],
 alevel:[
-  {ctx:'',q:'\\sin\\left(\\dfrac{\\pi}{6}\\right)',ask:'Exact value',correct:'\\dfrac{1}{2}',d:['\\dfrac{\\sqrt{3}}{2}','\\dfrac{1}{\\sqrt{2}}','1']},
-  {ctx:'',q:'\\cos\\left(\\dfrac{\\pi}{3}\\right)',ask:'Exact value',correct:'\\dfrac{1}{2}',d:['\\dfrac{\\sqrt{3}}{2}','\\dfrac{1}{\\sqrt{2}}','0']},
-  {ctx:'',q:'\\tan\\left(\\dfrac{\\pi}{4}\\right)',ask:'Exact value',correct:'1',d:['0','\\dfrac{1}{\\sqrt{2}}','\\sqrt{3}']},
-  {ctx:'',q:'\\sin\\left(\\dfrac{\\pi}{4}\\right)',ask:'Exact value',correct:'\\dfrac{\\sqrt{2}}{2}',d:['\\dfrac{1}{2}','\\dfrac{\\sqrt{3}}{2}','1']},
-  {ctx:'',q:'\\cos\\left(\\dfrac{\\pi}{6}\\right)',ask:'Exact value',correct:'\\dfrac{\\sqrt{3}}{2}',d:['\\dfrac{1}{2}','\\dfrac{\\sqrt{2}}{2}','1']},
-  {ctx:'',q:'\\tan\\left(\\dfrac{\\pi}{3}\\right)',ask:'Exact value',correct:'\\sqrt{3}',d:['\\dfrac{1}{\\sqrt{3}}','1','\\dfrac{\\sqrt{3}}{2}']},
-  {ctx:'',q:'\\sin\\left(\\dfrac{2\\pi}{3}\\right)',ask:'Exact value',correct:'\\dfrac{\\sqrt{3}}{2}',d:['-\\dfrac{\\sqrt{3}}{2}','\\dfrac{1}{2}','-\\dfrac{1}{2}']},
-  {ctx:'',q:'\\cos\\left(\\dfrac{5\\pi}{6}\\right)',ask:'Exact value',correct:'-\\dfrac{\\sqrt{3}}{2}',d:['\\dfrac{\\sqrt{3}}{2}','-\\dfrac{1}{2}','\\dfrac{1}{2}']},
-  {ctx:'',q:'\\sin(2\\theta)',ask:'Which identity?',correct:'2\\sin(\\theta)\\cos(\\theta)',d:['\\sin^2(\\theta) + \\cos^2(\\theta)','2\\sin(\\theta)','1 - 2\\sin^2(\\theta)']},
-  {ctx:'',q:'\\cos(2\\theta)',ask:'Which is NOT equivalent?',correct:'2\\sin(\\theta)\\cos(\\theta)',d:['\\cos^2(\\theta) - \\sin^2(\\theta)','2\\cos^2(\\theta) - 1','1 - 2\\sin^2(\\theta)']},
-  {ctx:'',q:'\\cos(2\\theta) = 1 - 2\\sin^2(\\theta)',ask:'Rearrange for sin\u00b2\u03b8',correct:'\\dfrac{1-\\cos(2\\theta)}{2}',d:['\\dfrac{1+\\cos(2\\theta)}{2}','1-\\cos(2\\theta)','\\dfrac{\\cos(2\\theta) - 1}{2}']},
-  {ctx:'',q:'\\cos(2\\theta) = 2\\cos^2(\\theta) - 1',ask:'Rearrange for cos\u00b2\u03b8',correct:'\\dfrac{1+\\cos(2\\theta)}{2}',d:['\\dfrac{1-\\cos(2\\theta)}{2}','1+\\cos(2\\theta)','\\dfrac{\\cos(2\\theta) + 1}{4}']},
-  {ctx:'Given sin \u03b8 = 3/5 (\u03b8 acute).',q:'',ask:'Find sin 2\u03b8',correct:'\\dfrac{24}{25}',d:['\\dfrac{6}{5}','\\dfrac{9}{25}','\\dfrac{12}{25}']},
-  {ctx:'Given cos \u03b8 = 4/5 (\u03b8 acute).',q:'',ask:'Find cos 2\u03b8',correct:'\\dfrac{7}{25}',d:['\\dfrac{8}{5}','\\dfrac{16}{25}','-\\dfrac{7}{25}']},
-  {ctx:'Given tan \u03b8 = 1 (\u03b8 acute).',q:'',ask:'Find sin 2\u03b8',correct:'1',d:['\\dfrac{1}{2}','\\dfrac{\\sqrt{2}}{2}','2']},
-  {ctx:'',q:'\\tan(2\\theta)',ask:'Express in terms of tan \u03b8',correct:'\\dfrac{2\\tan(\\theta)}{1-\\tan^2(\\theta)}',d:['2\\tan(\\theta)','\\dfrac{\\tan^2(\\theta)}{1-\\tan(\\theta)}','\\dfrac{2\\tan(\\theta)}{1+\\tan^2(\\theta)}']},
-  {ctx:'Given sin \u03b8 = 5/13 (\u03b8 acute).',q:'',ask:'Find cos 2\u03b8',correct:'\\dfrac{119}{169}',d:['\\dfrac{25}{169}','\\dfrac{-119}{169}','\\dfrac{144}{169}']},
-  {ctx:'',q:'2\\cos^2(3x) - 1',ask:'Simplify',correct:'\\cos(6x)',d:['\\cos(3x)','2\\cos(6x)','\\cos^2(3x)']},
-  {ctx:'',q:'4\\sin(x) \\cos(x)',ask:'Simplify',correct:'2\\sin(2x)',d:['\\sin(4x)','4\\sin(2x)','2\\cos(2x)']},
-  {ctx:'',q:'1 - 2\\sin^2\\left(\\dfrac{\\theta}{2}\\right)',ask:'Simplify',correct:'\\cos(\\theta)',d:['\\sin(\\theta)','\\cos\\left(\\dfrac{\\theta}{2}\\right)','1-\\cos(\\theta)']},
-  {ctx:'',q:'\\sin^2(x) + \\cos^2(x)',ask:'Simplify',correct:'1',d:['\\sin(2x)','2','\\cos(2x)']},
-  {ctx:'',q:'\\sin(A+B)',ask:'Expand',correct:'\\sin(A)\\cos(B) + \\cos(A)\\sin(B)',d:['\\sin(A)\\sin(B) + \\cos(A)\\cos(B)','\\sin(A)\\cos(B) - \\cos(A)\\sin(B)','\\cos(A)\\cos(B) - \\sin(A)\\sin(B)']},
-  {ctx:'',q:'\\cos(A+B)',ask:'Expand',correct:'\\cos(A)\\cos(B) - \\sin(A)\\sin(B)',d:['\\cos(A)\\cos(B) + \\sin(A)\\sin(B)','\\sin(A)\\cos(B) + \\cos(A)\\sin(B)','\\sin(A)\\cos(B) - \\cos(A)\\sin(B)']},
-  {ctx:'',q:'\\sin(A-B)',ask:'Expand',correct:'\\sin(A)\\cos(B) - \\cos(A)\\sin(B)',d:['\\sin(A)\\cos(B) + \\cos(A)\\sin(B)','\\cos(A)\\cos(B) - \\sin(A)\\sin(B)','\\cos(A)\\cos(B) + \\sin(A)\\sin(B)']},
-  {ctx:'',q:'\\cos(A-B)',ask:'Expand',correct:'\\cos(A)\\cos(B) + \\sin(A)\\sin(B)',d:['\\cos(A)\\cos(B) - \\sin(A)\\sin(B)','\\sin(A)\\cos(B) + \\cos(A)\\sin(B)','\\sin(A)\\cos(B) - \\cos(A)\\sin(B)']},
-  {ctx:'',q:'\\sin(75\u00b0)',ask:'Exact value',correct:'\\dfrac{\\sqrt{6}+\\sqrt{2}}{4}',d:['\\dfrac{\\sqrt{6}-\\sqrt{2}}{4}','\\dfrac{\\sqrt{3}+1}{2}','\\dfrac{1+\\sqrt{3}}{4}']},
-  {ctx:'',q:'\\cos(75\u00b0)',ask:'Exact value',correct:'\\dfrac{\\sqrt{6}-\\sqrt{2}}{4}',d:['\\dfrac{\\sqrt{6}+\\sqrt{2}}{4}','\\dfrac{\\sqrt{3}-1}{2}','\\dfrac{1-\\sqrt{3}}{4}']},
-  {ctx:'',q:'\\cos(15\u00b0)',ask:'Exact value',correct:'\\dfrac{\\sqrt{6}+\\sqrt{2}}{4}',d:['\\dfrac{\\sqrt{6}-\\sqrt{2}}{4}','\\dfrac{\\sqrt{3}+1}{4}','\\dfrac{1}{4}']},
-  {ctx:'',q:'\\sin(15\u00b0)',ask:'Exact value',correct:'\\dfrac{\\sqrt{6}-\\sqrt{2}}{4}',d:['\\dfrac{\\sqrt{6}+\\sqrt{2}}{4}','\\dfrac{\\sqrt{3}-1}{2}','\\dfrac{1-\\sqrt{3}}{4}']},
-  {ctx:'',q:'\\tan(A+B)',ask:'Formula',correct:'\\dfrac{\\tan(A)+\\tan(B)}{1-\\tan(A)\\tan(B)}',d:['\\tan(A)+\\tan(B)','\\dfrac{\\tan(A)-\\tan(B)}{1+\\tan(A)\\tan(B)}','\\dfrac{1+\\tan(A)\\tan(B)}{\\tan(A)+\\tan(B)}']},
-  {ctx:'',q:'\\tan(A-B)',ask:'Formula',correct:'\\dfrac{\\tan(A)-\\tan(B)}{1+\\tan(A)\\tan(B)}',d:['\\tan(A)-\\tan(B)','\\dfrac{\\tan(A)+\\tan(B)}{1-\\tan(A)\\tan(B)}','\\dfrac{1-\\tan(A)\\tan(B)}{\\tan(A)-\\tan(B)}']},
-  {ctx:'Given sin A = 3/5, cos B = 5/13 (both acute).',q:'',ask:'Find sin(A+B)',correct:'\\dfrac{63}{65}',d:['\\dfrac{33}{65}','\\dfrac{56}{65}','\\dfrac{16}{65}']},
-  {ctx:'Given sin A = 3/5, cos B = 5/13 (both acute).',q:'',ask:'Find cos(A+B)',correct:'\\dfrac{-16}{65}',d:['\\dfrac{16}{65}','\\dfrac{56}{65}','\\dfrac{-33}{65}']},
-  {ctx:'Given sin A = 3/5, cos B = 5/13 (both acute).',q:'',ask:'Find cos(A\u2212B)',correct:'\\dfrac{56}{65}',d:['\\dfrac{63}{65}','\\dfrac{33}{65}','\\dfrac{-16}{65}']},
-  {ctx:'',q:'\\dfrac{\\sin(\\theta)}{\\cos(\\theta)}',ask:'Simplify',correct:'\\tan(\\theta)',d:['\\cot(\\theta)','\\sec(\\theta)','\\csc(\\theta)']},
-  {ctx:'',q:'1 + \\tan^2(\\theta)',ask:'Simplify',correct:'\\sec^2(\\theta)',d:['\\csc^2(\\theta)','\\cos^2(\\theta)','1']},
-  {ctx:'',q:'1 + \\cot^2(\\theta)',ask:'Simplify',correct:'\\csc^2(\\theta)',d:['\\sec^2(\\theta)','\\sin^2(\\theta)','\\tan^2(\\theta)']},
-  {ctx:'',q:'\\dfrac{1}{\\cos(\\theta)}',ask:'Name this function',correct:'\\sec(\\theta)',d:['\\csc(\\theta)','\\cot(\\theta)','\\cos^{-1}(\\theta)']},
-  {ctx:'',q:'\\dfrac{1}{\\sin(\\theta)}',ask:'Name this function',correct:'\\csc(\\theta)',d:['\\sec(\\theta)','\\cot(\\theta)','\\sin^{-1}(\\theta)']},
-  {ctx:'',q:'\\sin^2(x) \\cdot \\sec^2(x)',ask:'Simplify',correct:'\\tan^2(x)',d:['1','\\sin^2(x)','\\sec^2(x)']},
-  {ctx:'',q:'\\cos(2x) + 2\\sin^2(x)',ask:'Simplify',correct:'1',d:['\\cos(2x)','2\\cos^2(x)','\\sin(2x)']},
-  {ctx:'',q:'\\dfrac{1-\\cos^2(\\theta)}{\\sin(\\theta)}',ask:'Simplify',correct:'\\sin(\\theta)',d:['\\cos(\\theta)','\\tan(\\theta)','1']},
-  {ctx:'',q:'\\dfrac{\\sin(2\\theta)}{2\\cos(\\theta)}',ask:'Simplify',correct:'\\sin(\\theta)',d:['\\cos(\\theta)','\\tan(\\theta)','2\\sin(\\theta)']},
-  {ctx:'',q:'\\dfrac{1-\\cos(2\\theta)}{\\sin(2\\theta)}',ask:'Simplify',correct:'\\tan(\\theta)',d:['\\cot(\\theta)','\\sin(\\theta)','\\cos(\\theta)']},
-  {ctx:'Solve in [0\u00b0, 360\u00b0]: sin 2\u03b8 = 0.',q:'',ask:'How many solutions?',correct:'5',d:['2','4','3']},
-  {ctx:'Solve in [0, 2\u03c0]: cos 2x = 1.',q:'',ask:'How many solutions?',correct:'3',d:['1','2','4']},
-  {ctx:'',q:'2\\sin(\\theta)\\cos(\\theta) + \\cos(2\\theta)',ask:'Rewrite using a double angle identity',correct:'\\sin(2\\theta) + \\cos(2\\theta)',d:['2\\cos(2\\theta)','\\sin(4\\theta)','1']},
-  {ctx:'',q:'(\\sin(x) + \\cos(x))^2',ask:'Expand and write in terms of sin 2x',correct:'1 + \\sin(2x)',d:['\\sin^2(x) + \\cos^2(x)','2 + \\sin(2x)','1 + \\cos(2x)']},
-  {ctx:'',q:'(\\sin(x) - \\cos(x))^2',ask:'Expand and write in terms of sin 2x',correct:'1 - \\sin(2x)',d:['1 + \\sin(2x)','\\sin^2(x) - \\cos^2(x)','1']},
+  {ctx:'',q:'\\sin\\left(\\dfrac{\\pi}{6}\\right)',ask:'Exact value',correct:'\\dfrac{1}{2}',d:['\\dfrac{\\sqrt{3}}{2}','\\dfrac{1}{\\sqrt{2}}','1'],w:['\\(\\dfrac{\\pi}{6}\\) is 30°.','Halve an equilateral triangle of side 2: the sides are \\(1,\\; \\sqrt{3},\\; 2\\).','So \\(\\sin(30°) = \\dfrac{1}{2}\\).']},
+  {ctx:'',q:'\\cos\\left(\\dfrac{\\pi}{3}\\right)',ask:'Exact value',correct:'\\dfrac{1}{2}',d:['\\dfrac{\\sqrt{3}}{2}','\\dfrac{1}{\\sqrt{2}}','0'],w:['\\(\\dfrac{\\pi}{3}\\) is 60°.','Halve an equilateral triangle of side 2: the sides are \\(1,\\; \\sqrt{3},\\; 2\\).','So \\(\\cos(60°) = \\dfrac{1}{2}\\).']},
+  {ctx:'',q:'\\tan\\left(\\dfrac{\\pi}{4}\\right)',ask:'Exact value',correct:'1',d:['0','\\dfrac{1}{\\sqrt{2}}','\\sqrt{3}'],w:['\\(\\dfrac{\\pi}{4}\\) is 45°, and the two short sides are equal.','So \\(\\tan(45°) = 1\\).']},
+  {ctx:'',q:'\\sin\\left(\\dfrac{\\pi}{4}\\right)',ask:'Exact value',correct:'\\dfrac{\\sqrt{2}}{2}',d:['\\dfrac{1}{2}','\\dfrac{\\sqrt{3}}{2}','1'],w:['\\(\\dfrac{\\pi}{4}\\) is 45°.','So \\(\\sin(45°) = \\dfrac{1}{\\sqrt{2}} = \\dfrac{\\sqrt{2}}{2}\\).']},
+  {ctx:'',q:'\\cos\\left(\\dfrac{\\pi}{6}\\right)',ask:'Exact value',correct:'\\dfrac{\\sqrt{3}}{2}',d:['\\dfrac{1}{2}','\\dfrac{\\sqrt{2}}{2}','1'],w:['\\(\\dfrac{\\pi}{6}\\) is 30°.','Halve an equilateral triangle of side 2: the sides are \\(1,\\; \\sqrt{3},\\; 2\\).','So \\(\\cos(30°) = \\dfrac{\\sqrt{3}}{2}\\).']},
+  {ctx:'',q:'\\tan\\left(\\dfrac{\\pi}{3}\\right)',ask:'Exact value',correct:'\\sqrt{3}',d:['\\dfrac{1}{\\sqrt{3}}','1','\\dfrac{\\sqrt{3}}{2}'],w:['\\(\\dfrac{\\pi}{3}\\) is 60°.','Halve an equilateral triangle of side 2: the sides are \\(1,\\; \\sqrt{3},\\; 2\\).','So \\(\\tan(60°) = \\sqrt{3}\\).']},
+  {ctx:'',q:'\\sin\\left(\\dfrac{2\\pi}{3}\\right)',ask:'Exact value',correct:'\\dfrac{\\sqrt{3}}{2}',d:['-\\dfrac{\\sqrt{3}}{2}','\\dfrac{1}{2}','-\\dfrac{1}{2}'],w:['\\(\\dfrac{2\\pi}{3}\\) is 120°. Sine is positive in the second quadrant.','\\(\\sin(120°) = \\sin(60°) = \\dfrac{\\sqrt{3}}{2}\\)']},
+  {ctx:'',q:'\\cos\\left(\\dfrac{5\\pi}{6}\\right)',ask:'Exact value',correct:'-\\dfrac{\\sqrt{3}}{2}',d:['\\dfrac{\\sqrt{3}}{2}','-\\dfrac{1}{2}','\\dfrac{1}{2}'],w:['\\(\\dfrac{5\\pi}{6}\\) is 150°. Cosine is negative in the second quadrant.','\\(\\cos(150°) = -\\cos(30°) = -\\dfrac{\\sqrt{3}}{2}\\)']},
+  {ctx:'',q:'\\sin(2\\theta)',ask:'Which identity?',correct:'2\\sin(\\theta)\\cos(\\theta)',d:['\\sin^2(\\theta) + \\cos^2(\\theta)','2\\sin(\\theta)','1 - 2\\sin^2(\\theta)'],w:['Put \\(A = B = \\theta\\) into \\(\\sin(A+B)\\):','\\(\\sin(\\theta)\\cos(\\theta) + \\cos(\\theta)\\sin(\\theta)\\) is \\(2\\sin(\\theta)\\cos(\\theta)\\)']},
+  {ctx:'',q:'\\cos(2\\theta)',ask:'Which is NOT equivalent?',correct:'2\\sin(\\theta)\\cos(\\theta)',d:['\\cos^2(\\theta) - \\sin^2(\\theta)','2\\cos^2(\\theta) - 1','1 - 2\\sin^2(\\theta)'],w:['\\(\\cos(2\\theta)\\) equals \\(\\cos^2(\\theta) - \\sin^2(\\theta)\\), \\(2\\cos^2(\\theta) - 1\\) and \\(1 - 2\\sin^2(\\theta)\\).','\\(2\\sin(\\theta)\\cos(\\theta)\\) is \\(\\sin(2\\theta)\\), not \\(\\cos(2\\theta)\\).']},
+  {ctx:'',q:'\\cos(2\\theta) = 1 - 2\\sin^2(\\theta)',ask:'Rearrange for sin\u00b2\u03b8',correct:'\\dfrac{1-\\cos(2\\theta)}{2}',d:['\\dfrac{1+\\cos(2\\theta)}{2}','1-\\cos(2\\theta)','\\dfrac{\\cos(2\\theta) - 1}{2}'],w:['Swap the terms: \\(2\\sin^2(\\theta) = 1 - \\cos(2\\theta)\\)','Divide by 2: \\(\\sin^2(\\theta) = \\dfrac{1-\\cos(2\\theta)}{2}\\)']},
+  {ctx:'',q:'\\cos(2\\theta) = 2\\cos^2(\\theta) - 1',ask:'Rearrange for cos\u00b2\u03b8',correct:'\\dfrac{1+\\cos(2\\theta)}{2}',d:['\\dfrac{1-\\cos(2\\theta)}{2}','1+\\cos(2\\theta)','\\dfrac{\\cos(2\\theta) + 1}{4}'],w:['Add 1: \\(2\\cos^2(\\theta) = 1 + \\cos(2\\theta)\\)','Divide by 2: \\(\\cos^2(\\theta) = \\dfrac{1+\\cos(2\\theta)}{2}\\)']},
+  {ctx:'Given sin \u03b8 = 3/5 (\u03b8 acute).',q:'',ask:'Find sin 2\u03b8',correct:'\\dfrac{24}{25}',d:['\\dfrac{6}{5}','\\dfrac{9}{25}','\\dfrac{12}{25}'],w:['A 3, 4, 5 triangle gives \\(\\cos(\\theta) = \\dfrac{4}{5}\\).','\\(\\sin(2\\theta) = 2 \\times \\dfrac{3}{5} \\times \\dfrac{4}{5} = \\dfrac{24}{25}\\)']},
+  {ctx:'Given cos \u03b8 = 4/5 (\u03b8 acute).',q:'',ask:'Find cos 2\u03b8',correct:'\\dfrac{7}{25}',d:['\\dfrac{8}{5}','\\dfrac{16}{25}','-\\dfrac{7}{25}'],w:['\\(\\cos(2\\theta) = 2\\cos^2(\\theta) - 1\\)','\\(= 2 \\times \\dfrac{16}{25} - 1 = \\dfrac{7}{25}\\)']},
+  {ctx:'Given tan \u03b8 = 1 (\u03b8 acute).',q:'',ask:'Find sin 2\u03b8',correct:'1',d:['\\dfrac{1}{2}','\\dfrac{\\sqrt{2}}{2}','2'],w:['\\(\\tan(\\theta) = 1\\) and θ is acute, so θ is 45°.','\\(\\sin(90°) = 1\\)']},
+  {ctx:'',q:'\\tan(2\\theta)',ask:'Express in terms of tan \u03b8',correct:'\\dfrac{2\\tan(\\theta)}{1-\\tan^2(\\theta)}',d:['2\\tan(\\theta)','\\dfrac{\\tan^2(\\theta)}{1-\\tan(\\theta)}','\\dfrac{2\\tan(\\theta)}{1+\\tan^2(\\theta)}'],w:['Put \\(A = B = \\theta\\) into the \\(\\tan(A+B)\\) formula:','\\(\\dfrac{\\tan(\\theta) + \\tan(\\theta)}{1 - \\tan(\\theta)\\tan(\\theta)} = \\dfrac{2\\tan(\\theta)}{1-\\tan^2(\\theta)}\\)']},
+  {ctx:'Given sin \u03b8 = 5/13 (\u03b8 acute).',q:'',ask:'Find cos 2\u03b8',correct:'\\dfrac{119}{169}',d:['\\dfrac{25}{169}','\\dfrac{-119}{169}','\\dfrac{144}{169}'],w:['\\(\\cos(2\\theta) = 1 - 2\\sin^2(\\theta)\\)','\\(= 1 - 2 \\times \\dfrac{25}{169} = \\dfrac{119}{169}\\)']},
+  {ctx:'',q:'2\\cos^2(3x) - 1',ask:'Simplify',correct:'\\cos(6x)',d:['\\cos(3x)','2\\cos(6x)','\\cos^2(3x)'],w:['This is \\(2\\cos^2(A) - 1 = \\cos(2A)\\) with \\(A = 3x\\).','So it is \\(\\cos(6x)\\).']},
+  {ctx:'',q:'4\\sin(x) \\cos(x)',ask:'Simplify',correct:'2\\sin(2x)',d:['\\sin(4x)','4\\sin(2x)','2\\cos(2x)'],w:['\\(4\\sin(x)\\cos(x) = 2 \\times 2\\sin(x)\\cos(x)\\)','\\(= 2\\sin(2x)\\)']},
+  {ctx:'',q:'1 - 2\\sin^2\\left(\\dfrac{\\theta}{2}\\right)',ask:'Simplify',correct:'\\cos(\\theta)',d:['\\sin(\\theta)','\\cos\\left(\\dfrac{\\theta}{2}\\right)','1-\\cos(\\theta)'],w:['This is \\(1 - 2\\sin^2(A) = \\cos(2A)\\) with \\(2A = \\theta\\).','So it is \\(\\cos(\\theta)\\).']},
+  {ctx:'',q:'\\sin^2(x) + \\cos^2(x)',ask:'Simplify',correct:'1',d:['\\sin(2x)','2','\\cos(2x)'],w:['Pythagoras on the unit circle: \\(\\sin^2(x) + \\cos^2(x) = 1\\).']},
+  {ctx:'',q:'\\sin(A+B)',ask:'Expand',correct:'\\sin(A)\\cos(B) + \\cos(A)\\sin(B)',d:['\\sin(A)\\sin(B) + \\cos(A)\\cos(B)','\\sin(A)\\cos(B) - \\cos(A)\\sin(B)','\\cos(A)\\cos(B) - \\sin(A)\\sin(B)'],w:['The compound angle formula for sine keeps the sign and mixes sin with cos.','\\(\\sin(A)\\cos(B) + \\cos(A)\\sin(B)\\)']},
+  {ctx:'',q:'\\cos(A+B)',ask:'Expand',correct:'\\cos(A)\\cos(B) - \\sin(A)\\sin(B)',d:['\\cos(A)\\cos(B) + \\sin(A)\\sin(B)','\\sin(A)\\cos(B) + \\cos(A)\\sin(B)','\\sin(A)\\cos(B) - \\cos(A)\\sin(B)'],w:['The formula for cosine changes the sign and does not mix.','\\(\\cos(A)\\cos(B) - \\sin(A)\\sin(B)\\)']},
+  {ctx:'',q:'\\sin(A-B)',ask:'Expand',correct:'\\sin(A)\\cos(B) - \\cos(A)\\sin(B)',d:['\\sin(A)\\cos(B) + \\cos(A)\\sin(B)','\\cos(A)\\cos(B) - \\sin(A)\\sin(B)','\\cos(A)\\cos(B) + \\sin(A)\\sin(B)'],w:['Put \\(-B\\) for \\(B\\) in \\(\\sin(A+B)\\):','\\(\\sin(A)\\cos(B) - \\cos(A)\\sin(B)\\)']},
+  {ctx:'',q:'\\cos(A-B)',ask:'Expand',correct:'\\cos(A)\\cos(B) + \\sin(A)\\sin(B)',d:['\\cos(A)\\cos(B) - \\sin(A)\\sin(B)','\\sin(A)\\cos(B) + \\cos(A)\\sin(B)','\\sin(A)\\cos(B) - \\cos(A)\\sin(B)'],w:['Put \\(-B\\) for \\(B\\) in \\(\\cos(A+B)\\):','\\(\\cos(A)\\cos(B) + \\sin(A)\\sin(B)\\)']},
+  {ctx:'',q:'\\sin(75\u00b0)',ask:'Exact value',correct:'\\dfrac{\\sqrt{6}+\\sqrt{2}}{4}',d:['\\dfrac{\\sqrt{6}-\\sqrt{2}}{4}','\\dfrac{\\sqrt{3}+1}{2}','\\dfrac{1+\\sqrt{3}}{4}'],w:['\\(\\sin(45° + 30°) = \\sin(45°)\\cos(30°) + \\cos(45°)\\sin(30°)\\)','\\(= \\dfrac{\\sqrt{2}}{2} \\times \\dfrac{\\sqrt{3}}{2} + \\dfrac{\\sqrt{2}}{2} \\times \\dfrac{1}{2} = \\dfrac{\\sqrt{6}+\\sqrt{2}}{4}\\)']},
+  {ctx:'',q:'\\cos(75\u00b0)',ask:'Exact value',correct:'\\dfrac{\\sqrt{6}-\\sqrt{2}}{4}',d:['\\dfrac{\\sqrt{6}+\\sqrt{2}}{4}','\\dfrac{\\sqrt{3}-1}{2}','\\dfrac{1-\\sqrt{3}}{4}'],w:['\\(\\cos(45° + 30°) = \\cos(45°)\\cos(30°) - \\sin(45°)\\sin(30°)\\)','\\(= \\dfrac{\\sqrt{2}}{2} \\times \\dfrac{\\sqrt{3}}{2} - \\dfrac{\\sqrt{2}}{2} \\times \\dfrac{1}{2} = \\dfrac{\\sqrt{6}-\\sqrt{2}}{4}\\)']},
+  {ctx:'',q:'\\cos(15\u00b0)',ask:'Exact value',correct:'\\dfrac{\\sqrt{6}+\\sqrt{2}}{4}',d:['\\dfrac{\\sqrt{6}-\\sqrt{2}}{4}','\\dfrac{\\sqrt{3}+1}{4}','\\dfrac{1}{4}'],w:['\\(\\cos(45° - 30°) = \\cos(45°)\\cos(30°) + \\sin(45°)\\sin(30°)\\)','\\(= \\dfrac{\\sqrt{2}}{2} \\times \\dfrac{\\sqrt{3}}{2} + \\dfrac{\\sqrt{2}}{2} \\times \\dfrac{1}{2} = \\dfrac{\\sqrt{6}+\\sqrt{2}}{4}\\)']},
+  {ctx:'',q:'\\sin(15\u00b0)',ask:'Exact value',correct:'\\dfrac{\\sqrt{6}-\\sqrt{2}}{4}',d:['\\dfrac{\\sqrt{6}+\\sqrt{2}}{4}','\\dfrac{\\sqrt{3}-1}{2}','\\dfrac{1-\\sqrt{3}}{4}'],w:['\\(\\sin(45° - 30°) = \\sin(45°)\\cos(30°) - \\cos(45°)\\sin(30°)\\)','\\(= \\dfrac{\\sqrt{2}}{2} \\times \\dfrac{\\sqrt{3}}{2} - \\dfrac{\\sqrt{2}}{2} \\times \\dfrac{1}{2} = \\dfrac{\\sqrt{6}-\\sqrt{2}}{4}\\)']},
+  {ctx:'',q:'\\tan(A+B)',ask:'Formula',correct:'\\dfrac{\\tan(A)+\\tan(B)}{1-\\tan(A)\\tan(B)}',d:['\\tan(A)+\\tan(B)','\\dfrac{\\tan(A)-\\tan(B)}{1+\\tan(A)\\tan(B)}','\\dfrac{1+\\tan(A)\\tan(B)}{\\tan(A)+\\tan(B)}'],w:['Divide \\(\\sin(A+B)\\) by \\(\\cos(A+B)\\), then top and bottom by \\(\\cos(A)\\cos(B)\\):','\\(\\dfrac{\\tan(A)+\\tan(B)}{1-\\tan(A)\\tan(B)}\\)']},
+  {ctx:'',q:'\\tan(A-B)',ask:'Formula',correct:'\\dfrac{\\tan(A)-\\tan(B)}{1+\\tan(A)\\tan(B)}',d:['\\tan(A)-\\tan(B)','\\dfrac{\\tan(A)+\\tan(B)}{1-\\tan(A)\\tan(B)}','\\dfrac{1-\\tan(A)\\tan(B)}{\\tan(A)-\\tan(B)}'],w:['Put \\(-B\\) for \\(B\\) in \\(\\tan(A+B)\\):','\\(\\dfrac{\\tan(A)-\\tan(B)}{1+\\tan(A)\\tan(B)}\\)']},
+  {ctx:'Given sin A = 3/5, cos B = 5/13 (both acute).',q:'',ask:'Find sin(A+B)',correct:'\\dfrac{63}{65}',d:['\\dfrac{33}{65}','\\dfrac{56}{65}','\\dfrac{16}{65}'],w:['\\(\\cos(A) = \\dfrac{4}{5}\\) and \\(\\sin(B) = \\dfrac{12}{13}\\).','\\(\\sin(A+B) = \\dfrac{3}{5} \\times \\dfrac{5}{13} + \\dfrac{4}{5} \\times \\dfrac{12}{13} = \\dfrac{63}{65}\\)']},
+  {ctx:'Given sin A = 3/5, cos B = 5/13 (both acute).',q:'',ask:'Find cos(A+B)',correct:'\\dfrac{-16}{65}',d:['\\dfrac{16}{65}','\\dfrac{56}{65}','\\dfrac{-33}{65}'],w:['\\(\\cos(A) = \\dfrac{4}{5}\\) and \\(\\sin(B) = \\dfrac{12}{13}\\).','\\(\\cos(A+B) = \\dfrac{4}{5} \\times \\dfrac{5}{13} - \\dfrac{3}{5} \\times \\dfrac{12}{13} = \\dfrac{-16}{65}\\)']},
+  {ctx:'Given sin A = 3/5, cos B = 5/13 (both acute).',q:'',ask:'Find cos(A\u2212B)',correct:'\\dfrac{56}{65}',d:['\\dfrac{63}{65}','\\dfrac{33}{65}','\\dfrac{-16}{65}'],w:['\\(\\cos(A) = \\dfrac{4}{5}\\) and \\(\\sin(B) = \\dfrac{12}{13}\\).','\\(\\cos(A-B) = \\dfrac{4}{5} \\times \\dfrac{5}{13} + \\dfrac{3}{5} \\times \\dfrac{12}{13} = \\dfrac{56}{65}\\)']},
+  {ctx:'',q:'\\dfrac{\\sin(\\theta)}{\\cos(\\theta)}',ask:'Simplify',correct:'\\tan(\\theta)',d:['\\cot(\\theta)','\\sec(\\theta)','\\csc(\\theta)'],w:['Sine over cosine is tangent: \\(\\tan(\\theta)\\).']},
+  {ctx:'',q:'1 + \\tan^2(\\theta)',ask:'Simplify',correct:'\\sec^2(\\theta)',d:['\\csc^2(\\theta)','\\cos^2(\\theta)','1'],w:['Divide \\(\\sin^2(\\theta) + \\cos^2(\\theta) = 1\\) by \\(\\cos^2(\\theta)\\):','\\(\\tan^2(\\theta) + 1\\) is \\(\\sec^2(\\theta)\\)']},
+  {ctx:'',q:'1 + \\cot^2(\\theta)',ask:'Simplify',correct:'\\csc^2(\\theta)',d:['\\sec^2(\\theta)','\\sin^2(\\theta)','\\tan^2(\\theta)'],w:['Divide \\(\\sin^2(\\theta) + \\cos^2(\\theta) = 1\\) by \\(\\sin^2(\\theta)\\):','\\(1 + \\cot^2(\\theta)\\) is \\(\\operatorname{cosec}^2(\\theta)\\)']},
+  {ctx:'',q:'\\dfrac{1}{\\cos(\\theta)}',ask:'Name this function',correct:'\\sec(\\theta)',d:['\\csc(\\theta)','\\cot(\\theta)','\\cos^{-1}(\\theta)'],w:['One over cosine is called secant: \\(\\sec(\\theta)\\).']},
+  {ctx:'',q:'\\dfrac{1}{\\sin(\\theta)}',ask:'Name this function',correct:'\\csc(\\theta)',d:['\\sec(\\theta)','\\cot(\\theta)','\\sin^{-1}(\\theta)'],w:['One over sine is called cosecant: \\(\\operatorname{cosec}(\\theta)\\).']},
+  {ctx:'',q:'\\sin^2(x) \\cdot \\sec^2(x)',ask:'Simplify',correct:'\\tan^2(x)',d:['1','\\sin^2(x)','\\sec^2(x)'],w:['\\(\\sec^2(x) = \\dfrac{1}{\\cos^2(x)}\\), so this is \\(\\dfrac{\\sin^2(x)}{\\cos^2(x)}\\).','\\(= \\tan^2(x)\\)']},
+  {ctx:'',q:'\\cos(2x) + 2\\sin^2(x)',ask:'Simplify',correct:'1',d:['\\cos(2x)','2\\cos^2(x)','\\sin(2x)'],w:['\\(\\cos(2x) = 1 - 2\\sin^2(x)\\)','\\(1 - 2\\sin^2(x) + 2\\sin^2(x) = 1\\)']},
+  {ctx:'',q:'\\dfrac{1-\\cos^2(\\theta)}{\\sin(\\theta)}',ask:'Simplify',correct:'\\sin(\\theta)',d:['\\cos(\\theta)','\\tan(\\theta)','1'],w:['\\(1 - \\cos^2(\\theta) = \\sin^2(\\theta)\\)','\\(\\dfrac{\\sin^2(\\theta)}{\\sin(\\theta)} = \\sin(\\theta)\\)']},
+  {ctx:'',q:'\\dfrac{\\sin(2\\theta)}{2\\cos(\\theta)}',ask:'Simplify',correct:'\\sin(\\theta)',d:['\\cos(\\theta)','\\tan(\\theta)','2\\sin(\\theta)'],w:['\\(\\sin(2\\theta) = 2\\sin(\\theta)\\cos(\\theta)\\)','\\(\\dfrac{2\\sin(\\theta)\\cos(\\theta)}{2\\cos(\\theta)} = \\sin(\\theta)\\)']},
+  {ctx:'',q:'\\dfrac{1-\\cos(2\\theta)}{\\sin(2\\theta)}',ask:'Simplify',correct:'\\tan(\\theta)',d:['\\cot(\\theta)','\\sin(\\theta)','\\cos(\\theta)'],w:['\\(1 - \\cos(2\\theta) = 2\\sin^2(\\theta)\\) and \\(\\sin(2\\theta) = 2\\sin(\\theta)\\cos(\\theta)\\).','\\(\\dfrac{2\\sin^2(\\theta)}{2\\sin(\\theta)\\cos(\\theta)} = \\tan(\\theta)\\)']},
+  {ctx:'Solve in [0\u00b0, 360\u00b0]: sin 2\u03b8 = 0.',q:'',ask:'How many solutions?',correct:'5',d:['2','4','3'],w:['\\(\\sin(2\\theta) = 0\\) when \\(2\\theta\\) is 0°, 180°, 360°, 540° or 720°.','So θ is 0°, 90°, 180°, 270° or 360°: \\(5\\) solutions.']},
+  {ctx:'Solve in [0, 2\u03c0]: cos 2x = 1.',q:'',ask:'How many solutions?',correct:'3',d:['1','2','4'],w:['\\(\\cos(2x) = 1\\) when \\(2x\\) is \\(0,\\; 2\\pi\\) or \\(4\\pi\\).','So x is \\(0,\\; \\pi\\) or \\(2\\pi\\): \\(3\\) solutions.']},
+  {ctx:'',q:'2\\sin(\\theta)\\cos(\\theta) + \\cos(2\\theta)',ask:'Rewrite using a double angle identity',correct:'\\sin(2\\theta) + \\cos(2\\theta)',d:['2\\cos(2\\theta)','\\sin(4\\theta)','1'],w:['\\(2\\sin(\\theta)\\cos(\\theta) = \\sin(2\\theta)\\)','So it is \\(\\sin(2\\theta) + \\cos(2\\theta)\\).']},
+  {ctx:'',q:'(\\sin(x) + \\cos(x))^2',ask:'Expand and write in terms of sin 2x',correct:'1 + \\sin(2x)',d:['\\sin^2(x) + \\cos^2(x)','2 + \\sin(2x)','1 + \\cos(2x)'],w:['\\(\\sin^2(x) + 2\\sin(x)\\cos(x) + \\cos^2(x)\\)','\\(= 1 + \\sin(2x)\\)']},
+  {ctx:'',q:'(\\sin(x) - \\cos(x))^2',ask:'Expand and write in terms of sin 2x',correct:'1 - \\sin(2x)',d:['1 + \\sin(2x)','\\sin^2(x) - \\cos^2(x)','1'],w:['\\(\\sin^2(x) - 2\\sin(x)\\cos(x) + \\cos^2(x)\\)','\\(= 1 - \\sin(2x)\\)']},
 ]
 };
 
@@ -282,7 +283,7 @@ function showQ(){
   if(q.q)rk(qEl,q.q);
   document.getElementById('prompt').textContent=q.ask;
   const opts=shuffle([q.correct,...q.d]);
-  const oEl=document.getElementById('options');oEl.innerHTML='';
+  const oEl=document.getElementById('options');oEl.classList.remove('maffs-fb-open');oEl.innerHTML='';
   opts.forEach(v=>{const b=document.createElement('button');b.className='opt-btn';b.dataset.val=v;
     if(v.includes('\\')||v.includes('^')||v.includes('{')||v.includes('\u221a')){rk(b,v)}else{b.textContent=v}
     b.addEventListener('click',()=>handle(b,q));oEl.appendChild(b)});
@@ -297,10 +298,14 @@ function handle(btn,q){
   if(ok){btn.classList.add('correct');score+=BASE;streak++;correctCount++;if(streak>bestStreak)bestStreak=streak;pip('done')}
   else{btn.classList.add('wrong');streak=0;pip('fail')}
   mfg('question_answered',{game_slug:'trig-identity-duel',level:level,correct:ok,question_index:qIdx+1,question_text:[q.ctx,q.q,q.ask].filter(Boolean).join(' | ')});
-  document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;if(ok)MaffsLock.timer(adv,1000);else showAnswer(q)
+  document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;showAnswer(q,ok)   // SR-36: right or wrong, the working shows and Next waits
+
 }
 // A wrong answer waits for the student (canon 7.6): the answer, drawn as its option is, above Next.
-function showAnswer(q){const fb=document.getElementById('fb');fb.innerHTML='<span class="fb-lbl">The answer:</span>';const k=document.createElement('span');const v=q.correct;if(v.includes('\\')||v.includes('^')||v.includes('{')||v.includes('\u221a')){rk(k,v)}else{k.textContent=v}fb.appendChild(k);MaffsNext.wrong({mount:document.getElementById('after'),onAdvance:adv,keep:fb})}
+function showAnswer(q,ok){
+  // The shared phone fold (fold.css): on a short or Aa phone the options that are neither chosen nor the answer go.
+  const box=document.getElementById('options');box.classList.add('maffs-fb-open');
+  box.querySelectorAll('.opt-btn:not(.correct):not(.wrong)').forEach(b=>b.classList.add('maffs-spare'));const fb=document.getElementById('fb');fb.innerHTML='<span class="fb-lbl">The answer:</span>';const k=document.createElement('span');const v=q.correct;if(v.includes('\\')||v.includes('^')||v.includes('{')||v.includes('\u221a')){rk(k,v)}else{k.textContent=v}fb.appendChild(k);const w=document.createElement('div');w.className='worked';q.w.forEach(l=>{const d=document.createElement('div');d.className='wl';d.innerHTML=MaffsText.html(l);w.appendChild(d)});fb.appendChild(w);MaffsNext.wrong({mount:document.getElementById('after'),onAdvance:adv,keep:fb,floorMs:ok?600:undefined})}
 function pip(c){const ps=document.querySelectorAll('.pip');if(ps[qIdx]){ps[qIdx].classList.remove('current');ps[qIdx].classList.add(c)}}
 function adv(){qIdx++;if(qIdx>=totalQ){end();return}document.querySelectorAll('.pip')[qIdx]?.classList.add('current');showQ()}
 const end=MaffsLock.finishOnce(function(){const el=Math.round((Date.now()-sessionStart)/1000);const pct=Math.round(correctCount/totalQ*100);let t='Keep Practising!';if(pct>=90)t='Outstanding!';else if(pct>=70)t='Well Done!';else if(pct>=50)t='Good Effort!';document.getElementById('resultTitle').textContent=t;document.getElementById('finalScore').textContent=score;document.getElementById('statsLine').textContent=`${correctCount}/${totalQ} correct (${pct}%) \u00b7 Best streak: ${bestStreak} \u00b7 Time: ${el>=60?Math.floor(el/60)+'m ':''}${el%60}s`;window._ggAbandoned=false;mfg('game_completed',{game_slug:'trig-identity-duel',level:level,score:score,questions_answered:totalQ,questions_correct:correctCount});

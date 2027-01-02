@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size, and in Aa at the two large sizes, with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; the zoom following Aa switched during play and the page told when the zoom changes; planted faults caught) | | 12
+# ci-shards: Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; each page played at 2560x1310, normal and in Aa, to Next after a wrong answer, in Chromium (and Firefox and WebKit for the POINTER_VERIFIED pages), with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; the zoom following Aa switched during play and the page told when the zoom changes; planted faults caught) | | 12
 # ci-deps: docs/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/bigger-bit/ schools/assets/inequality-line.js games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/ games/higher-power/ games/some-thingies/ games/venn-diagrams-again/ games/as-you-can-see/ games/y-so-steep/
 """The large-screen layer: who loads it, what each page's zoom must be, and that a zoomed page still works
 (SR-34's goal; contract LARGE-SCREEN-LAYER, 26 Nov 2026).
@@ -50,19 +50,17 @@ NOT_YET is a block of slugs in one string, not a list of paths: ci-deps.py reads
 game this check tests, which would put all of NOT_YET's games on this browser check's selection. Only rules 1, 6 and 7
 read it; no browser unit plays a NOT_YET page.
 
-IN THE BROWSER. At 1920x955 and 2560x1310 (real 1080p and 1440p browser windows) and at 1366x650 and 390x844 (both
-must stay unzoomed), each page is played with the game's own lock-hint (canon 7.6.0; ROUTES below for what a hint
-does not say), a wrong answer every time, on a seed the measurement never used. Three kinds of unit:
-  "<slug> <engine>"        in Chromium, Firefox and WebKit, at all four sizes: the start screen, the first question
-                           and Next after a wrong answer;
-  "<slug> session WxH"     in Chromium, at the two large sizes: a whole session to the results screen (the two sizes
-                           the layer leaves alone are not played through: CHECK-ROOM, 1 Jan 2027);
-  "<slug> session aa WxH"  in Chromium, at the two large sizes: a whole session in Aa, entered as a student enters it
-                           (the page's own Aa toggle pressed once after it loads, <body> then carrying class
-                           "accessible"; ROUTES' "aa" for a toggle that is not #a11yToggle; a page that shows its
-                           toggle only once play begins has it pressed then, before the first question is read).
-(A whole session in every engine at every size is 84 sessions of up to 90 s, and one CI line has about 110 s, canon
-7.8.1; at zoom 1 the layer changes nothing on the page.) On every screen reached:
+IN THE BROWSER (CHECK-DIET, Jon 2 Jan 2027). At 2560x1310 (a real 1440p browser window), normal and in Aa, each page is
+played with the game's own lock-hint (canon 7.6.0; ROUTES below for what a hint does not say), a wrong answer, on a seed
+the measurement never used: the start screen, the first question and Next. One unit a page and ROUTES variant:
+  "<slug> chromium"            every MIGRATED page, and its zoom at 1366x650 read as 1 (loaded, not played);
+  "<slug> firefox" / "webkit"  the POINTER_VERIFIED pages only.
+Aa is entered as a student enters it (the page's own Aa toggle pressed once after it loads, <body> then carrying class
+"accessible"; ROUTES' "aa" for a toggle that is not #a11yToggle; a page that shows its toggle only once play begins has it
+pressed then, before the first question is read). On a pull request and a push to main only the units of the games the
+change touches run (scripts/ci-deps.py play_games(); the nightly runs them all). Whole sessions and the other sizes are
+measured by measure-large-screen.py when a page joins or changes, and small sizes by phone-fit.
+On every screen reached:
   - the page's zoom is the one THIS script works out from rules a-f: its own parse of the page's media queries
     (never the layer's), the need from data/large-screen.json (need_aa in Aa) and the pointer scan;
   - where the page is zoomed: the answer controls on every question, and Next after every answer, end above the
@@ -286,7 +284,7 @@ POINTER_VERIFIED = {
 MIN_W, EFF_W, EFF_H, MAX_Z, MIN_Z, STEPS, EPS = 1500, 1280, 720, 1.6, 1.1, 20, 1e-9
 ZOOM_SIZES = [(1920, 955), (2560, 1310)]
 FLAT_SIZES = [(1366, 650), (390, 844)]
-SHOT_SIZES = [(1920, 955), (1366, 650)]
+SHOT_SIZES = [(2560, 1310)]
 ENGINES = ["chromium", "firefox", "webkit"]
 MAX_QUESTIONS = 60
 CHECK_SEED = 7            # never one of measure-large-screen.py's seeds: the check plays a session the data did not see
@@ -1524,7 +1522,7 @@ async def check_page(browser, base, root, rel, engine, size, whole, shots=None, 
         await ctx.close()
     if j.sideways:
         await sideways_baseline(browser, base, root, j, html, stop_after)
-    if rel in POINTER_VERIFIED and j.zoom and j.zoom > 1 and rel in POINTER_TESTS and not whole and variant is None:
+    if rel in POINTER_VERIFIED and j.zoom and j.zoom > 1 and rel in POINTER_TESTS and not whole and not aa and variant is None:
         c3, p3 = await open_page(browser, base, rel, size, CHECK_SEED, layer_body=layer_body, html=html)
         try:
             bad = await POINTER_TESTS[rel](p3)
@@ -1536,22 +1534,41 @@ async def check_page(browser, base, root, rel, engine, size, whole, shots=None, 
     return j.fails, j.report
 
 
-# The browser units. "<slug> <engine>": the page at all four sizes, start screen, first question and Next after a
-# wrong answer (in every engine: what zoom is, and that the layer's rule and the engine agree). "<slug> session WxH":
-# in Chromium, a whole session to the results screen at that size, for the ZOOM_SIZES only: at the FLAT_SIZES the zoom
-# is 1, the engine units hold that, and a whole session there is what the games' own checks and phone-fit play. A whole
-# session in every engine at every size would be 84 sessions of up to 90 s; one CI line may take about 110 s (canon 7.8.1).
+LAPTOP = (1366, 650)
+
+
+async def laptop_zoom(browser, base, rel, variant=None, layer_body=None):
+    """[failures]: a laptop stays unzoomed. The page loaded at LAPTOP and its zoom read, nothing played (Project Claude's
+    condition on CHECK-DIET, 2 Jan 2027: no other check reads it since the flat sizes left this one)."""
+    ctx, page = await open_page(browser, base, rel, LAPTOP, CHECK_SEED, layer_body=layer_body, variant=variant)
+    try:
+        zoom = (await page.evaluate(SCREEN_JS, None))["zoom"]
+    finally:
+        await ctx.close()
+    if zoom is not None and near(zoom, 1, 0.001):
+        return []
+    return ["%s%s at %dx%d: the zoom is %r; a laptop is left unzoomed (1)"
+            % (rel, "~" + variant if variant else "", LAPTOP[0], LAPTOP[1], zoom)]
+
+
+# The browser units, "<slug> <engine>" (CHECK-DIET, Jon 2 Jan 2027): the page at 2560x1310, normal and in Aa, start screen,
+# first question and Next after a wrong answer, and the zoom it expects. Whole sessions and the other sizes went: in a week
+# of runs they found two Next buttons a few px low in 232 machine minutes; measure-large-screen.py plays whole sessions
+# when a page joins or changes, and phone-fit measures the small sizes.
+UNIT_SIZE = ZOOM_SIZES[-1]      # CHECK-DIET (Jon, 2 Jan 2027): the one size a page's browser units play, 2560x1310
+
+
+def unit_size(rel, variant):
+    """UNIT_SIZE, or for a variant not offered there the first zoom size it is."""
+    return next((s for s in [UNIT_SIZE] + ZOOM_SIZES if variant_fits(rel, variant, s)), None)
+
+
 def unit_names(engines):
-    """Each page's units, then each of its ROUTES variants' ("<slug>~<variant>"), a variant's session only at the sizes it
-    is offered at (variant_fits)."""
-    pages = [(rel, v) for rel in MIGRATED for v in [None] + list(variants_of(rel))]
+    """A unit per page and per ROUTES variant: Chromium for every one, the other engines for the POINTER_VERIFIED."""
+    pages = [(rel, v) for rel in MIGRATED for v in [None] + list(variants_of(rel)) if unit_size(rel, v)]
     tok = lambda rel, v: rel.split("/")[-2] + ("~" + v if v else "")  # noqa: E731
-    out = ["%s %s" % (tok(rel, v), e) for rel, v in pages for e in engines]
-    out += ["%s session %dx%d" % (tok(rel, v), w, h) for rel, v in pages for w, h in ZOOM_SIZES
-            if variant_fits(rel, v, (w, h))]
-    out += ["%s session aa %dx%d" % (tok(rel, v), w, h) for rel, v in pages for w, h in ZOOM_SIZES
-            if variant_fits(rel, v, (w, h))]
-    return out
+    return ["%s %s" % (tok(rel, v), e) for rel, v in pages for e in engines
+            if e == "chromium" or rel in POINTER_VERIFIED]
 
 
 # ---------------------------------------------------------------------------------------------------- after load
@@ -1765,12 +1782,15 @@ async def run_units(units, shots=None):
                 parts = uid.split(" ")
                 rel, variant = unit_page(parts[0])
                 with shard_unit:
-                    if parts[1] == "session":
-                        aa = parts[2] == "aa"
-                        w, h = (int(x) for x in parts[-1].split("x"))
-                        jobs = [("chromium", (w, h), True, aa)]
-                    else:
-                        jobs = [(parts[1], size, False, False) for size in ZOOM_SIZES + FLAT_SIZES if variant_fits(rel, variant, size)]
+                    size = unit_size(rel, variant)
+                    jobs = [(parts[1], size, False, False), (parts[1], size, False, True)]
+                    if parts[1] == "chromium":
+                        b = await browser_for("chromium")
+                        if b is not None:
+                            try:
+                                fails.extend(await laptop_zoom(b, base, rel, variant))
+                            except Exception as e:  # noqa: BLE001
+                                fails.append("%s: the laptop zoom could not be read: %s" % (uid, str(e).split("\n")[0][:200]))
                     for engine, size, whole, aa in jobs:
                         b = await browser_for(engine)
                         if b is None:
@@ -2006,6 +2026,22 @@ async def run_plants(engine="chromium"):
                 print("  %-78s %s" % (name, "caught: " + hit[0][:110] if hit else "*** MISSED ***"))
                 if not hit:
                     bad.append("plant not caught: " + name)
+            # a laptop zoomed: the layer's width floor and its smallest zoom gone
+            name = "a laptop zoomed (the layer's 1500 px floor and its minimum gone)"
+            try:
+                body = pc.apply_plant(src, "var MIN_W = 1500, EFF_W = 1280, EFF_H = 720, MAX_Z = 1.6, MIN_Z = 1.1,",
+                                      "var MIN_W = 1000, EFF_W = 1100, EFF_H = 500, MAX_Z = 1.6, MIN_Z = 1.05,", name=name)
+                hit = []
+                for page_rel in MIGRATED:
+                    hit = await laptop_zoom(browser, base, page_rel, layer_body=body)
+                    if hit:
+                        break
+                print("  %-78s %s" % (name, "caught: " + hit[0][:110] if hit else "*** MISSED ***"))
+                if not hit:
+                    bad.append("plant not caught: " + name)
+            except pc.StalePlant as e:
+                bad.append(str(e))
+                print("  %-78s *** %s ***" % (name, e))
             # a MIGRATED page without the layer, in the browser: the tag removed from the served page
             rel = MIGRATED[1]
             html = pc.apply_plant(read(BASE / rel), TAG_RE.search(read(BASE / rel)).group(0), "", name="the tag removed from the served page")

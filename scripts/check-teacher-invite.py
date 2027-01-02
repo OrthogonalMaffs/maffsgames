@@ -118,6 +118,9 @@ PENDING = {}
 # steps). A step is ("click", selector), pressing one of the game's controls, or ("play", js_step, js_done): js_step
 # is one student action through the game's own controls, repeated until js_done is true.
 CI_STEP = r"""(() => {
+  // A finished reading waits on the shared Next (FEEDBACK-TEACHES, SR-36): press it.
+  const nx = document.querySelector('#activeQuestion .maffs-next');
+  if (nx && nx.offsetParent !== null) { if (!nx.disabled) nx.click(); return; }
   const q = phase1Questions[currentQIndex], inp = document.getElementById('qInput');
   if (currentPhase === 1 && inp && q) { inp.value = q.expected; document.querySelector('.q-submit').click(); return; }
   const mcs = [...document.querySelectorAll('.mc-btn:not([disabled])')];

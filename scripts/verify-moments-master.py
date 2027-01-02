@@ -248,6 +248,7 @@ def where(lvl, i):
 
 
 def pin(item):
+    item = {k: v for k, v in item.items() if k != 'w'}   # the working is checked line by line (claims, below), not pinned
     return hashlib.sha1(json.dumps(item, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8]
 
 
@@ -422,7 +423,16 @@ def check_bank(fails, bank, print_pins=False):
                     if not any(x and close(x[0], v, x[2]) for x in got):
                         fails.append('%s: no distractor is %s (%s)' % (w, sp.N(v, 6), why))
             # every numeric claim written in a key or a working line
-            for s in [it['correct'], it.get('q') or '']:
+            working = it.get('w') or []
+            maths = [m for ln in working for m in re.findall(r'\\\((.+?)\\\)', ln)]
+            if not working:
+                fails.append('%s: no working (SR-36)' % w)
+            else:   # the working states the key's figure, or its words
+                flat = ' '.join(working).lower()
+                figure = re.findall(r'\d+(?:\.\d+)?', re.sub(r'\\text\{[^{}]*\}', '', it['correct']))
+                if figure and figure[-1] not in flat:
+                    fails.append('%s: the working never states %s' % (w, figure[-1]))
+            for s in [it['correct'], it.get('q') or ''] + maths:
                 for part in re.split(r'\\text\{[^{}]*\}', s):
                     seps = re.findall(r'=|\\approx', part)
                     sides = re.split(r'=|\\approx', part)
@@ -456,6 +466,26 @@ def check_bank(fails, bank, print_pins=False):
 
 
 # ------------------------------------------------------------------ Chromium
+WORK_JS = r"""() => {
+  window.setTimeout = () => 0; window.setInterval = () => 0; MaffsLock.FRESH_MS = 0;
+  const out = [];
+  for (const lv of Object.keys(QUESTIONS)) QUESTIONS[lv].forEach((q, i) => {
+    for (const pick of [q.correct, q.d[0]]) {
+      questions = [q]; qIdx = 0; totalQ = 1; level = lv; score = 0; correctCount = 0; streak = 0;
+      const pr = document.getElementById('progress'); pr.innerHTML = '<div class="pip current"></div>';
+      showQ();
+      [...document.querySelectorAll('#options .opt-btn')].find(x => x.dataset.val === pick).click();
+      const w = document.querySelector('#fb .worked'), how = pick === q.correct ? 'right' : 'wrong';
+      if (!w || w.querySelectorAll('.wl').length !== (q.w || []).length || !(q.w || []).length) out.push([lv, i, how, 'no working shown']);
+      else if (w.querySelector('.katex-error') || w.textContent.includes('\\(')) out.push([lv, i, how, 'a line does not render']);
+      if (!document.querySelector('#fb .maffs-next')) out.push([lv, i, how, 'no Next']);
+      MaffsLock.clearTimers();
+    }
+  });
+  return out;
+}"""
+
+
 SWEEP_JS = r"""(lvl) => {
   const out = {rows: [], shown: [], wide: []};
   const vis = el => { const c = el.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach(x => x.remove()); return c.textContent; };
@@ -538,6 +568,9 @@ def play(fails, html):
                             seen.add(i)
                             fails.append('%s at %dpx: the page scrolls sideways (%dpx; moments-master-t5-013)' % (
                                 where(lvl, i), vw, sw))
+                if vw == 390:
+                    for lv, i, how, what in page.evaluate(WORK_JS):
+                        fails.append('%s: answered %s: %s' % (where(lv, i), how, what))
                 if errors:
                     fails.append('page errors: %s' % '; '.join(errors[:3]))
                 ctx.close()
@@ -550,8 +583,8 @@ def play(fails, html):
 
 PLANTS = [
     ('alevel[28]', 't5-008: R_B keyed 50 N',
-     "correct:'75 \\\\text{ N}',d:['50 \\\\text{ N}','100 \\\\text{ N}','25 \\\\text{ N}']},",
-     "correct:'50 \\\\text{ N}',d:['75 \\\\text{ N}','100 \\\\text{ N}','25 \\\\text{ N}']},"),
+     "correct:'75 \\\\text{ N}',d:['50 \\\\text{ N}','100 \\\\text{ N}','25 \\\\text{ N}']",
+     "correct:'50 \\\\text{ N}',d:['75 \\\\text{ N}','100 \\\\text{ N}','25 \\\\text{ N}']"),
     ('level4[14]', "t5-004: '5 kW' beside 5000 W", "'524 \\\\text{ W}'", "'5 \\\\text{ kW}'"),
     ('alevel[26]', "s1-001: 'At the pivot' as a wrong option", "'3 \\\\text{ m from A}','1 \\\\text{ m from A}']", "'3 \\\\text{ m from A}','At the pivot']"),
     ('alevel[20]', 's1-002: distances with no reference',
@@ -566,6 +599,8 @@ PLANTS = [
     # the other level's g, so the plants are the statement itself: the other level's g, g = 10, and no g at all.
     ('alevel[17]', "SR-37: the A-Level seesaw states 9.81", 'on the other side. g = 9.8.', 'on the other side. g = 9.81.'),
     ('alevel[17]', 'SR-37: g = 10 put back', 'on the other side. g = 9.8.', 'on the other side. g = 10.'),
+    ('alevel[0]', 'SR-36: a wrong figure in the working', "10 \\\\times 3 = 30\\\\)", "10 \\\\times 3 = 31\\\\)"),
+    ('alevel[0]', 'SR-36: the working not shown', "d.innerHTML=MaffsText.html(l);w.appendChild(d)", ""),
     ('alevel[17]', 'SR-37: g not stated', 'on the other side. g = 9.8.', 'on the other side.'),
 ]
 

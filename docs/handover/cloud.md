@@ -68,6 +68,38 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, five games say why after every answer
+Agent Claude Code; branch claude/fervent-babbage-hr203i. Medium: merges on green.
+- Done: Trig Identity Duel, Moments Master, Force Resolver, Proportion Blaster, Chart Interrogator. Estimation Golf already passed.
+- Known: Chart Interrogator's phone fit fails on main already; this changes nothing there.
+- Next: CHECK-DIET follow-ups, then NUMBER-TOPUPS and EXIT-CONTROL.
+## 2027-01-02 (cloud): CHECK-DIET PR 2, plants run when their script changes
+Agent Claude Code; branch claude/fervent-babbage-hr203i; contract docs/handover/contracts/2027-01-02-check-diet.md. Shared: merges on "#N approved".
+- #1475 (PR 1) merged as d182417 after "#1475 approved" (18:20).
+- Done: plant switch (ci-groups.py, ci_shards.py), roster rows select their games, seven verifiers replay fewer sizes (about 16 minutes, far less than hoped). Nightly estimate 504 to about 330 machine-minutes.
+- Also: tier 3 shards folded into the tier 1 jobs (about 29 jobs on a one-game PR), and a laptop's zoom of 1 read again (#1475's approval).
+- Found: 3-gon Line-up fails the fold at 360x640 in Aa (todo THREE-GON-AA-360).
+- Next: the held FEEDBACK-TEACHES batch.
+
+## 2027-01-02 (cloud): CHECK-DIET PR 1, the play checks play what changed
+Agent Claude Code; branch claude/fervent-babbage-hr203i; contract docs/handover/contracts/2027-01-02-check-diet.md. Shared: merges on "#N approved" in decisions.md.
+- Done: selection in ci-deps.py, filter in ci_shards.py, partial pack in ci-groups.py, large-screen units cut, self-test proofs. #1466's files: 135 content groups and about 344 machine-minutes before, 8 and 29 after.
+- Next: PR 2 (plants only when their script changes; two screen sizes; roster rows). Also fold tier 3's empty shards: a one-game PR is about 33 jobs, the aim is 30.
+- Held, unpushed: a five-game FEEDBACK-TEACHES batch (Trig Identity Duel, Moments Master, Force Resolver, Proportion Blaster, Chart Interrogator), to follow CHECK-DIET.
+- #1472 merged (1601236b2).
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Trig Wars and four more
+
+FEEDBACK-TEACHES claim 2027-01-02 15:30: trig-wars, expectation-station, standard-form-blitz, growth-and-decay, binomial-blaster.
+
+- Trig Wars (Project Claude's three conditions): a line says where the shell came down, then Next. Its entry in check-answer-lock.py's WRONG_PAUSE_EXEMPT is now stale (a shared file, not edited).
+- Expectation Station: the Stage 1 table waits on Next, and a revealed table shows its working. Its 1 s reset after a wrong first try is unchanged.
+- Standard Form Blitz: A-Level working, authored per item. Binomial Blaster: working for all 100, authored per item; the shared phone fold drops the unused options on a short screen.
+- Growth and Decay: working computed from each model. The verifier caught two misreads before this merged (values written 10,000 or 5×10⁶).
+- Spot the Muppet and Expected Damage already show why after a right answer: ticked, unchanged.
+- Each verifier recomputes the new lines, with plants. No question, option, key, score or event changed.
+- Close-out: #1471 (FEEDBACK-TEACHES, five games) merged as 9b63429f2, route merge-pr; main GREEN, run 53313416397.
+
 ## 2027-01-02 (cloud): FEEDBACK-TEACHES, five games
 
 FEEDBACK-TEACHES claim 2027-01-02 12:00: its-just-base-60-bruv, partial-fractions-duel, truth-will-set-you-free, gradient-hunter, factor-theorem.
@@ -97,65 +129,4 @@ FEEDBACK-TEACHES claim 2027-01-02 12:00: its-just-base-60-bruv, partial-fraction
 - Found, not changed (shared keypad.js): it types into a disabled box, and it has no option to leave out the point key on a whole-number box (52-dle).
 - Fermi Lab takes `k`, `m` and `6e23`, which the keypad cannot type: it keeps its box unless Project Claude rules otherwise.
 - Close-out: #1467 (Linear Equation Solver) merged as 687cc76, route merge-pr.
-
-## 2027-01-02 (cloud): FEEDBACK-TEACHES, Linear Equation Solver
-
-FEEDBACK-TEACHES claim 2027-01-02 09:50: linear-equation-solver.
-
-- A question solved without a slip shows the worked solution and waits on Next; the verifier plays it and catches the old 0.8 s move-on.
-- Close-out: #1466 (Angle Ace) merged as 31376bc, route merge-pr.
-
-## 2027-01-02 (cloud): FEEDBACK-TEACHES, Angle Ace
-
-FEEDBACK-TEACHES claim 2027-01-02 08:50: angle-ace.
-
-- A right reason (or right recognition) shows the working and reason and waits on Next; the verifier checks every item, with a patched-page plant.
-- Close-out: #1464 (New Shapes) merged as 9ead9d0, route merge-pr.
-
-## 2027-01-02 (cloud): FEEDBACK-TEACHES, New Shapes
-
-FEEDBACK-TEACHES claim 2027-01-02 08:05: new-shapes.
-
-- A right answer shows the working and waits on Next; the verifier checks it on every item, with a plant.
-- Close-out: #1463 (Standard Form Blitz) merged as c636a14, route merge-pr.
-
-## 2027-01-02 (cloud): FEEDBACK-TEACHES, Standard Form Blitz
-
-FEEDBACK-TEACHES claim 2027-01-02 07:45: standard-form-blitz.
-
-- GCSE: a right answer shows the working and waits on Next; the verifier checks it, with a plant. A-Level holds no working, so it is unchanged and a reason line is owed.
-- Close-out: #1462 (Whose Side Are You On?) merged as 75e8c99, route merge-pr.
-
-## 2027-01-02 (cloud): FEEDBACK-TEACHES, Whose Side Are You On?
-
-FEEDBACK-TEACHES claim 2027-01-02 07:20: whose-side-are-you-on.
-
-- A right answer waits on Next (600 ms floor) instead of the 2.0 s hold (Jon, 6 Nov): the brief of 4 Dec says right answers wait.
-- The verifier's hold check now checks the wait; its hold plants are replaced by one that restores an advance by itself; the second-tap check now presses every side still drawn as a target.
-- Close-out: #1461 (Take a Walk, Trig Worms, Prime Sprint) merged as 21969c1, route merge-pr.
-
-## 2027-01-02 (cloud): FEEDBACK-TEACHES, Take a Walk, Trig Worms, Prime Sprint
-
-FEEDBACK-TEACHES claim 2027-01-02 08:00: take-a-walk, trig-worms, prime-factorisation.
-
-- A right answer keeps its working (Take a Walk now shows it after a right answer too) until Next; each verifier checks it, with a plant.
-- Shape Shifter, Higher Power and I Found a Mark already wait on Next with a reason: ticked off.
-- Close-out: #1460 (Log Laws, Matrix Crunch, Scale Factor Scaling) merged as 6656066, route merge-pr, main run 53263986973 green.
-
-## 2027-01-02 (cloud): FEEDBACK-TEACHES, Log Laws, Matrix Crunch, Scale Factor Scaling
-
-FEEDBACK-TEACHES claim 2027-01-02 07:40: log-laws, matrix-crunch, scale-factor-scaling, proportion-blaster, partial-fractions-duel.
-
-- A right answer (and in Matrix Crunch a right singular flag) keeps its working up until Next; each verifier checks it, with a plant.
-- Set aside: proportion-blaster and partial-fractions-duel (no working held; new reason lines are content, their own PR).
-- Close-out: #1459 (Formula Plug-In, Formula Unlocked, Integration Duel, Index Laws) merged as a3b7bf3, route merge-pr.
-
-## 2027-01-02 (cloud): FEEDBACK-TEACHES, Formula Plug-In, Formula Unlocked, Integration Duel, Index Laws
-
-FEEDBACK-TEACHES claim 2027-01-02 06:55: force-resolver, moments-master, formula-plug-in, formula-unlocked, integration-duel, index-laws.
-
-- A right answer shows the same working as a wrong one and waits on Next; each verifier checks it, with a plant.
-- Close-out: #1458 (Differentiation Duel, Dimension Checker, Complex Converter) merged as 7945f0f, route merge-pr.
-- Equatle ticked off and Wrong on the Internet left for its bank of lines (Project Claude's ruling, 2 Jan 04:30).
-- Set aside: force-resolver and moments-master (many items hold no working beyond the answer; new reason lines are content, their own PR).
 

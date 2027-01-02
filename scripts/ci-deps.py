@@ -616,6 +616,235 @@ def measured_pages(changed_paths, measured=None, state=None):
     return sorted(out)
 
 
+# ---------------------------------------------------------------- the games the play checks play (CHECK-DIET, Jon 2 Jan 2027)
+# check-large-screen.py, check-answer-lock.py and check-site.py's tier 3 play games. On a pull request and a push to main
+# they play the games the change can touch, not the library; the nightly plays every game. The plan job asks here, and
+# ci_shards.py filters by the answer (MAFFS_GAMES).
+PLAY_CHECKS = ("scripts/check-large-screen.py", "scripts/check-answer-lock.py", "scripts/check-site.py")
+PLAY_DATA = "data/large-screen.json"                 # per-game entries: {"about": ..., "pages": {page: entry}}
+ROSTER_MD = "docs/rules/game-roster.md"
+PLAY_ASSETS = ("scripts/fonts/",)                    # the pinned KaTeX and fonts every played page is served
+ROSTER_ROW = re.compile(r"^\|[^|]*\|[^|]*\|\s*`([a-z0-9-]+)`\s*\|")
+VERIFIER = re.compile(r"^scripts/verify-(.+)\.py$")
+
+
+def play_index():
+    """(the play checks' own code, {file a game page loads: {slugs}}, slugs)."""
+    slugs = game_slugs()
+    loads = {}
+    for slug in slugs:
+        for f in page_deps("games/%s/index.html" % slug)[0]:
+            loads.setdefault(f, set()).add(slug)
+    own = set()
+    for script in PLAY_CHECKS:
+        own.add(script)
+        own |= {p for p in script_deps(script)[0] if p.startswith("scripts/") and p.endswith(".py")
+                and not VERIFIER.match(p)}
+    return own, loads, slugs
+
+
+def data_games(base_text, head_text):
+    """The games whose data/large-screen.json entries differ, or None: every game (a side unreadable, or anything but
+    the entries and the note changed)."""
+    try:
+        base, head = json.loads(base_text), json.loads(head_text)
+        bp, hp = base.pop("pages"), head.pop("pages")
+        base.pop("about", None)
+        head.pop("about", None)
+        if base != head:
+            return None
+        out = set()
+        for page in set(bp) | set(hp):
+            if bp.get(page) != hp.get(page):
+                parts = page.split("/")
+                if len(parts) < 3 or parts[0] != "games":
+                    return None
+                out.add(parts[1])
+        return out
+    except (TypeError, ValueError, KeyError, AttributeError):
+        return None
+
+
+def roster_games_changed(base_text, head_text):
+    """The slugs whose roster rows differ (added, removed or edited), or None when a side is unreadable."""
+    if base_text is None or head_text is None:
+        return None
+    rows = lambda t: {(m.group(1), l) for l in t.splitlines() for m in [ROSTER_ROW.match(l)] if m}  # noqa: E731
+    return {slug for slug, _ in rows(base_text) ^ rows(head_text)}
+
+
+def play_games(changed, texts=None, index=None):
+    """(None, why): play every game; else (sorted slugs, why). `texts(path)` gives (base text, head text) for the two
+    per-game data files; without it a change to one of them plays every game."""
+    own, loads, slugs = play_index() if index is None else index
+    out = set()
+    for path in changed:
+        path = path.replace("\\", "/").strip()
+        if not path:
+            continue
+        m = VERIFIER.match(path)
+        if m and m.group(1) in slugs:
+            out.add(m.group(1))
+            continue
+        if path in own or path.startswith(PLAY_ASSETS):
+            return None, "%s is a play check's own code or asset" % path
+        if classify(path) == "all":
+            return None, "%s changes CI itself" % path
+        if path in (PLAY_DATA, ROSTER_MD):
+            pair = texts(path) if texts else (None, None)
+            got = (data_games if path == PLAY_DATA else roster_games_changed)(*pair)
+            if got is None:
+                return None, "%s: not only per-game entries changed, or a side is unreadable" % path
+            out |= got & slugs
+            continue
+        parts = path.split("/")
+        if len(parts) >= 3 and parts[0] == "games" and parts[1] in slugs:
+            out.add(parts[1])
+        out |= loads.get(path, set())
+        if path not in loads and classify(path) == "unknown":
+            return None, "%s is in no known area" % path
+    return sorted(out), "the games the change touches"
+
+
+# ---------------------------------------------------------------- whose plants run (CHECK-DIET PR 2)
+def imports_of(script, cache=None):
+    """The scripts/*.py a script imports, transitively, itself included: plain imports, and any "name.py" it names in a
+    string (how importlib loads a hyphenated module). Over-counts, which only runs more plants."""
+    cache = {} if cache is None else cache
+    seen, todo = set(), [script]
+    while todo:
+        path = todo.pop()
+        if path in seen or not exists(path):
+            continue
+        seen.add(path)
+        if path not in cache:
+            with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+                tree = ast.parse(f.read())
+            names = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    names |= {a.name.split(".")[0] + ".py" for a in node.names}
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    names.add(node.module.split(".")[0] + ".py")
+                elif isinstance(node, ast.Constant) and isinstance(node.value, str) \
+                        and re.fullmatch(r"(?:scripts/)?[A-Za-z0-9_-]+\.py", node.value):
+                    names.add(node.value.split("/")[-1])
+            cache[path] = {"scripts/" + n for n in names}
+        todo.extend(cache[path])
+    return seen
+
+
+def plant_scripts(changed, scripts=None):
+    """The file names of the scripts whose plants run: each that changed, or imports (transitively) a script that did."""
+    changed = {p.replace("\\", "/").strip() for p in changed}
+    changed = {p for p in changed if p.startswith("scripts/") and p.endswith(".py")}
+    if not changed:
+        return []
+    if scripts is None:
+        scripts = ["scripts/" + n for n in os.listdir(os.path.join(ROOT, "scripts")) if n.endswith(".py")]
+    cache = {}
+    return sorted(s.split("/")[-1] for s in scripts if imports_of(s, cache) & changed)
+
+
+def narrow(changed, texts):
+    """The change as select() should read it (CHECK-DIET): a per-game data file stands for its games' pages, so one
+    game's new measure or roster row does not select every verifier that reaches the file. Unreadable, or changed
+    outside its per-game part: left as it is, and selected as itself."""
+    paths = [p.replace("\\", "/").strip() for p in changed]
+    out = list(paths)
+    for path, reader in ((PLAY_DATA, data_games), (ROSTER_MD, roster_games_changed)):
+        got = reader(*texts(path)) if path in paths else None
+        if got is None:
+            continue
+        out.remove(path)
+        pages = ["games/%s/index.html" % g for g in sorted(got)]
+        out += [q for q in pages if q not in out and (path != ROSTER_MD or exists(q))]   # a withdrawn row has no page
+    return out
+
+
+def add_roster_readers(changed, narrowed, dmap, picked, slugs=None):
+    """A roster change narrowed to its rows' games still runs every check that reads the roster whole: each one that
+    depends on it and is not one game's verifier (scripts/verify-<slug>.py)."""
+    if ROSTER_MD not in changed or ROSTER_MD in narrowed:
+        return picked
+    slugs = game_slugs() if slugs is None else slugs
+    for script, info in dmap.items():
+        m = VERIFIER.match(script)
+        if info["selective"] and not (m and m.group(1) in slugs) and in_deps(ROSTER_MD, info["deps"]):
+            picked.setdefault(script, []).append(ROSTER_MD)
+    return picked
+
+
+def file_texts(base):
+    """texts(path) for play_games(): the file at `base` and in the tree."""
+    def texts(path):
+        got = subprocess.run(["git", "show", "%s:%s" % (base, path)], cwd=ROOT, capture_output=True)
+        try:
+            with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+                head = f.read()
+        except OSError:
+            head = None
+        return (got.stdout.decode("utf-8", "replace") if got.returncode == 0 else None), head
+    return texts
+
+
+def play_proofs(check):
+    """CHECK-DIET: the games the play checks play. Planted changes to one game, one bank, one shared asset, the two
+    per-game data files and a check's own code, on a made-up page map (three games; two load the shared asset)."""
+    slugs = {"a", "b", "c"}
+    index = ({"scripts/check-site.py"}, {"schools/assets/bank-a.js": {"a"}, "schools/assets/shared.js": {"a", "b"},
+             "schools/assets/all.js": slugs, "games/a/index.html": {"a"}}, slugs)
+    row = lambda s, text: "| 1 | Name | `%s` | KS3 | %s |" % (s, text)  # noqa: E731
+    roster = "\n".join(row(s, "x") for s in "abc")
+    entry = lambda **pages: json.dumps({"about": "x", "pages": {"games/%s/index.html" % k: v for k, v in pages.items()}})  # noqa: E731
+    texts = {ROSTER_MD: (roster, roster.replace(row("b", "x"), row("b", "y"))),
+             PLAY_DATA: (entry(a=1, c=2), entry(a=1, c=3))}
+    for name, changed, want in (
+            ("one game's page", ["games/a/index.html"], ["a"]),
+            ("one game's own other file", ["games/b/start.webp"], ["b"]),
+            ("one game's verifier", ["scripts/verify-c.py"], ["c"]),
+            ("one bank", ["schools/assets/bank-a.js"], ["a"]),
+            ("one shared asset: every game that loads it", ["schools/assets/shared.js"], ["a", "b"]),
+            ("an asset every game loads", ["schools/assets/all.js"], ["a", "b", "c"]),
+            ("a roster row", [ROSTER_MD], ["b"]),
+            ("one entry of the large-screen data", [PLAY_DATA], ["c"]),
+            ("docs only", ["docs/todo.md", "updates/index.html"], []),
+            ("a game and a doc", ["docs/todo.md", "games/a/index.html"], ["a"]),
+            ("a play check's own code", ["scripts/check-site.py"], None),
+            ("CI itself", [".github/workflows/check-site.yml"], None),
+            ("the pinned fonts every page is served", ["scripts/fonts/katex.css"], None),
+            ("a file in no known area", ["mystery/x.js"], None)):
+        got = play_games(changed, lambda p: texts[p], index)[0]
+        check("play checks: " + name, got == want, "every game" if got is None else ",".join(got) or "none")
+    for name, path, pair in (("the large-screen data unreadable", PLAY_DATA, (None, entry(a=1))),
+                             ("the large-screen data changed outside its entries", PLAY_DATA,
+                              (entry(a=1), json.dumps({"about": "x", "pages": {}, "new": 1}))),
+                             ("the roster unreadable", ROSTER_MD, (None, roster))):
+        got = play_games([path], lambda p: pair, index)[0]
+        check("play checks: %s plays every game" % name, got is None, str(got))
+    got = plant_scripts(["games/a/index.html", "docs/todo.md"])
+    check("plants: a game or doc change runs no script's plants", got == [], str(got[:3]))
+    got = plant_scripts(["scripts/verify-angle-ace.py"])
+    check("plants: a changed verifier runs its own", "verify-angle-ace.py" in got, str(got[:4]))
+    got = plant_scripts(["scripts/plant_common.py"])
+    check("plants: a changed module runs every script that imports it", "verify-angle-ace.py" in got and len(got) > 50, str(len(got)))
+    got = narrow(["docs/x.md", PLAY_DATA], lambda p: texts[p])
+    check("selection reads a per-game data change as those games' pages", got == ["docs/x.md", "games/c/index.html"], str(got))
+    real_rows = {ROSTER_MD: ("| 1 | N | `angle-ace` | a |", "| 1 | N | `angle-ace` | b |")}
+    got = narrow([ROSTER_MD], lambda p: real_rows[p])
+    check("selection reads a roster row change as that game's page", got == ["games/angle-ace/index.html"], str(got))
+    fake = {"scripts/verify-a.py": {"selective": True, "deps": {ROSTER_MD}},
+            "scripts/verify-b.py": {"selective": True, "deps": {ROSTER_MD}},
+            "scripts/check-x.py": {"selective": True, "deps": {ROSTER_MD}},
+            "scripts/check-y.py": {"selective": True, "deps": set()}}
+    got = sorted(add_roster_readers([ROSTER_MD], ["games/a/index.html"], fake, {}, slugs={"a", "b"}))
+    check("a roster change keeps the checks that read it whole, not other games' verifiers", got == ["scripts/check-x.py"], str(got))
+    got = add_roster_readers([ROSTER_MD], [ROSTER_MD], fake, {}, slugs={"a"})
+    check("a roster change that could not be narrowed adds nothing itself", got == {}, str(got))
+    got = narrow([PLAY_DATA], lambda p: (None, None))
+    check("an unreadable data change is selected as itself", got == [PLAY_DATA], str(got))
+
+
 def select(changed, dmap=None):
     """(run_all, reasons, {script: [why]}) for a list of changed paths."""
     dmap = dependency_map() if dmap is None else dmap
@@ -884,6 +1113,7 @@ def selftest(dmap=None):
     diff_base_proofs(check)
     push_proofs(check, dmap)
     check("schools/assets/theme.css is shared (measured_pages leaves it to is_shared)", is_shared("schools/assets/theme.css"), "")
+    play_proofs(check)
     print("selftest: %s" % ("FAILED: " + ", ".join(fails) if fails else "PASS"))
     return 1 if fails else 0
 
@@ -1116,8 +1346,11 @@ def main(argv=None):
             print("   games: %s" % (", ".join(sorted(i["games"])) or "-"))
             print("   deps:  %s" % ", ".join(sorted(d for d in i["deps"] if d != s)))
         return 0
+    games, games_why = None, "full run"
+    plants = None                           # every script's plants (the changed files could not be read)
     if a.all:
         run_all, reasons, picked = True, ["full run requested"], {}
+        plants = []                         # the nightly and a manual run: no plant has a change to prove
     elif a.push is not None:
         base, how = push_base(a.push)
         if base is None:
@@ -1136,16 +1369,37 @@ def main(argv=None):
                 print("changed: %d file(s)" % len(changed))
                 for c in changed[:40]:
                     print("  " + c)
-                run_all, reasons, picked = select(changed, dmap)
+                texts = file_texts(base)
+                narrowed = narrow(changed, texts)
+                run_all, reasons, picked = select(narrowed, dmap)
+                picked = add_roster_readers(changed, narrowed, dmap, picked)
+                games, games_why = play_games(changed, texts)
+                plants = plant_scripts(changed)
     else:
         changed = a.files if a.files is not None else changed_since(a.changed_from or "origin/main")
         print("changed: %d file(s)" % len(changed))
         for c in changed[:40]:
             print("  " + c)
-        run_all, reasons, picked = select(changed, dmap)
+        texts = file_texts(diff_base(a.changed_from or "origin/main")[0] if a.files is None else "origin/main")
+        narrowed = narrow(changed, texts)
+        run_all, reasons, picked = select(narrowed, dmap)
+        picked = add_roster_readers(changed, narrowed, dmap, picked)
+        games, games_why = play_games(changed, texts)
+        plants = plant_scripts(changed)
+    if run_all:
+        games, games_why = None, "everything runs"
+    # a game the play checks must play selects them, whatever their own "# ci-deps:" line says
+    if games:
+        for script in PLAY_CHECKS:
+            if script in dmap and dmap[script]["selective"]:
+                picked.setdefault(script, []).append("plays " + ", ".join(games[:3]))
     selected = sorted(s for s, i in dmap.items() if i["selective"]) if run_all else sorted(picked)
     for r in reasons:
         print(r)
+    played = "all" if games is None else ",".join(games) or "none"
+    print("games the play checks play: %s (%s)" % (played if games is None else len(games), games_why))
+    planted = "all" if plants is None else ",".join(plants) or "none"
+    print("scripts whose plants run: %s" % (planted if plants is None else len(plants)))
     print("verifiers selected: %s" % ("ALL (%d)" % len(selected) if run_all else len(selected)))
     for s in selected:
         print("  %s%s" % (s, "" if run_all else "  <- " + ", ".join(picked[s][:3])))
@@ -1153,6 +1407,8 @@ def main(argv=None):
         with open(a.github_output, "a", encoding="utf-8", newline='') as f:
             f.write("run_all=%s\n" % ("true" if run_all else "false"))
             f.write("selected=%s\n" % json.dumps(selected))
+            f.write("games=%s\n" % played)
+            f.write("plants=%s\n" % planted)
     return 0
 
 

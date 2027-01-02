@@ -5481,3 +5481,4 @@ Done 29 Dec 2026 (cloud): every workflow checkout has a step limit (2 minutes; 1
 - `given-that` (with its fraction key) and `tax-theft` (the calculator's answer mode: its keypad file was loaded but never connected) moved too (KEYPAD-LAST, cloud, 2 Jan 2027).
 - `chart-interrogator` and `estimation-golf` moved too (KEYPAD-LAST, cloud, 2 Jan 2027).
 - `factor-theorem` and `fermi-lab` come off as exceptions: their answers need keys the shared keypad lacks (Project Claude, 2 Jan 2027 12:30). Fermi Lab's step box now opens a keyboard with letters, so `6e23` and `5m` can be typed on a phone.
+- CHECK-DIET (cloud, 2 Jan 2027): #1475 (d182417) and #1479 (b83b294). The play checks play what changed; plants run when their script changes; full set about 330 machine-minutes against an aim of 250, which Project Claude dropped (19:30, 2 Jan): "about 330 is accepted".

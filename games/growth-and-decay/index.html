@@ -138,6 +138,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 /* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). In play the HUD carries Exit and Games, so the header row (a second back link, 44px tall) is hidden. */
 body:has(#gameScreen.active) .stage-exit-row{display:none}
 @media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
+.working{margin-top:10px;text-align:left;font-size:.92rem;line-height:1.9;overflow-wrap:anywhere}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -1314,13 +1315,81 @@ function useHint(sqNum){
   G.score=Math.max(0,G.score-G.hintPenalty);
   $('hudScore').textContent=G.score;
   const q=G.questions[G.qIdx],sq=q['sq'+sqNum];
-  $('hintBox').innerHTML=`<div class="hint-reveal">The answer is <strong class="mono">${sq.answer}</strong></div>`;
+  $('hintBox').innerHTML=`<div class="hint-reveal">The answer is <strong class="mono">${sq.answer}</strong>${workingHTML(q,sqNum)}</div>`;
   var btn=$('hintBtn');if(btn)btn.style.display='none';
 }
 
 function showHintBtn(){
   var btn=$('hintBtn');
   if(btn&&!G.hintUsed)btn.classList.add('visible');
+}
+
+// ============================================================
+//  WORKING (SR-36), built from the item's own model and prompt. scripts/verify-growth-and-decay.py recomputes
+//  every figure from the same text. A line is words with its maths in \( ... \).
+// ============================================================
+// y = c + a b^x, or y = c + a e^{rx}; a may be a letter (k, N_0) whose value the item gives.
+function model(q){
+  const m=/^(\w) = (?:([\d.]+) \+ )?(k|N_0|[\d.]+)?\s*(?:\\times)?\s*(?:e\^\{?(-?[\d.]*)(\w)\}?|([\d.]+)\^(\w))$/.exec(q.modelLatex);
+  if(!m)return null;
+  const letter=(m[3]==='k'||m[3]==='N_0')?m[3]:null;
+  return {y:m[1],c:m[2]?+m[2]:0,letter:letter,a:letter?q.graphFn(0)-(m[2]?+m[2]:0):+(m[3]||1),
+          r:m[5]?+(m[4]||1):null,b:m[7]?+m[6]:null,x:m[5]||m[7]};
+}
+const num=v=>String(Number(v.toPrecision(4)));
+const M=t=>'\\('+t+'\\)';
+function power(M_,x){return M_.b!==null?M_.b+'^{'+x+'}':'e^{'+(typeof x==='number'||/^\d/.test(x)?(M_.r===1?x:M_.r+' \\times '+x):(M_.r===1?'':M_.r)+x)+'}'}
+function rhs(M_,a,x){return (M_.c?M_.c+' + ':'')+(a===1&&M_.b===null?'':a+(M_.b!==null||M_.a!==1?' \\times ':''))+power(M_,x)}
+// the number a prompt gives for a letter: "when t = 5"
+// ... as written: 10,000 or 5×10⁶
+function given(prompt,letter){const m=new RegExp('\\b'+letter+' = (-?\\d+(?:,\\d{3})*(?:\\.\\d+)?)(?:\\s*×\\s*10([⁰¹²³⁴⁵⁶⁷⁸⁹]+))?').exec(prompt);
+  return m?+m[1].replace(/,/g,'')*(m[2]?Math.pow(10,+[...m[2]].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('')):1):null}
+function working(q,sqNum){
+  const m=model(q),sq=q['sq'+sqNum];
+  if(!m||!sq)return [];
+  if(sqNum===2){
+    if(q.modelLatex==='C = e^y')return ['The gradient of '+M('e^y')+' is '+M('e^y')+', so the rate of increase is always '+M('C')+' itself.'];
+    if(m.b!==null){
+      const pct=num(Math.abs(m.b-1)*100);
+      return ['Each time '+M(m.x)+' goes up by 1, '+M(m.y)+' is multiplied by '+M(String(m.b))+'.',
+        m.b<2?M(m.b+' = 1 '+(m.b>1?'+':'-')+' '+num(Math.abs(m.b-1)))+', a '+(m.b>1?'rise':'fall')+' of '+pct+'% each time.':'So it is '+m.b+' times as big each time.'];
+    }
+    const out=['In '+M(power(m,m.x))+', the number '+M(String(m.r))+' is the continuous rate: '+(m.r<0?'negative, so it decays':'positive, so it grows')+'.'];
+    out.push(Math.abs(m.r)<1?M(String(Math.abs(m.r))+' = '+num(Math.abs(m.r)*100)+'\\%')+' for each 1 of '+M(m.x)+'.':'The time constant is '+M('1 \\div '+Math.abs(m.r)+' = '+num(1/Math.abs(m.r)))+'.');
+    return out;
+  }
+  const key=sqMark(sq,'0').key;
+  const round=/significant/.test(sq.prompt)?'to '+/to (\d+) significant/.exec(sq.prompt)[1]+' s.f.':/decimal place/.test(sq.prompt)?'to '+/to (\d+) decimal/.exec(sq.prompt)[1]+' d.p.':'';
+  const end=(v,k)=>round&&Number(num(v))!==Number(k)?['So, '+round+', the answer is '+M(k)+'.']:[];
+  if(sqNum===4){
+    const least=/at least (\d+(?:\.\d+)?)/.exec(sq.prompt);
+    const v=least?+least[1]:given(sq.prompt,m.y); if(v===null)return [];
+    const left=m.c?'('+v+' - '+m.c+') \\div '+num(m.a):v+' \\div '+num(m.a);
+    const ratio=(v-m.c)/m.a, ans=m.b!==null?Math.log(ratio)/Math.log(m.b):Math.log(ratio)/m.r;
+    const solve=m.b!==null?'\\ln('+left+') \\div \\ln('+m.b+')':'\\ln('+left+')'+(m.r===1?'':' \\div ('+m.r+')');
+    return ['Put '+M(m.y+' = '+v)+' into the model: '+M(v+' = '+rhs(m,Number(num(m.a)),m.x)),
+      'So '+M(power(m,m.x)+' = '+left),
+      'Take '+M('\\ln')+': '+M(m.x+' = '+solve+' \\approx '+num(ans))]
+      .concat(least?['The least whole number at or above that is '+M(key)+'.']:end(ans,key));
+  }
+  const x=given(sq.prompt,m.x); if(x===null)return [];
+  const letter=m.letter||(/find k\b/.test(sq.prompt)?'k':null);
+  if(sqNum===3&&letter){
+    const v=given(sq.prompt,m.y); if(v===null)return [];
+    const pow=m.b!==null?Math.pow(m.b,x):Math.exp(m.r*x);
+    if(x===0)return ['When '+M(m.x+' = 0')+' the power is 0, and '+M(power(m,0)+' = 1')+'.',
+      'So '+M(v+' = '+(m.c?m.c+' + ':'')+letter)+', giving '+M(letter+' = '+key)+'.'];
+    const left=m.c?'('+v+' - '+m.c+')':String(v);
+    return ['Put '+M(m.x+' = '+x)+' and '+M(m.y+' = '+v)+' into the model: '+M(v+' = '+rhs(m,letter,x)),
+      M(letter+' = '+left+' \\div '+power(m,x)+' \\approx '+num((v-m.c)/pow))].concat(end((v-m.c)/pow,key));
+  }
+  const a=Number(num(m.a)),val=m.c+a*(m.b!==null?Math.pow(m.b,x):Math.exp(m.r*x));   // the arithmetic the line shows
+  const first='Put '+M(m.x+' = '+x)+' into the model'+(m.letter?', with '+M(m.letter+' = '+a):'')+':';
+  if(x===0)return [first,M(m.y+' = '+rhs(m,a,0)),M(power(m,0)+' = 1')+', so '+M(m.y+' = '+num(val))+'.'];
+  return [first,M(m.y+' = '+rhs(m,a,x)+' \\approx '+num(val))].concat(end(val,key));
+}
+function workingHTML(q,sqNum){
+  return '<div class="working">'+working(q,sqNum).map(l=>'<div class="wl">'+l.replace(/\\\((.+?)\\\)/g,(_,t)=>K(t))+'</div>').join('')+'</div>';
 }
 
 // ============================================================
@@ -1365,9 +1434,9 @@ function checkNumSQ(sqNum){
 
   if(r.res==='correct'){
     G.correctSQs++;
-    fb.innerHTML=`<div class="feedback correct">Correct! ${sqShow(sq,r.key)}</div>`;
+    fb.innerHTML=`<div class="feedback correct">Correct! ${sqShow(sq,r.key)}</div>${workingHTML(q,sqNum)}`;
     mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:true,more:sqMore(q),question_id:q.id+'-sq'+sqNum,question_index:G.totalSQs});
-    MaffsLock.timer(()=>{G.sqIdx++;loadSQ(q);},1000);
+    waitNext(fb,q,600);
   } else {
     G.qPenalties++;G.penalties++;G.sqWrongAttempts++;
     let hint='Check your substitution and arithmetic.';
@@ -1379,24 +1448,25 @@ function checkNumSQ(sqNum){
   }
 }
 
+// Right or wrong, a finished part stays with its working until Next (canon 7.6).
+function waitNext(fb,q,floor){MaffsNext.wrong({mount:fb,floorMs:floor,onAdvance:()=>{G.sqIdx++;loadSQ(q);}});}
+
 function checkMCQ(idx,correct){
   if(!MaffsLock.lock($('qPanel')))return;   // one answer per sub-question (canon 7.6.0)
   const q=G.questions[G.qIdx];const fb=$('sqFb');G.totalSQs++;
   document.querySelectorAll('.mcq-btn').forEach(b=>b.classList.add('disabled'));
   if(correct){
     G.correctSQs++;$('mcq'+idx).classList.add('correct');
-    fb.innerHTML='<div class="feedback correct">Correct interpretation!</div>';
+    fb.innerHTML='<div class="feedback correct">Correct interpretation!</div>'+workingHTML(q,2);
     mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:true,more:sqMore(q),question_id:q.id+'-mcq',question_index:G.totalSQs});
   } else {
     G.qPenalties++;G.penalties++;$('mcq'+idx).classList.add('wrong');
     const opts=$('qPanel')._opts;
     opts.forEach((o,i)=>{if(o.correct)$('mcq'+i).classList.add('correct');});
-    fb.innerHTML='<div class="feedback wrong">Remember: state direction, magnitude, and context.</div>';
+    fb.innerHTML='<div class="feedback wrong">Remember: state direction, magnitude, and context.</div>'+workingHTML(q,2);
     mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:false,question_id:q.id+'-mcq',question_index:G.totalSQs});
   }
-  // A right option moves on; a wrong one shows the right option and waits on Next (canon 7.6)
-  const go=()=>{G.sqIdx++;loadSQ(q);};
-  if(correct)MaffsLock.timer(go,1500);else MaffsNext.wrong({mount:fb,onAdvance:go});
+  waitNext(fb,q,correct?600:undefined);
 }
 
 function checkSQ4(){
@@ -1409,9 +1479,9 @@ function checkSQ4(){
 
   if(r.res==='correct'){
     G.correctSQs++;
-    fb.innerHTML=`<div class="feedback correct">Correct! Answer: ${r.key}</div>`;
+    fb.innerHTML=`<div class="feedback correct">Correct! Answer: ${r.key}</div>${workingHTML(q,4)}`;
     window.dispatchEvent(new CustomEvent('maffs:answered',{detail:{correct:true,more:sqMore(q)}}));   // part 4 logs no answer of its own: say so here
-    MaffsLock.timer(()=>{G.sqIdx++;loadSQ(q);},1000);
+    waitNext(fb,q,600);
   } else {
     G.qPenalties++;G.penalties++;G.totalSQs--;G.sqWrongAttempts++; // Don't double-count retries
     let msg='Incorrect.';
