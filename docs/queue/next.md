@@ -53,6 +53,26 @@ One column rule in schools/assets/theme.css decides a game's width; a page's own
 
 Left on their own width so far (surveyed exceptions, 24 Dec 2026): Given That (its tree-diagram labels are SVG text that scales with the column, `.tree-branch-label` 12px; its short-laptop `#gameScreen` is 1200px, wider than the shared 1100px. Project Claude: no page-level override of the token; when its turn comes the labels stay at 11px or more on the shared column, measured by verify-given-that.py at 1366x768 and 1280x720, normal and Aa). core-maths-paper1 joined the column in #1281 (after the measure fix, #1276) and core-maths-paper2c is in #1284 (its unsteady card was its own `.screen` shrinking to the question; fixed on the page). Still on their own width: seven-bridges (todo GAME-WIDTH-SEVEN-BRIDGES), take-a-walk (todo GAME-WIDTH-TAKE-A-WALK), curling-friction (no theme.css), and as-you-can-see, possibly-maybe and who-ate-all-the-pies (their charts cap at 340px by reading the container).
 
+## CHECK-DIET: the checks cost what they are worth (lane: cloud, Gate files; tier: Shared; next, before the next FEEDBACK-TEACHES batch; two PRs; replaces CHECK-ROOM-2; Project Claude, 2 Jan 2027)
+
+Why: Jon, 2 Jan, 16:00: "audit and see which ones don't add value, lets cut this list in half if we can (more if possible)". Measured 2 Jan, from ci-timings.json, a week of runs, and every failed run since 21 December (139):
+- A one-game PR starts about 99 jobs at the median; #1466 (Angle Ace) started 153, 467 machine minutes. Of the 281 minutes its content lines cost, 262 are check-large-screen.py and check-answer-lock.py playing every other game. phone-fit already plays only the changed games; these never learned to. Tier 3 plays every game on every PR too (41 minutes).
+- check-large-screen.py is 232 of the 593 content minutes, 669 units. Its 15 failed runs since 21 December: about half were the instant `--static` list check; the whole-session units found two Next buttons 11 and 14 px low. measure-large-screen.py already plays those sessions when a page joins or changes.
+- In the 52 other scripts that record units (313 minutes): 132 are plants and self-tests, 116 are the same screens replayed at more sizes, and 64 are play and maths.
+
+**PR 1: test what changed.**
+1. check-large-screen.py, check-answer-lock.py and check-site.py's tier 3 take the changed games on a PR and on a push to main, by phone-fit-full's own rule and code (ci-deps.py's is_shared and phone_fit_games): a game's own files, its bank, its verifier or its own entry in data/large-screen.json select that game; a shared file selects the games that load it; the check itself, or a shared file every game loads, selects all. The nightly still plays every game.
+2. check-large-screen.py's browser units become: one per game in Chromium, normal and Aa, at 2560x1310 (start screen, first question, Next after a wrong answer, the zoom it expects); Firefox and WebKit only for the games on POINTER_VERIFIED. The session units and the other sizes go. `--static` stays as it is, every game, every PR.
+
+**PR 2: prove a test when the test changes.**
+3. Plants and self-tests run when that script, or a module it imports, changes; not when a game does, and not nightly. One shared switch in bank_common.py or ci-groups.py, not an edit to each script's logic. A new script's plants run in the PR that adds it.
+4. Screen-size replays in a verifier keep two sizes, 360x640 and 1366x768, normal and Aa, unless the page has its own layout rule at another size, which keeps that size. phone-fit measures the rest.
+5. A change to docs/rules/game-roster.md selects the games whose rows changed and the checks that read the whole roster, not every verifier.
+
+**Never cut:** recomputing a question's maths, answer keys, marking, leaderboards, privacy, personal details, publish scope, content safety. Each such unit that runs today still runs when its game, bank or verifier changes, and nightly. List in the PR every unit retired, by script, with its minutes.
+Proof, in each PR: planted changes to one game, one shared asset, one bank and the roster select what they should and nothing that should not be missed; then real figures before and after for #1466's file list and for everything selected. Aim: a one-game PR at 30 jobs or fewer; the full content set at 250 machine minutes or fewer and 110 groups or fewer.
+Limit, accepted: a fault in a game the PR did not touch is found by the nightly, not by the PR. Of seven game failures this check named since 21 December, five were in games the PR touched and two were not.
+
 ## HOME ORDER (Project Claude, 2 Jan 2027, 15:50)
 
 1. GREEK-LINES. 2. ICE-CREAM-LOOK. 3. BIG-SCREENS after Codex's four. CALC-SKILLS-2 has only the PLUS pair left, which waits for Casio's guide from Jon.
@@ -60,8 +80,7 @@ An ID named in an entry and not listed in this file (TYPE-READY, SETTINGS-FIVE, 
 
 ## CLOUD ORDER (Project Claude, 2 Jan 2027, 15:50)
 
-FEEDBACK-TEACHES batches, then CHECK-ROOM-2, NUMBER-TOPUPS, EXIT-CONTROL, SCREEN-READER.
-**CHECK-ROOM-2** (Shared, one PR, after the next FEEDBACK-TEACHES batch): the full pack is back at 239 groups, from 232 on 1 January, and 32 games are still on NOT_YET for the big-screen layer, each with its own browser sessions. Bring it to 215 or fewer by CHECK-ROOM's rules (nothing that checks a question's maths, an answer key, privacy or personal details gets weaker; anything retired outright is listed in decisions.md first), and say what one more layer game costs. Owed from PROCESS-JAN (finished, #1442, #1445, #1448): its first week's figures in the handover on 8 January.
+CHECK-DIET, then FEEDBACK-TEACHES batches, NUMBER-TOPUPS, EXIT-CONTROL, SCREEN-READER.
 
 ## In progress (cloud)
 
