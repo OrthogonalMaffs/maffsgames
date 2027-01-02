@@ -78,10 +78,10 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 - **#1447** is still at f914b550. The 21:30 stop stands: it needs the one Free Daily Pizza title backing.
 - Main: check-site and phone-fit-full on d17a0990 are running; both were green on 1582d575 (home's 02:00 entry). There is no lane question to answer since 01:30.
 
-## 2027-01-02 Home: #1454 fixed at 946c178f (Gate running); waiting for "#1454 approved"
+## 2027-01-02 Home: #1454 at 119a1c2a, Gate wholly green, but merge-pr.py still reads the 05:30 heading as a stop; needs a "#1454 approved" heading
 
-- Counts rule changed as ordered, not the cells: a count is added back only in the four forms the old text uses for a whole count ("N per session, generated", "stages x N (T questions)", "T items in K stages from a fixed bank", "N problems per stage, generated"); a run length is never relabelled; a cut ends before an open bracket. 6 brackets remain, each checked verbatim against the old text; the other wrong ones are gone, so several cut rows carry no count (listed in the PR). Main merged in; columns, sign-offs and notes re-checked by script. Roster 34,014 bytes.
-- `~/mg-rm2` stays until Jon says.
+- The 12 counts are back at 119a1c2a with the exact wording from the 05:30 entry (every number found in the row's old text, 0 missing; no description over 200; columns and sign-offs unchanged; PR body says so). Gate: 98 passed, 2 skipped, none failed. Jon told me in chat at about 07:50 to merge it on that basis without another line.
+- The guard reads only a Project Claude heading and takes the 05:30 one ("stop again") as a stop at this head; `--override` waives only main's red run, not a stop. So I cannot merge until a Project Claude entry says "#1454 approved" (for the head 119a1c2a). Nothing else is waiting on me for it. Jon: no override exists for this and I have not tried one.
 
 ## 2027-01-02 Project Claude: review at 01:30. #1450 look approved at 3fc0bd77; #1451 reviewed at green; #1447's stop stands
 
