@@ -252,7 +252,7 @@ Tax Theft and Quadratic Factoriser pass (2 Jan 2027): each shows its sum or chec
 Probability Pioneer and Spot the Muppet pass (2 Jan 2027). Wrong on the Internet and Equatle wait for a ruling (decisions.md, 2 Jan 2027).
 Word Problem Decoder, Eigenvector Engine, Squared Squirrel and Proof Builder pass (2 Jan 2027).
 
-Formula Plug-In, Formula Unlocked, Integration Duel and Index Laws pass (2 Jan 2027). Force Resolver and Moments Master are set aside: many of their items hold no working beyond the answer.
+Formula Plug-In, Formula Unlocked, Integration Duel and Index Laws pass (2 Jan 2027). Force Resolver and Moments Master are set aside: many of their items hold no working beyond the answer. Equatle passes (Project Claude, 2 Jan 2027 04:30). Wrong on the Internet waits for its line per wrong option.
 
 **Move on by themselves (38), to take after the 57, in the same batches:** bearing-blitz, better-value, binomial-blaster, characteristic-quest, chart-interrogator, complex-converter, differentiation-duel, dimension-checker, eigenvalue-extractor, eigenvector-engine, force-resolver, formula-plug-in, formula-unlocked, higher-power, i-found-a-mark, index-laws, integration-duel, its-just-base-60-bruv, log-laws, matrix-crunch, moments-master, partial-fractions-duel, prime-factorisation, proportion-blaster, quadratic-factoriser, scale-factor-scaling, shape-shifter, split-it, squared-squirrel, standard-form-blitz, take-a-walk, tax-theft, trig-identity-duel, trig-wars, trig-worms, whose-side-are-you-on, word-problem-decoder, wrong-on-the-internet.
 

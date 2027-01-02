@@ -73,6 +73,7 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 FEEDBACK-TEACHES claim 2027-01-02 06:55: force-resolver, moments-master, formula-plug-in, formula-unlocked, integration-duel, index-laws.
 
 - A right answer shows the same working as a wrong one and waits on Next; each verifier checks it, with a plant.
+- Equatle ticked off and Wrong on the Internet left for its bank of lines (Project Claude's ruling, 2 Jan 04:30).
 - Set aside: force-resolver and moments-master (many items hold no working beyond the answer; new reason lines are content, their own PR).
 
 ## 2027-01-02 (cloud): FEEDBACK-TEACHES, Word Problem Decoder, Eigenvector Engine, Squared Squirrel, Proof Builder
