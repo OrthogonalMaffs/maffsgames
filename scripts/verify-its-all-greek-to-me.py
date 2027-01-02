@@ -584,7 +584,7 @@ def check_lines(out, src, B_):
             # a round: never the same pun twice, never two under one question
             pg.set_viewport_size({'width': 1366, 'height': 1400})
             seen = []
-            for st in (1, 3):
+            for st in (1, 3) * 6:   # several rounds a stage: a repeat needs two formulas that share a pun, so one round can miss it
                 pg.goto(base + URL)
                 pg.wait_for_function('!!window.GREEK')
                 pg.evaluate('(n) => GREEK.ui.start(n)', st)
