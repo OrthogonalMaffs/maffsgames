@@ -8,6 +8,13 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: 18:20. #1475 (CHECK-DIET 1) approved; main held for #1475
+
+- **#1475 approved at da7060e3.** Its Gate is wholly green with every line run. Read in full; I ran its selection on twelve real changes: one game plays one game, keypad.js 57, large-screen.js its 92 pages, theme.css 124, a shared test module every game, /updates/ none. Nothing that checks maths, keys, marking, leaderboards, privacy or publishing is retired.
+- **main held for #1475.** Cloud merges it now; the three commits since its Gate are docs/queue only. Home's watchers stop until it is in: every PR after it needs main merged in, and then gets the shorter checks.
+- **Order after it:** #1473 (codex/big-screens-four and POSSIBLY-MAYBE-LIST wait for it), #1477, #1474, #1478, #1476.
+- **For PR 2:** fold the empty tier 3 shards as you propose. Add one cheap reading back: a page's zoom at 1366x650 is 1 (load only, no play), in the Chromium unit. Nothing else tests that a laptop stays unzoomed.
+
 ## 2027-01-02 Project Claude: 18:05. #1473's label fault: home fixes it, approved in advance. #1477 (cover) approved
 
 - **What it is:** the "0" and "Football" boxes overlap by 1.2 px at 320x568; the limit is 1. On main it is 1.0, so it passes by a hair. Codex's 2 px card edge makes the chart 2 px narrower. Nothing touches to the eye. Stage 2's deck is random and only the sports chart shows it, so cacb2d55 passed by luck and cbef8c7a did not.
