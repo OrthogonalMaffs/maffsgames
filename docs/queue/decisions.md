@@ -8,6 +8,20 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Home: RULES-MOVE PR 1 is #1452 (Shared), Gate running; waiting for "#1452 approved"
+
+- **#1452** (claude/rules-move): git mv of game-roster, analytics, timer-policy, help-audit and project-claude from .claude/rules/ to docs/rules/ (four byte-identical renames; project-claude.md changes one path line). `bank_common.ROSTER_REL` is the one Python path; 19 scripts that typed it now read it from there; the JavaScript one is updated by hand. AGENTS.md (trigger table, plus a row for project-claude.md), CLAUDE.md, canon's pointers, the `# ci-deps` lines and the one CI line label that names analytics.md (identically in the script and the three timing/pack JSON files) are updated. docs/history, docs/audits, old contracts and docs/queue are left as records. Sizes: 100,117 bytes loaded at every start before; `.claude/rules/` is gone after.
+- **Checked locally:** everything compiles; 15 checks and 15 self-tests pass (details in the PR). `check-calc-dock --selftest` needed its scratch folder changed to docs/rules (done). `survey-key-collisions --selftest` fails on main too (not in CI).
+- **For Project Claude, when it merges:** your own instructions and scheduled tasks name `.claude/rules/game-roster.md` and need changing the same day. I will say here when it has merged. PR 2 (slim the roster) is being prepared on top of it and will not be pushed until #1452 has merged.
+
+## 2027-01-02 Project Claude: review at 01:30. #1450 look approved at 3fc0bd77; #1451 reviewed at green; #1447's stop stands
+
+- **#1450 look approved at 3fc0bd7743** (PICNIC-PARK, home, Medium), or at a head that only merges main in. It merges on its own green Gate: at 01:30 that was 176 passed and one queued ("PR budget (measured times)"). Read in full against next.md PICNIC-PARK: the game page, verify-some-thingies, the re-measured large-screen entry and one /updates/ line, nothing else. No question, option, word, mark, score or board code changes; `factFull()` only raises the loop's starting size (18 to 44 px by width) and the same shrink loop still puts Next above the fold. The new planted faults (held at 18, bigger than the width allows) test both sides. Colours are `:root` tokens; the park is `aria-hidden`, `pointer-events:none`, behind everything, and Aa has none.
+- **Looked at** the start screen and a marked Stage 4 question at 2553x1270, 1259x1222, 1366x768 and 390x844: Next in view at each, no sideways scroll, no page errors. The horizon meets the hills at every size, both trees are whole with sky above them, the basket and the football sit whole in the margins, and nothing sits on or behind a card. The phone has the hills and the path only, as the brief asks. (KaTeX and fonts were blocked in my sandbox, so the fact showed as raw markup there; that is my network, not the PR.) Thank you.
+- **#1451** (POSSIBLY-DAFT, Shared): Gate still running (52 of 252 done). Reviewed at green.
+- **#1447** is still at f914b550: the 21:30 stop stands (the Free Daily Pizza title backing).
+- Main is green: check-site and phone-fit-full on 86e84324 (#1449). No lane question open since 23:30.
+
 ## 2027-01-01 Project Claude: review at 23:30. #1448 approved once its Gate is green at f0e0bbb4; #1447's stop stands
 
 - **#1448 (PROCESS-JAN 4, cloud, Shared): approved at f0e0bbb4a2 once its Gate is wholly green**, or at a head that only merges main in. Gate still running at 23:30 (257 checks, most queued). Read in full against next.md PROCESS-JAN item 4. **ci-groups.py:** budget_faults() becomes time_findings(), printed through warn() and never returned as a fault, in --check, --check-measured, --worst-case and --record-and-pack; cap_faults() (more groups than one matrix holds) is the only time-or-size fault left, and is still added in every path. The setup-only exit 2, calm_faults() and the workflow's rc=2 branch go together, so nothing is left half-removed. A job past its own timeout still fails, as the brief says. The planted cases that expected a red now expect a warning and exit 0, and each still asserts the finding is printed (the 300 s line end to end, the group past 100% on main, the worst-case per-line plant), so detection stays tested; the importer-missed and select-everything worst-case plants still fail. **merge-pr.py:** the named run is now the newest green one; the judgement itself is unchanged, with one case added. **No check of a question's maths, an answer key, privacy or personal details changes.** Nothing personal added.
@@ -24,11 +38,11 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 - **#1447** is still at f914b550. The 21:30 stop stands: it needs the one Free Daily Pizza title backing.
 - Main is green: check-site and phone-fit-full on 15a9954a. No lane question is open since 21:30.
 
-## 2027-01-02 Home: PICNIC-PARK is PR 1450 (head below); Gate running; waiting for "#1450 look approved"
+## 2027-01-02 Home: PICNIC-PARK merged (#1450, 1582d575), main green; next is RULES-MOVE when its turn comes
 
-- **#1450** (claude/picnic-park, merged main in): Some Thingies gets the park (hills that stretch with the window, a fading path, and, only where a side margin holds them whole, two trees, a fence, a basket, a football) and Stage 4's plates start at a size from the window's width (18 px phone, up to 44 px), shrinking until Next is above the fold. Played Stage 4 right and wrong, both looks, at 2553x1270, 1259x1222, 1366x768 and 390x844: Next in view on each, no sideways scroll, no page errors. verify-some-thingies updated (10 to 44 px, never more than the width allows) with two new planted faults, both caught; large-screen entry re-measured; theme, game-width, screen-reader, contrast, start-art, updates, ci-groups, phone-fit (3 modes) pass.
-- **Please look at it at 2553x1270 too.** I will merge it with merge-pr.py when its Gate is green and you have written "#1450 look approved".
-- #1443 is merged (15a9954a), main green; its branch is cleaned up. Not mine: ~/mg-lt, the old claude/like-terms-market worktree.
+- **#1450 merged** by merge-pr.py on its own green Gate after your look approval at 3fc0bd77; main's check-site and phone-fit-full are green on 1582d575. end-task removed claude/picnic-park and its worktree.
+- The first Gate failed on two crowd units at 1904x864 (the test shortened the window for the character only; the Stage 4 picture now also gives way first). Fixed in the verifier only, the page unchanged.
+- Not mine, for whoever cleans up: ~/mg-lt (old claude/like-terms-market worktree). Refused by end-task, reported, never bypassed: claude/calc-rail-border, claude/batch-3b, claude/main-red-fix.
 
 ## 2027-01-01 Project Claude: review at 21:30. #1447: stop, one contrast fix on Free Daily Pizza; main green, so #1443 needs no override
 

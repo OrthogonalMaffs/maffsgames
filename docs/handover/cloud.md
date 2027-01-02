@@ -75,12 +75,18 @@ FEEDBACK-TEACHES claim 2027-01-02 00:45: tax-theft.
 - Done: a right step shows its sum and waits on Next; a wrong step shows the hint, then the sum without its result, brought on screen. `verify-tax-theft.py` recomputes both on all 20 salaries, with a wrong-figure plant.
 - #1366 already covered Unit Converter, Percentage Flip and Seven Bridges. Still set aside for their own PRs: trig-wars, standard-form-blitz, quadratic-factoriser, its-just-base-60-bruv.
 - Noticed, not changed (this item changes no events): Tax Theft sends one `question_answered` per try, not one per step (Jon's ruling of 13-14 Nov 2026 says one per question).
+## 2027-01-02 (cloud): POSSIBLY-DAFT, sillier questions and more of them in Possibly, Maybe (Medium; unlisted)
+
+Close-out: #1449 (BIGGER-BIT-LOOK) merged as 86e8432, route merge-pr, judged main run 53218625949.
+
+The thirteen questions verbatim (one box: fraction, decimal or %), Pythagoras's three lines after their own questions only, the next-baby event replaced, a pool of at least 40 a stage with no round repeating the last, an unnamed wrong answer told the answer and that question's reason, drawings for dice, coin, card, bag and wheel, and the cage look. The keypad has no % key (shared file; the brief is Medium): a percentage can be typed on a keyboard, and 0 or 0/8 on the pad. `verify-chart-drawings.py` plant anchor updated with the wedge class. Owed: Project Claude plays all five stages.
 
 ## 2027-01-01 (cloud): BIGGER-BIT-LOOK, the party table (Medium)
 
 Close-out: #1448 (PROCESS-JAN 4) merged as dbeea08, route merge-pr --await-approval (approved at f0e0bbb).
 
 Gingham, bunting, a napkin for the question and working, and the student's number line iced on a cake (page CSS and inline SVG only; MaffsInequalityLine is unchanged, so no Shared part). Filled end: a cherry with a stalk; not included: a ring of icing. After a marked cake line, right or wrong, the plain exam line is drawn under it. Worked examples and Stages 5 and 6 keep the ordinary line and graph. Aa is plain. Bunting is left off screens 760 px tall or less. Owed: Project Claude plays all six stages.
+
 
 ## 2027-01-01 (cloud): PROCESS-JAN 4, times warn and never turn a run red (Shared: Gate files)
 
