@@ -13,7 +13,7 @@ EXACT CHANGE:
 4. TEMPLATE section: every sentence that appears verbatim (or near-verbatim) in 3 or more guides, plus the whole index-page FAQ. Give each a verdict: OK / WRONG / CHECK (a pedagogy or factual claim for Jon to rule on).
 5. One section per guide:
    (a) URL, title, level;
-   (b) every link to maffsgames.co.uk: anchor text, target, whether the slug exists under games/ in this repo, whether it is in .claude/rules/game-roster.md, and whether the game actually serves the level the guide is for;
+   (b) every link to maffsgames.co.uk: anchor text, target, whether the slug exists under games/ in this repo, whether it is in docs/rules/game-roster.md, and whether the game actually serves the level the guide is for;
    (c) every worked example, with its arithmetic recomputed and any MISMATCH flagged;
    (d) every mathematical claim, verdict OK / WRONG / CHECK with a one-line reason;
    (e) every "how schools teach it now" claim, marked CHECK (pedagogy; Jon rules);

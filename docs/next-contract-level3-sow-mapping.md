@@ -29,7 +29,7 @@ any new build risks duplicating something that exists.
 CLASS CHECK: Not a bug. A one-off analysis task, no code changes.
 
 EXACT CHANGE: None to the repo except the report file.
-1. Read the scheme of work Jon provides, .claude/rules/game-roster.md and
+1. Read the scheme of work Jon provides, docs/rules/game-roster.md and
    the escape-room list in docs/canon.md §11.1.
 2. For each SOW topic, in SOW order, give one verdict:
    - Covered: game or room slug(s), and which level tier fits

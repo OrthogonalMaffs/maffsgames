@@ -15,7 +15,7 @@ stylesheet (schools/assets/theme.css), one canon rule (§7.5), one check (this f
 
 There is one palette, cream (light), for every game (Jon, 11 Dec 2026, contract NEW-LOOK-C1b: the
 dark palette for post-16 games is retired). palette() below is still the only copy of the rule
-(canon §7.5): it reads the Levels column of .claude/rules/game-roster.md, gives "light" for every
+(canon §7.5): it reads the Levels column of docs/rules/game-roster.md, gives "light" for every
 known level, and a level label it does not know is an error, not a default. Every migrated
 game carries data-theme="light". The palette unit runs on every run of this check.
 
@@ -38,7 +38,9 @@ and anything else written in the HTML. Text a script builds as the game runs is 
 import argparse, json, pathlib, re, sys
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
-ROSTER = ".claude/rules/game-roster.md"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import bank_common as _bc  # noqa: E402  RULES-MOVE: the roster's one path is bank_common.ROSTER_REL
+ROSTER = _bc.ROSTER_REL
 THEME_PATH = "schools/assets/theme.css"
 THEME_LINK = '<link rel="stylesheet" href="/schools/assets/theme.css">'
 

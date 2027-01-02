@@ -22,7 +22,7 @@ failure; fix only regression-rumble here, list the rest for a separate contract.
 to tier 1 or tier 3** (Code Claude's call) so a dead level button fails CI; prove it on
 regression-rumble's pre-fix code.
 
-**2(b)** `.claude/rules/game-roster.md`: binomial-blaster's second level is A-Level Year 2 (`alevel2`),
+**2(b)** `docs/rules/game-roster.md`: binomial-blaster's second level is A-Level Year 2 (`alevel2`),
 not L4.
 
 **2(c) Ticker labels.** Build the separate-map design, with Jon's change: the new forward map

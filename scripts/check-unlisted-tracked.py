@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: Unlisted games tracked (every game in the roster's Unlisted section has a todo row; planted faults) | --selftest && --check
-# ci-deps: .claude/rules/game-roster.md docs/todo.md
+# ci-deps: docs/rules/game-roster.md docs/todo.md
 """LIST-TWO-DEC, 10 Dec 2026: an unlisted game is never left without a todo row.
 
 It's on Sale! was rebuilt and fixed on 1 Dec 2026 and then sat unlisted for nine days,
@@ -16,7 +16,8 @@ import re
 import plant_common as pc
 
 ROOT = Path(__file__).resolve().parent.parent
-ROSTER = '.claude/rules/game-roster.md'
+import bank_common as _bc  # noqa: E402  RULES-MOVE: the roster's one path is bank_common.ROSTER_REL
+ROSTER = _bc.ROSTER_REL
 TODO = 'docs/todo.md'
 ROW = re.compile(r'^\|\s*\d+\s*\|[^|]*\|\s*`([a-z0-9-]+)`\s*\|')
 

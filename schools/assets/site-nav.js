@@ -20,7 +20,7 @@
       a logo of its own opts out with <html data-site-logo="off">; scripts/check-site-nav.py lists each with its reason.
    3. The game's name during play (contract GAME-TITLE-IN-PLAY, Jon 24 Nov 2026). Most games write their title inside
       the start screen, so it goes when Start is pressed. On a game page this file's tag carries
-      data-game-name="<the roster's name>" (scripts/apply-site-nav.py writes it from .claude/rules/game-roster.md;
+      data-game-name="<the roster's name>" (scripts/apply-site-nav.py writes it from docs/rules/game-roster.md;
       scripts/check-site-nav.py holds it equal). The name is shown as plain text beside the logo, top aligned with it,
       only while the logo shows and only while the page's own title is not showing: hidden when the page's first <h1>
       is rendered, or when any rendered text on the page equals the name. Its width is the measured free margin (from

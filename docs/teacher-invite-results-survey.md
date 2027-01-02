@@ -7,7 +7,7 @@ container without changing how the game ends (STOP IF 2). Nothing in any game, t
 
 ## Counts
 
-- 97 roster games surveyed (the numbered rows of `.claude/rules/game-roster.md`).
+- 97 roster games surveyed (the numbered rows of `docs/rules/game-roster.md`).
 - **91 static:** a results container in the page's own markup, its end controls static; the mount point moves into
   it, directly after the last control row. The static check can hold these.
 - **4 function route** (under the contract's limit of 10): `chart-interrogator`, `factor-theorem`,

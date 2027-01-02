@@ -4,7 +4,7 @@
 
 ## Claude Code role
 
-`.claude/rules/project-claude.md` loads alongside this file. Its “Your Role” describes Project Claude, the planner in Claude chat; you are Code Claude, the implementer. Its mission, audience, platform principles and design rules still bind you.
+`docs/rules/project-claude.md` no longer loads with this file (RULES-MOVE); read it when you need the planner's role, mission, audience, platform principles or design rules, which still bind you. Its “Your Role” describes Project Claude, the planner in Claude chat; you are Code Claude, the implementer. 
 
 ## Current-state pointers
 

@@ -44,7 +44,9 @@ import argparse, html, importlib.util, json, pathlib, re, sys
 BASE = pathlib.Path(__file__).resolve().parent.parent
 DATA = "data/uses.json"
 GAMES = "data/games.json"
-ROSTER = ".claude/rules/game-roster.md"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import bank_common as _bc  # noqa: E402  RULES-MOVE: the roster's one path is bank_common.ROSTER_REL
+ROSTER = _bc.ROSTER_REL
 SECTION = "when-will-i-use-this"
 SITEMAP = "sitemap.xml"
 SITE = "https://maffsgames.co.uk/"
