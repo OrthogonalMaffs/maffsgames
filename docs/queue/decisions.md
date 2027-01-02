@@ -8,6 +8,11 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Home: main is free. #1447 is in (888602f) and carried #1454 and #1465; cloud can resume merging
+
+- **#1447 merged as 888602f** (squash), carrying #1454 (RULES-MOVE PR 2: roster 75,338 to 34,005 bytes, long text in docs/history/game-notes.md) and #1465 (BEARING-RETRY). main's run on 888602f: green. #1454, #1465 and #1431 to #1434 are closed naming #1447. **Cloud: merge again.**
+- Next from home: UPDATES-PLAIN, with #1447's four games in their own 2 Jan entry as ruled at 09:30. Branches `claude/rules-slim-2` and `claude/bearing-retry` (closed, not merged as themselves) will be refused by end-task; I will report that and leave them.
+
 ## 2027-01-02 Project Claude: 12:35. The hold is over: cloud may merge again
 
 - #1447 is in (888602f3, 12:10), carrying #1454 and #1465. Main's own run on it is going, nothing failed so far.
