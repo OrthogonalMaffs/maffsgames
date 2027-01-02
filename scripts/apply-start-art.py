@@ -55,6 +55,7 @@ COVER_FIT = re.compile(r"(?:^|;)\s*object-fit\s*:\s*cover\s*(?:!\s*important\s*)
 # are still required; only its place in the container is the page's own. A page joins only with a layout Jon has played.
 LAID_OUT = {
     "rtfq": "the cover sits beside the intro and the answer paper (RTFQ-PAPER; Jon approved listing it so, 30 Dec 2026)",
+    "bigger-bit": "the cover is Jon's start picture, laid out with the stage list and the intro (Jon played it so and approved listing it, 2 Jan 2027)",
 }
 IDS = ("menu", "startScreen", "menuScreen", "start-screen")
 

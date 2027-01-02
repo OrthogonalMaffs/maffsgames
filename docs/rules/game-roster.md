@@ -58,7 +58,7 @@ session, generated"; a game with a fixed bank gives its bank size. A count that 
 | 114 | MaffsCards | `maffscards` | KS3 | Number | A compare-and-win number card game against Marvin, the computer: the printed MaffsCards deck online (contract MAFFSCARDS-GAME, 20 Nov 2026)… (32 or 48 cards, a fixed deck) Look signed off by Jon, 2026-11-24. | untagged |
 | 115 | Some Thingies | `some-thingies` | Year 6 | Number | Multiplication as equal groups, repeated addition, arrays and facts: 4 stages × 2 modes, 369 questions; two looks (#kids). A fixed bank… Look signed off by Jon, 2026-11-24. | not allowed |
 
-## GCSE Games (32)
+## GCSE Games (33)
 | # | Game | Slug | Levels | Topics | Description | Calculator |
 |---|------|------|--------|--------|-------------|---|
 | 36 | Index Laws | `index-laws` | GCSE, A-Level | Algebra | 6 index rules, 45 questions, KaTeX rendered Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
@@ -93,6 +93,7 @@ session, generated"; a game with a fixed bank gives its bank size. A count that 
 | 109 | Whose Side Are You On? | `whose-side-are-you-on` | GCSE | Geometry | Labelling a right-angled triangle's sides from the marked angle, the step before SOHCAHTOA, in four stages (stage 5, calculating, is a later contract): tap the side; build the fraction; name it sin… Look signed off by Jon, 2026-11-11. | untagged |
 | 111 | It's a SINE!! / No it's not | `its-a-sine` | GCSE, L3, L4 | Geometry | The sine and cosine rules, GCSE Higher, Level 3 and Level 4: 3 stages, 120 questions (40 per level), a fixed bank… Look signed off by Jon, 2026-11-17. | by stage |
 | 118 | 3-gon Line-up | `3-gon-line-up` | GCSE | Geometry | Congruent triangles as a police line-up: find the matching pair on squared paper (turned or reflected), then from marks not drawn accurately (SSS, SAS, ASA, RHS)… (Four stages × 12 (48 questions)) Look signed off by Jon, 2026-12-10. Listed 10 Dec 2026 (contract THREE-GON-LIST). | not allowed |
+| 122 | But They've Got a Bigger Bit! | `bigger-bit` | GCSE | Algebra | Inequalities in six stages, from a generator with a fixed seed (`schools/assets/inequality-gen.js`, 8 per session, every answer computed; contract BIGGER-BIT, 29 Dec 2026) Look signed off by Jon, 2027-01-02. Listed 2 Jan 2027 (contract BIGGER-BIT-LIST). | not allowed |
 
 ## Core Maths Games (8)
 | # | Game | Slug | Levels | Topics | Description | Calculator |
@@ -158,7 +159,7 @@ Adult register, as every game now is (canon §7.5, Jon's ruling 2 Oct 2026, whic
 | 121 | Maffs It, Then Plot It, Bruv | `maffs-it-then-plot-it-bruv` | KS3, GCSE | Algebra | Tables of values and graphs in four stages, from a generator with a fixed seed (`schools/assets/plot-it-gen.js`, every value computed): 1 straight lines, 2 quadratics… (at least 48 items a stage) Look signed off by Jon, 2026-12-27. Listed 27 Dec 2026 (contract PLOT-IT-LIST). | not allowed |
 | 123 | RTFQ: Read The Full Question | `rtfq` | KS3, GCSE | Number | Reading the question, in four stages of 48 items (192), from a generator with a fixed seed (`schools/assets/rtfq-gen.js`): 1 tap the words that change the answer, then type it… Look signed off by Jon, 2026-12-30. Listed 31 Dec 2026 (contract RTFQ-LIST). | by stage |
 
-## Unlisted (9)
+## Unlisted (8)
 Live at their URLs, and off the portal, `/resit/`, the sitemap, the spec map and the leaderboard hub (`NOT_ON_HUB` in `scripts/check-leaderboard-coverage.js`). Each is a numbered row so every roster parser reads it: the theme check, tier 1's level loads and the bank tools. On relisting a row moves back to the section it came from.
 
 | # | Game | Slug | Levels | Topics | Description | Calculator |
@@ -169,7 +170,6 @@ Live at their URLs, and off the portal, `/resit/`, the sitemap, the spec map and
 | 108 | Possibly, Maybe | `possibly-maybe` | KS3, GCSE | Statistics | Foundation probability in five stages on the probability bank… (at least 40 questions a stage) | not allowed |
 | 112 | I Dropped My Ice Cream | `i-dropped-my-ice-cream` | GCSE, L3 | Geometry | Circles, cones and solids, forwards from what is given: 8 stages at GCSE (96 questions) and 4 at Level 3 (48), a fixed bank (contract I-DROPPED-MY-ICE-CREAM, 18 Nov 2026): 1 circumference to radius… | scientific |
 | 120 | Lend Me a Fiver? | `lend-me-a-fiver` | Reception, Year 1, Year 2 | Number | Number bonds on a rekenrek (two rows of ten beads), read aloud: the Rekencorn says each question on an on-device voice only… (343 items in 17 stages from a fixed bank) | not allowed |
-| 122 | But They've Got a Bigger Bit! | `bigger-bit` | GCSE | Algebra | Inequalities in six stages, from a generator with a fixed seed (`schools/assets/inequality-gen.js`, 8 per session, every answer computed; contract BIGGER-BIT, 29 Dec 2026)… | untagged |
 | 125 | But What If He Walked ON the Bus? | `walked-on-the-bus` | KS3, GCSE | Statistics | Two-way tables in four stages of 48 items (192), from a generator with a fixed seed… | not allowed |
 | 124 | It's All Greek to Me | `its-all-greek-to-me` | L3, L4, A-Level | Algebra, Applied | Formulas written with Greek letters, in three stages from a fixed bank (contract ITS-ALL-GREEK, 29 Dec 2026; `tools/its-all-greek-to-me/bank.py`, every answer computed): 1 substitute… | scientific |
 

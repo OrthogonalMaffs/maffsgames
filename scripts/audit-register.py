@@ -89,7 +89,7 @@ UNLISTED_NOT_BY_AUDIT = {'just-pythag-it-bruv': 'new, unlisted until Jon has pla
                          'cast-away': 'new, unlisted until Jon has played and approved it (contract CAST-AWAY-BUILD)',
                          'its-a-sine': 'new (contract SINE-NOT-SINE); listed 17 Nov 2026 (Jon approved 17 Nov 2026)',
                          'i-dropped-my-ice-cream': 'new, unlisted until Jon has played and approved it (contract I-DROPPED-MY-ICE-CREAM)',
-                         'bigger-bit': 'new, unlisted until Jon has played and approved it (contract BIGGER-BIT)',
+                         'bigger-bit': 'new (contract BIGGER-BIT); listed 2 Jan 2027 (Jon approved 2 Jan 2027, 17:05)',
                          'rtfq': 'new (contract RTFQ); listed 31 Dec 2026 (Jon approved 30 Dec 2026, 21:38)',
                          'walked-on-the-bus': 'new, unlisted until Jon has played and approved it (contract WALKED-ON-THE-BUS)',
                          'its-all-greek-to-me': 'new, unlisted until Jon has played and approved it (contract ITS-ALL-GREEK)',
