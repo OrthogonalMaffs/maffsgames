@@ -68,6 +68,31 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2027-01-01 (cloud): BIGGER-BIT-LOOK, the party table (Medium)
+
+Close-out: #1448 (PROCESS-JAN 4) merged as dbeea08, route merge-pr --await-approval (approved at f0e0bbb).
+
+Gingham, bunting, a napkin for the question and working, and the student's number line iced on a cake (page CSS and inline SVG only; MaffsInequalityLine is unchanged, so no Shared part). Filled end: a cherry with a stalk; not included: a ring of icing. After a marked cake line, right or wrong, the plain exam line is drawn under it. Worked examples and Stages 5 and 6 keep the ordinary line and graph. Aa is plain. Bunting is left off screens 760 px tall or less. Owed: Project Claude plays all six stages.
+
+## 2027-01-01 (cloud): PROCESS-JAN 4, times warn and never turn a run red (Shared: Gate files)
+
+Also fixed: merge-pr.py named the oldest green run it looked at as the one judged (seen on #1446); the decision was right.
+Close-out: #1446 (BIGGER-BIT-REPLAY item 6) merged as b19baa7, route merge-pr --await-approval (approved at cf7329b).
+
+ci-groups.py: a line over the per-line limit and a group over budget (past 100% included) warn in --check,
+--check-measured, --worst-case and the timings job, which writes the pack and lists them; only the job timeout and the
+matrix cap fail; the setup-only exit 2 is gone. Pinned KaTeX and fonts changed upstream warn on every run; whoever sees
+the warning adds one ASSET-DRIFT todo row (the workflow writes none). Owed to home: canon §7.8.1 still says these fail.
+Close-out: #1442 (PROCESS-JAN 1-3) merged as 6d8299d, route merge-pr --await-approval (approved at 9f2fd50).
+
+
+## 2027-01-01 (cloud): CHECK-ROOM, the full check set down from 256 jobs to 232 (Shared: Gate files)
+
+Main 6d8299d went red in "CI timings and pack": the pack came to 258 groups, past GitHub's 256. check-large-screen.py was
+46% of all check time; its whole sessions at 1366x650 and 390x844, where the layer must do nothing, are gone (the engine
+units still hold zoom 1 there on the start screen, a question and Next). Their unit times are pruned from ci-timings.json,
+the pack rewritten, and ci-groups.py --check warns from 241 groups. No maths, answer, privacy or details check changed.
+
 ## 2027-01-01 (cloud): PROCESS-JAN items 1-3 (Gate files, Shared)
 
 Agent Claude Code; worktree /root/mg-pj, branch local/procjan (pushed as claude/fervent-babbage-hr203i once #1411 has merged).
@@ -96,6 +121,13 @@ Record: agent Claude Code; wall 0:15 (STOP); review cycles 0; amendments 0; usag
 - Owed: Project Claude plays all four stages.
 
 - #1409 close-out: merged as e0ee5cb15 on 31 Dec by merge-pr.py; main's run 53046134427. #1405 and #1407 (art) merged as e870ccf54 and 1cbf485ba (user's ask).
+
+## 2026-12-31 (cloud): BIGGER-BIT-REPLAY item 6, drag to draw (Shared: inequality-line.js)
+
+Close-out: #1445 (CHECK-ROOM, 256 jobs to 232) merged as 15f4735, route merge-pr --override on Jon's yes of 1 Jan (main red,
+run 53184893329). #1444 was closed for it; the drawing check is now 2 parts.
+
+Close-out: #1442 (PROCESS-JAN 1-3) merged as 6d8299d, route merge-pr --await-approval (approved at 9f2fd50).
 
 ## 2026-12-31 (cloud): BIGGER-BIT-REPLAY items 1 to 5
 

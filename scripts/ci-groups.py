@@ -78,6 +78,12 @@ warning naming it. A change whose selection is everything (CI itself, or an unkn
 of its own, so it warns too (Jon's ruling, 21 Oct 2026). The group rule (past 80%) still
 refuses the pack and fails --check everywhere, and the setup-only warning (exit 2) is unchanged.
 
+A TIME NEVER TURNS A RUN RED (PROCESS-JAN 4, 1 Jan 2027). It replaces every "fails" and "refuses the pack" about a
+time in the paragraphs above and below, which are kept as the history of how the limits were reached: a line over the
+per-line limit and a group over budget, past 100% included, are warnings in --check, --check-measured, --worst-case and
+the timings job, which writes the pack and lists them in it; the setup-only exit status 2 is gone. What still fails: a
+job past its own timeout (GitHub's), and more groups than one matrix can hold (cap_faults).
+
 A PR IS ALSO JUDGED ON ITS OWN MEASURED TIMES (contract PR-MEASURED, Jon's ruling 25 Oct 2026; canon §7.8.1). --check runs
 in the plan job, before any verifier has run, so it knows only main's medians: a line with none (new, or renamed) counts as
 its tier's default, 120 s, and a line a PR grew is judged on main's old figure. Three times a verifier passed its PR and
@@ -88,7 +94,7 @@ reads them on every run, after the content groups, and runs --check-measured, an
 run's times over the committed timings (measured_timings()): a line the change selects (pr_selection(), as --check) takes
 the larger of main's median and this run's time; a line with no median takes this run's time; every other line keeps its
 median, so runner noise on an unchanged line moves nothing, and a time below the median never lowers it. The setup stays
-the committed median, never this run's. It then repacks from ci-pack.json and applies budget_faults() and line_faults()
+the committed median, never this run's. It then repacks from ci-pack.json and applies time_findings() and line_faults()
 with the same selection: the same 70% and 80% rules, no second copy. A fault names the line, its main median (or
 "none"), this run's time and its group. A run that is not a pull request, or one with no content or lock timing file
 (no verifier ran), prints why and passes.
@@ -665,15 +671,23 @@ def group_faults(gs=None, timings=None, selected=(), listed=None, fresh=None):
     return faults, warns
 
 
-def budget_faults(gs=None, timings=None, selected=(), listed=None, fresh=None):
-    """[fault]: every split candidate the change selects (line_faults), and every group past FAIL that it selects or
-    that is past HARD (group_faults). With nothing selected (main) only a group past HARD is a fault: it is what refuses
-    a pack on main. `listed` and `fresh` as line_faults()."""
+def time_findings(gs=None, timings=None, selected=(), listed=None, fresh=None):
+    """[finding]: every split candidate the change selects (line_faults), and every group past FAIL that it selects or
+    that is past HARD (group_faults). Since PROCESS-JAN 4 (1 Jan 2027) these are WARNINGS everywhere: --check,
+    --check-measured, --worst-case and the timings job print them and pass. The hard limit is the job's own timeout.
+    `listed` and `fresh` as line_faults()."""
     timings = read_json(TIMINGS) if timings is None else timings
     gs = groups(timings=timings) if gs is None else gs
-    return (cap_faults(gs)
-            + line_faults(gs, timings, selected, listed, fresh)[0]
+    return (line_faults(gs, timings, selected, listed, fresh)[0]
             + group_faults(gs, timings, selected, listed, fresh)[0])
+
+
+def aim_warnings(gs):
+    """A warning from JOB_AIM + 1 groups, so the cap is not met by surprise (CHECK-ROOM, 1 Jan 2027: main reached 258)."""
+    if len(gs) <= JOB_AIM:
+        return []
+    return ["%d groups: the aim is %d and GitHub's matrix cap is %d. Make lines faster or fewer before the next check is added."
+            % (len(gs), JOB_AIM, JOB_CAP)]
 
 
 def cap_faults(gs):
@@ -822,7 +836,9 @@ def worst_case(changed, deps, gs=None, timings=None, listed=None, need=None):
     sel = set(picked)
     need = importers() if need is None else set(need)
     faults = ["%s imports bank_common but a change to %s does not select it" % (s, WORST_CASE) for s in sorted(need - sel)]
-    faults += budget_faults(gs, timings, sel, listed)
+    gs = groups(timings=timings) if gs is None else gs
+    warn(time_findings(gs, timings, sel, listed), "over budget")
+    faults += cap_faults(gs)
     return True, faults, "gate files: %s; a change to %s selects %d verifier(s)" % (", ".join(gates), WORST_CASE, len(sel))
 
 
@@ -1182,36 +1198,22 @@ def write_timings(timings):
 
 def settle(existing, rec, hdrs=None, prev=None):
     """(timings, groups, faults): the timings with the run rec added, the groups packed from them (from prev, the
-    current pack), and the faults that refuse that pack on main: a group past HARD only, since main selects nothing, a
-    line over the per-line limit is a warning (LINE-LIMIT-SCOPE) and so is a group past FAIL (MAIN-WARN). Nothing is
-    written."""
+    current pack), and the faults that refuse that pack: the job cap only (PROCESS-JAN 4). Nothing is written."""
     timings = add_run(existing, rec)
     gs = groups(hdrs, timings, read_json(PACK) if prev is None else prev)
-    return timings, gs, budget_faults(gs, timings)
+    return timings, gs, cap_faults(gs)
 
 
-SETUP_ONLY = 2      # record_and_pack's exit status when only a slower setup refused the pack: a warning, not a failure
-
-
-def commit(timings, gs, faults, writers=None, calm=None, prev_setup=0):
+def commit(timings, gs, faults, writers=None):
     """What the timings job does with settle()'s result. With no fault, write the timings and the pack (return 0); the
-    pack carries the split candidates, which are warnings, never faults here (LINE-LIMIT-SCOPE).
-    With a fault, write NOTHING, and say why: if `calm` (the faults the same pack has at the previous pack's median
-    setup) is an empty list, setup alone moved it (a slow runner, not a slow line): warn and return SETUP_ONLY (the
-    job warns and does not fail); any other fault returns 1 (the job fails). calm=None means the cause is unknown: 1.
-    writers = (write_timings, write_pack), for the self-test."""
+    pack carries the split candidates and over-budget groups, which are warnings (PROCESS-JAN 4). With a fault (more
+    groups than one matrix can hold), write NOTHING and return 1. writers = (write_timings, write_pack), for the
+    self-test."""
     wt, wp = writers or (write_timings, write_pack)
     if faults:
         for x in faults:
             print("FAIL  " + x)
-        if calm is not None and not calm:
-            print("record-and-pack: WARNING: setup alone moved these groups past the limit (they all pass at the previous "
-                  "median setup, %ds); neither %s nor %s was written, and this is not a failure"
-                  % (prev_setup, TIMINGS, PACK))
-            return SETUP_ONLY
-        print("record-and-pack: the pack for these timings fails --check%s; neither %s nor %s was written"
-              % ("" if calm is None else " even at the previous median setup (%d fault(s): the lines grew)" % len(calm),
-                 TIMINGS, PACK))
+        print("record-and-pack: the pack for these timings fails --check; neither %s nor %s was written" % (TIMINGS, PACK))
         return 1
     wt(timings)
     wp(gs, timings)
@@ -1233,32 +1235,22 @@ def record_timings(run_id, from_dir=None):
     return 0
 
 
-def calm_faults(existing, timings, gs, faults):
-    """The cause test (PER-LINE-LIMIT): the faults the same pack gs has when the setup is the previous pack's median
-    (existing's, the committed ci-timings.json) and every line keeps its new median. [] means the new setup alone
-    moved the pack past the limit; a non-empty list means a line grew whatever the setup was. None when there is no
-    fault to explain."""
-    if not faults:
-        return None
-    return budget_faults(gs, dict(timings, setup=existing.get("setup", SETUP)))
-
-
 def main_pack(existing, rec, hdrs=None, prev=None, writers=None):
-    """The timings job's work on one run record: add it, repack from the medians, and write the timings and the pack
-    unless a group is past HARD (MAIN-WARN). A line over the per-line limit and a group past FAIL are printed as warnings
-    and listed in the pack ("split-candidates", "over-budget"). Returns commit()'s exit status."""
+    """The timings job's work on one run record: add it, repack from the medians, and write the timings and the pack.
+    A line over the per-line limit and a group over budget, past HARD included, are printed as warnings and listed in the
+    pack ("split-candidates", "over-budget"): a time never turns main red (PROCESS-JAN 4). Returns commit()'s exit
+    status."""
     timings, gs, faults = settle(existing, rec, hdrs, prev)
     print("run %s: setup %ds (median %ds of %d run(s)); %d line(s) timed" % (
         rec["run"], rec["setup"], timings["setup"], len(timings["history"]), len(rec["lines"])))
     warn(line_faults(gs, timings)[1])
-    warn(group_faults(gs, timings)[1], "over budget")
-    return commit(timings, gs, faults, writers, calm=calm_faults(existing, timings, gs, faults),
-                  prev_setup=existing.get("setup", SETUP))
+    warn(group_faults(gs, timings)[1] + time_findings(gs, timings), "over budget")
+    return commit(timings, gs, faults, writers)
 
 
 def record_and_pack(run_id, from_dir=None):
-    """The timings job: add the run, repack from the medians, and write the timings and the pack unless a group is past
-    HARD of its budget (MAIN-WARN; before it, past FAIL). Warnings for lines over the limit and groups over budget."""
+    """The timings job: add the run, repack from the medians, and write the timings and the pack. Warnings for lines
+    over the limit and groups over budget."""
     rec = read_run(run_id, from_dir)
     if rec is None:
         return 1
@@ -1344,9 +1336,9 @@ def check_measured(run_id, from_dir, env=None, rec=None, timings=None, hdrs=None
         print("%-22s %2d line(s)  estimated %4ds of %4ds budget (%3d%%)%s" % (
             g["name"], len(g["lines"]), est, b, 100 * est / b,
             "" if not missing else "  NO TIMING (counted as %ds each): %s" % (TIERS[g["tier"]][3], "; ".join(missing))))
-    faults = budget_faults(gs, mt, selected, fresh=fresh)
+    faults = cap_faults(gs)
     warn(line_faults(gs, mt, selected, fresh=fresh)[1])
-    warn(group_faults(gs, mt, selected, fresh=fresh)[1], "over budget")
+    warn(group_faults(gs, mt, selected, fresh=fresh)[1] + time_findings(gs, mt, selected, fresh=fresh), "over budget")
     for x in faults:
         print("FAIL  " + x)
     print("check-measured: %s (run %s: %d line(s) timed, %d judged on this run's time; setup %ds, main's median; timings "
@@ -1483,17 +1475,19 @@ def selftest():
     check("no timing: the tier's default (%ds)" % TIERS["content"][3],
           estimate({"tier": "content", "lines": [("new", "")]}, T({}))[0] == 20 + TIERS["content"][3])
     hd = {"verify-x.py": parse("verify-x.py", "".join("# ci-line: %s | \n" % x for x in "abcde"))}
-    check("--check passes a packed tier", not budget_faults(groups(hd, t, prev), t))
+    check("PLANT 241 groups warn and 240 do not; neither is a fault",
+          aim_warnings([0] * 241) and not aim_warnings([0] * 240) and not cap_faults([0] * 241))
+    check("--check passes a packed tier", not time_findings(groups(hd, t, prev), t))
     plant = T(dict(t["lines"], a=400))  # PLANT: one inflated timing, a line too long for any group
-    f = budget_faults(groups(hd, plant, prev), plant)
-    check("--check fails on one inflated timing, naming the group and its largest line: %s" % (f[:1],),
+    f = time_findings(groups(hd, plant, prev), plant)
+    check("--check reports one inflated timing, naming the group and its largest line: %s" % (f[:1],),
           len(f) == 1 and "Content verifiers" in f[0] and "a 400s" in f[0])
     # The matrix cap. PLANT: 257 groups fail; a previous pack of one line a group is dealt afresh under the aim; lines of
     # over half a target's room pair up only when the target is raised; lines that cannot be packed under the cap stay over it.
     many = [{"id": str(i), "tier": "content", "name": "Content verifiers %d" % i, "lines": [("n%d" % i, "")]} for i in range(1, 258)]
     f = cap_faults(many)
     check("PLANT: a matrix of 257 groups fails --check, naming the cap: %s" % (f[:1],),
-          len(f) == 1 and "256-job" in f[0] and f[0] in budget_faults(many, T({})) and not cap_faults(many[:256]))
+          len(f) == 1 and "256-job" in f[0] and f[0] in cap_faults(many) and not cap_faults(many[:256]))
     ls = [("content", "s%d" % i, "c") for i in range(300)]
     spread = {"content": {"s%d" % i: str(i + 1) for i in range(300)}}
     n = jobs(pack(ls, T({l: 10 for _, l, _ in ls}), spread))
@@ -1527,7 +1521,7 @@ def selftest():
     check("(a) the same run alone (the old rule) puts its groups past 80%%: on main now an over-budget warning, not the "
           "refusal that turned every PR red (MAIN-WARN reverses CI-TIMINGS-MEDIAN's fail-on-main below 100%%): %d warning(s)"
           % len(group_faults(ga, alone)[1]),
-          not budget_faults(ga, alone) and group_faults(ga, alone)[1] and budget_faults(ga, alone, True))
+          not time_findings(ga, alone) and group_faults(ga, alone)[1] and time_findings(ga, alone, True))
     check("history keeps the last %d runs, oldest dropped, the same run twice counted once" % HISTORY,
           [h["run"] for h in add_run(tm, rn(6, 22, flat))["history"]] == [2, 3, 4, 5, 6]
           and len(add_run(tm, rn(5, 22, flat))["history"]) == 5 and add_run(tm, rn(6, 22, flat))["run"] == 6)
@@ -1538,18 +1532,20 @@ def selftest():
     slow3 = {}
     for n, a in enumerate([60, 300, 60, 300], 1):
         slow3 = add_run(slow3, rn(n, 22, dict(flat, a=a)))
-    tm3, gs3, fl3 = settle(slow3, rn(5, 22, dict(flat, a=300)), hd5, {})
+    tm3, gs3, cf3 = settle(slow3, rn(5, 22, dict(flat, a=300)), hd5, {})
+    fl3 = time_findings(gs3, tm3)
     check("(b) a line slow in 3 of 5 runs moves its median to %s and is flagged: %s" % (tm3["lines"]["a"], fl3[:1]),
-          tm3["lines"]["a"] == 300 and len(fl3) == 1 and "a 300s" in fl3[0])
+          tm3["lines"]["a"] == 300 and len(fl3) == 1 and "a 300s" in fl3[0] and not cf3)
     slow2 = {}
     for n, a in enumerate([60, 300, 60, 60], 1):
         slow2 = add_run(slow2, rn(n, 22, dict(flat, a=a)))
-    tm2, gs2, fl2 = settle(slow2, rn(5, 22, dict(flat, a=300)), hd5, {})
+    tm2, gs2, cf2 = settle(slow2, rn(5, 22, dict(flat, a=300)), hd5, {})
+    fl2 = time_findings(gs2, tm2)
     check("(b) a line slow in only 2 of 5 runs keeps its median (%s) and is not flagged" % tm2["lines"]["a"],
           tm2["lines"]["a"] == 60 and not fl2)
     wrote = []
     sink = (lambda t: wrote.append("timings"), lambda g, t: wrote.append("pack"))
-    rc_bad = commit(tm3, gs3, fl3, sink)
+    rc_bad = commit(tm3, gs3, ["257 groups, past the cap"], sink)
     check("(c) a pack that fails --check is refused: exit 1, neither file written (%s)" % wrote, rc_bad == 1 and not wrote)
     rc_ok = commit(tm, gs, fl, sink)
     check("(c) a pack that passes is written (timings, then pack)", rc_ok == 0 and wrote == ["timings", "pack"])
@@ -1564,22 +1560,22 @@ def selftest():
     for sec, want in ((168, False), (169, False), (170, True)):
         ft = one(sec)
         check("per-line limit, line selected: a line of %ds (+20s setup) %s" % (sec, "fails" if want else "passes"),
-              bool(budget_faults(groups(hs, ft, {}), ft, X)) == want)
+              bool(time_findings(groups(hs, ft, {}), ft, X)) == want)
     ft = one(170)
     g170 = groups(hs, ft, {})
     fl, wn = line_faults(g170, ft, X)
     check("PLANT: a 170 s line the PR selects fails, naming the line, its figures and its script, once: %s" % (fl[:1],),
           len(fl) == 1 and "a 170s (median) + 20s setup = 190s" in fl[0] and "scripts/verify-x.py" in fl[0]
-          and "Content verifiers" in fl[0] and "70%" in fl[0] and not wn and len(budget_faults(g170, ft, X)) == 1)
+          and "Content verifiers" in fl[0] and "70%" in fl[0] and not wn and len(time_findings(g170, ft, X)) == 1)
     fl, wn = line_faults(g170, ft, Y)
     check("the same line on a PR that does not select it: a warning naming it a split candidate, no fault: %s" % (wn[:1],),
-          not fl and len(wn) == 1 and "split candidate" in wn[0] and "a 170s" in wn[0] and not budget_faults(g170, ft, Y))
+          not fl and len(wn) == 1 and "split candidate" in wn[0] and "a 170s" in wn[0] and not time_findings(g170, ft, Y))
     check("on main (nothing selected) the same line is a warning, not a fault",
-          not budget_faults(g170, ft) and len(line_faults(g170, ft)[1]) == 1)
-    check("strict (the base unreadable): the line fails", len(budget_faults(g170, ft, True)) == 1)
+          not time_findings(g170, ft) and len(line_faults(g170, ft)[1]) == 1)
+    check("strict (the base unreadable): the line fails", len(time_findings(g170, ft, True)) == 1)
     f400 = one(400)
     check("PLANT: past 100% the group rule fails whatever is selected (a 400 s line; main, unselected, selected, all)",
-          all(any("past 80%" in x for x in budget_faults(groups(hs, f400, {}), f400, sel)) for sel in ((), Y, X, True)))
+          all(any("past 80%" in x for x in time_findings(groups(hs, f400, {}), f400, sel)) for sel in ((), Y, X, True)))
     check("a line with no timing is not judged by the per-line limit (the group check and the NO TIMING flag cover it)",
           line_faults([{"name": "g", "tier": "lock", "id": "L1", "lines": [("new", "")]}], T({}), True) == ([], []))
     # Main (the timings job): an unchanged line over the limit warns and the pack commits, listing it (LINE-LIMIT-SCOPE).
@@ -1591,7 +1587,7 @@ def selftest():
         ex4 = add_run(ex4, rn(n, 20, f170))
     tm4, gs4, fl4 = settle(ex4, rn(5, 20, f170), hs, {})
     wrote.clear()
-    rc4 = commit(tm4, gs4, fl4, sink4, calm=calm_faults(ex4, tm4, gs4, fl4), prev_setup=ex4["setup"])
+    rc4 = commit(tm4, gs4, fl4, sink4)
     check("main: an unchanged 170 s line refuses nothing; exit %d, the pack commits and lists it: %s"
           % (rc4, packed[-1]["split-candidates"] if packed else None),
           not fl4 and rc4 == 0 and wrote == ["timings", "pack"]
@@ -1604,7 +1600,7 @@ def selftest():
         ex5 = add_run(ex5, rn(n, st, f158))
     tm5, gs5, fl5 = settle(ex5, rn(5, 57, f158), hs, {})
     wrote.clear()
-    rc5 = commit(tm5, gs5, fl5, sink4, calm=calm_faults(ex5, tm5, gs5, fl5), prev_setup=ex5["setup"])
+    rc5 = commit(tm5, gs5, fl5, sink4)
     check("run 39559284220's shape (setup median %d s, line 158 s): exit %d, the pack commits, the line listed"
           % (tm5["setup"], rc5), tm5["setup"] == 57 and rc5 == 0 and wrote == ["timings", "pack"]
           and [c["label"] for c in packed[-1]["split-candidates"]] == ["a"])
@@ -1657,9 +1653,9 @@ def selftest():
     check("the plan job's selection is used as it is, no second dependency map (CI-SPEED): a list, and run_all", ok34)
     fl, wn = line_faults(g170, ft, sel2)
     check("a CI PR and an unchanged line over the limit: a warning, never a fault (Jon, 21 Oct): %s" % (wn[:1],),
-          not fl and len(wn) == 1 and "split candidate" in wn[0] and not budget_faults(g170, ft, sel2))
+          not fl and len(wn) == 1 and "split candidate" in wn[0] and not time_findings(g170, ft, sel2))
     check("a CI PR and a group past 100%: still a fault (past HARD the group rule holds whatever is selected)",
-          any("past 80%" in x for x in budget_faults(groups(hs, f400, {}), f400, sel2)))
+          any("past 80%" in x for x in time_findings(groups(hs, f400, {}), f400, sel2)))
     # PR-MEASURED (Jon, 25 Oct 2026): a PR is also judged on its own run's measured times. Line a is verify-x.py's; setup
     # 20 s, budget 270 s: the per-line limit is 189 s, a group fails past 216 s.
     import contextlib, io
@@ -1667,25 +1663,25 @@ def selftest():
     hr = {"verify-x.py": parse("verify-x.py", "# ci-line: a2 | \n"),          # #526's shape: "a" renamed "a2"
           "verify-y.py": parse("verify-y.py", "".join("# ci-line: %s | \n" % x for x in "bcde"))}
     check("PLANT (1) before: a renamed line with no median passes --check on the 120 s default",
-          not budget_faults(groups(hr, t, {}), t, X))
+          not time_findings(groups(hr, t, {}), t, X))
     mt = measured_timings(t, run({"a2": 205}), X, hr)
-    fl = budget_faults(groups(hr, mt, {}), mt, X)
+    fl = time_findings(groups(hr, mt, {}), mt, X)
     check("PLANT (1) #526's shape: a renamed line, no median, measured 205 s: a fault naming the line, \"none\", 205 s and "
           "its group: %s" % (fl[:1],), bool(fl) and all("a2 205s" in x and "main median none, this run 205s" in x
                                                          and "Content verifiers" in x for x in fl))
     mt = measured_timings(t, run({"a": 200}), X, hs)
-    fl = budget_faults(groups(hs, mt, {}), mt, X)
+    fl = time_findings(groups(hs, mt, {}), mt, X)
     check("PLANT (2) #525's shape: a selected line, median 100 s, measured 200 s: a fault naming both figures: %s" % (fl[:1],),
           mt["lines"]["a"] == 200 and bool(fl) and any("main median 100s, this run 200s" in x for x in fl))
     mt = measured_timings(t, run({"a": 130}), X, hs)
     check("PLANT (4b) a selected line 30%% over its median is runner noise (Growth and Decay, 135 s on a 126 s median, #1086): "
-          "judged at the median (%ss), no fault" % mt["lines"]["a"], mt["lines"]["a"] == 100 and not budget_faults(groups(hs, mt, {}), mt, X))
+          "judged at the median (%ss), no fault" % mt["lines"]["a"], mt["lines"]["a"] == 100 and not time_findings(groups(hs, mt, {}), mt, X))
     mt = measured_timings(t, run({"a": 140}), X, hs)
     check("PLANT (4b) a selected line 40%% over its median is a real slowdown: judged at this run's time (%ss)" % mt["lines"]["a"],
           mt["lines"]["a"] == 140)
     mt = measured_timings(t, run({"a": 200}), (), hs)
     check("PLANT (3) an unselected line measured slow on a run-all PR keeps its median (%ss): no fault" % mt["lines"]["a"],
-          mt["lines"]["a"] == 100 and not budget_faults(groups(hs, mt, {}), mt, ()))
+          mt["lines"]["a"] == 100 and not time_findings(groups(hs, mt, {}), mt, ()))
     mt = measured_timings(t, run({"a": 50}), X, hs)
     check("PLANT (4) a measured time below the median never lowers the estimate (100 s measured 50 s: %ss)" % mt["lines"]["a"],
           mt["lines"]["a"] == 100 and mt["setup"] == 20)
@@ -1715,6 +1711,11 @@ def selftest():
           "warned, never failed): exit 0, the line named in a warning",
           rc1 == 0 and "a2 205s" in o1.getvalue() and "no time recorded by a main run" in o1.getvalue())
     check("end to end, a run at or under its medians: exit 0", rc2 == 0 and "check-measured: PASS" in o2.getvalue())
+    with contextlib.redirect_stdout(io.StringIO()) as o3:
+        rc3 = check_measured("1", None, env, rec=run({"a": 300}), timings=t, hdrs=hs, prev={},
+                             deps=Deps(["scripts/verify-x.py"], (False, [], {"scripts/verify-x.py": []})))
+    check("PLANT end to end, a selected line measured at 300 s (past 100%%): a warning naming it, exit %d" % rc3,
+          rc3 == 0 and "WARN  Content verifiers" in o3.getvalue() and "a 300s" in o3.getvalue())
     # MAIN-WARN (Jon, 25 Oct 2026): a group between 80% and 100% of its budget is a warning on main, recorded in the pack, and a
     # fault only on a PR that selects one of its scripts; past 100% it fails everywhere. #526's shape: Shape Shifter, one line,
     # 202 s + 20 s setup = 222 s, 82% of 270 s; at 253 s it is 273 s, 101%.
@@ -1739,15 +1740,15 @@ def selftest():
                   and ob[0]["lines"][0]["label"] == "Shape Shifter" and ob[0]["lines"][0]["script"] == SS
                   and re.search(r"WARN  over budget.*Content verifiers \d+: estimated 222s.*Shape Shifter 202s", said))
         else:
-            check("PLANT (2) a group at %s on main: the pack is refused, exit %d, nothing written" % (want, rcm),
-                  rcm == 1 and not wrote and "past 100% of its budget" in said)
+            check("PLANT (2) a group at %s on main: a warning, exit %d, timings and pack written (PROCESS-JAN 4)" % (want, rcm),
+                  rcm == 0 and wrote == ["timings", "pack"] and "WARN  Content verifiers" in said and "past 100% of its budget" in said)
     t82 = T(ss(202))
     g82 = groups(hss, t82, {})
     check("PLANT (3) a PR that selects a script in a group at 82%: a fault naming it",
-          any("estimated 222s" in x and SS in x for x in budget_faults(g82, t82, {SS})))
+          any("estimated 222s" in x and SS in x for x in time_findings(g82, t82, {SS})))
     fl, wn = group_faults(g82, t82, Y)
     check("PLANT (4) a PR that selects none of its scripts: a warning only (%s)" % (wn[:1],),
-          not fl and not budget_faults(g82, t82, Y) and len(wn) == 1 and "over budget" in wn[0] and "Shape Shifter" in wn[0])
+          not fl and not time_findings(g82, t82, Y) and len(wn) == 1 and "over budget" in wn[0] and "Shape Shifter" in wn[0])
     with tempfile.TemporaryDirectory() as td:
         ev = os.path.join(td, "event.json")
         with open(ev, "w", encoding="utf-8", newline="\n") as f:
@@ -1755,9 +1756,9 @@ def selftest():
         sel5, how5 = pr_selection({"GITHUB_ACTIONS": "true", "GITHUB_EVENT_NAME": "pull_request", "GITHUB_EVENT_PATH": ev},
                                   Deps([".github/workflows/check-site.yml"], (True, ["CI itself"], {})))
     check("PLANT (5) a run-all PR (CI itself): a warning only (%s)" % how5,
-          sel5 == () and not budget_faults(g82, t82, sel5) and len(group_faults(g82, t82, sel5)[1]) == 1)
+          sel5 == () and not time_findings(g82, t82, sel5) and len(group_faults(g82, t82, sel5)[1]) == 1)
     check("PLANT (6) the base unreadable (every line selected): a fault", len(group_faults(g82, t82, True)[0]) == 1
-          and bool(budget_faults(g82, t82, True)))
+          and bool(time_findings(g82, t82, True)))
     check("a pack with no group past 80% carries an empty over-budget list",
           pack_record(groups(hs, t, {}), t)["over-budget"] == [])
     # WARN-THEN-ENFORCE (Jon, 27 Oct 2026). Setup 20 s, budget 270 s: per-line limit 189 s, a group fails past 216 s.
@@ -1786,7 +1787,7 @@ def selftest():
     gnew = groups(hnew, tnew, {})
     fl, wn = line_faults(gnew, tnew, X)
     check("PLANT (w5) a new line with no recorded time, selected: estimated and warned, never a fault (%s)" % (wn[:1],),
-          not budget_faults(gnew, tnew, X) and any("no time recorded by a main run" in w and "brand new" in w for w in wn))
+          not time_findings(gnew, tnew, X) and any("no time recorded by a main run" in w and "brand new" in w for w in wn))
     t400 = T(dict(t["lines"], b=150))
     hn2 = {"verify-x.py": parse("verify-x.py", "# ci-line: n1 | \n# ci-line: n2 | \n"),
            "verify-y.py": parse("verify-y.py", "# ci-line: b | \n")}
@@ -1802,10 +1803,10 @@ def selftest():
     g9 = groups(hr, mt9, {})
     f9 = unrecorded(groups(hr, t, {}))
     check("PLANT (w8) a new line measured at 205 s on its own PR run (#526's shape, 84%): a warning, never a failure",
-          "a2" in f9 and not budget_faults(g9, mt9, X, fresh=f9))
+          "a2" in f9 and not time_findings(g9, mt9, X, fresh=f9))
     mt10 = measured_timings(t, run({"a2": 300}), X, hr)
     check("PLANT (w9) a new line measured at 300 s (past 100%: it would refuse main's pack after the merge): a fault",
-          bool(budget_faults(groups(hr, mt10, {}), mt10, X, fresh=f9)))
+          bool(time_findings(groups(hr, mt10, {}), mt10, X, fresh=f9)))
     check("stale: a listed line inside the limit now, and a label no line has, are stale; a listed line over it is not",
           sorted(b for b, _ in stale_entries(g170, ft, ["a", "b", "gone"])) == ["b", "gone"])
     check("stale: a listed line no main run has timed is kept (it cannot be judged yet)",
@@ -1834,11 +1835,12 @@ def selftest():
     old = globals()["TARGET"]
     globals()["TARGET"] = 0.60                        # PLANT: a gate change lowering the per-line limit to 60% (162 s)
     try:
-        ap_, fl, _ = worst_case(["scripts/ci-groups.py"], wsel, g150, t150, [], need=X | Y)
+        with contextlib.redirect_stdout(io.StringIO()) as ow:
+            ap_, fl, _ = worst_case(["scripts/ci-groups.py"], wsel, g150, t150, [], need=X | Y)
     finally:
         globals()["TARGET"] = old
-    check("PLANT a gate change that breaks on a full selection (the per-line limit at 60%%) fails its own PR: %s" % (fl[:1],),
-          ap_ and any("verify-x.py" in x and "per-line limit" in x for x in fl))
+    check("PLANT a gate change that puts a full selection over the per-line limit (60%%) warns and passes: %s" % (fl[:1],),
+          ap_ and not fl and "verify-x.py" in ow.getvalue() and "per-line limit" in ow.getvalue())
     ap_, fl, _ = worst_case(["scripts/merge-pr.py"], wsel, g150, t150, [], need=X | Y | {"scripts/verify-z.py"})
     check("PLANT an importer the bank_common selection misses: a fault naming it",
           any("verify-z.py imports bank_common" in x for x in fl))
@@ -1953,7 +1955,7 @@ def selftest():
         --check where the change selects its verifier, naming the unit."""
         tb = {"lines": {}, "setup": 20, "units": {"verify-x.py": {"big": 190.0, "small": 5.0}}, "overhead": {"verify-x.py": 10}}
         gb = groups(sh, tb, {})
-        fs = budget_faults(gb, tb, {"scripts/verify-x.py"})
+        fs = time_findings(gb, tb, {"scripts/verify-x.py"})
         ws = line_faults(gb, tb, ())[1]
         return (any("'big'" in f and "part 1 of 2" in f for f in fs)
                 and any("'big'" in w for w in ws) and not line_faults(gb, tb, ())[0]), fs
@@ -1999,7 +2001,7 @@ def selftest():
     check("the group step gives ci_shards its timing file (export %s=\"$timing\")" % ci_shards.ENV,
           'export %s="$timing"' % ci_shards.ENV in wf)
     check("the repo's own headers parse", not errors())
-    check("the repo's pack passes --check", not budget_faults())
+    check("the repo's pack passes --check", not time_findings())
     # CI-SPEED (15 Dec 2026): the matrix holds only the groups with a selected line; none selected, none start
     mm = [{"name": "Content verifiers 1", "checks": "A|python scripts/verify-a.py\nB|python scripts/verify-b.py\n"},
           {"name": "Content verifiers 2", "checks": "C|python scripts/verify-c.py --x && python scripts/verify-c.py\n"},
@@ -2135,16 +2137,17 @@ def main():
                          else ((), "no line is over the per-line limit and no group past %d%%" % (FAIL * 100)))
         print("selection: " + how)
         listed = read_warn_list()
-        faults = budget_faults(gs, timings, selected, listed) + warn_list_faults(base_warn_list(), listed, gs, timings)
+        warn(aim_warnings(gs), "job cap")
+        faults = cap_faults(gs) + warn_list_faults(base_warn_list(), listed, gs, timings)
         warn(line_faults(gs, timings, selected, listed)[1])
-        warn(group_faults(gs, timings, selected, listed)[1], "over budget")
+        warn(group_faults(gs, timings, selected, listed)[1] + time_findings(gs, timings, selected, listed), "over budget")
         warn(["%s: %r passes now (%s); main's timings job removes it" % (WARN_LIST, b, why)
               for b, why in stale_entries(gs, timings, listed)], "warn list")
         for x in faults:
             print("FAIL  " + x)
-        print("check: %s (pack to %d%% of each budget; a line past %d%% or a group past %d%% fails only where it is selected; "
-              "a group past %d%% fails everywhere; timings from main run %s)"
-              % ("FAILED" if faults else "PASS", TARGET * 100, TARGET * 100, FAIL * 100, HARD * 100, timings.get("run")))
+        print("check: %s (pack to %d%% of each budget; a line past %d%% or a group past %d%% warns, and the job timeout is "
+              "the hard limit; timings from main run %s)"
+              % ("FAILED" if faults else "PASS", TARGET * 100, TARGET * 100, FAIL * 100, timings.get("run")))
         return 1 if faults else 0
     if a.compare:
         return compare(a.compare)

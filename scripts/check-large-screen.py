@@ -55,7 +55,8 @@ must stay unzoomed), each page is played with the game's own lock-hint (canon 7.
 does not say), a wrong answer every time, on a seed the measurement never used. Three kinds of unit:
   "<slug> <engine>"        in Chromium, Firefox and WebKit, at all four sizes: the start screen, the first question
                            and Next after a wrong answer;
-  "<slug> session WxH"     in Chromium, at each of the four sizes: a whole session to the results screen;
+  "<slug> session WxH"     in Chromium, at the two large sizes: a whole session to the results screen (the two sizes
+                           the layer leaves alone are not played through: CHECK-ROOM, 1 Jan 2027);
   "<slug> session aa WxH"  in Chromium, at the two large sizes: a whole session in Aa, entered as a student enters it
                            (the page's own Aa toggle pressed once after it loads, <body> then carrying class
                            "accessible"; ROUTES' "aa" for a toggle that is not #a11yToggle; a page that shows its
@@ -1537,15 +1538,16 @@ async def check_page(browser, base, root, rel, engine, size, whole, shots=None, 
 
 # The browser units. "<slug> <engine>": the page at all four sizes, start screen, first question and Next after a
 # wrong answer (in every engine: what zoom is, and that the layer's rule and the engine agree). "<slug> session WxH":
-# in Chromium, a whole session to the results screen at that size. A whole session in every engine at every size
-# would be 84 sessions of up to 90 s; one CI line may take about 110 s (canon 7.8.1).
+# in Chromium, a whole session to the results screen at that size, for the ZOOM_SIZES only: at the FLAT_SIZES the zoom
+# is 1, the engine units hold that, and a whole session there is what the games' own checks and phone-fit play. A whole
+# session in every engine at every size would be 84 sessions of up to 90 s; one CI line may take about 110 s (canon 7.8.1).
 def unit_names(engines):
     """Each page's units, then each of its ROUTES variants' ("<slug>~<variant>"), a variant's session only at the sizes it
     is offered at (variant_fits)."""
     pages = [(rel, v) for rel in MIGRATED for v in [None] + list(variants_of(rel))]
     tok = lambda rel, v: rel.split("/")[-2] + ("~" + v if v else "")  # noqa: E731
     out = ["%s %s" % (tok(rel, v), e) for rel, v in pages for e in engines]
-    out += ["%s session %dx%d" % (tok(rel, v), w, h) for rel, v in pages for w, h in ZOOM_SIZES + FLAT_SIZES
+    out += ["%s session %dx%d" % (tok(rel, v), w, h) for rel, v in pages for w, h in ZOOM_SIZES
             if variant_fits(rel, v, (w, h))]
     out += ["%s session aa %dx%d" % (tok(rel, v), w, h) for rel, v in pages for w, h in ZOOM_SIZES
             if variant_fits(rel, v, (w, h))]
