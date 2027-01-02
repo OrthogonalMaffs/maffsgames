@@ -274,7 +274,7 @@ MARK_JS = r"""(i) => {
 
 
 def hud_fails(html):
-    """SWEEP-1 (R7, characteristic-quest-s1-004): the game is listed under Hidden Count-Up in .claude/rules/timer-policy.md, so the
+    """SWEEP-1 (R7, characteristic-quest-s1-004): the game is listed under Hidden Count-Up in docs/rules/timer-policy.md, so the
     HUD shows no running Time."""
     return ['hud: the running Time is on the HUD; Hidden Count-Up means it is never shown (R7, characteristic-quest-s1-004)'] \
         if re.search(r'class="hud-label">Time<', html) or 'id="timer"' in html else []

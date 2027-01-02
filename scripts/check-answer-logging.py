@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: Answer logging (no roster game logs only right answers: a page whose every question_answered call passes a literal correct:true fails; escape rooms out of scope; six plants caught and three controls pass) | --selftest && --check
-# ci-deps: games/ .claude/rules/game-roster.md scripts/bank_common.py scripts/check-level-logged.py
+# ci-deps: games/ docs/rules/game-roster.md scripts/bank_common.py scripts/check-level-logged.py
 # ci-deps: per-page
 """Does every game that logs question_answered also log its wrong answers?
 (contract ANSWER-LOGGING-WRONG, Jon's ruling 13 Nov 2026 19:29.)
@@ -14,7 +14,7 @@ Hardest Questions cannot see its misconceptions, and a game that ends on lives l
 question it ended on. Prime Sprint and Chart Interrogator both did this until this contract; two games make a class,
 so the class is closed here rather than in the Sheet.
 
-Rule. For every live game page (games/<slug>/index.html for each numbered row of .claude/rules/game-roster.md,
+Rule. For every live game page (games/<slug>/index.html for each numbered row of docs/rules/game-roster.md,
 listed and unlisted alike), find each mfg('question_answered', {...}) call (or a call of the page's own wrapper round mfg, such as the resit
 strand's ev('question_answered', {...}): any call whose first argument is that literal), comments ignored, and read the value its
 object passes for `correct`. A page fails when at least one call passes a literal true (`true`, or the minified

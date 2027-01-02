@@ -56,7 +56,7 @@ const ROOT = path.join(__dirname, '..');
 const GAMES_DIR = path.join(ROOT, 'games');
 const HUB_PATH = path.join(ROOT, 'leaderboards', 'index.html');
 const LEADERBOARD_JS = path.join(ROOT, 'schools', 'assets', 'firebase-leaderboard.js');
-const ROSTER_PATH = path.join(ROOT, '.claude', 'rules', 'game-roster.md');
+const ROSTER_PATH = path.join(ROOT, 'docs', 'rules', 'game-roster.md');   // RULES-MOVE: keep in step with ROSTER_REL in scripts/bank_common.py
 
 // Games deliberately excluded — no numeric score to submit.
 // Keep this list in sync with docs/canon.md §9 "Coverage".

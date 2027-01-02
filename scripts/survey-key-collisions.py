@@ -33,7 +33,7 @@ ROOT = os.path.dirname(HERE)
 
 # Listed or not: read from the roster (a game in its Unlisted or Withdrawn section is not listed).
 def listed_games():
-    text = open(os.path.join(ROOT, ".claude", "rules", "game-roster.md"), encoding="utf-8").read()
+    text = open(os.path.join(ROOT, *bc.ROSTER_REL.split("/")), encoding="utf-8").read()
     out, section = set(), None
     for line in text.splitlines():
         if line.startswith("## "):

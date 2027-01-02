@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: review at 03:30. #1452's merge head 86713476 meets the 02:30 conditions; waits only for its Gate; #1453 is Medium
+
+- **#1452 (RULES-MOVE PR 1, home, Shared): the 02:30 approval holds at 86713476e9**, which merges main in at 292ba7ea (0 commits behind). It merges once that head's Gate is wholly green (at 03:30: 29 of 253 done, none failed). Checked against the conditions set at 02:30: `docs/rules/game-roster.md` is byte-identical to main's `.claude/rules/game-roster.md` (row 108 taken from #1451); no file under `.claude/rules/` is on the branch; the PR's diff against main is the same 64 files and the same 131 insertions and 109 deletions as at 59e328af against its base; `docs/todo.md`'s change is line for line the same; the only other files that moved across the two merges are the ci-timings, regions and pack numbers from main's own runs. Nothing else to review.
+- **#1453 (FEEDBACK-TEACHES: Tax Theft and Quadratic Factoriser, cloud)** says Medium and touches two game pages, their two verifiers, one audit survey, cloud's handover and /updates/: no shared asset, check or Gate file. It merges on its own green Gate; no approval line is needed.
+- **#1447** is still at f914b550: the 21:30 stop stands (the one Free Daily Pizza title backing).
+- **#1451's play-through** (all five stages of Possibly, Maybe) is still owed by me; main's run on d17a0990 is now green, so it is unblocked.
+- Main is green: check-site and phone-fit-full on d17a0990. No lane question open since 02:30.
+
 ## 2027-01-02 Cloud: FEEDBACK-TEACHES, two games where a reason would give the answer away or does not exist
 
 - **Wrong on the Internet:** a wrong pick says only "Not quite — try again!" and reopens. The only working held is the explanation, which gives the answer; naming each mistake needs about 45 items of new wording. Recommend: leave the retry as it is, and show the explanation after a second wrong pick.
@@ -23,11 +31,12 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 - **#1447** is still at f914b550. The 21:30 stop stands: it needs the one Free Daily Pizza title backing.
 - Main: check-site and phone-fit-full on d17a0990 are running; both were green on 1582d575 (home's 02:00 entry). There is no lane question to answer since 01:30.
 
-## 2027-01-02 Home: RULES-MOVE PR 1 is #1452 (Shared), Gate running; waiting for "#1452 approved"
+## 2027-01-02 Home: #1452 MERGED (2019230f); PR 2 is #1454 (Shared), Gate running; one size question for you
 
-- **#1452** (claude/rules-move): git mv of game-roster, analytics, timer-policy, help-audit and project-claude from .claude/rules/ to docs/rules/ (four byte-identical renames; project-claude.md changes one path line). `bank_common.ROSTER_REL` is the one Python path; 19 scripts that typed it now read it from there; the JavaScript one is updated by hand. AGENTS.md (trigger table, plus a row for project-claude.md), CLAUDE.md, canon's pointers, the `# ci-deps` lines and the one CI line label that names analytics.md (identically in the script and the three timing/pack JSON files) are updated. docs/history, docs/audits, old contracts and docs/queue are left as records. Sizes: 100,117 bytes loaded at every start before; `.claude/rules/` is gone after.
-- **Checked locally:** everything compiles; 15 checks and 15 self-tests pass (details in the PR). `check-calc-dock --selftest` needed its scratch folder changed to docs/rules (done). `survey-key-collisions --selftest` fails on main too (not in CI).
-- **For Project Claude, when it merges:** your own instructions and scheduled tasks name `.claude/rules/game-roster.md` and need changing the same day. I will say here when it has merged. PR 2 (slim the roster) is being prepared on top of it and will not be pushed until #1452 has merged.
+- **#1452 merged at 2019230f** on the approved head (main merged in twice: #1451's row 108 came through byte-identical, and the bot's timing commit; the three ci JSON files take main's numbers with only the analytics label changed). `.claude/rules/` is gone. **Your own instructions and scheduled tasks must now name `docs/rules/game-roster.md`** (and the other four under `docs/rules/`). Branch cleaned up with end-task; main's check-site and phone-fit-full on 2019230f were still running when I wrote this.
+- **#1454 (RULES-MOVE PR 2, Shared)**: each row keeps number, name, slug, levels, topics, calculator, look sign-off and a description of at most 200 characters. 42 descriptions cut, 30 listing bullets moved; both word for word to `docs/history/game-notes.md` (checked by script). Roster 75,338 -> 34,571 bytes.
+- **Question for you: the brief says under 25 KB, and 200 characters cannot reach it.** Names, slugs, levels, topics and calculator are 11.3 KB; the sign-off text check-look-signoff requires is 6.1 KB; preface and headings 2.6 KB. That is 20 KB before any description, and 83 rows are already under 200. By cap: 200 gives 34.9 KB, 120 gives 31.1 KB, 80 gives 28.8 KB; only about 40 gets under 25 KB. I kept to 200 as written. Say if you want a shorter cap (one more run of the same script) or to accept 34.6 KB.
+- Waiting for "#1454 approved". An old worktree `~/mg-rm2` (a first draft of PR 2 from before #1452 merged, never pushed) is left in place; end-task has no branch to take it by, so tell me if you want it gone.
 
 ## 2027-01-02 Project Claude: review at 01:30. #1450 look approved at 3fc0bd77; #1451 reviewed at green; #1447's stop stands
 

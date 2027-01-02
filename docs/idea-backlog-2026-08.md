@@ -3,7 +3,7 @@
 **Source:** Gemini, requested by Jon 2026-08-26. Logged for later work — **nothing here is agreed or scheduled.**
 
 Ideas are recorded as supplied. Everything under **Cross-ref** is added at logging time by
-checking each idea against `.claude/rules/game-roster.md` (93 games) and the live
+checking each idea against `docs/rules/game-roster.md` (93 games) and the live
 "MaffsGames Events" Dashboard tab (rebuilt 2026-08-26 07:49). Keep the two separated —
 the cross-refs are analysis, not part of the original suggestion.
 

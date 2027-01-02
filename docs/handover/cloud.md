@@ -75,6 +75,18 @@ FEEDBACK-TEACHES claim 2027-01-02 02:50: wrong-on-the-internet, equatle, spot-th
 - Probability Pioneer: each Stage 1 label now gives the count ("6 of the 6 faces are below 7"); its verifier holds the count to the item's `p`, with a plant. Stages 2 and 3 already gave reasons.
 - Spot the Muppet already passes: the working shows after marking, right or wrong, and Next waits.
 - Wrong on the Internet and Equatle: asked in decisions.md, not changed.
+- Close-out: #1453 (Tax Theft, Quadratic Factoriser) merged as f5a2a00, route merge-pr.
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Tax Theft and Quadratic Factoriser
+
+FEEDBACK-TEACHES claim 2027-01-02 00:45: tax-theft, quadratic-factoriser.
+
+Close-out: #1451 (POSSIBLY-DAFT) merged as d17a099, route merge-pr, judged main run 53230521057.
+
+- Tax Theft: a right step shows its sum and waits on Next; a wrong step shows the hint, then the sum without its result, brought on screen. Its verifier recomputes both on all 20 salaries, with a wrong-figure plant.
+- Quadratic Factoriser: a right answer in all three levels (and the last guided step) shows its check or working and waits on Next; "1x" is now "x" in its brackets. Its verifier recomputes the line on every pooled item, with three plants.
+- #1366 already covered Unit Converter, Percentage Flip and Seven Bridges. Still set aside: trig-wars, standard-form-blitz, its-just-base-60-bruv.
+- Noticed, not changed: Tax Theft sends one `question_answered` per try, not one per step (ruling of 13-14 Nov 2026); a wrong guided step in Higher Quadratic Factoriser names no mistake.
 
 ## 2027-01-02 (cloud): POSSIBLY-DAFT, sillier questions and more of them in Possibly, Maybe (Medium; unlisted)
 

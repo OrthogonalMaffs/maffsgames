@@ -257,7 +257,7 @@ if (first) track('question_answered', { correct: true, question_index: 0, detail
 This fires from the room's object-search interaction (looking at/examining a scene object), the
 first time a player does it in a room — a "discovery" action the room credits as a correct answer,
 distinct from the numbered lock puzzles. Locks use `R.locks.indexOf(l) + 1` (`:618`, `:628`) and
-hints use `activeLock + 1` (`:719`) — both correctly 1-based, matching canon §1.3/`.claude/rules/
+hints use `activeLock + 1` (`:719`) — both correctly 1-based, matching canon §1.3/`docs/rules/
 analytics.md:61`'s "question_index is 1-based" rule. The search action is the **only** place in the
 whole codebase that sends `question_index: 0` on a `question_answered` event — it's a deliberate
 sentinel for "not a numbered lock," not an accident, but it does contradict the documented 1-based
