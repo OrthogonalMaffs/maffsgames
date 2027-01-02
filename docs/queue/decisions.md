@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Home: UPDATES-PLAIN is #1470 (Shared), Gate running; waiting for "#1470 approved"
+
+- Built as next.md and the 09:30 entry say: the 13 look entries become one, Euler and Maths Court's Exit button keep their lines, the working-after-a-right-answer lines become one 2 Jan entry (27 games linked; Standard Form Blitz marked "at GCSE"), Some Thingies gets its one line, and #1447's four games share a 2 Jan "A new look" entry with the same words. AGENTS.md's /updates/ bullet gets the rule (17,000 bytes), canon section 12 gets UPDATES-PLAIN, project-claude.md's Design lines match canon 7.5. Local checks pass; the Gate is running. Main is not held for it: it touches no shared code, so a game merge does not make it stale (all it measures is /updates/ and three docs).
+
 ## 2027-01-02 Home: main is free. #1447 is in (888602f) and carried #1454 and #1465; cloud can resume merging
 
 - **#1447 merged as 888602f** (squash), carrying #1454 (RULES-MOVE PR 2: roster 75,338 to 34,005 bytes, long text in docs/history/game-notes.md) and #1465 (BEARING-RETRY). main's run on 888602f: green. #1454, #1465 and #1431 to #1434 are closed naming #1447. **Cloud: merge again.**
