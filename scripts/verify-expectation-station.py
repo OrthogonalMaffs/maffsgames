@@ -1967,6 +1967,8 @@ SWEEP_JS = r"""() => {
   const queue = []; window.setTimeout = (f) => { queue.push(f); return 0; };
   MaffsLock.timer = (f) => { queue.push(f); return 0; };   // MaffsLock's timers too (they go through setTimeout)
   const drain = () => { for (let n = 0; n < 3; n++) queue.splice(0).forEach(f => { try { f(); } catch (e) {} }); };
+  // SR-36: a finished Stage 1 waits on Next; drain() has run its floor. Returns 1 when there was one to press.
+  const press = () => { const b = document.querySelector('#stageNext .maffs-next'); if (!b) return 0; b.click(); drain(); return 1; };
   const out = [];
   const items = [...QUESTIONS.core, ...QUESTIONS.gcse, ...QUESTIONS.alevel];
   const fb = () => document.getElementById('stageFeedback').textContent;
@@ -2010,6 +2012,9 @@ SWEEP_JS = r"""() => {
           for (const i of missing) { const t = (document.getElementById('cell_' + i) || {}).textContent;
             if (!q.stage1Tiles.includes(t)) r.problems.push('the Stage 1 reveal shows ' + JSON.stringify(t) + ' for x = ' + q.table[i].x + ', which no tile shows'); }
           drain();
+          r.reveal = fb();
+          if (currentStage !== 1) r.problems.push('the revealed table moved on with no Next (SR-36)');
+          if (!press() || currentStage !== 2) r.problems.push('no Next under the revealed table (SR-36)');
         } } }
     // a wrong tile for one cell (the first tile not equal in value to that cell), marked wrong
     start();
@@ -2027,6 +2032,8 @@ SWEEP_JS = r"""() => {
     // the right tiles
     start();
     fill1(missing.map(i => [i, val(i)]));
+    if (currentStage !== 1) r.problems.push('a right table moved on by itself (SR-36)');
+    press();
     if (currentStage !== 2) { r.problems.push('the right tiles did not complete the table'); out.push(r); continue; }
     r.keys = productRats().map(ratKey);   // what the marking accepts in each slot
     r.lines = stage2Lines();                // Stage 2 as drawn, before anything is placed
@@ -2044,13 +2051,14 @@ SWEEP_JS = r"""() => {
     r.exTex = tex(document.getElementById('exResultValue'));
     // the reveal after two wrong tries shows the sum line too
     start();
-    fill1(missing.map(i => [i, val(i)]));
+    fill1(missing.map(i => [i, val(i)])); press();
+    if (currentStage !== 2) r.problems.push('Stage 2 not reached for the reveal');
     for (let t = 0; t < 2 && currentStage === 2; t++) {
       completedTable.forEach((_, i) => { selectedSlot = i; placeTileInSlot('999/1', 0); }); checkStage2(); drain();
     }
     r.sumReveal = sumLine();
     // back to Stage 3 on the right answer, for the card checks below
-    start(); fill1(missing.map(i => [i, val(i)]));
+    start(); fill1(missing.map(i => [i, val(i)])); press();
     prods.forEach((p, i) => { selectedSlot = i; placeTileInSlot(ratKey(p), 0); }); checkStage2(); drain();
     if (cont) cont.click(); drain();
     // every card: the wrong ones marked wrong, the true one right (two attempts per question, so re-render)
@@ -2190,6 +2198,29 @@ def lines_fails(q, r):
     return out
 
 
+def reveal_fails(q, text):
+    """SR-36: every figure in the revealed table's working, from the item's own table."""
+    if text is None:
+        return []
+    d = dist(q)
+    probs = dict(d)
+    num = r'(\d+(?:\.\d+)?(?:/\d+)?)'
+    out = []
+    missing = [F(str(r['x'])) for r in q['table'] if not r['given']]
+    shown = [(F(x.replace('\u2212', '-')), F(v)) for x, v in
+             re.findall(r'P\(X = (\u2212?[\d.]+)\) = ' + num, text)]
+    if [x for x, _ in shown] != missing or any(probs[x] != v for x, v in shown):
+        out.append('"%s" does not give each missing probability' % text)
+    if q.get('kValue') is None:
+        given = sum(probs[F(str(r['x']))] for r in q['table'] if r['given'])
+        m = re.search(r'1 \u2212 ' + num + ' = ' + num, text)
+        if not m or F(m[1]) != given or F(m[2]) != 1 - given:
+            out.append('"%s" does not take the given %s from 1' % (text, given))
+    elif 'k = %s' % q['kValue'] not in text:
+        out.append('"%s" does not give k' % text)
+    return out
+
+
 def play(fails, html):
     fails.extend(notation_fails(html))
     from playwright.sync_api import sync_playwright
@@ -2216,6 +2247,7 @@ def play(fails, html):
                 for p in r['problems']:
                     fails.append('%s in Chromium: %s' % (where(r['id']), p))
                 q = next(q for lv in COUNTS for q in bank[lv] if q['id'] == r['id'])
+                fails.extend('%s reveal: %s' % (where(r['id']), p) for p in reveal_fails(q, r.get('reveal')))
                 fails.extend('%s Stage 2: %s' % (where(r['id']), p) for p in lines_fails(q, r))
                 for t in r.get('pcells') or []:
                     if re.search(r'\.\d*0$', t):
@@ -2286,6 +2318,10 @@ STAGE2_CHAINED = r'''    if (i > 0) {
 
 
 PLANTS = [
+    ('es_core_001', 'SR-36: the missing total taken from 2', 'ratAdd({ n: 1, d: 1 }, { n: -given.n',
+     'ratAdd({ n: 2, d: 1 }, { n: -given.n'),
+    ('es_core_001', 'SR-36: a right table moving on by itself', 'stageNext(600);',
+     'MaffsLock.timer(() => transitionToStage2(), 800);'),
     ('es_core_001', 'EXPECTATION-EXACT: a padded P(X = x) back', 'if (!valIsFrac(r.pr)) return valPlain(r.pr);',
      'if (!valIsFrac(r.pr)) return r.p.toFixed(2);'),
     ('es_core_001', 's1-006: "Sigma" back', 'E(X) = \u03a3 xP(x)', 'E(X) = Sigma xP(x)'),
