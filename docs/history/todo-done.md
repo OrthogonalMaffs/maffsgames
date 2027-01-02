@@ -5479,3 +5479,4 @@ Done 29 Dec 2026 (cloud): every workflow checkout has a step limit (2 minutes; 1
 
 - `52dle` and `screening-room` moved onto `MaffsKeypad` (KEYPAD-LAST, cloud).
 - `given-that` (with its fraction key) and `tax-theft` (the calculator's answer mode: its keypad file was loaded but never connected) moved too (KEYPAD-LAST, cloud, 2 Jan 2027).
+- `chart-interrogator` and `estimation-golf` moved too (KEYPAD-LAST, cloud, 2 Jan 2027).

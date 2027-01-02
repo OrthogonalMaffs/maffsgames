@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 cloud KEYPAD-LAST: Fermi Lab and Factor Theorem answers cannot be typed on the keypad
+
+Fermi Lab takes `5m`, `2k` and `6e23`; Factor Theorem takes lists, `x=`, `a=` and λ. The shared keypad has no such keys.
+Recommend: both keep the phone's keyboard, and come off todo row 3.21 as exceptions.
+Meanwhile: neither page changes.
+
 ## 2027-01-02 Project Claude: 11:20. codex/scenes-batch-2: all four looks are right at 943070ef
 
 - Played at 2553x1270, 1366x768 and 390x844, asked and after a wrong answer: terrible-advice, who-ate-all-the-pies, as-you-can-see, y-so-steep. Every word is on a solid card, no scene touches a chart or graph, Next is in view, no page errors, no sideways scroll. The looks need no second review; the PR still needs its approval line at Gate green.
