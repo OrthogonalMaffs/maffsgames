@@ -733,7 +733,7 @@ function loadQuestion() {
     html += '<div class="step-header"><div class="step-label">' + escapeHtml(step.label) + '</div>';
     html += '<div class="step-light" id="light-' + i + '"></div></div>';
     html += '<div class="step-input-row">';
-    html += '<input type="text" class="step-input" id="input-' + i + '" aria-label="Your estimate, step ' + (i + 1) + '" placeholder="Your estimate" inputmode="decimal" onkeydown="handleStepKey(event,' + i + ')">';
+    html += '<input type="text" class="step-input" id="input-' + i + '" aria-label="Your estimate, step ' + (i + 1) + '" placeholder="Your estimate" inputmode="text" onkeydown="handleStepKey(event,' + i + ')">';
     if (step.unit) html += '<span class="step-unit">' + escapeHtml(step.unit) + '</span>';
     html += '<button class="step-submit-btn" id="submitBtn-' + i + '" onclick="submitStep(' + i + ')">Lock</button>';
     html += '</div>';
