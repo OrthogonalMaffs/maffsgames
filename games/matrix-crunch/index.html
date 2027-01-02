@@ -410,7 +410,7 @@ function handleAnswer(btn){
     mfg('question_answered',{game_slug:'matrix-crunch',level:level,correct:true,question_id:qid(),question_index:totalAnswered});
     checkStageUp();
     updateHUD();
-    MaffsLock.timer(nextQ,1000);
+    showSolution('right');
   } else {
     btn.classList.add('wrong');
     // AA-PHONE-FOLD-ADOPT: on a short screen, or in Aa on a phone, the options that are neither the one chosen nor the answer go (fold.css)
@@ -437,7 +437,7 @@ function flagSingular(){
     // Brief success indication then move on
     document.getElementById('flagBtn').style.borderColor='var(--accent)';
     document.getElementById('flagBtn').textContent='\u2713 Correct — singular matrix!';
-    MaffsLock.timer(()=>{document.getElementById('flagBtn').style.borderColor='';document.getElementById('flagBtn').textContent='\u26a0 Flag as Singular (det = 0)';nextQ()},1200);
+    showSolution('right');
   } else {
     lives--;
     streak=0;
@@ -457,7 +457,8 @@ function showSolution(type){
   if(currentQ.steps){
     html+='<div class="maffs-fb-more" id="workSteps">';currentQ.steps.forEach(step=>{html+=`<div class="step">${rkStr(step)}</div>`});html+='</div>';
   }
-  if(currentQ.misconception){
+  const right=type==='right';   // SR-36: a right answer shows the same working, without the warning
+  if(currentQ.misconception&&!right){
     html+=`<div class="misconception">\u26a0 ${currentQ.misconception}</div>`;
   }
   if(type==='wrongFlag'){
@@ -467,7 +468,7 @@ function showSolution(type){
   sol.innerHTML=html;
   sol.className='solution show';
   // A wrong answer waits on Next under the worked solution (canon 7.6): one advance however it is pressed
-  MaffsNext.wrong({mount:sol.querySelector('.maffs-fb-row'),label:'Got it — next question',onAdvance:closeSolution});
+  MaffsNext.wrong({mount:sol.querySelector('.maffs-fb-row'),label:right?'Next →':'Got it — next question',floorMs:right?600:undefined,onAdvance:closeSolution});
 }
 
 function closeSolution(){
