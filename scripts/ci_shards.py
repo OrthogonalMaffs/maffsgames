@@ -110,6 +110,20 @@ UNIT_GAME = {                               # script -> the unit ids that belong
 }
 
 
+# CHECK-DIET PR 2: plants and self-tests run when their script, or a module it imports, changes. The plan job sets
+# MAFFS_PLANTS to those scripts' file names ("all", "none" or a comma list; unset means all).
+PLANTS_ENV = "MAFFS_PLANTS"
+PLANT_UNIT = re.compile(r"^(?:plant|self-?test)|plants$", re.I)
+
+
+def selected_plants(value=None):
+    """None: every script's plants. Else the set of script file names whose plants run."""
+    v = (os.environ.get(PLANTS_ENV, "") if value is None else value).strip()
+    if v in ("", "all"):
+        return None
+    return set() if v == "none" else {x.strip() for x in v.split(",") if x.strip()}
+
+
 def selected_games(value=None):
     """None: every game. Else the set of slugs (empty for "none")."""
     v = (os.environ.get(GAMES_ENV, "") if value is None else value).strip()
@@ -118,8 +132,11 @@ def selected_games(value=None):
     return set() if v == "none" else {x.strip() for x in v.split(",") if x.strip()}
 
 
-def keep(script, uid, games):
-    """True when this unit runs for the selection: every unit that is not one game's always does."""
+def keep(script, uid, games, plants=None):
+    """True when this unit runs for the selection: every unit that is not one game's always does, unless it is a plant
+    of a script whose plants do not run."""
+    if plants is not None and script not in plants and PLANT_UNIT.search(uid):
+        return False
     m = UNIT_GAME.get(script) and UNIT_GAME[script].match(uid)
     return games is None or not m or m.group(1) in games
 
@@ -152,8 +169,8 @@ class Shard:
         bad = check_ids(units)
         if bad:
             raise ValueError("%s: %s" % (self.script, "; ".join(bad)))
-        games = selected_games()
-        units = [u for u in units if keep(self.script, u, games)]
+        games, plants = selected_games(), selected_plants()
+        units = [u for u in units if keep(self.script, u, games, plants)]
         if self.list_units:
             for u in units:
                 print(u)
@@ -247,6 +264,10 @@ def selftest():
         fails.append("the games filter keeps the wrong units: %r %r" % (got, ls))
     if selected_games("all") is not None or selected_games("") is not None or selected_games("none") != set():
         fails.append("selected_games reads all / empty / none wrongly")
+    units = ["static", "sessions", "plant: x", "self-test fault: y", "selftest: z", "dailyplants", "plants"]
+    if [u for u in units if keep("verify-x.py", u, None, set())] != ["static", "sessions"] \
+            or [u for u in units if keep("verify-x.py", u, None, {"verify-x.py"})] != units:
+        fails.append("the plant filter keeps the wrong units")
     for f in fails:
         print("FAIL  " + f)
     print("ci_shards self-test: %s" % ("FAILED" if fails else "PASS"))

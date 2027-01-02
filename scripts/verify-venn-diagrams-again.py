@@ -82,6 +82,7 @@ PER = 10
 # The contract's two sizes, and 1280x720: the smallest laptop the large-screen layer ever lays a zoomed page out at
 # (its rule b), so what fits there fits on every bigger screen.
 SIZES = [(375, 667), (1366, 768), (1280, 720)]
+SIZES = bc.replay_sizes(SIZES, GAME)    # CHECK-DIET: the layouts this page itself has
 EVENTS = {'game_started', 'question_answered', 'game_completed'}
 SMALL, BIGGER = (1, 2, 4, 6), (3, 5)
 SMALL_PRIMES, BIG_PRIMES = {2, 3, 5, 7}, {2, 3, 5, 7, 11}

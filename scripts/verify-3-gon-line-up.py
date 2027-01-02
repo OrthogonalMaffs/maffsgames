@@ -91,6 +91,7 @@ MODES = ['stage-1', 'stage-2', 'stage-3', 'stage-4']
 PER = 8
 FOOTER = 40
 SIZES = [(375, 667), (390, 844), (1280, 720), (1366, 768)]
+SIZES = bc.replay_sizes(SIZES, GAME)    # CHECK-DIET: the layouts this page itself has
 EVENTS = {'game_started', 'question_answered', 'game_completed'}
 GAP, ARC, SQUARE, NEAR, ANGLE_REACH = 0.12, 0.4, 0.45, 0.3, 0.55
 SLACK = 2e-3          # the bank rounds every coordinate to 3 decimal places

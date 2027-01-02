@@ -73,6 +73,13 @@ Agent Claude Code; branch claude/fervent-babbage-hr203i. Medium: merges on green
 - Done: Trig Identity Duel, Moments Master, Force Resolver, Proportion Blaster, Chart Interrogator. Estimation Golf already passed.
 - Known: Chart Interrogator's phone fit fails on main already; this changes nothing there.
 - Next: CHECK-DIET follow-ups, then NUMBER-TOPUPS and EXIT-CONTROL.
+## 2027-01-02 (cloud): CHECK-DIET PR 2, plants run when their script changes
+Agent Claude Code; branch claude/fervent-babbage-hr203i; contract docs/handover/contracts/2027-01-02-check-diet.md. Shared: merges on "#N approved".
+- #1475 (PR 1) merged as d182417 after "#1475 approved" (18:20).
+- Done: plant switch (ci-groups.py, ci_shards.py), roster rows select their games, seven verifiers replay fewer sizes (about 16 minutes, far less than hoped). Nightly estimate 504 to about 330 machine-minutes.
+- Also: tier 3 shards folded into the tier 1 jobs (about 29 jobs on a one-game PR), and a laptop's zoom of 1 read again (#1475's approval).
+- Found: 3-gon Line-up fails the fold at 360x640 in Aa (todo THREE-GON-AA-360).
+- Next: the held FEEDBACK-TEACHES batch.
 
 ## 2027-01-02 (cloud): CHECK-DIET PR 1, the play checks play what changed
 Agent Claude Code; branch claude/fervent-babbage-hr203i; contract docs/handover/contracts/2027-01-02-check-diet.md. Shared: merges on "#N approved" in decisions.md.
