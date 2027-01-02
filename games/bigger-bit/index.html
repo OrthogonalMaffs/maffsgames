@@ -235,6 +235,27 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* The party table (BIGGER-BIT-LOOK; Jon approved the mock-up, 31 Dec 2026). Decoration only, and none of it in Aa:
+   a gingham cloth, bunting, the question on a napkin, and the student's number line iced on a cake (.cake; MaffsInequalityLine
+   itself is unchanged, so its dragging, tapping, keys, names and marking are too). The plain exam line is never skinned. */
+:root{--party-check:rgba(217,79,69,.10);--party-napkin:#fffefa;--party-hem:#1f7a78;--party-choc:#4a2511;--party-jam:#a8121f;--party-pip:#5e0911;--party-leaf:#3d6b2c;--party-icing:#fffaf2;--party-ink:#4b5563;
+  --party-cake:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 78' preserveAspectRatio='none'%3E%3Crect x='6' y='52' width='348' height='18' rx='4' fill='%23fffefa' stroke='%231f7a78' stroke-width='1.2'/%3E%3Crect x='10' y='22' width='340' height='29' rx='5' fill='%23e3a857'/%3E%3Cpath d='M10 46h340' stroke='%23c0302f' stroke-width='2.5'/%3E%3Cpath d='M10 27q0-5 5-5h330q5 0 5 5v7h-5q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0q-7.5 9-15 0h-5z' fill='%23fffaf2' stroke='%23e6d5bd' stroke-width='0.8'/%3E%3C/svg%3E");--party-bunting:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 28'%3E%3Cpath d='M2 2l18 24l18-24z' fill='%231f7a78'/%3E%3Cpath d='M42 2l18 24l18-24z' fill='%23f2b632'/%3E%3Cpath d='M82 2l18 24l18-24z' fill='%23d94f45'/%3E%3Cpath d='M122 2l18 24l18-24z' fill='%236b8fd6'/%3E%3Cpath d='M0 2h160' stroke='%237a5a46' stroke-width='1.5'/%3E%3C/svg%3E")}
+body:not(.accessible) a.back-link,body:not(.accessible) .header .sub,body:not(.accessible) .maffs-start-note,body:not(.accessible) #teacherInvite{color:var(--party-ink)}
+body:not(.accessible){background-image:linear-gradient(90deg,var(--party-check) 50%,transparent 0),linear-gradient(var(--party-check) 50%,transparent 0);background-size:48px 48px}
+@media (min-height:761px){body:not(.accessible) .container{padding-top:26px;background:var(--party-bunting) center top/160px 22px repeat-x}}
+body:not(.accessible) .qcard,body:not(.accessible) .results{background-color:var(--party-napkin);border:2px dashed var(--party-hem);border-radius:8px;box-shadow:0 0 0 5px var(--party-napkin),0 4px 12px 4px rgba(0,0,0,.18)}
+body:not(.accessible) .qcard,body:not(.accessible) .results{margin-inline:5px}
+body:not(.accessible) .cake .maffs-ineqline{max-width:760px}
+body:not(.accessible) .cake .maffs-ineqline-svg{background:var(--party-cake) center/100% 100% no-repeat}
+body:not(.accessible) .cake .maffs-ineqline-axis{stroke:var(--party-choc);stroke-width:1.5}
+body:not(.accessible) .cake .maffs-ineqline-tick{stroke:var(--party-choc);stroke-width:2.5}
+body:not(.accessible) .cake .maffs-ineqline-num{fill:var(--party-choc);font-weight:700}
+body:not(.accessible) .cake .maffs-ineqline-bar{stroke:var(--party-jam);stroke-width:6}
+body:not(.accessible) .cake .maffs-ineqline-arrow{fill:var(--party-jam)}
+body:not(.accessible) .cake .maffs-ineqline-end[data-fill="filled"]{fill:var(--party-jam);stroke:var(--party-pip);stroke-width:2}
+body:not(.accessible) .cake .maffs-ineqline-end[data-fill="open"]{fill:var(--party-icing);stroke:var(--party-choc);stroke-width:3.5}
+.cake-stalk{fill:none;stroke:var(--party-leaf);stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+body.accessible .cake-stalk{display:none}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -265,7 +286,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
-<script src="/schools/assets/large-screen.js" data-need="415" data-need-aa="523" data-pointer="verified"></script>
+<script src="/schools/assets/large-screen.js" data-need="426" data-need-aa="523" data-pointer="verified"></script>
 </head>
 <body>
 <div class="container">
@@ -1259,6 +1280,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (kind === 'read') {
       var lh = document.createElement('div'); lh.style.width = '100%'; work.appendChild(lh);
       MaffsInequalityLine.create(lh, { min: Q.window[0], max: Q.window[1], step: 1, mode: 'show', ineq: Q.answer.ineq, aria: 'Number line: read the inequality it shows' });
+      iceCake(lh);
     }
     if (Q.kind === 'region') {
       var cur = kind === 'line' || kind === 'dash' ? stepAt(Q, si).li : -1;
@@ -1330,10 +1352,30 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     row.appendChild(b); mount.appendChild(row);
     return b;
   }
+  // A line the student reads or draws on is iced on the cake; a filled end is a cherry, so it gets its stalk.
+  function iceCake(holder) {
+    holder.classList.add('cake');
+    var s = holder.querySelector('.maffs-ineqline-svg'), layer = s.querySelector('.maffs-ineqline-layer');
+    var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('aria-hidden', 'true');
+    s.appendChild(g);
+    function stalks() {
+      while (g.firstChild) g.removeChild(g.firstChild);
+      Array.prototype.forEach.call(layer.querySelectorAll('.maffs-ineqline-end[data-fill="filled"]'), function (c) {
+        var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('class', 'cake-stalk');
+        p.setAttribute('d', 'M' + c.getAttribute('cx') + ' ' + (c.getAttribute('cy') - 7) + 'q2 -10 11 -10');
+        g.appendChild(p);
+      });
+    }
+    new MutationObserver(stalks).observe(layer, { childList: true, subtree: true });
+    stalks();
+  }
   function drawControl(mount) {
     var holder = document.createElement('div'); holder.style.width = '100%'; mount.appendChild(holder);
     var line = MaffsInequalityLine.create(holder, { min: Q.window[0], max: Q.window[1], step: Q.step || 1, mode: 'draw', aria: 'Number line: draw your answer', onChange: function () { if (chk) chk.disabled = !line.get(); } });
     var chk = checkButton(mount, function () { return false; });
+    iceCake(holder);
     return { answer: function () { var q = line.get(); return q ? { ineq: q } : null; }, line: line, check: chk, destroy: function () { line.destroy(); } };
   }
   // x SYM number, or number SYM x (the Swap button), or number SYM x SYM number.
@@ -1825,6 +1867,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       // shows its full working after the last step.
       fb.innerHTML = '<div class="fb done">' + head(true) + (last ? said(deal('right'), 'right') : '') + '<div class="fb-line" data-help="reason">' + esc(reasonFor(Q, kind)) + '</div>' +
         (last && missed ? workHtml() : last ? answerBlock(Q) : '') + (last ? '<div class="fb-next"></div>' : CARRY) + '</div>';
+      if (kind === 'draw' || (last && kind === 'read')) plainLine(fb);
       if (last && (kind === 'list' || kind === 'listfinal')) {
         // the whole numbers the answer picks out are marked, and a Stage 4 question shows its finished line (as the example does)
         Array.prototype.forEach.call($('work').querySelectorAll('.strip .int'), function (b) { b.setAttribute('aria-pressed', String(Q.answer.list.indexOf(parseInt(b.dataset.int, 10)) >= 0)); });
@@ -1848,19 +1891,22 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
         (!last && right ? '<div class="fb-line" data-ans>' + right.say + right.what + '.</div>' : '') +
         (last || kind === 'solve' || kind === 'type' ? workHtml() : '') + (last ? '<div class="fb-next"></div>' : CARRY) + '</div>';
       var showLine = kind === 'draw' || (last && (Q.kind === 'read' || Q.kind === 'solve' || Q.kind === 'twosided'));
-      if (showLine && Q.window) {
-        var cap = document.createElement('div'); cap.className = 'fb-cap'; cap.textContent = 'The answer on the line:';
-        var holder = document.createElement('div'); holder.style.width = '100%';
-        var anchor = fb.querySelector('.fb-next') || fb.querySelector('.btn-row');
-        anchor.parentNode.insertBefore(cap, anchor); anchor.parentNode.insertBefore(holder, anchor);
-        MaffsInequalityLine.create(holder, { min: Q.window[0], max: Q.window[1], step: Q.step || 1, mode: 'show', ineq: keyIneq(Q), aria: 'The correct answer on the number line' });
-      }
+      if (showLine && Q.window) plainLine(fb);
       if (last) MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance });
       else carryOn(false);
     }
     glue(fb);
     var goOn = fb.querySelector('.fb-next, .btn-row');
     if (goOn && window.MaffsScroll) MaffsScroll.reveal(goOn, { keep: fb });
+  }
+  // The answer as the exam draws it: the plain number line, open and filled circles, never iced.
+  function plainLine(fb) {
+    if (!Q.window) return;
+    var cap = document.createElement('div'); cap.className = 'fb-cap'; cap.textContent = 'The answer on the line:';
+    var holder = document.createElement('div'); holder.style.width = '100%';
+    var anchor = fb.querySelector('.fb-next') || fb.querySelector('.btn-row');
+    anchor.parentNode.insertBefore(cap, anchor); anchor.parentNode.insertBefore(holder, anchor);
+    MaffsInequalityLine.create(holder, { min: Q.window[0], max: Q.window[1], step: Q.step || 1, mode: 'show', ineq: keyIneq(Q), aria: 'The correct answer on the number line' });
   }
   // One question_answered per question: correct is every step right first time.
   function closeQuestion(ok) {
