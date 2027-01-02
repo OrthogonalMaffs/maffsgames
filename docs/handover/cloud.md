@@ -72,8 +72,26 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 FEEDBACK-TEACHES claim 2027-01-02 05:40: bearing-blitz, better-value, characteristic-quest, eigenvalue-extractor.
 
+- Close-out: #1456 (Word Problem Decoder, Eigenvector Engine, Squared Squirrel, Proof Builder) merged as c677941, route merge-pr.
 - A right answer shows the same working as a wrong one and waits on Next; each verifier checks it, with a plant. Bearing Blitz already shows its reason: ticked off.
 - Set aside: binomial-blaster (the bank holds no working; needs a computed reason for each question type, its own PR).
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Word Problem Decoder, Eigenvector Engine, Squared Squirrel, Proof Builder
+
+FEEDBACK-TEACHES claim 2027-01-02 03:10: word-problem-decoder, proof-builder, squared-squirrel, eigenvector-engine.
+
+- Done: a right answer shows the same why as a wrong one and waits on Next. Squirrel's nine fixed Stage 1 readings each hold a one-line reason. Each verifier checks it, with a plant.
+- Close-out: #1455 (Probability Pioneer) merged as 7608a8d, route merge-pr.
+- Proof Builder: counter-examples show their steps, a right proof order shows the proof (and its note where it has one), each right induction step shows its steps; all wait on Next. The reading time at an induction step is taken out of the score's clock.
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Probability Pioneer (and Spot the Muppet ticked off)
+
+FEEDBACK-TEACHES claim 2027-01-02 02:50: wrong-on-the-internet, equatle, spot-the-muppet, probability-pioneer.
+
+- Probability Pioneer: each Stage 1 label now gives the count ("6 of the 6 faces are below 7"); its verifier holds the count to the item's `p`, with a plant. Stages 2 and 3 already gave reasons.
+- Spot the Muppet already passes: the working shows after marking, right or wrong, and Next waits.
+- Wrong on the Internet and Equatle: asked in decisions.md, not changed.
+- Close-out: #1453 (Tax Theft, Quadratic Factoriser) merged as f5a2a00, route merge-pr.
 
 ## 2027-01-02 (cloud): FEEDBACK-TEACHES, Tax Theft and Quadratic Factoriser
 
@@ -135,33 +153,4 @@ Next: item 4 (warnings, not reds) in a second PR. Owed: the first week's figures
 Stopped before building (decisions.md, 2027-01-01 cloud OVERNIGHT 03:41). No cloud session was already working (no Claude commit in the last 2 hours on any open PR, no merge in the last 2 hours, no In progress line), so the run claimed (0fe0f0db) and read the queue. Main's merge guard is still red: the push run on main's newest merge (53055058465, e779fe6b, #1410) failed, and merge-pr.py refuses every PR until Jon reruns it or rules `--override` for #1417. Merged: nothing. Waits: #1411 (BUS-REPLAY, after #1414, behind the guard). Stopped: FEEDBACK-TEACHES batch 3 not started (unit-converter, tax-theft, percentage-flip, seven-bridges), as any PR would be held. Claim line removed.
 
 Record: agent Claude Code; wall 0:15 (STOP); review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-31 (cloud): BUS-REPLAY, items 1 to 8 and 10 to 12 (Medium; game unlisted)
-
-- Nothing is outlined while answering; the chosen or pending box is the answer box (keypad types into it on a phone); Stages 1 and 4 start with the cursor in the answer box on a computer; the Stage 3 wrong number says what to do, then the sum; the picked-at-random reason quotes the question; one width for every number column.
-- New: `scripts/verify-walked-game.py` (four plants); `verify-two-way.py` checks every quoted `says` is in its own question (plant).
-- A wrong step now costs its mark only: its box is filled and Next carries on. Stage 4 writes no fraction twice; the what-ifs (Jon's, verbatim) show once a question ends, doubling the hold on a right answer so they can be read.
-- Item 12, the station: wall, band, platform and the departures board, question on a ticket, the what-if as a speech bubble; none of it in Aa; page CSS only. The mock-up's clock and green outline are left out (right and wrong stay a symbol and a word, never a colour).
-- Item 9, the start picture: the cover (#1405, merged e870ccf) below the stage list with its covers.json alt text, as bigger-bit carries its own. At listing, `apply-start-art.py` will write `alt=""` over it, as for any listed cover.
-- Owed: Project Claude plays all four stages.
-
-- #1409 close-out: merged as e0ee5cb15 on 31 Dec by merge-pr.py; main's run 53046134427. #1405 and #1407 (art) merged as e870ccf54 and 1cbf485ba (user's ask).
-
-## 2026-12-31 (cloud): BIGGER-BIT-REPLAY item 6, drag to draw (Shared: inequality-line.js)
-
-Close-out: #1445 (CHECK-ROOM, 256 jobs to 232) merged as 15f4735, route merge-pr --override on Jon's yes of 1 Jan (main red,
-run 53184893329). #1444 was closed for it; the drawing check is now 2 parts.
-
-Close-out: #1442 (PROCESS-JAN 1-3) merged as 6d8299d, route merge-pr --await-approval (approved at 9f2fd50).
-
-## 2026-12-31 (cloud): BIGGER-BIT-REPLAY items 1 to 5
-
-Brief: next.md, BIGGER-BIT-REPLAY. Solid or dashed shows the drawn line and its name only, asked once; a new question empties the graph's screen-reader line; Stage 5 is dealt as the brief's five-level ramp (`level5`, `RAMP5` in inequality-gen.js); a line with y whole for only some x says how to pick x; Stage 6 numbers x in 1s or 2s (`grid: [1, gy]`, two units either side of the roots). verify-bigger-bit.py: the ramp over 500 seeds, and no rule on a choice, once-only question, silence, hint and x-axis checks, each with a plant. The game is unlisted: no /updates/ line. **Owed: item 6** (drag to draw on number lines and in Stage 6, with its fourth step), its own Shared PR.
-
-- #1400 close-out: approval carried; merged as af4d49d63 on 31 Dec by merge-pr.py --await-approval; main's run 53030884590. main's run 53024517547 (after #1406) failed once on eigenvector-engine's large-screen check and passed on one re-run (user's yes, 31 Dec): a flake.
-
-## 2026-12-31 (cloud): KEYPAD-LAST, first pair: like-terms-collector and percentage-flip
-
-Both take MaffsKeypad for their typed answers on touch screens; marking is unchanged (MaffsAnswer). Both now load scroll.js, which the keypad needs to keep itself on screen. `check-site.py`'s typing helper now types into the keypad's read-only boxes (shared check: without it the lock check cannot reach an answer by touch on any keypad game that has no hint). Left on row 3.21: 52dle, chart-interrogator, factor-theorem, fermi-lab, given-that, screening-room, estimation-golf, tax-theft, glorious-gantt.
-- #1396 close-out: approval carried to its head; merged as 3c866515a on 31 Dec by merge-pr.py; main's run 52981655948. #1395 close-out, addendum: main's runs at 82ee6c6 (52945786532, 52946461223) passed.
 

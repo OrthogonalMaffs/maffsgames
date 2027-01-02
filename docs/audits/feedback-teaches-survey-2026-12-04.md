@@ -249,6 +249,8 @@ Kind: `declared` = played through the page's `maffs-lock-hint` answer; `choice` 
 Each listed game except the recall ones (Factor Race, Prime or Composite, Fraction Snap, Percentage Flip, Modular Battle, Six Sevens, Bruv) was opened, answered right and watched for 3.5 s, on main plus FEEDBACK-TEACHES batch 3. A game that moved on may be doing so from a middle step of a question, which the rule allows after 3 s: check that when the game is taken.
 
 Tax Theft and Quadratic Factoriser pass (2 Jan 2027): each shows its sum or check, and a right answer waits for Next.
+Probability Pioneer and Spot the Muppet pass (2 Jan 2027). Wrong on the Internet and Equatle wait for a ruling (decisions.md, 2 Jan 2027).
+Word Problem Decoder, Eigenvector Engine, Squared Squirrel and Proof Builder pass (2 Jan 2027).
 
 Bearing Blitz (done already, 29 Dec), Better Value, Characteristic Quest and Eigenvalue Extractor pass (2 Jan 2027). Binomial Blaster is set aside: its bank holds no working.
 

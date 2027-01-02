@@ -243,7 +243,8 @@ SWEEP_JS = r"""() => {
         const sol = document.getElementById('solution');
         const c = sol.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach(e => e.remove());
         out.push([i, v, btn.classList.contains('correct') ? 'right' : btn.classList.contains('wrong') ? 'wrong' : 'none',
-                  sol.classList.contains('show'), c.textContent, document.documentElement.scrollWidth]);
+                  sol.classList.contains('show'), c.textContent, document.documentElement.scrollWidth,
+                  [sol.querySelectorAll('.step').length, !!sol.querySelector('.misconception'), !!sol.querySelector('.maffs-next')]]);
       });
     });
   } finally { window.setTimeout = realTimeout; }
@@ -334,7 +335,7 @@ def play(fails, html):
                 if row[2] == 'missing':
                     fails.append('%s: the option %s is not on screen' % (where(i), v))
                     continue
-                mark, shown, text, sw = row[2:]
+                mark, shown, text, sw, why = row[2:]
                 want = 'right' if v == qs[i]['c'] else 'wrong'
                 if mark != want:
                     fails.append('%s: %s is marked %s' % (where(i), list(vec(v) or [v]), mark))
@@ -346,6 +347,10 @@ def play(fails, html):
                         lost.add(i)
                         fails.append('%s: the worked solution loses its spaces (%r; eigenvector-engine-t6-004)' % (
                             where(i), text[max(0, m.start() - 10):m.end() + 20]))
+                # SR-36: a right answer shows every worked step and waits on Next, without the wrong-answer warning.
+                if want == 'right' and not (shown and why == [len(qs[i].get('s') or []), False, True]):
+                    fails.append('right: %s: a right answer does not show its working and wait on Next (%s, %s)'
+                                 % (where(i), shown, why))
                 if sw > 390:
                     fails.append('%s at 390px: the page scrolls sideways (%dpx)' % (where(i), sw))
             lk = page.evaluate(LOCK_JS)
@@ -402,6 +407,7 @@ PLANTS = [
      "eigenvectors are the standard basis vectors e\u2081 and e\u2082."),
     ('QS[4] Row', 'SWEEP-1: a wrong row label on QS[4]',
      "Row 2: \\\\(-3y = 0", "Row 1: \\\\(-3y = 0"),
+    ('right:', 'a right answer moves on by itself', "updateHUD();showExplain(q,true)}else{", "updateHUD();MaffsLock.timer(nextQ,1000)}else{"),
     ('start screen', 'SWEEP-1: the old start-screen advice',
      "You only need ONE row: choose a row that is not all zeros. Let one variable = 1 and solve for the other; if a "
      "row gives x = 0 or y = 0, that variable is fixed.",
