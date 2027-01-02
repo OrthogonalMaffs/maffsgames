@@ -171,9 +171,9 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.suspect.accused{transform:none}}
 /* Jon's start-screen illustration (assets/start.webp, contract ESSENTIALS-ART): the card's width and corners. */
-.start-art{display:block;width:100%;max-width:600px;height:auto;margin:.4rem auto .7rem;border-radius:14px}
-/* Short screens (600 px tall or less): the picture capped at 120 px, cropped from the centre (Jon, 2 Nov 2026). */
-@media (max-height:600px){.start-art{max-height:120px;object-fit:cover;object-position:center}}
+.start-art{display:block;width:auto;max-width:min(100%, 600px);height:auto;margin:.4rem auto .7rem;border-radius:14px;justify-self:center;align-self:center}
+/* Short screens (600 px tall or less): the picture capped at 120 px (Jon, 2 Nov 2026). */
+@media (max-height:600px){.start-art{max-height:120px}}
 
 /* THE LINE-UP (SETTINGS-FIVE-2): a police identity parade. A grey banded wall lit by spotlights, a dark floor, drawn as inline SVG behind the page
    (aria-hidden, fixed, no pointer events, nothing moving, no marks or numbers on it); each triangle is on its own card, the question and the

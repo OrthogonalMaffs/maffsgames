@@ -46,6 +46,11 @@ COVERS = "docs/art/covers"
 COVERS_JSON = COVERS + "/covers.json"
 CSS_HREF = "/schools/assets/start-art.css"
 CSS_LINK = '<link rel="stylesheet" href="%s">' % CSS_HREF
+STYLE_BLOCK = re.compile(r"<style\b[^>]*>(.*?)</style\s*>", re.I | re.S)
+CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
+CSS_RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
+START_ART_CLASS = re.compile(r"\.start-art(?![\w-])")
+COVER_FIT = re.compile(r"(?:^|;)\s*object-fit\s*:\s*cover\s*(?:!\s*important\s*)?(?:;|$)", re.I)
 # Pages that lay their cover out themselves, beside their opening text (slug -> why). The one cover, its file and the stylesheet
 # are still required; only its place in the container is the page's own. A page joins only with a layout Jon has played.
 LAID_OUT = {
@@ -256,11 +261,23 @@ def render(slug, html, exists):
     return base[:cut] + CSS_LINK + "\n" + base[cut:], None
 
 
+def crop_errors(source, css):
+    """Report cropping declarations, including inside media rules."""
+    for selector, declarations in CSS_RULE.findall(CSS_COMMENT.sub("", css)):
+        if START_ART_CLASS.search(selector) and COVER_FIT.search(declarations):
+            return ["%s: .start-art uses object-fit: cover" % source]
+    return []
+
+
 def check_page(slug, html, exists):
     """Every fault on one page, as text."""
     errs, own, n = [], own_art(slug, html), cover_count(html)
+    for css in STYLE_BLOCK.findall(html):
+        errs += crop_errors(slug, css)
     if slug in PARKED:
-        return [] if n == 0 else ["%s: parked page carries a cover picture" % slug]
+        if n:
+            errs.append("%s: parked page carries a cover picture" % slug)
+        return errs
     if own and n:
         errs.append("%s: has its own start art and a cover picture too" % slug)
     if n > 1:
@@ -343,6 +360,9 @@ def selftest():
         ("a cover after the mount", after, exists, slug, "not immediately before"),
         ("a cover page with no mount", clean.replace("data-maffs-start-note", "data-x", 1), exists, slug, "mount"),
         ("a picture without the stylesheet link", clean.replace(CSS_LINK, "", 1), exists, slug, "without the"),
+        ("a cropped start picture in a game",
+         clean.replace("</head>", "<style>@media (max-width: 600px) { .start-art { object-fit: cover } }</style></head>", 1),
+         exists, slug, ".start-art uses object-fit: cover"),
     ]
     for label, html, ex, who, want in plants:
         got = check_page(who, html, ex)
@@ -350,6 +370,12 @@ def selftest():
             print("  caught  %s" % label)
         else:
             fails.append("plant not caught: %s (got %s)" % (label, got[:2]))
+    shared_css = (BASE / CSS_HREF.lstrip("/")).read_text(encoding="utf-8")
+    fails += crop_errors(CSS_HREF, shared_css)
+    if crop_errors(CSS_HREF, shared_css + "\n.start-art { object-fit: cover !important; }"):
+        print("  caught  a cropped start picture in the shared stylesheet")
+    else:
+        fails.append("plant not caught: a cropped start picture in the shared stylesheet")
     # A laid-out page is excused its cover's place, nothing else: taking the cover away or doubling it is still caught.
     for s in LAID_OUT:
         h = page(s).read_text(encoding="utf-8")
@@ -404,6 +430,7 @@ def main():
                 bad = selftest()
         if "lists" in mine:
             with shard.unit("lists"):
+                errors += crop_errors(CSS_HREF, (BASE / CSS_HREF.lstrip("/")).read_text(encoding="utf-8"))
                 errors += [("%s: listed with no covers.json entry" % s) for s in listed if s not in covers and s not in PARKED]
                 errors += ["%s: in OWN_ART_SELECTOR but not in OWN_ART" % s for s in OWN_ART_SELECTOR if s not in OWN_ART]
                 errors += ["%s: in PARKED but not listed" % s for s in PARKED if s not in listed]
@@ -418,9 +445,14 @@ def main():
         return 1 if errors or bad else 0
     if a.check:
         errors = [("%s: listed with no covers.json entry" % s) for s in listed if s not in covers and s not in PARKED]
+        errors += crop_errors(CSS_HREF, (BASE / CSS_HREF.lstrip("/")).read_text(encoding="utf-8"))
         for s in listed:
             errors += check_page(s, page(s).read_text(encoding="utf-8"), exists)
             errors += selector_errors(s, page(s).read_text(encoding="utf-8"))
+        for path in sorted((BASE / "games").glob("*/index.html")):
+            if path.parent.name not in listed:
+                for css in STYLE_BLOCK.findall(path.read_text(encoding="utf-8")):
+                    errors += crop_errors(path.relative_to(BASE).as_posix(), css)
         errors += ["%s: in OWN_ART_SELECTOR but not in OWN_ART" % s for s in OWN_ART_SELECTOR if s not in OWN_ART]
         errors += ["%s: in PARKED but not listed" % s for s in PARKED if s not in listed]
         for e in errors:
