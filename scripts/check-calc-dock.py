@@ -15,7 +15,7 @@ narrows the game column just enough to dock (canon 4.4, "The column makes room")
 calculator game to it.
 
 WHICH GAMES. Every roster game whose Calculator field is required, optional, scientific or by stage, read from
-.claude/rules/game-roster.md by check-calculator.py's own reader (imported, never a typed list). A by stage game is
+docs/rules/game-roster.md by check-calculator.py's own reader (imported, never a typed list). A by stage game is
 started on the first stage its page's stage map (check-calculator.py's STAGE_MAP) does not mark "not allowed".
 
 THE TEST. In Chromium at 1366x768 and at 1440x900: load the page (check-site.py's open_guarded_page), begin play
@@ -287,7 +287,7 @@ def selftest():
         shutil.copytree(BASE / "schools", d / "schools")
         (d / "scripts").mkdir()
         shutil.copy(BASE / "scripts" / "serve-stubbed.py", d / "scripts" / "serve-stubbed.py")
-        (d / ".claude" / "rules").mkdir(parents=True)
+        (d / "docs" / "rules").mkdir(parents=True)
         shutil.copy(BASE / CC.ROSTER, d / CC.ROSTER)
         for slug in (WIDE, NARROW):
             (d / "games" / slug).mkdir(parents=True)

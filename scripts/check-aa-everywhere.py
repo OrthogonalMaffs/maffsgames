@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # ci-shards: Aa everywhere (every game in the roster, every escape room and its teacher page: exactly one Aa toggle; in Chromium switching it on sets the body text to OpenDyslexic and widens its letter spacing and line height; planted faults caught) | | 4
-# ci-deps: schools/assets/analytics.js schools/assets/opendyslexic.css games/ escape-rooms/ .claude/rules/game-roster.md
+# ci-deps: schools/assets/analytics.js schools/assets/opendyslexic.css games/ escape-rooms/ docs/rules/game-roster.md
 # ci-deps: per-page
 """AA-EVERYWHERE (Jon, 15 Dec 2026, MEDEA): one Aa on every game and every escape room, and it does one thing.
 
-Every game in .claude/rules/game-roster.md (a numbered row: listed and unlisted, not the withdrawn one), every escape
+Every game in docs/rules/game-roster.md (a numbered row: listed and unlisted, not the withdrawn one), every escape
 room (escape-rooms/<room>/index.html) and each room's teacher page (teacher.html) is opened in Chromium at 1280x800
 (everything outside the local server refused). On each page:
 
@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 import bank_common as bc  # noqa: E402
 
-ROSTER = ROOT / '.claude' / 'rules' / 'game-roster.md'
+ROSTER = ROOT / bc.ROSTER_REL
 ANALYTICS = ROOT / 'schools' / 'assets' / 'analytics.js'
 ROW = re.compile(r'^\|\s*(\d+)\s*\|[^|]*\|\s*`([^`]+)`\s*\|', re.M)
 PLANT_PAGE = 'games/split-it'

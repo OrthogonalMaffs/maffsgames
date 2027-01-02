@@ -48,7 +48,7 @@ EXACT CHANGE:
 
 9. Verifier scripts/verify-free-daily-pizza.py in CI: every item's answer recomputed with exact rationals; every distractor recomputed from its misconception tag; no distractor value-equal to the answer; recurring decimals never presented as exact; S1–S4 each ≥ 40 distinct items; daily seed gives the identical set for a fixed UK date on repeated runs and different sets across dates; the daily mix is 3/3/2/2 and ordered by stage; every picture's slice/square count matches its value; no pre-answer picture reveals the answer; every event carries level, mode and its required parameters. Fault injection — a wrong answer, a value-equal distractor, a wrong tag, a broken daily mix, a pre-answer leak — must each FAIL; evidence in the handover.
 
-10. Release: roster row (.claude/rules/game-roster.md); portal cards in the KS3 and GCSE sections and on /op/ (identical cards, data-topics="number", data-badge="new" + today's date on every occurrence); sitemap; game counts (96 → 97) wherever canon, CLAUDE.md and the portal state them; timer-policy.md (count-up, scored); docs/todo.md item 3.6 done and the resit slate updated.
+10. Release: roster row (docs/rules/game-roster.md); portal cards in the KS3 and GCSE sections and on /op/ (identical cards, data-topics="number", data-badge="new" + today's date on every occurrence); sitemap; game counts (96 → 97) wherever canon, CLAUDE.md and the portal state them; timer-policy.md (count-up, scored); docs/todo.md item 3.6 done and the resit slate updated.
 
 DO NOT TOUCH: any other game; shared helpers except to import them and the levelLabel() forward-map additions in item 7; RTDB rules; the leaderboard hub's logic beyond registry entries; next-control.js.
 

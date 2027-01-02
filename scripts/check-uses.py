@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: When will I use this? (the pages are build-uses.py's output exactly; every source https and public; every worked step with = recomputed, or marked noCheck with a reason; Practise it names live games only; the 15 Skills England routes; in Chromium no page scrolls sideways at 320x568 or 390x844, normal or Aa, and its KaTeX renders with no .katex-error; every scenario has a question ending ?, an Inside tag and a formula or null; planted faults) | --selftest && --check
-# ci-deps: data/uses.json when-will-i-use-this/ scripts/build-uses.py data/games.json .claude/rules/game-roster.md sitemap.xml index.html parents/guide.css parents/guide.js schools/assets/opendyslexic.css scripts/katex_page_common.py
+# ci-deps: data/uses.json when-will-i-use-this/ scripts/build-uses.py data/games.json docs/rules/game-roster.md sitemap.xml index.html parents/guide.css parents/guide.js schools/assets/opendyslexic.css scripts/katex_page_common.py
 """WHEN-WILL-I-USE-THIS (Jon, spec 10 Nov 2026, build 22 Nov 2026): the "When will I use this?" section, held to its data.
 
     python -X utf8 scripts/check-uses.py --check      # CI: the static rules, then the pages in Chromium

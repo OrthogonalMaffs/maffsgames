@@ -9,7 +9,7 @@ missing rather than from what sounds missing.
 - the AME3-004 scheme of work `.docx` (local only; its path is in `CLAUDE.local.md`) — EAL Level 3 Engineering, AME3-004 Engineering
   Mathematics (= AMEDK3-003), Tuesday/Wednesday/Thursday classes on a Level 3 engineering course. 17 weeks, 3.5 hours a week, w/c
   14/09/26 to w/c 25/01/27. Read by unzipping the .docx and stripping the tags from `word/document.xml`.
-- `.claude/rules/game-roster.md` — 93 games.
+- `docs/rules/game-roster.md` — 93 games.
 - `docs/canon.md` §11.1 — the eight live rooms.
 - The game files themselves for every game named below. Where the roster and the file disagree, the file wins
   and the disagreement is stated.

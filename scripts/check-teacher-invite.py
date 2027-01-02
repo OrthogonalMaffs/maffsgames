@@ -6,7 +6,7 @@ The line (schools/assets/teacher-invite.js, `MaffsInvite.mount(el, slug)`; contr
 row, because that is where a game ends in a lesson and where the teacher looks at how it went; on the start screen
 only where a game has no end (canon §7.1). docs/teacher-invite-results-survey.md is the survey behind the routes.
 
-Every roster game (each numbered row of .claude/rules/game-roster.md; a withdrawn game, numbered "—", is a holding
+Every roster game (each numbered row of docs/rules/game-roster.md; a withdrawn game, numbered "—", is a holding
 page and is skipped) must be in exactly one of:
 
   RESULTS         a results container in the page's own markup. The mount point must be inside it (by id), and no
@@ -42,7 +42,8 @@ import contrast_common as cc  # noqa: E402  the one copy of the contrast measure
 from html.parser import HTMLParser
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
-ROSTER = ".claude/rules/game-roster.md"
+import bank_common as _bc  # noqa: E402  RULES-MOVE: the roster's one path is bank_common.ROSTER_REL
+ROSTER = _bc.ROSTER_REL
 ASSET = "schools/assets/teacher-invite.js"
 ENGINE = "escape-rooms/assets/engine.js"
 TEXT = "Using this with a class? I'd love to hear how it went. — Jon"

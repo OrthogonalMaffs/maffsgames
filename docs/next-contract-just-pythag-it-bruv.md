@@ -59,7 +59,7 @@ Checked while recording the contract, so the build session can settle them first
 2. **"A leaderboard for that length".** The resit strand's reference (`six-sevens-bruv`) keys its boards by
    length (`q20`, `q40`) and sends `level: 'all'` plus `mode` to analytics. Decide whether this game follows that
    pattern or keys its board by the level, and check that `levelLabel()` names whichever key is used.
-3. **Adding a "Calculator" column to the roster.** `.claude/rules/game-roster.md` is parsed by regex in
+3. **Adding a "Calculator" column to the roster.** `docs/rules/game-roster.md` is parsed by regex in
    `scripts/check-theme.py` (`ROW`: slug, then the Levels column), `scripts/bank_common.py` (`roster_levels()`)
    and `scripts/check-leaderboard-coverage.js`. A new column added after the existing ones should leave those
    parsers reading the same cells. Check each, and run the full suite, before relying on that.

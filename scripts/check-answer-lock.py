@@ -139,7 +139,7 @@ def cloud_remaining(text=None):
     return set(slugs)
 
 def unlisted_games(text=None):
-    """The slugs in the roster's Unlisted section (.claude/rules/game-roster.md; audit-register.py reads it the
+    """The slugs in the roster's Unlisted section (docs/rules/game-roster.md; audit-register.py reads it the
     same way). Only these may be exempted by the cloud lane's list (contract CLAIM)."""
     if text is None:
         text = open(bc.ROSTER_PATH, encoding='utf-8').read()

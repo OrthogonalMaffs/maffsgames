@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: Home page covers (every listed game's card on index.html opens with its cover from docs/art/covers/, the file present and the game in covers.json, The 6 P's card included; six planted faults caught) | --selftest && --check
-# ci-deps: index.html docs/art/covers/ .claude/rules/game-roster.md scripts/check-meta.py
+# ci-deps: index.html docs/art/covers/ docs/rules/game-roster.md scripts/check-meta.py
 """Write every game card's cover on the home page, and check them (contract NEW-LOOK-A, 10 Dec 2026).
 
     python scripts/apply-covers.py              # write

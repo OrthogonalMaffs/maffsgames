@@ -264,7 +264,9 @@ def averages():
     check("AV-3", "LINK", links == [("distinctly-average", "?level=ks3")],
           "the only game link is distinctly-average/?level=ks3: %s" % links)
     check("AV-3", "LINK", "stat-attack" not in h, "no link to Stat Attack")
-    roster = read(".claude/rules/game-roster.md")
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import bank_common  # noqa: E402  RULES-MOVE: the roster's one path
+    roster = read(bank_common.ROSTER_REL)
     row = re.search(r"^\|[^|]*\|[^|]*\| `distinctly-average` \| ([^|]+) \|", roster, re.M)
     check("AV-3", "LINK", bool(row) and "KS3" in [s.strip() for s in row.group(1).split(",")],
           "roster declares distinctly-average levels: %s" % (row.group(1).strip() if row else None), "page + roster")

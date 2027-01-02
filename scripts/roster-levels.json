@@ -5,7 +5,7 @@
     "scripts/check-leaderboard-coverage.js. Nothing else may keep a copy of it.",
     "It lives in JSON, not in bank_common.py, because the coverage check is JavaScript and cannot import Python.",
     "The keys are NOT derivable from the roster: 'L4' is 'level4' and 'L3' is 'level3', and nothing in the label says so.",
-    "A label in .claude/rules/game-roster.md that is not listed here is an ERROR in both readers, never silently dropped:",
+    "A label in docs/rules/game-roster.md that is not listed here is an ERROR in both readers, never silently dropped:",
     "a dropped label is a level no checker loads, and 'A-Level Year 2' went unchecked that way until 30 Sep 2026.",
     "This maps roster labels to keys. Display names for keys are a different table: MaffsLeaderboard.levelLabel().",
     "",

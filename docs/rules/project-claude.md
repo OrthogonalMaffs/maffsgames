@@ -58,7 +58,7 @@ Outputs flow: Project Claude → Jon reviews → Code Claude implements.
 - **`CLAUDE.md`** — current state and the lessons behind it. The latest handover is per lane, in
   `docs/handover/home.md` and `docs/handover/cloud.md` (canon §7.8.2); CLAUDE.md points to them.
 - **`docs/todo.md`** — the running to-do list.
-- **`.claude/rules/game-roster.md`** — the per-game roster. The only copy; never reproduce it elsewhere.
+- **`docs/rules/game-roster.md`** — the per-game roster. The only copy; never reproduce it elsewhere.
 - **Project docs:** `claude/snagging-list.md` (small bugs found in play-testing) and `claude/analytics-notes.md` (GA4 baseline and open questions).
 
 **Never copy a backlog, roster or status list into these instructions.** A copied list went six months stale here once. Point to the source instead.

@@ -40,7 +40,8 @@ PAGE = os.path.join(os.path.dirname(HERE), 'updates', 'index.html')
 SHORT = ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')
 LONG = ('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November',
         'December')
-ROSTER = os.path.join(os.path.dirname(HERE), '.claude', 'rules', 'game-roster.md')
+import bank_common as _bc  # noqa: E402  RULES-MOVE: the roster's one path
+ROSTER = os.path.join(os.path.dirname(HERE), *_bc.ROSTER_REL.split('/'))
 # Unlisted games that were listed first: their older lines stay. A game unlisted after being listed is added here.
 LISTED_ONCE = ('curling-friction', 'graph-sketcher', 'glorious-gantt')
 # A renamed game's old address still announces it.

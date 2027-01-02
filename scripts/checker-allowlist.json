@@ -13,7 +13,7 @@
     "modular-battle shipped 'while (choices.size < 4)' with a modulus that could be 2."
   ],
   "_roster_exceptions_comment": [
-    "Games in games/ deliberately absent from .claude/rules/game-roster.md.",
+    "Games in games/ deliberately absent from docs/rules/game-roster.md.",
     "",
     "The roster is where tier 1 reads each game's levels from, so a game missing from it",
     "is loaded bare and at no ?level= at all. For the entries below that is full coverage,",
