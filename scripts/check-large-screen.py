@@ -247,6 +247,7 @@ MIGRATED = [
     "games/probability-pioneer/index.html",
     "games/take-a-walk/index.html",
     "games/who-ate-all-the-pies/index.html",
+    "games/possibly-maybe/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -265,7 +266,7 @@ four-quadrant-explorer
 given-that glorious-gantt graph-sketcher
 i-found-a-mark
 just-pythag-it-bruv modular-battle
-new-shapes possibly-maybe
+new-shapes
 prisoners-dilemma
 seven-bridges shape-shifter
 spot-the-error stat-attack suvat tax-theft
@@ -786,6 +787,11 @@ ROUTES = {
     # Play all five pie-chart stages, including the multi-box angles questions.
     "games/who-ate-all-the-pies/index.html": {
         "starts": ["PIE.ui.start(%d)" % n for n in range(1, 6)],
+        "controls": "#answer input, #answer #checkBtn, #answer [data-opt]",
+    },
+    # The five probability stages also mix typed and choice answers.
+    "games/possibly-maybe/index.html": {
+        "starts": ["PM.ui.start(%d)" % n for n in range(1, 6)],
         "controls": "#answer input, #answer #checkBtn, #answer [data-opt]",
     },
     # Start each stage and step through its worked example, as the page's lock-hint does.

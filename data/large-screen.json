@@ -10040,6 +10040,116 @@
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
+  },
+  "games/possibly-maybe/index.html": {
+   "need": 567,
+   "need_aa": 719,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     620.0
+    ],
+    [
+     "height",
+     "le",
+     680.0
+    ],
+    [
+     "height",
+     "le",
+     700.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "ks3",
+     "gcse"
+    ],
+    "starts": [
+     "PM.ui.start(1)",
+     "PM.ui.start(2)",
+     "PM.ui.start(3)",
+     "PM.ui.start(4)",
+     "PM.ui.start(5)"
+    ],
+    "variants": [],
+    "sessions": 120,
+    "questions": 1200,
+    "answers": 1200,
+    "wrong_answers": 1200,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 3,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "ks3",
+     "variant": null,
+     "start": "PM.ui.start(3)"
+    },
+    "aa": {
+     "sessions": 120,
+     "questions": 1200,
+     "answers": 1200,
+     "wrong_answers": 1200,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 3,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "ks3",
+      "variant": null,
+      "start": "PM.ui.start(3)"
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
   }
  }
 }
