@@ -202,6 +202,7 @@ body {
 .opt-btn .cross { color: var(--wrong); }
 .opt-btn.answered { pointer-events: none; }
 
+.why { margin: 0.75rem 0 0; line-height: 1.7; text-align: center; overflow-wrap: anywhere; }
 /* BB Link */
 .bb-link {
   background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px;
@@ -869,6 +870,20 @@ function showExpression() {
   document.getElementById('expressionSection').scrollIntoView({behavior: 'smooth', block: 'center'});
 }
 
+// SR-36: why the answer is right, and, after a wrong pick, where the pick goes wrong. Every row is worked from the
+// expressions themselves (truthTable), against this item's own table.
+function rowText(q, k) {
+  var row = genInputRows(q.inputs.length)[k];
+  return q.inputs.map(function (v, i) { return v + ' = ' + row[i]; }).join(', ');
+}
+function whyHtml(q, selected, correct) {
+  var other = correct ? q.distractors[0] : selected, out = truthTable(other, q.inputs), k = 0;
+  while (k < out.length && out[k] === q.outputs[k]) k++;
+  var line = K(q.expr) + ' matches your table on all ' + q.outputs.length + ' rows.';
+  if (k < out.length) line += ' ' + K(other) + ' gives ' + out[k] + ' when ' + rowText(q, k) + ', where the table has ' + q.outputs[k] + '.';
+  return '<div class="why" data-other="' + other + '" data-row="' + k + '">' + line + '</div>';
+}
+
 function handleExprAnswer(btn, idx) {
   if (!MaffsLock.lock(document.getElementById('expressionSection'))) return;
   var q = QUESTIONS[qIndex];
@@ -904,6 +919,7 @@ function handleExprAnswer(btn, idx) {
   } else {
     linkHtml = '<div class="bb-link" style="font-style:italic">To practise your Boolean algebra skills, try <a href="/games/boolean-blitz/" target="_blank">Boolean Blitz</a>.</div>';
   }
+  document.querySelector('#expressionSection .scenario-card').insertAdjacentHTML('beforeend', whyHtml(q, selected, correct));
   document.getElementById('bbLinkSection').innerHTML = linkHtml;
 
   var nextLabel = qIndex < QUESTIONS.length - 1 ? 'Next Question →' : 'See Results →';

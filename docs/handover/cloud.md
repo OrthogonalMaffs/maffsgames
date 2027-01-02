@@ -68,6 +68,15 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, five games
+
+FEEDBACK-TEACHES claim 2027-01-02 12:00: its-just-base-60-bruv, partial-fractions-duel, truth-will-set-you-free, gradient-hunter, factor-theorem.
+
+- Base 60 and Partial Fractions: a right answer shows the working and waits on Next. Partial Fractions' working is new (50 items), in a panel that opens where it fits; large-screen re-measured.
+- Truth Table: after the expression, a row where a wrong option fails. Gradient Hunter: which way and how much for each step. Factor Theorem: working for the 19 single-answer items and 10 test questions.
+- Each verifier checks the new text, with a planted fault. Trig Wars is answered (decisions.md, 2 Jan 14:30, three conditions) and is in the next batch.
+- Close-out: #1469 (KEYPAD-LAST, five games) merged as bfa7461, route merge-pr; main GREEN, run 53303096442.
+
 ## 2027-01-02 (cloud): KEYPAD-LAST, Fermi Lab's keyboard; train in
 
 - Project Claude 12:30: Fermi Lab and Factor Theorem come off row 3.21 as exceptions. Fermi Lab's step box was `inputmode="decimal"`, so its own suffixes could not be typed on a phone; now `text`. #1469 carries five games.

@@ -72,6 +72,8 @@ a.back-link:hover{color:var(--text)}
 .context-text{font-size:.82rem;color:var(--muted);line-height:1.5;margin-bottom:.5rem;padding:.5rem .6rem;background:var(--surface);border:1px solid var(--border);border-radius:10px}
 .context-text strong{color:var(--accent)}
 .instruction{font-size:.84rem;font-weight:600;color:var(--text);margin-bottom:.5rem;line-height:1.5;text-align:center}
+.why,.why-sum{text-align:center;font-size:.9rem;line-height:1.6;margin:.5rem 0 0;color:var(--text);overflow-wrap:anywhere}
+.why-sum{font-family:var(--font-num)}
 .gradient-display{text-align:center;font-family:var(--font-num);font-size:1.1rem;font-weight:700;color:var(--accent);margin:.5rem 0}
 
 .options-grid{display:grid;gap:.4rem;margin-top:.5rem}
@@ -946,6 +948,47 @@ function onBothPointsClicked(q) {
 }
 
 // ============================================================
+//  WHY: the gradient in this graph's own words (canon SR-36)
+// ============================================================
+// Each axis label: what one step across is, and what changes up with its unit.
+const PER = {
+  'Age (years)':'year', 'Day':'day', 'Days into term':'day', 'Days since launch':'day', 'Distance (miles)':'mile',
+  'Hour of day':'hour', 'Hours after 6am':'hour', 'Hours after medication':'hour', 'Hours after opening':'hour',
+  'Hours of painting':'hour of painting', 'Hours':'hour', 'Month':'month', 'Output (units)':'unit made',
+  'Time (days)':'day', 'Time (hours after 6am)':'hour', 'Time (hours)':'hour', 'Time (minutes)':'minute', 'Time (ms)':'ms',
+  'Time (s)':'second', 'Time (seconds)':'second', 'Units sold (hundreds)':'hundred units sold', 'Units used':'unit used', 'Week':'week', 'Year':'year'
+};
+const CHANGE = {
+  'Value (pounds)':['value','pounds'], 'Energy used (kWh)':['energy used','kWh'], 'Height (cm)':['height','cm'],
+  'Total revision hours':['total revision time','hours'], 'Followers':['number of followers','followers'], 'Fare (pounds)':['fare','pounds'],
+  'Fuel remaining (litres)':['fuel remaining','litres'], 'Cumulative kWh used':['total energy used','kWh'], 'Power output (watts)':['power output','watts'],
+  'Temperature (deg C)':['temperature','°C'], 'Cumulative sales (pounds)':['total sales','pounds'], 'Total customers':['total number of customers','customers'],
+  'Paint remaining (litres)':['paint remaining','litres'], 'Battery (%)':['battery level','percentage points'],
+  'Population (thousands)':['population','thousand'], 'Balance (pounds)':['balance','pounds'], 'Total cost (pounds)':['total cost','pounds'],
+  'Bacteria count':['bacteria count','bacteria'], 'Distance (km)':['distance','km'], 'Distance (miles)':['distance','miles'],
+  'Distance remaining (km)':['distance remaining','km'], 'Volume (litres)':['volume','litres'], 'Concentration (mol/L)':['concentration','mol/L'],
+  'Depth (cm)':['depth','cm'], 'Distance (metres)':['distance','metres'], 'Fuel in tank (litres)':['fuel in the tank','litres'],
+  'Heart rate (bpm)':['heart rate','bpm'], 'Voltage (V)':['voltage','volts'], 'Displacement (m)':['displacement','metres'],
+  'Height (m)':['height','metres'], 'Velocity (m/s)':['velocity','m/s'], 'Height (metres)':['height','metres'],
+  'Speed (m/s)':['speed','m/s'], 'Speed (mph)':['speed','mph'], 'Revenue (thousands, pounds)':['revenue','thousand pounds'],
+  'Cost (pounds)':['cost','pounds'], 'Savings (pounds)':['savings','pounds'],
+  'Average house price (thousands, pounds)':['average house price','thousand pounds']
+};
+function whyLines(q) {
+  const A = q.chordA || q.pointA, B = q.chordB || q.pointB, rise = B.y - A.y, run = B.x - A.x, g = rise / run;
+  // exact to four places where it is; otherwise two places, said as "about"
+  const four = Math.round(Math.abs(g) * 1e4) / 1e4, exact = Math.abs(four - Math.abs(g)) < 1e-9;
+  const size = exact ? four : Math.round(Math.abs(g) * 100) / 100, about = exact ? '' : 'about ';
+  const n = v => fmtN(v).replace(/^-/, '\u2212');
+  const sum = `Gradient = (${n(B.y)} \u2212 ${n(A.y)}) \u00f7 (${n(B.x)} \u2212 ${n(A.x)}) = ${n(rise)} \u00f7 ${n(run)}`;
+  const [what, unit] = CHANGE[q.yLabel];
+  const says = rise === 0 ? `So from A to B the ${what} does not change.`
+    : `So from A to B, on average, the ${what} ${rise > 0 ? 'goes up' : 'goes down'} by ${about}${size.toLocaleString('en-GB', { maximumFractionDigits: 4 })} ${size === 1 ? unit.replace(/(pound|hour|litre|volt|metre|mile|follower|customer)s$/, '$1') : unit} for each ${PER[q.xLabel]}.`;
+  // A calculation item already shows its sum, above the options.
+  return (q.type === 'reading' ? `<div class="why-sum">${sum}</div>` : '') + `<div class="why">${says}</div>`;
+}
+
+// ============================================================
 //  INTERPRETATION OPTIONS
 // ============================================================
 function renderInterpretations(q, feedbackId, callback) {
@@ -980,6 +1023,7 @@ function renderInterpretations(q, feedbackId, callback) {
         const correctText = q.interpretations.find(i => i.correct).text;
         fb.innerHTML = `<div class="feedback wrong">\u2717 Incorrect. The correct interpretation: ${correctText}</div>`;
       }
+      fb.insertAdjacentHTML('beforeend', whyLines(q));
       callback(opt.correct);
     };
     grid.appendChild(btn);

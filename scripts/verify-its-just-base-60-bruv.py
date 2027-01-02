@@ -21,8 +21,8 @@ arithmetic on whole minutes and exact fractions:
            decimals as numbers.
   Lines    LINES in the page has exactly the keys of ERR_TYPES; every key the bank uses has a line and no line is unused.
   Play     in Chromium at 375 x 667, each stage played to the end: ten different items of that stage, four options each,
-           every button's dataset.val and text the bank's string; a right answer shows "Right: <answer>" and moves on by
-           itself; a wrong answer marks the chosen option wrong and the answer right, shows exactly the LINES line for the
+           every button's dataset.val and text the bank's string; a right answer shows "Right: <answer>", every working line
+           and Next, and waits on it; a wrong answer marks the chosen option wrong and the answer right, shows exactly the LINES line for the
            chosen option's err key, "The answer is <answer>", every working line and Next; the score is the right answers;
            one game_completed and one leaderboard submission on the stage's board; no event but game_started,
            question_answered (with the item's id) and game_completed.
@@ -45,7 +45,7 @@ arithmetic on whole minutes and exact fractions:
            the card's width and has an aria-label; at 320 x 568 none is drawn. The cuckoo is aria-hidden and in its wrong
            state on every wrong-answer screen.
   Cuckoo   at 1280 x 720: a run of ten right answers, each head "Right: <answer>. <line>" with a CUCKOO.right line, no line
-           twice; the cuckoo's right state, and its wrong state still there a second later and gone after Next; RIGHT_MS long
+           twice; the cuckoo's right state, and its wrong state still there a second later and gone after Next; the working
            enough to read the longest CUCKOO.right line at 238 words a minute; the results line from CUCKOO.results for the
            score's band at scores 0, 3, 4, 6, 7, 9 and 10 (the right-answer timer shortened for these runs only).
   Clock    (contract BASE-60-CUCKOO, 26 Nov 2026) at 320 x 568, 375 x 667, 1366 x 768 and 1920 x 955, normal and Aa
@@ -581,13 +581,14 @@ def check_pics(page, items, size, out, info):
     info.setdefault('pics', []).append((size, len(items), shown))
 
 
+def press_next(page):
+    """Next, once MaffsNext's floor has passed."""
+    page.wait_for_function("() => { const b = document.querySelector('#feedback .maffs-next'); return b && !b.disabled; }", timeout=10000)
+    page.evaluate('B60.ui.next()')
+
+
 def check_cuckoo(page, lines, out, info):
     ck = page.evaluate('B60.CUCKOO')
-    right_ms = page.evaluate('B60.RIGHT_MS')
-    longest = max(ck['right'], key=lambda s: len(s.split()))
-    need = len(longest.split()) / READ_WPM * 60000
-    if right_ms < need:
-        out.append('cuckoo: RIGHT_MS is %d ms; %r needs %.0f ms at %d words a minute' % (right_ms, longest, need, READ_WPM))
     if page.evaluate("() => document.getElementById('cuckoo').getAttribute('aria-hidden')") != 'true':
         out.append('cuckoo: not aria-hidden')
     # A run of ten right answers: each head carries a CUCKOO.right line, none twice.
@@ -604,7 +605,7 @@ def check_cuckoo(page, lines, out, info):
         said.append(line)
         if a['ck'] != 'right':
             out.append('cuckoo: question %d, a right answer leaves the cuckoo %r, not right' % (k + 1, a['ck']))
-        page.wait_for_function('(id) => B60.ui.state() === "over" || (B60.ui.state() === "asking" && B60.ui.question().id !== id)', arg=q['id'], timeout=right_ms + 4000)
+        press_next(page)
     rep_ = sorted(l for l, n in Counter(said).items() if n > 1)
     if rep_:
         out.append('cuckoo: a run of %d repeats %s' % (PER, rep_))
@@ -619,15 +620,13 @@ def check_cuckoo(page, lines, out, info):
     if page.evaluate("document.getElementById('cuckoo').getAttribute('data-state')") != 'idle':
         out.append('cuckoo: still not idle after Next')
     page.evaluate("document.getElementById('menuBtn').click()")
-    # The results line for each band, the right-answer timer shortened for these runs only.
-    page.evaluate("() => { const t = MaffsLock.timer; MaffsLock.timer = (fn, ms) => t(fn, 0); }")
+    # The results line for each band.
     for n in (0, 3, 4, 6, 7, 9, 10):
         page.evaluate("(m) => B60.ui.start(m)", 'stage-3')
         for k in range(PER):
             page.wait_for_function('B60.ui.state() === "asking"', timeout=5000)
             page.evaluate('(r) => B60.ui.answer(r)', k < n)
-            if k >= n:
-                page.evaluate('B60.ui.next()')
+            press_next(page)
         page.wait_for_function('B60.ui.state() === "over"', timeout=5000)
         b = '10' if n >= 10 else '7-9' if n >= 7 else '4-6' if n >= 4 else '0-3'
         got = page.evaluate("() => ({ s: B60.ui.score(), t: document.getElementById('resCuckoo').textContent })")
@@ -744,13 +743,14 @@ def play(page, m, lines, out):
             right += 1
             if a['why'] != 'right' or not (a['head'] or '').startswith('Right: %s. Cuckoo!' % q['answer']):
                 out.append('%s: the right answer shows %r (%s), not "Right: %s. <the cuckoo\'s line>"' % (tag, a['head'], a['why'], q['answer']))
-            if a['next']:
-                out.append('%s: a right answer waits on Next' % tag)
-            try:
-                page.wait_for_function('(id) => B60.ui.state() === "over" || (B60.ui.state() === "asking" && B60.ui.question().id !== id)', arg=q['id'], timeout=page.evaluate('B60.RIGHT_MS') + 4000)
-            except Exception:  # noqa: BLE001
-                out.append('%s: a right answer did not move on by itself' % tag)
+            if a['worked'] != len(q['working']):
+                out.append('%s: a right answer shows %d working lines, the item has %d' % (tag, a['worked'], len(q['working'])))
+            # longer than the old 3 s move-on: the same question is still up, with Next to press
+            page.wait_for_timeout(3400 if k == 0 else 0)
+            if not a['next'] or page.evaluate('B60.ui.state()') != 'done' or page.evaluate('B60.ui.question().id') != q['id']:
+                out.append('%s: a right answer does not wait on Next' % tag)
                 return
+            press_next(page)
         else:
             d = q['decoys'][(k // 2) % 3]
             page.evaluate(PRESS_JS, d['val'])
@@ -954,8 +954,8 @@ def check_fold(page, items, size, aa, out, info):
             if not t or t['exp'] != 'true' or not t['shown'] or not t['above']:
                 out.append('%s: a tap on the working\'s control does not open it above Next (%s)' % (tag, t))
         rr = page.evaluate(FOLD_JS, [q['id'], True])
-        if rr['open'] or rr['why'] != 'right' or not all(o['shown'] for o in rr['opts']):
-            out.append('%s: the right answer\'s screen is not as before (every option displayed, the card not maffs-fb-open)' % tag.replace(', wrong,', ', right,'))
+        if not rr['open'] or rr['why'] != 'right':
+            out.append('%s: the right answer\'s screen is not marked maffs-fb-open' % tag.replace(', wrong,', ', right,'))
     if aa and size[1] <= 600 and items:
         # Closed again on the next question: a run's first question opened, then Next, then the second answered wrong.
         st = 'stage-%d' % items[0]['stage']
@@ -1305,6 +1305,9 @@ ART_LINE = ('    <img class="start-art" src="assets/start.webp" width="1600" hei
 # the panel opened on load (GAME-TITLE-IN-PLAY, 24 Nov 2026), the two the start picture needs (BASE-60-LOOK, 24 Nov 2026) and
 # the five BASE-60-PLAY names (24 Nov 2026).
 PLANTS = [
+    ('a right answer moving on by itself', [("cuckoo('right');\n      fb.innerHTML = rightHtml(said);",
+                                            "cuckoo('right');\n      fb.innerHTML = rightHtml(said);\n      MaffsLock.timer(advance, 3000);")],
+     'play 375x667', r'a right answer does not wait on Next'),
     ('a wrong answer', [('"prompt":"A film lasts 135 minutes. How long is that in hours and minutes?","answer":"2 h 15 min"',
                          '"prompt":"A film lasts 135 minutes. How long is that in hours and minutes?","answer":"2 h 5 min"')],
      'bank', r"s1a-135: answer '2 h 5 min', recomputed '2 h 15 min'"),
