@@ -317,6 +317,7 @@ body:not(.accessible) .why-row.shown > .maffs-ref-phone{display:none}
 <script src="../../schools/assets/firebase-leaderboard.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. Two phases per question; options or a typed fraction. i = 0 gives the key; i >= 1 the first option that is not the key, or a wrong number.
 {
   "answer": [
@@ -1318,6 +1319,10 @@ function renderAnswerArea(q,phase){
     input.addEventListener('keydown',e=>{if(e.key==='Enter')btn.click()});
     div.appendChild(input);div.appendChild(btn);
     answerArea.appendChild(div);
+    // The one phone keypad (MaffsKeypad, canon 4.4), with its fraction key: drawn on touch screens only.
+    const pad=document.createElement('div');pad.className='free-pad';
+    answerArea.appendChild(pad);
+    MaffsKeypad.mount(pad,{targets:[input],keys:{fraction:true},keepInView:div});
     input.focus();
   }
   MaffsLock.fresh(answerArea);   // a new phase: a double-click on Start, Next or the last answer cannot answer it
@@ -1400,6 +1405,8 @@ function handleFreeEntry(input,phaseData,q,phase){
   if(!MaffsLock.lock(answerArea))return;   // one answer per phase (canon 7.6.0); an unreadable entry is not an answer
 
   input.disabled=true;
+  const pad=answerArea.querySelector('.free-pad');
+  if(pad)pad.remove();   // marked: the keys are put away
   const submitBtn=answerArea.querySelector('.submit-btn');
   if(submitBtn)submitBtn.disabled=true;
 
