@@ -27,7 +27,9 @@
    tier served is KS3. This game's own tokens: a teal accent and three series colours (each series also has its own pattern and a
    written label in the key, so colour is never the only thing telling them apart). */
 :root{--accent:#6a3fa0;--accent-dim:#ece4f6;--on-accent:#ffffff;--ink:#1f2340;--grid:#cbd5e1;
-  --k-red:#e8a29a;--k-blue:#9cc3ea;--k-green:#a5d6a7;--k-yellow:#f3dd8a;--k-white:#f4f4f4;--branch:#475569}
+  --k-red:#e8a29a;--k-blue:#9cc3ea;--k-green:#a5d6a7;--k-yellow:#f3dd8a;--k-white:#f4f4f4;--branch:#475569;
+  /* the cage (decoration) and the fixed questions' bag */
+  --straw:#fbe7c4;--bar:#c3c9cf;--bar-lit:#e9ecee;--sawdust:#d9b26f;--saw-dark:#b98d48;--saw-light:#eed3a0;--wood:#a8763e;--lift:#0003;--peg:#8a5a2b;--plate:#5b3a1e;--plate-ink:#fff6e3;--k-sausage:#e8c39a;--k-badger:#d6d9de}
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{max-width:720px;width:100%;padding:1rem}
@@ -69,6 +71,8 @@ a.back-link:hover{color:var(--text)}
 .glue{white-space:nowrap}
 .charts{display:flex;flex-direction:column;align-items:center;gap:.15rem}
 .charts svg{display:block;max-width:100%;height:auto}
+/* On a short screen the things drawn stand beside the chart, not above it. */
+.charts.beside{flex-direction:row;justify-content:center;gap:.4rem}
 .charts text{font-family:var(--font-num);font-size:12px;fill:var(--ink)}
 .charts text.b{font-weight:700}
 .charts text.lt{font-weight:700;font-size:13px}
@@ -76,6 +80,26 @@ a.back-link:hover{color:var(--text)}
 .charts .wedge,.charts .disc{stroke:var(--ink);stroke-width:1.2}
 .charts .k-red{fill:var(--k-red)}.charts .k-blue{fill:var(--k-blue)}.charts .k-green{fill:var(--k-green)}.charts .k-yellow{fill:var(--k-yellow)}.charts .k-white{fill:var(--k-white)}
 .charts .ptr{fill:var(--ink)}
+/* The fixed questions' wheel and bag, and the things a stem talks about. Every wedge and disc keeps its letter. */
+.charts .k-Newcastle{fill:var(--k-blue)}.charts .k-Cardiff{fill:var(--k-red)}.charts .k-Leeds{fill:var(--k-yellow)}.charts .k-Tuesday{fill:var(--k-green)}
+.charts .k-sausage{fill:var(--k-sausage)}.charts .k-badger{fill:var(--k-badger)}
+.charts .rim{fill:none;stroke:var(--branch);stroke-width:5}.charts .hub{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.charts .obj{fill:var(--surface);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}.charts .dot{fill:var(--ink)}
+/* Pythagoras's cage (mock-up approved by Jon, 31 Dec 2026): bars behind, sawdust along the bottom, the question on a card pegged
+   to the bars with his name plate. Decoration only, CSS alone, so nothing moves; Aa is plain. Text that stood on the page
+   background now has its own card, for contrast. */
+body:not(.accessible){background-color:var(--straw);background-image:repeating-linear-gradient(90deg,transparent 0 52px,var(--bar) 52px 55px,var(--bar-lit) 55px 57px,var(--bar) 57px 60px);background-attachment:fixed}
+body:not(.accessible)::after{content:'';position:fixed;left:0;right:0;bottom:0;height:64px;z-index:-1;pointer-events:none;background-color:var(--sawdust);
+  background-image:radial-gradient(var(--saw-dark) 1.5px,transparent 2px),radial-gradient(var(--saw-light) 1.5px,transparent 2px);background-size:13px 11px,17px 13px;background-position:0 0,6px 5px}
+body:not(.accessible) .header,body:not(.accessible) .results,body:not(.accessible) .host-start,body:not(.accessible) .lb-link{background:var(--surface);border:1px solid var(--border);border-radius:12px}
+body:not(.accessible) .results{padding:1rem}
+body:not(.accessible) a.back-link{background:var(--surface);border-radius:8px;padding:0 .6rem}
+body:not(.accessible) .qcard{position:relative;border:2px solid var(--wood);box-shadow:0 5px 12px var(--lift)}
+body:not(.accessible) .qcard::before,body:not(.accessible) .qcard::after{content:'';position:absolute;top:-7px;width:9px;height:19px;border-radius:3px;background:var(--peg);pointer-events:none}
+body:not(.accessible) .qcard::before{left:22px}body:not(.accessible) .qcard::after{right:22px}
+body:not(.accessible) #game .hud{position:relative}
+body:not(.accessible) .plate{display:block}
+.plate{display:none;position:absolute;left:50%;top:-8px;transform:translateX(-50%);z-index:1;background:var(--plate);color:var(--plate-ink);font-family:var(--font-num);font-size:.68rem;font-weight:700;letter-spacing:.14em;border-radius:4px;padding:0 .5rem;line-height:15px;pointer-events:none}
 .charts .cellbox{fill:var(--surface);stroke:var(--grid);stroke-width:1}
 .charts .br{stroke:var(--branch);stroke-width:1.6}
 .charts text.pl{font-weight:700}
@@ -210,6 +234,7 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
       <div class="hud-item"><div class="hud-label">Marks</div><div class="hud-val" id="hudScore">0</div></div>
     </div>
     <div class="qcard" id="qcard">
+      <span class="plate" aria-hidden="true">PYTHAGORAS</span>
       <div class="qtext" id="qtext"></div>
       <div class="charts" id="figure"></div>
       <div class="ask-line"><h2 id="instr">Type your answer</h2><div class="msg" id="msg" aria-live="polite"></div></div>
@@ -293,6 +318,7 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
 
   var stage = 1, session = [], qi = 0, Q = null, state = 'menu', kp = null, inputs = [], fi = null, exQ = null, exAt = 0;
   var marks = 0, answered = 0, rightCount = 0;
+  var dealt = {};   // what each stage has asked on this visit, so the next round is a different one (memory only)
 
   function show(id) {
     ['menu', 'example', 'game', 'results'].forEach(function (s) { $(s).classList.toggle('active', s === id); });
@@ -329,24 +355,32 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
     return svg;
   }
 
-  // Equal sectors round a circle, each with its colour's letter, and a key under it (letter and word, never colour alone).
+  // Equal sectors drawn as Pythagoras's exercise wheel, each with its colour's letter, and a key under it (letter and word, never
+  // colour alone). The sectors are turned by half a sector, so the pointer is inside one and never on a line.
   function spinnerFig(ch, W) {
     var d = dims(), r = d.spin, cx = W / 2, cy = r + 14, n = ch.sectors.length, svg = el('svg', { role: 'img', 'data-n': n });
     var i, names = [];
+    svg.appendChild(el('circle', { class: 'rim', cx: cx, cy: cy, r: r + 3 }));
     for (i = 0; i < n; i++) {
-      var a0 = -Math.PI / 2 + 2 * Math.PI * i / n, a1 = -Math.PI / 2 + 2 * Math.PI * (i + 1) / n, s = ch.sectors[i];
+      var a0 = -Math.PI / 2 + 2 * Math.PI * (i - 0.5) / n, a1 = -Math.PI / 2 + 2 * Math.PI * (i + 0.5) / n, s = ch.sectors[i];
       var x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0), x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
-      svg.appendChild(el('path', { class: 'wedge k-' + s.name, 'data-colour': s.name, d: 'M' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' L' + x0.toFixed(1) + ' ' + y0.toFixed(1) +
+      svg.appendChild(el('path', { class: 'wedge k-' + s.name.split(' ')[0], 'data-colour': s.name, d: 'M' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' L' + x0.toFixed(1) + ' ' + y0.toFixed(1) +
         ' A' + r + ' ' + r + ' 0 0 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Z' }));
       var am = (a0 + a1) / 2, rr = r * (n > 6 ? 0.72 : 0.62);
       svg.appendChild(el('text', { class: 'lt', x: (cx + rr * Math.cos(am)).toFixed(1), y: (cy + rr * Math.sin(am) + 4).toFixed(1), 'text-anchor': 'middle' }, s.letter));
       if (names.indexOf(s.name) < 0) names.push(s.name);
     }
     svg.appendChild(el('path', { class: 'ptr', d: 'M' + (cx - 6) + ' 2 L' + (cx + 6) + ' 2 L' + cx + ' 14 Z' }));
-    var key = names.map(function (nm) { return nm.charAt(0).toUpperCase() + ' = ' + nm; }).join('   ');
+    svg.appendChild(el('circle', { class: 'hub', cx: cx, cy: cy, r: 5 }));
+    var key = names.map(function (nm) { return nm.charAt(0).toUpperCase() + ' = ' + nm; });
     var H = cy + r + 18;
-    svg.appendChild(el('text', { x: (W / 2).toFixed(1), y: H - 2, 'text-anchor': 'middle', class: 'b', 'data-key-text': 1 }, key));
-    return done(svg, W, H + 6, 'A spinner with ' + n + ' equal sectors');
+    keyLines(svg, key, W, H - 2);
+    return done(svg, W, H + 6 + (key.length > 3 ? 15 : 0), 'An exercise wheel with ' + n + ' equal sections');
+  }
+  // The key under a chart: one line, or two when there are more than three names.
+  function keyLines(svg, parts, W, y) {
+    var lines = parts.length > 3 ? [parts.slice(0, 2), parts.slice(2)] : [parts];
+    lines.forEach(function (l, i) { svg.appendChild(el('text', { x: (W / 2).toFixed(1), y: y + i * 15, 'text-anchor': 'middle', class: 'b', 'data-key-text': 1 }, l.join('   '))); });
   }
   // A bag of counters drawn as discs, each with its colour's letter.
   function bagFig(ch, W) {
@@ -354,14 +388,14 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
     ch.items.forEach(function (it) {
       for (var j = 0; j < it.count; j++, k++) {
         var cx = 6 + r + (k % per) * step, cy = 6 + r + Math.floor(k / per) * step;
-        svg.appendChild(el('circle', { class: 'disc k-' + it.name, 'data-colour': it.name, cx: cx, cy: cy, r: r }));
+        svg.appendChild(el('circle', { class: 'disc k-' + it.name.split(' ')[0], 'data-colour': it.name, cx: cx, cy: cy, r: r }));
         svg.appendChild(el('text', { class: 'lt', x: cx, y: cy + 4, 'text-anchor': 'middle' }, it.letter));
       }
       names.push(it.letter + ' = ' + it.name);
     });
     var rows = Math.ceil(k / per), H = 6 + rows * step + 18;
     svg.appendChild(el('text', { x: (W / 2).toFixed(1), y: H - 4, 'text-anchor': 'middle', class: 'b', 'data-key-text': 1 }, names.join('   ')));
-    return done(svg, W, H + 4, 'A bag of counters');
+    return done(svg, W, H + 4, 'A bag of ' + (ch.items.some(function (it) { return it.name === 'badger' || it.name === 'sausage roll'; }) ? 'food' : 'counters'));
   }
   function numberlineFig(ch, W) {
     var svg = el('svg', { role: 'img', 'data-at': ch.at }), x0 = 30, x1 = W - 30, y = 46;
@@ -417,12 +451,47 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
     return done(svg, W, H, 'A tree diagram of two events, each Yes or No');
   }
 
+  var ART_NAMES = { die: 'a dice', dice: 'two dice', coin: 'a coin', card: 'a playing card, face down', bag: 'a bag', wheel: 'an exercise wheel' };
+  var PIPS = { 5: [[9, 9], [25, 9], [17, 17], [9, 25], [25, 25]], 3: [[9, 9], [17, 17], [25, 25]] };
+  function artFig(list, W, beside) {
+    var size = beside ? 20 : (window.innerHeight < 700 ? 24 : 34), k = size / 34, gap = beside ? 3 : 10;
+    var widths = list.map(function (a) { return (a === 'dice' ? 72 : 34) * k; });
+    var total = widths.reduce(function (x, y) { return x + y; }, 0) + gap * (list.length - 1);
+    if (beside) W = Math.ceil(total) + 2;
+    var x = (W - total) / 2;
+    var svg = el('svg', { role: 'img', 'data-art': list.join(' ') });
+    list.forEach(function (a, i) {
+      var g = el('g', { transform: 'translate(' + x.toFixed(1) + ' 1) scale(' + k.toFixed(3) + ')' });
+      function die(dx, face) {
+        g.appendChild(el('rect', { class: 'obj', x: dx + 1, y: 1, width: 32, height: 32, rx: 6 }));
+        PIPS[face].forEach(function (p) { g.appendChild(el('circle', { class: 'dot', cx: dx + p[0], cy: p[1], r: 2.6 })); });
+      }
+      if (a === 'die') die(0, 5);
+      else if (a === 'dice') { die(0, 5); die(38, 3); }
+      else if (a === 'coin') { g.appendChild(el('circle', { class: 'obj', cx: 17, cy: 17, r: 16 })); g.appendChild(el('circle', { class: 'obj', cx: 17, cy: 17, r: 10 })); }
+      else if (a === 'card') { g.appendChild(el('rect', { class: 'obj', x: 6, y: 1, width: 23, height: 32, rx: 3 })); g.appendChild(el('path', { class: 'obj', d: 'M17.5 8 L24 17 L17.5 26 L11 17 Z' })); }
+      else if (a === 'bag') g.appendChild(el('path', { class: 'obj', d: 'M12 2 L22 2 L20 9 C30 13 33 22 31 28 Q29 33 22 33 L12 33 Q5 33 3 28 C1 22 4 13 14 9 Z' }));
+      else {
+        g.appendChild(el('circle', { class: 'obj', cx: 17, cy: 17, r: 15 }));
+        g.appendChild(el('path', { class: 'obj', d: 'M17 2 V32 M4 9.5 L30 24.5 M4 24.5 L30 9.5' }));
+        g.appendChild(el('circle', { class: 'obj', cx: 17, cy: 17, r: 3 }));
+      }
+      svg.appendChild(g);
+      x += widths[i] + gap;
+    });
+    return done(svg, W, size + 2, 'Pictured: ' + list.map(function (a) { return ART_NAMES[a]; }).join(' and '));
+  }
+
   function drawFigure(into, q) {
     into.innerHTML = '';
-    var ch = q.chart;
-    if (!ch) { into.hidden = true; return; }
+    var ch = q.chart, art = q.art || [];
+    if (!ch && !art.length) { into.hidden = true; return; }
     into.hidden = false;
     var W = Math.min((into.parentNode.clientWidth || 304) - 24, 340), f;
+    var beside = !!ch && art.length > 0 && window.innerHeight < 620;
+    into.classList.toggle('beside', beside);
+    if (art.length) { var pic = artFig(art, W, beside); into.appendChild(pic); if (beside) W -= Number(pic.getAttribute('width')) + 8; }
+    if (!ch) return;
     if (ch.type === 'spinner') f = spinnerFig(ch, W);
     else if (ch.type === 'bag') f = bagFig(ch, W);
     else if (ch.type === 'numberline') f = numberlineFig(ch, W);
@@ -474,7 +543,7 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
 
   /* ---------- play ---------- */
   function startQuestions() {
-    session = G.session(stage, Math.floor(Math.random() * 4294967296), PER);
+    session = G.session(stage, Math.floor(Math.random() * 4294967296), PER, dealt[stage] || (dealt[stage] = {}));
     resetDecks();
     qi = 0; marks = 0; answered = 0; rightCount = 0;
     show('game');
@@ -493,8 +562,8 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
     $('qtext').innerHTML = '<p>' + renderLine(Q.compare ? Q.askText : Q.stem) + '</p>';
     $('figure').hidden = false;
     drawFigure($('figure'), Q);
-    $('instr').textContent = Q.type === 'choice' ? 'Choose one' : (Q.type === 'fraction' ? 'Type the fraction' : 'Type the number');
-    $('msg').textContent = Q.type === 'choice' ? '' : (Q.simplest ? 'Give it in its simplest form' : 'No calculator');
+    $('instr').textContent = Q.type === 'choice' ? 'Choose one' : (Q.type === 'fraction' ? 'Type the fraction' : (Q.type === 'probability' ? 'Type the probability' : 'Type the number'));
+    $('msg').textContent = Q.type === 'choice' ? '' : (Q.type === 'probability' ? 'Fraction, decimal or %' : (Q.simplest ? 'Give it in its simplest form' : 'No calculator'));
     buildAnswer();
     MaffsLock.fresh($('answer'));
     window.scrollTo(0, 0);
@@ -518,13 +587,15 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
         (Q.unit ? '<span class="unit-sign" aria-hidden="true">' + esc(Q.unit) + '</span>' : '') + CHECK + '</div>';
       inputs = Array.prototype.slice.call(a.querySelectorAll('input'));
     }
-    var holder = $('kpHolder'), k = document.createElement('div');
+    var holder = $('kpHolder'), k = document.createElement('div'), keys = Q.type === 'probability' ? { fraction: true } : {};
     holder.innerHTML = ''; holder.hidden = false; holder.appendChild(k);
-    kp = window.MaffsKeypad ? MaffsKeypad.mount(k, { targets: inputs, keys: {}, maxLength: 5, keepInView: a, foldInset: FOOTER_PX }) : null;
+    kp = window.MaffsKeypad ? MaffsKeypad.mount(k, { targets: inputs, keys: keys, maxLength: 5, keepInView: a, foldInset: FOOTER_PX }) : null;
     if (!(kp && kp.enabled && kp.enabled())) { holder.hidden = true; try { inputs[0].focus({ preventScroll: true }); } catch (e) {} }
   }
   // A number box takes digits and one decimal point; the fraction boxes (MaffsFractionInput) take digits only.
   function cleanTyped(v) {
+    // A probability box takes a fraction or a percentage too; marking reads the whole string and refuses nonsense.
+    if (Q && Q.type === 'probability') return v.replace(/[^0-9./%]/g, '');
     v = v.replace(/[^0-9.]/g, '');
     var i = v.indexOf('.'); if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, '');
     return v;
@@ -550,14 +621,16 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
       state = 'done';
       // "Correct." then, for a fraction typed in another form than the bank's, the equation joining them ("1/3 = 5/15"), then the working.
       var eo = fi && window.MaffsFractionFeedback ? MaffsFractionFeedback.echo(rawsIn[0], Q.key) : { tex: '' };
-      fb.innerHTML = '<div class="fb done">' + said(deal('right'), 'right') + '<div class="fb-line">Correct. ' + (eo.tex ? '<span class="glue" data-echo="1">' + tex(eo.tex) + '</span>. ' : '') + renderLine(Q.why) + '</div>' +
+      fb.innerHTML = '<div class="fb done">' + said(Q.aside || deal('right'), 'right') + '<div class="fb-line">Correct. ' + (eo.tex ? '<span class="glue" data-echo="1">' + tex(eo.tex) + '</span>. ' : '') + renderLine(Q.why) + '</div>' +
         '<div class="fb-next"><button class="btn solid" id="nextBtn" type="button">' + (last ? 'See results →' : 'Next →') + '</button></div></div>';
       MaffsLock.fresh(fb);
       $('nextBtn').focus();
     } else {
       state = 'wrong';
-      fb.innerHTML = '<div class="fb wrong">' + said(deal('wrong'), 'wrong') + '<div class="fb-line" data-help="reason">' + renderLine(r.why) + '</div><div class="fb-next"></div>' +
-        '<div class="worked-h">How it goes</div><ol class="worked">' + workedLines(Q).map(function (l, i, all) { return '<li' + (i >= all.length - 2 ? ' class="why"' : '') + '>' + renderLine(l) + '</li>'; }).join('') + '</ol></div>';
+      // A question whose working is one line has said it already in the line above.
+      var lines = workedLines(Q);
+      fb.innerHTML = '<div class="fb wrong">' + said(Q.aside || deal('wrong'), 'wrong') + '<div class="fb-line" data-help="reason">' + renderLine(r.why) + '</div><div class="fb-next"></div>' +
+        (lines.length > 1 ? '<div class="worked-h">How it goes</div><ol class="worked">' + lines.map(function (l, i, all) { return '<li' + (i >= all.length - 2 ? ' class="why"' : '') + '>' + renderLine(l) + '</li>'; }).join('') + '</ol>' : '') + '</div>';
       MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance });
     }
   }
@@ -629,7 +702,8 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
       // One bank question on screen by itself (stage, slot, seed), so a verifier can see every kind of question at every size.
       preview: function (n, slot, seed) {
         MaffsLock.newSession(); stage = n; marks = 0; answered = 0; rightCount = 0; qi = 0;
-        session = [G.adapt(window.MaffsProbability.question(n, slot, G.makeRng(seed || 1)))];
+        var P = window.MaffsProbability;   // a slot past the twelve is one of the fixed questions
+        session = [G.adapt(slot < P.SLOTS ? P.question(n, slot, G.makeRng(seed || 1)) : P.pool(1).filter(function (b) { return b.fixed; })[slot - P.SLOTS])];
         show('game'); $('hudStage').textContent = n; nextQuestion();
       },
       // Fill the boxes with a raw answer (a fraction as "n/d") and press Check, or tap a choice.
@@ -650,6 +724,7 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
           var n = Q.key.num, d = Q.key.den, off = [[7, 11], [3, 5], [1, 13], [2, 9]].filter(function (o) { return (n + o[0]) * d !== n * (d + o[1]); })[0];
           this.type(right ? n + '/' + d : (n + off[0]) + '/' + (d + off[1])); return;
         }
+        if (Q.type === 'probability') { this.type(right ? G.solution(Q)[0] : '3/7'); return; }
         this.type(right ? Q.key : String(parseFloat(Q.key) + 7.5));
       }
     }

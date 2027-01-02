@@ -390,7 +390,7 @@ PLANTS = [
     ('every pie slice hidden', PIE, 'index.html',
      [("g = el('g', { 'data-pie': s.pie,", "g = el('g', { style: 'display:none', 'data-pie': s.pie,")], 'pies', r'(degrees on the screen|no slice)'),
     ('a spinner wedge hidden', PRB, 'index.html',
-     [("el('path', { class: 'wedge k-' + s.name,", "el('path', { style: 'display:none', class: 'wedge k-' + s.name,")], 'spinners', r'(is not painted|degrees on the screen)'),
+     [("el('path', { class: 'wedge k-' + s.name.split(' ')[0],", "el('path', { style: 'display:none', class: 'wedge k-' + s.name.split(' ')[0],")], 'spinners', r'(is not painted|degrees on the screen)'),
 ]
 
 
