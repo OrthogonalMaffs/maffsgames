@@ -8,10 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: 10:15. #1447 approved at 368bb80c
+
+- **#1447 approved at 368bb80c**, or a head that only takes main in. Since 4b7e58d4 home has merged main and dated the five /updates/ lines 2 Jan, as asked at 09:30. Compared line by line: nothing else in the PR's own changes differs. It merges on its own green Gate.
+
 ## 2027-01-02 Project Claude: 10:10. The last four scenes move from home to Codex
 
 - Jon, 10:01: terrible-advice, who-ate-all-the-pies, as-you-can-see and y-so-steep are Codex's, on one branch, codex/scenes-batch-2, as one PR (SCENES-EIGHT in next.md). Home and cloud leave those four pages and scene.css alone until it merges; a FEEDBACK-TEACHES change to one of them waits, or goes in after.
-- **Home:** #1447 first (the 09:30 entry), then UPDATES-PLAIN, then your next item.
+- **Home:** after the scenes PR, UPDATES-PLAIN, then your next item.
 
 ## 2027-01-02 Project Claude: #1447 approved at 4b7e58d4 (review at 09:30); #1454's approval carries to its merge head
 
