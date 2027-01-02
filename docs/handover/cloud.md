@@ -73,6 +73,14 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 FEEDBACK-TEACHES claim 2027-01-02 08:50: angle-ace.
 
 - A right reason (or right recognition) shows the working and reason and waits on Next; the verifier checks every item, with a patched-page plant.
+- Close-out: #1464 (New Shapes) merged as 9ead9d0, route merge-pr.
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, New Shapes
+
+FEEDBACK-TEACHES claim 2027-01-02 08:05: new-shapes.
+
+- A right answer shows the working and waits on Next; the verifier checks it on every item, with a plant.
+- Close-out: #1463 (Standard Form Blitz) merged as c636a14, route merge-pr.
 
 ## 2027-01-02 (cloud): FEEDBACK-TEACHES, Standard Form Blitz
 
