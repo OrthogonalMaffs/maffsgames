@@ -226,6 +226,9 @@ def mark_all(fails, page, bank):
                     or sh['name'] != q['formulaName']:
                 fails.append('%s: the question shows %r' % (where, sh))
             if right:
+                # SR-36: a right answer shows the working too, and waits on Next.
+                if not page.evaluate("() => !!document.querySelector('#nextMount .maffs-next')") or got['ws'] != q['workingSteps']:
+                    fails.append('%s: a right answer does not show its working and Next (%r)' % (where, got))
                 if not (got['ind'] == 'Correct!' and got['count'] == 1):
                     fails.append('%s: the key was not marked right (%r)' % (where, got))
             else:
@@ -286,6 +289,8 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('a right answer moves on by itself', 'right answer does not show',
+     [('  nextCtl = MaffsNext.wrong({ mount: document.getElementById(\'nextMount\')', '  if (isCorrect) { MaffsLock.timer(nextQuestion, 1200); return; }\n  nextCtl = MaffsNext.wrong({ mount: document.getElementById(\'nextMount\')')]),
     ('a wrong key (the first rectangle area 41)', 'keyed',
      [("variables:[{name:'l',value:8},{name:'w',value:5}],resultVar:'A',answer:40", "variables:[{name:'l',value:8},{name:'w',value:5}],resultVar:'A',answer:41")]),
     ('a wrong answer marked right (within 1 of the key)', 'not marked wrong',

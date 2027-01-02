@@ -310,7 +310,8 @@ def mark_checks(fails, page, bank):
             right = r['k'] == 0
             cls, key = r['cls'].split(), r['keycls'].split()
             if right:
-                ok = 'correct' in cls and 'wrong' not in cls and r['fb'].startswith('CORRECT!') and r['score'] == 10 and r['streak'] == 1
+                ok = ('correct' in cls and 'wrong' not in cls and r['fb'].startswith('CORRECT!') and r['score'] == 10 and r['streak'] == 1
+                      and r['next'] >= 1)   # SR-36: a right answer waits on Next too, with the explanation
             else:
                 ok = ('wrong' in cls and 'correct' in key and r['fb'] == 'WRONG!' and r['score'] == 0 and r['streak'] == 0
                       and r['next'] >= 1 and all('correct' not in c.split() and 'wrong' not in c.split() for c in r['others']))
@@ -392,6 +393,8 @@ def form_needed(q):
 
 
 PLANTS = [
+    ('a right answer moves on by itself', 'marking:', [('  MaffsNext.wrong({mount:document.getElementById(\'explanation\').parentNode,',
+     '  if(correct){ MaffsLock.timer(nextQ,1800); return; }\n  MaffsNext.wrong({mount:document.getElementById(\'explanation\').parentNode,')]),
     ('s1-002: x^1 keyed for x^(1/3) times x^(2/3)', 'notation:',
      [("correct:'x',\n    wrong:['x^{\\\\frac{2}{9}}'", "correct:'x^1',\n    wrong:['x^{\\\\frac{2}{9}}'")]),
     ('SR-17: x^-3 with no ask naming its form', 'form:',

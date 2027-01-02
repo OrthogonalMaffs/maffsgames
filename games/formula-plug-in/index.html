@@ -581,9 +581,13 @@ function submitAnswer() {
   if (isCorrect) {
     fi.className = 'feedback-indicator correct';
     fi.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Correct!';
-    ws.style.display = 'none';
     fp.className = 'feedback-panel flash-green';
     MaffsSay(fi.textContent.trim());
+    // SR-36 (FEEDBACK-TEACHES): the working shows after a right answer too
+    ws.style.display = 'block';
+    ws.innerHTML = q.workingSteps.map(step => {
+      return '<div>' + katex.renderToString(step, { throwOnError: false, displayMode: false }) + '</div>';
+    }).join('');
   } else {
     fi.className = 'feedback-indicator incorrect';
     fi.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg> Not quite — the answer is ' + q.answer;
@@ -604,12 +608,8 @@ function submitAnswer() {
     });
   });
 
-  // canon §7.6: a right answer moves on briskly; a wrong one shows the working and waits.
-  if (isCorrect) {
-    MaffsLock.timer(nextQuestion, 1200);
-  } else {
-    nextCtl = MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: nextQuestion });
-  }
+  // canon §7.6: right or wrong, the working shows and waits on Next.
+  nextCtl = MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: nextQuestion, floorMs: isCorrect ? 600 : undefined });
 }
 
 function nextQuestion() {
