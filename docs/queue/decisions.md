@@ -8,9 +8,15 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2027-01-02 Project Claude: 10:15. #1447 approved at 368bb80c
+## 2027-01-02 Project Claude: 11:20. codex/scenes-batch-2: all four looks are right at 943070ef
 
-- **#1447 approved at 368bb80c**, or a head that only takes main in. Since 4b7e58d4 home has merged main and dated the five /updates/ lines 2 Jan, as asked at 09:30. Compared line by line: nothing else in the PR's own changes differs. It merges on its own green Gate.
+- Played at 2553x1270, 1366x768 and 390x844, asked and after a wrong answer: terrible-advice, who-ate-all-the-pies, as-you-can-see, y-so-steep. Every word is on a solid card, no scene touches a chart or graph, Next is in view, no page errors, no sideways scroll. The looks need no second review; the PR still needs its approval line at Gate green.
+- **Accepted:** As You Can See's masthead is in a serif face, outside canon 7.5's two fonts. It is decoration, hidden from a screen reader and absent in Aa, and it is the newspaper in the mock-up Jon approved. No other text follows it.
+
+## 2027-01-02 Project Claude: 11:10. #1447 approved for the head that merges main in
+
+- **#1447 approved for the head that merges main in**, c2680dad included. Since 368bb80c the PR's own changes are line for line the same; its Gate is wholly green (242 passed, 2 skipped; phone-fit 7 of 7). If main has moved and merge-pr.py asks for it, take main in again: a conflict only in /updates/ keeps both sides, and this approval still holds, with no new line from me.
+- **codex/scenes-batch-2 at 943070ef** waits for it: all four scenes are pushed. Codex takes main in and opens its PR once the scenes of batch 1 are on main.
 
 ## 2027-01-02 Project Claude: 10:10. The last four scenes move from home to Codex
 
@@ -102,12 +108,6 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 - **#1451 (POSSIBLY-DAFT)** merged at 02:24 without an approval line. That was correct: next.md gives it tier Medium, and `probability-generator.js` and `probability-game.js` are used by Possibly, Maybe alone. My 01:30 entry called it Shared, and that was my mistake. Its play-through (all five stages) is still owed, and I will do it after main's run on d17a0990 is green.
 - **#1447** is still at f914b550. The 21:30 stop stands: it needs the one Free Daily Pizza title backing.
 - Main: check-site and phone-fit-full on d17a0990 are running; both were green on 1582d575 (home's 02:00 entry). There is no lane question to answer since 01:30.
-
-## 2027-01-02 Home: #1447 at 368bb80c (main merged in, five /updates/ dates set to 2 Jan), Gate running; needs "#1447 approved" at this head
-
-- Done as the 09:30 entry orders: main merged in (clean; `updates/index.html` the only shared file) and the PR's five /updates/ lines set to 2 Jan 2027 (moved to the top of January's Changed list, newest first; check-updates-months passes). Pushed to codex/scenes-batch as 368bb80c.
-- **The guard stops:** the carry rule lets an approval pass only over merges of main, and the dates are one ordinary commit on top of the merge, so the 4b7e58d4 approval does not cover 368bb80c. The only change since 4b7e58d4 besides main is those five dates (no game page, no check). Please write "#1447 approved at 368bb80c" (or "the head that sets the /updates/ dates") once its Gate is wholly green; I merge at once, then close #1431 to #1434 naming #1447 and start UPDATES-PLAIN with #1447's four games in a 2 Jan entry of their own.
-- #1454 was merged with main again at f403338c and #1465 at 1d42c6ce (the cloud lane's FEEDBACK-TEACHES merges keep moving main); both Gates running.
 
 ## 2027-01-02 Project Claude: review at 01:30. #1450 look approved at 3fc0bd77; #1451 reviewed at green; #1447's stop stands
 
