@@ -407,7 +407,7 @@ CALC_JS = """() => {
 }"""
 
 
-def load(patch_js=None, play=True, only=None):
+def load(patch_js=None, play=True, only=None, flow_patch=None):
     from playwright.sync_api import sync_playwright
     proc, base = bc.start_stub_server()
     try:
@@ -424,6 +424,10 @@ def load(patch_js=None, play=True, only=None):
             graphs, played = {}, {}
             played['__boxes__'] = page.evaluate(BOXES_JS)
             played['__calc__'] = page.evaluate(CALC_JS)
+            played['__work__'] = page.evaluate(WORK_JS)
+            if flow_patch:
+                page.evaluate(flow_patch)
+            played['__flow__'] = page.evaluate(FLOW_JS)
             for lvl, items in bank.items():
                 for s in items:
                     if not play or (only is not None and s['id'] not in only):
@@ -437,6 +441,162 @@ def load(patch_js=None, play=True, only=None):
     finally:
         proc.terminate()
         proc.wait()
+
+
+# SR-36 / canon 7.6 (FEEDBACK-TEACHES): every part has working, shown after a right answer, a wrong choice and a
+# revealed answer, and the part waits on Next. Every "=" and "\approx" in it is recomputed here from the model.
+WORK_JS = """() => Object.fromEntries(Object.values(Q).flat().map(q => [q.id,
+  Object.fromEntries([1,2,3,4].filter(n => q['sq' + n]).map(n => [n, working(q, n)]))]))"""
+
+FLOW_JS = """() => {
+  const realTimeout = window.setTimeout; window.setTimeout = () => 0;
+  const out = [];
+  try {
+    MaffsLock.FRESH_MS = 0;
+    for (const q of [Q.core[0], Q.alevel[0], Q.level4[0]]) {
+      G.questions = [q]; G.qIdx = 0; G.level = Q.core.includes(q) ? 'core' : Q.alevel.includes(q) ? 'alevel' : 'level4';
+      const order = q.sq_order.filter(n => n <= 3 || (n === 4 && G.level !== 'core'));
+      for (const n of order) {
+        const sq = q['sq' + n];
+        const tries = n === 2 ? ['right', 'wrong'] : ['right', 'hint'];
+        for (const how of tries) {
+          G.sqIdx = order.indexOf(n); loadSQ(q);
+          const fb = document.getElementById('sqFb');
+          if (n === 2) {
+            const opts = [...document.querySelectorAll('.mcq-btn')];
+            const b = opts.find(o => (o.textContent === sq.correct) === (how === 'right'));
+            if (!b) { out.push(q.id + ' sq2: no option to press'); continue; }
+            b.click();
+          } else if (how === 'right') {
+            document.getElementById('sqInput').value = sqMark(sq, '0').key;
+            if (n === 4) checkSQ4(); else checkNumSQ(n);
+          } else { useHint(n); }
+          const box = how === 'hint' ? document.getElementById('hintBox') : fb;
+          const w = box.querySelector('.working');
+          const where = q.id + ' sq' + n + ' (' + how + ')';
+          if (!w || !w.querySelector('.wl') || w.querySelector('.katex-error') || w.textContent.includes('\\\\(')) out.push(where + ': no working, or it does not render');
+          if (how !== 'hint' && (!fb.querySelector('.maffs-next') || G.sqIdx !== order.indexOf(n))) out.push(where + ': the part does not wait on Next');
+          MaffsLock.clearTimers();
+        }
+      }
+    }
+  } finally { window.setTimeout = realTimeout; }
+  return out;
+}"""
+
+MATHS_RE = re.compile(r'\\\((.+?)\\\)')
+
+
+def side_value(text, env):
+    """A side of a working equation: numbers, \\ln, powers, and the model's letters taken from env."""
+    t = text.strip().replace(r'\%', '/100').replace(r'\times', '*').replace(r'\div', '/').replace('N_0', 'K')
+    t = re.sub(r'e\^\{', 'exp{', t)
+    t = re.sub(r'\\ln\s*\(', 'log(', t)
+    t = re.sub(r'\\ln\s*([\d.]+)', r'log(\1)', t)
+    while 'exp{' in t:
+        i = t.index('exp{')
+        j = _braces(t, i + 3)
+        t = t[:i] + 'exp(' + t[i + 4:j - 1] + ')' + t[j:]
+    while '^{' in t:
+        i = t.index('^{')
+        j = _braces(t, i + 1)
+        t = t[:i] + '^(' + t[i + 2:j - 1] + ')' + t[j:]
+    t = re.sub(r'(?<![A-Za-z])k(?![A-Za-z])', 'K', t)
+    names = dict(exp=sp.exp, log=sp.log, E=sp.E)
+    for name in env:
+        names[name] = sp.Symbol(name)
+    expr = parse_expr(t, local_dict=names, transformations=TRANSFORMS)
+    letters = bool(expr.free_symbols)
+    val = expr.subs({sp.Symbol(k): v for k, v in env.items()})
+    if val.free_symbols:
+        raise ValueError('a letter with no value in %r' % text)
+    return float(val), letters
+
+
+def check_chain(span, env):
+    """Every '=' / '\\approx' of one maths span is true."""
+    parts = re.split(r'(=|\\approx)', span)
+    if len(parts) == 1:
+        return True
+    sides = [side_value(p, env) for p in parts[0::2]]
+    for k, op in enumerate(parts[1::2]):
+        (a, al), (b, bl) = sides[k], sides[k + 1]
+        if al or bl:      # a letter against figures: the constant may be shown rounded to 4 s.f.
+            ok = abs(a - b) <= 6e-4 * max(abs(a), abs(b), 1e-9)
+        elif op == '=':
+            ok = abs(a - b) <= 1e-9 * max(abs(a), abs(b), 1)
+        else:
+            ok = round_as(sp.Float(a, 15), ('sf', 4)) == Decimal(parts[2 * k + 2].strip())
+        if not ok:
+            return False
+    return True
+
+
+def check_working(rep, scenarios, work):
+    for s in scenarios:
+        left, model = parse_model(s['modelLatex'])
+        var = next(v for v in model.free_symbols if v != K)
+        kval = recompute(s, 'sq3')[0] if K in model.free_symbols and re.search(r'find (?:the value of )?k\b|confirm N₀', s['sq3']['prompt']) else None
+        if kval is None and K in model.free_symbols:
+            cond = re.search(r'Given (?:that )?(\w+) = ' + NUM + r' when (\w) = ' + NUM, s['sq3']['prompt'])
+            kval = sp.solve(sp.Eq(model.subs(var, number(cond.group(4))), number(cond.group(2))), K)[0]
+        f = model.subs(K, kval) if kval is not None else model
+        for n in (1, 2, 3, 4):
+            sq = s.get('sq%d' % n)
+            if not sq:
+                continue
+            lines = (work.get(s['id']) or {}).get(str(n)) or []
+            where = (s['id'], 'working (sq%d)' % n)
+            if not lines:
+                rep.fail(*where, 'no working')
+                continue
+            text = ' '.join(lines)
+            try:
+                env = {}
+                if n != 2:
+                    true, how = recompute(s, 'sq%d' % n)
+                    key = round_as(true, how) if how else to_decimal(true)
+                    at = re.search(r'(?:when|after) (\w) = ' + NUM, sq['prompt'])
+                    target = re.search(r'(?:when ' + str(left).replace('₀', '') + r' = |at least |find (?:the value of )?\w when \w+ = )' + NUM, sq['prompt'])
+                    if n == 4:
+                        v = number(re.search(r'(?:= |at least )' + NUM, sq['prompt']).group(1))
+                        x = [r for r in sp.solve(sp.Eq(f, v), var) if r.is_real][0]
+                    else:
+                        x = number((at or re.search(r'when (\w) = ' + NUM, sq['prompt'])).group(2))
+                        v = f.subs(var, x)
+                    env = {str(var): x, left: v}
+                    if kval is not None:
+                        env['K'] = kval
+                    elif n == 3 and re.search(r'find k\b', sq['prompt']):   # the letter is only in the question
+                        env['K'] = sp.Rational(str(sq['answer']))
+                    last = re.split(r'=|\\approx', MATHS_RE.findall(lines[-1])[-1])[-1].strip()
+                    want = sp.ceiling(x) if 'least whole number' in sq['prompt'] else key
+                    if abs(float(last) - float(want)) > 1e-9 * max(abs(float(want)), 1):
+                        rep.fail(*where, 'ends on %s, the answer is %s' % (last, want))
+                else:
+                    m = re.search(r'([\d.]+)\^\{?[A-Za-df-z]', s['modelLatex'].replace(r'\times', ' '))
+                    if s['modelLatex'] == 'C = e^y':
+                        continue
+                    if m:
+                        b = Decimal(m.group(1))
+                        pct = re.search(r'a (rise|fall) of ([\d.]+)% each time', text)
+                        if b < 2:
+                            if not pct or Decimal(pct.group(2)) != abs(b - 1) * 100 or (pct.group(1) == 'rise') != (b > 1):
+                                rep.fail(*where, 'the percentage change does not follow from %s' % b)
+                        elif 'So it is %s times as big each time.' % b not in text:
+                            rep.fail(*where, 'the multiplier %s is not stated' % b)
+                    else:
+                        r = re.search(r'e\^\{(-?[\d.]+)', s['modelLatex'])
+                        r = float(r.group(1))
+                        if ('negative, so it decays' in text) != (r < 0) or ('positive, so it grows' in text) != (r > 0):
+                            rep.fail(*where, 'the direction does not follow from the rate %s' % r)
+                for span in MATHS_RE.findall(text):
+                    if n == 2 and re.search(r'[A-Za-z]', re.sub(r'\\[a-z]+', '', span)):
+                        continue
+                    if not check_chain(span, env):
+                        rep.fail(*where, 'not true: %s' % span)
+            except Exception as ex:  # noqa: BLE001
+                rep.fail(*where, 'cannot read the working (%s): %s' % (ex, text[:150]))
 
 
 def sweep_fails(rep, bank, html):
@@ -545,6 +705,20 @@ def selftest(bank, graphs, played):
         ok = ok and caught
         lines.append('  self-test %-34s %s' % (name, ('caught: ' + cm['__calc__'][0][:90]) if caught else '*** MISSED ***'))
     scen = [s for lvl in bank.values() for s in lvl]
+    # FEEDBACK-TEACHES: a wrong figure, no working, and a part that moves on by itself must each be caught
+    one = [s for s in scen if s['id'] == 'CM1']
+    wrong = {'CM1': {k: [ln.replace(r'\approx ', r'\approx 1') for ln in v] for k, v in played['__work__']['CM1'].items()}}
+    rep = Report()
+    check_working(rep, one, wrong)
+    caught = bool(rep.fails)
+    ok = ok and caught
+    lines.append('  self-test %-34s %s' % ('working: a wrong figure', 'caught' if caught else '*** MISSED ***'))
+    for name, patch in (('working: not shown', "window.workingHTML = function () { return ''; };"),
+                        ('working: the part moves on by itself', "window.waitNext = function (fb, q) { G.sqIdx++; loadSQ(q); };")):
+        _, _, fl = load(play=False, flow_patch='(() => { %s })()' % patch)
+        caught = bool(fl.get('__flow__'))
+        ok = ok and caught
+        lines.append('  self-test %-34s %s' % (name, ('caught: ' + fl['__flow__'][0][:90]) if caught else '*** MISSED ***'))
     for name, sid, tag in (('old sq1 band (CM1 735, 736 accepted)', 'CM1', 'marking (sq1 up)'),
                            ('old sq4 band (L4_1, 0 accepted)', 'L4_1', 'marking (sq4 zero)')):
         rep = Report()
@@ -569,6 +743,9 @@ def main():
     sweep_fails(rep, bank, open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'games', 'growth-and-decay', 'index.html'), encoding='utf-8').read())
     scenarios = check_bank(rep, bank, graphs, args.verbose)
     check_played(rep, scenarios, played)
+    check_working(rep, scenarios, played['__work__'])
+    for f in played['__flow__']:
+        rep.fail('FLOW', 'working and Next', f)
     for f in played.get('__boxes__', []):
         rep.fail('BOX', 'answer box', f)
     for f in played.get('__calc__', []):

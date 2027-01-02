@@ -321,6 +321,74 @@ SWEEP_JS = r"""() => {
   });
   return out;
 }"""
+# SR-36 / canon 7.6 (FEEDBACK-TEACHES): every item, right or wrong, shows its working and waits on Next.
+WORK_JS = r"""() => {
+  window.setTimeout = () => 0; window.setInterval = () => 0; MaffsLock.FRESH_MS = 0;
+  const out = [];
+  for (const lv of ['alevel', 'alevel2']) QUESTIONS[lv].forEach((q, i) => {
+    for (const pick of [q.correct, q.d[0]]) {
+      questions = [q]; qIdx = 0; totalQ = 1; level = lv; score = 0; correctCount = 0; streak = 0;
+      document.getElementById('progress').innerHTML = '<div class="pip current"></div>';
+      showQ();
+      [...document.querySelectorAll('#options .opt-btn')].find(x => x.dataset.val === pick).click();
+      const w = document.querySelector('#fb .worked'), how = pick === q.correct ? 'right' : 'wrong';
+      if (!w || w.querySelectorAll('.wl').length !== (q.w || []).length || !(q.w || []).length) out.push([lv, i, how, 'no working shown']);
+      else if (w.querySelector('.katex-error') || [...w.querySelectorAll('.wl')].some(l => !l.textContent.trim())) out.push([lv, i, how, 'a line does not render']);
+      if (!document.querySelector('#after .maffs-next')) out.push([lv, i, how, 'no Next']);
+      MaffsLock.clearTimers();
+    }
+  });
+  return out;
+}"""
+
+
+def check_working(fails, bank):
+    """Every '=' between two stretches of figures is recomputed, and each working reaches its key."""
+    flat = lambda t: re.sub(r'\\text\{So \}|\\text\{|\}$|\s+', '', t)
+    for lv, items in bank.items():
+        for i, q in enumerate(items):
+            lines = q.get('w') or []
+            where = 'working %s[%d]' % (lv, i)
+            if not lines:
+                fails.append(where + ': no working')
+                continue
+            prev = None
+            for ln in lines:
+                maths = []
+                k, run = 0, ''
+                while k < len(ln):
+                    if ln.startswith('\\text{', k):
+                        _inside, k = group(ln, k + 5)
+                        maths.append(run)
+                        run = ''
+                        continue
+                    run += ln[k]
+                    k += 1
+                maths.append(run)
+                for m in maths:
+                    if not m.strip():
+                        continue
+                    sides = m.split('=')
+                    vals = []
+                    for side in sides:
+                        if re.search(r'[A-Za-df-wyz!]', re.sub(r'\\[a-z]+', '', side)) or '\\cdots' in side or '\\binom{n' in side:
+                            vals.append(None)
+                            continue
+                        if 'x' in side or not side.strip():
+                            vals.append(None)
+                            continue
+                        try:
+                            vals.append(read(side.replace('\\,', '')))
+                        except ValueError:
+                            vals.append(None)
+                    nums = [v for v in vals if v is not None]
+                    if any(not same(v, nums[0]) for v in nums[1:]):
+                        fails.append('%s: not true: %s' % (where, m.strip()))
+            key = flat(q['correct'])
+            if key not in flat(lines[-1]) and key not in flat(''.join(lines[-2:])):
+                fails.append('%s: the working never reaches the key %r: %r' % (where, q['correct'], lines[-1]))
+
+
 # Answer once (canon 7.6.0, MaffsLock; binomial-blaster-t5-017): with the real 300 ms window, the key clicked and then Enter three times
 # on it counts once, and the results screen submits once.
 LOCK_JS = r"""async () => {
@@ -376,6 +444,11 @@ def play(fails, html):
             page.wait_for_function('typeof QUESTIONS !== "undefined" && typeof katex !== "undefined"', timeout=15000)
             for lv, i, pick, what in page.evaluate(SWEEP_JS):
                 fails.append('%s[%d] in Chromium: option %s %s' % (lv, i, pick, what))
+            page.reload(wait_until='load')
+            page.wait_for_function('typeof QUESTIONS !== "undefined" && typeof katex !== "undefined"', timeout=15000)
+            for lv, i, how, what in page.evaluate(WORK_JS):
+                fails.append('working %s[%d], answered %s: %s' % (lv, i, how, what))
+            check_working(fails, bank)
             browser.close()
             if errors:
                 fails.append('page errors: %s' % '; '.join(errors[:3]))
@@ -395,6 +468,8 @@ PLANTS = [
     ('alevel2[45]', "s1-001: 'r > n' offered", "'r \\\\text{ must be negative}'", "'r > n'"),
     ('alevel2[47]', "s1-002: 'Is undefined' offered", "'\\\\text{Converges to } \\\\tfrac{1}{2}'", "'Is undefined'"),
     ('alevel2[40]', 's1-003: a x n offered a+n, 6a, n', "correct:'6',d:['1','12','-6']", "correct:'6',d:['a+n','6a','n']"),
+    ('working', 'SR-36: a wrong sum in the working', "\\\\dfrac{5 \\\\times 4}{2 \\\\times 1} = 10'", "\\\\dfrac{5 \\\\times 4}{2 \\\\times 1} = 11'"),
+    ('working', 'SR-36: the working not shown', "q.w.forEach(l=>w.appendChild(workLine(l)));", ""),
     ('overlay', 'worked example 6C2 = 30', "\\\\times 24} = 15'", "\\\\times 24} = 30'"),
 ]
 

@@ -219,6 +219,8 @@ body:not(.accessible)[data-scene] .check-btn:disabled{background:var(--scene-dis
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/session-length.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/scroll.js"></script>
+<script src="../../schools/assets/next-control.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game.
 {
   "ready": "document.getElementById('gameScreen').classList.contains('active')",
@@ -354,6 +356,7 @@ body:not(.accessible)[data-scene] .check-btn:disabled{background:var(--scene-dis
 
   <!-- SCREEN-READER: the live region is a wrapper that is always rendered; the message inside is display:none until shown -->
   <div aria-live="polite"><div class="stage-feedback" id="stageFeedback"></div></div>
+  <div id="stageNext"></div>
   <div class="explanation-panel" id="explanationPanel">
     <div class="explanation-title">Explanation</div>
     <div class="explanation-text" id="explanationText"></div>
@@ -870,7 +873,7 @@ function checkStage1() {
     document.getElementById('sumWarning').classList.remove('show');
     document.getElementById('stage1Tiles').innerHTML = '';
     document.getElementById('checkStage1').style.display = 'none';
-    MaffsLock.timer(() => transitionToStage2(), 800);
+    stageNext(600);
   } else if (stage1Attempts >= 2) {
     // Reveal correct answers
     stage1Perfect = false;
@@ -886,11 +889,11 @@ function checkStage1() {
         cell.style.cursor = 'default';
       }
     });
-    showStageFeedback('Correct values revealed', 'bad');
+    showStageFeedback('Correct values revealed. ' + tableWorking(), 'bad');
     document.getElementById('sumWarning').classList.remove('show');
     document.getElementById('stage1Tiles').innerHTML = '';
     document.getElementById('checkStage1').style.display = 'none';
-    MaffsLock.timer(() => transitionToStage2(), 1200);
+    stageNext();
   } else {
     stage1Perfect = false;
     showStageFeedback('Some values are incorrect. Try again.', 'bad');
@@ -1585,7 +1588,24 @@ function showStageFeedback(msg, type) {
   el.className = 'stage-feedback show ' + type;
 }
 
+// SR-36: how the missing probabilities are found, from the item's own table (exact fractions).
+function tableWorking() {
+  const missing = currentQ.table.map((r, i) => i).filter(i => !currentQ.table[i].given);
+  const given = completedTable.filter((r, i) => currentQ.table[i].given).reduce((a, r) => ratAdd(a, r.pr), { n: 0, d: 1 });
+  const rest = ratAdd({ n: 1, d: 1 }, { n: -given.n, d: given.d });
+  const each = missing.map(i => 'P(X = ' + formatX(completedTable[i].x) + ') = ' + valPlain(completedTable[i].pr)).join(', ');
+  if (currentQ.kValue !== undefined) return 'The probabilities add up to 1, which gives k = ' + currentQ.kValue + ', so ' + each + '.';
+  const start = 'The probabilities add up to 1, so the missing ones add up to 1 \u2212 ' + valPlain(given) + ' = ' + valPlain(rest);
+  return missing.length === 1 ? start + ', so ' + each + '.' : start + '. The clue in the question splits that: ' + each + '.';
+}
+// A finished table stays until the student moves on (canon 7.6): Next, never a timer.
+function stageNext(floor) {
+  MaffsNext.wrong({ mount: document.getElementById('stageNext'), label: 'Work out E(X) \u2192',
+                    floorMs: floor, onAdvance: transitionToStage2 });
+}
+
 function hideFeedback() {
+  MaffsNext.clear(document.getElementById('stageNext'));
   document.getElementById('stageFeedback').className = 'stage-feedback';
 }
 

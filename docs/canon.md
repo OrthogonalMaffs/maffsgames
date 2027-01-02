@@ -2028,6 +2028,14 @@ at 5m17s of 6m; each fix was another hand-made group (B5, E2), which only bought
   run-all change warns (Jon, 21 Oct). **Why:** runner speed differs by about 25% between regions; #526's Shape Shifter,
   unchanged, took 163 s on its PR and 205 s on main (Content verifiers 34 at 82%), the timings job refused the pack and
   main went red, blocking every merge, while the group's timeout (6 minutes) was far off (PR-MEASURED's replay).
+- **The play checks play what changed** (CHECK-DIET, Jon, 2 Jan 2027). `check-large-screen.py`, `check-answer-lock.py` and
+  tier 3 play only the games a pull request or a push to main touches (`ci-deps.py play_games()`: a game's own files, its
+  verifier, its entry in `data/large-screen.json`, its roster row, or a file its page loads). A change to a play check's
+  own code, to CI, or to an unknown path plays every game, as does the nightly. The one switch is `MAFFS_GAMES`, read by
+  `ci_shards.py`. A partial selection is packed on its own, so one game does not start the library's jobs. Accepted limit:
+  a fault in a game the pull request did not touch is found by the nightly. `check-large-screen.py` plays each page at
+  2560x1310, normal and Aa (Firefox and WebKit for `POINTER_VERIFIED` only); whole sessions and the other sizes were
+  retired (in a week they found two Next buttons 11 and 14 px low for most of its 232 machine minutes).
 - **A long verifier's parts are chosen by `ci-groups.py` from its work units' times, never by hand** (SHARD, Jon's
   contract 27 Oct 2026). The verifier declares `# ci-shards: [<tier> |] <label> | <args> | <parts until timed>`, lists
   its work as named units and runs the slice `--shard i/k` gives it (`scripts/ci_shards.py`, re-exported by
