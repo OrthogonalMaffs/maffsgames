@@ -1094,9 +1094,8 @@ const multiplier = 1;
   }
 
   updateScorebar();
-  // canon 7.6: correct advances briskly, wrong waits for the student.
-  if(correct){ MaffsLock.timer(nextQ,2000); }
-  else { MaffsNext.wrong({mount:document.getElementById('explanation').parentNode, onAdvance:nextQ}); }
+  // SR-36 (FEEDBACK-TEACHES): right or wrong, the explanation waits on Next (canon 7.6).
+  MaffsNext.wrong({mount:document.getElementById('explanation').parentNode, onAdvance:nextQ, floorMs:correct?600:undefined});
 }
 
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
@@ -1933,7 +1932,8 @@ waitForKaTeX(buildRefPanels);
       if (!choose) addLine(ansTex, '3 s.f.');
       setMsg('good', '✓ Correct! (+' + gain + ')' + (choose ? ' ' + choose.okMsg : ''), 'correct');
       updateBar();
-      MaffsLock.timer(nextSolveQ, 2000);
+      // SR-36: the chain of working stays up until Next.
+      MaffsNext.wrong({ mount: $('solveBox'), onAdvance: nextSolveQ, floorMs: 600 });
       return;
     }
     sStreak = 0;
