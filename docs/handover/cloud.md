@@ -70,6 +70,8 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 ## 2027-01-01 (cloud): BIGGER-BIT-LOOK, the party table (Medium)
 
+Close-out: #1448 (PROCESS-JAN 4) merged as dbeea08, route merge-pr --await-approval (approved at f0e0bbb).
+
 Gingham, bunting, a napkin for the question and working, and the student's number line iced on a cake (page CSS and inline SVG only; MaffsInequalityLine is unchanged, so no Shared part). Filled end: a cherry with a stalk; not included: a ring of icing. After a marked cake line, right or wrong, the plain exam line is drawn under it. Worked examples and Stages 5 and 6 keep the ordinary line and graph. Aa is plain. Bunting is left off screens 760 px tall or less. Owed: Project Claude plays all six stages.
 
 ## 2027-01-01 (cloud): CHECK-ROOM, the full check set down from 256 jobs to 232 (Shared: Gate files)
