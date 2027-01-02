@@ -361,7 +361,7 @@ body:not(.accessible)[data-scene] .paper-masthead{display:block;margin:0 0 .35re
     var maxLines = Math.max.apply(null, wrapped.map(function (l) { return l.length; }));
     labels.forEach(function (l, i) {
       var off = tooWide && i % 2 ? 14 : 0;
-      wrapped[i].forEach(function (t, k) { svg.appendChild(el('text', { x: xs[i].toFixed(1), y: yBase + off + 12 + 14 * k, 'text-anchor': 'middle', 'data-cat': l }, t)); });
+      wrapped[i].forEach(function (t, k) { svg.appendChild(el('text', { x: Math.max(xs[i], 34 + tw(t) / 2).toFixed(1), y: yBase + off + 12 + 14 * k, 'text-anchor': 'middle', 'data-cat': l }, t)); });
     });
     return yBase + 14 * maxLines + (tooWide ? 14 : 0) + 4;
   }
