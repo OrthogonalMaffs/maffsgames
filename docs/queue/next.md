@@ -79,12 +79,12 @@ Jon played both and said yes, 2 Jan, 17:05: "Bigger bit is also much better, I'm
 
 What, for each: the same files as RTFQ-LIST (#1385, ab5ac34d8), so nothing is missed: portal card with the New badge, sitemap, leaderboard hub (every stage board, out of NOT_ON_HUB), spec map, the roster row moved out of Unlisted with "Look signed off by Jon, 2027-01-02." and the counts, the scripts' unlisted lists, the todo row, and an /updates/ line dated the UK date of the merge. If /essentials/ has a topic section it belongs in, a card there too (Bigger Bit's stages 1 to 4 are Foundation; 5 and 6 are Higher, and the card says so). No change to questions, lines, scores or events.
 
-1. **BIGGER-BIT-LIST: now, before ICE-CREAM-LOOK.** GCSE, Algebra. Cover: the one it shows (docs/art/covers/bigger-bit.webp). Card line: "Someone got the bigger slice. Prove it." Spec map: inequalities only, the rows its six stages truly practise, named in the PR for Project Claude to check. Calculator: whatever the page declares; if it declares none, the row stays untagged.
+1. **BIGGER-BIT-LIST: now.** GCSE, Algebra. Cover: the one it shows (docs/art/covers/bigger-bit.webp). Card line: "Someone got the bigger slice. Prove it." Spec map: inequalities only, the rows its six stages truly practise, named in the PR for Project Claude to check. Calculator: whatever the page declares; if it declares none, the row stays untagged.
 2. **POSSIBLY-MAYBE-LIST: waits for two things.** Codex's large-screen PR (codex/big-screens-four) merged, because Jon said it "needs to be bigger"; and its cover, #1477, approved by Jon on 2 Jan. KS3 and GCSE, Statistics, no calculator. The cover also becomes its start picture, as Bigger Bit's did. Card line: "Pythagoras the hamster is 142% sure he's good at this." Spec map: probability only, rows named in the PR.
 
 ## HOME ORDER (Project Claude, 2 Jan 2027, 15:50)
 
-1. GREEK-LINES. 2. BIGGER-BIT-LIST. 3. ICE-CREAM-LOOK. 4. POSSIBLY-MAYBE-LIST once its two waits are over. 5. BIG-SCREENS after Codex's four. CALC-SKILLS-2 has only the PLUS pair left, which waits for Casio's guide from Jon.
+1. GREEK-LINES. 2. BIGGER-BIT-LIST. 3. ICE-START. 4. POSSIBLY-MAYBE-LIST once its two waits are over. 5. BIG-SCREENS after Codex's four. CALC-SKILLS-2 has only the PLUS pair left, which waits for Casio's guide from Jon.
 An ID named in an entry and not listed in this file (TYPE-READY, SETTINGS-FIVE, SCENES-THREE, BUS-REPLAY and so on) is finished; its text is in this file's history at 9b63429f.
 
 ## CLOUD ORDER (Project Claude, 2 Jan 2027, 15:50)
@@ -122,13 +122,9 @@ Page: games/its-all-greek-to-me/index.html; bank from tools/its-all-greek-to-me/
 Limits: no question, value or answer changes; no start picture (Jon, 21 Dec: the alphabet is enough). The cursor in the answer box is TYPE-READY's.
 Done when: merged, and Project Claude has played all three stages.
 
-## ICE-CREAM-LOOK: I Dropped My Ice Cream is played in the parlour (lane: home, by exception; tier: Medium; after GREEK-LINES; one PR; Project Claude, 31 Dec 2026)
+## ICE-START: the stages show on I Dropped My Ice Cream's start screen (lane: home; tier: Small; before the game is listed; Project Claude, 2 Jan 2027)
 
-Jon approved the mock-up, 31 Dec, 19:14: the rules of BUS-REPLAY item 12 hold (real controls and headings kept, Aa plain, contrast 4.5 to 1, no movement under reduced motion, site bar, top bar and Next do not move, CSS and inline SVG in the page only, start and results screens carry it too). Mock-up: branch art/four-settings-mockup, docs/art/mockups/four-settings.png and .html (?k=2).
-- A striped awning under the top bar, pale parlour stripes, a counter along the bottom; the question, diagram, formulas, answer box and feedback are on one chalkboard in a wooden frame, the formulas set out like a menu in KaTeX.
-- Every diagram redrawn in chalk colours from the same values and to the same true ratios. A cone that is an ice cream has its scoop and wafer; a pipe, tin or lampshade does not. Labels stay clear of the lines.
-Limits: no question, value, answer or wording changes; Jon's picture and lines kept. Which formulas show at which stage is unchanged.
-Done when: merged, and Project Claude has played every stage at both levels.
+Page: games/i-dropped-my-ice-cream/index.html. At 2553x1270 and 1366x768 the title board and Jon's picture fill the start screen, and no stage button shows until you scroll. As in It's All Greek to Me (GREEK-LINES): the picture goes beside or smaller so the level buttons and the stages show at both sizes without scrolling, in two columns if they need it. Phones may scroll. The picture stays whole, and nothing else changes.
 
 ## SETTINGS: every new game is played somewhere (lane: home; tier: Small; docs only; any gap; Project Claude, 31 Dec 2026)
 

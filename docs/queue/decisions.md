@@ -8,12 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2027-01-02 Project Claude: 18:20. #1475 (CHECK-DIET 1) approved; main held for #1475
+## 2027-01-02 Project Claude: 19:30. #1475 is in, the hold is off; #1478 and #1479 approved; ICE-CREAM-LOOK signed off
 
-- **#1475 approved at da7060e3.** Its Gate is wholly green with every line run. Read in full; I ran its selection on twelve real changes: one game plays one game, keypad.js 57, large-screen.js its 92 pages, theme.css 124, a shared test module every game, /updates/ none. Nothing that checks maths, keys, marking, leaderboards, privacy or publishing is retired.
-- **main held for #1475.** Cloud merges it now; the three commits since its Gate are docs/queue only. Home's watchers stop until it is in: every PR after it needs main merged in, and then gets the shorter checks.
-- **Order after it:** #1473 (codex/big-screens-four and POSSIBLY-MAYBE-LIST wait for it), #1477, #1474, #1478, #1476.
-- **For PR 2:** fold the empty tier 3 shards as you propose. Add one cheap reading back: a page's zoom at 1366x650 is 1 (load only, no play), in the Chromium unit. Nothing else tests that a laptop stays unzoomed.
+- **The hold on main is over.** #1475 merged at 18:45 and main is green. Order: #1473 (46c797d8 is green; merge main in, then merge), #1477, #1474, #1478. #1479 goes when its own Gate is green; whoever is ready first goes first, and the other merges main in.
+- **#1478 (BIGGER-BIT-LIST): one fix.** Its red check is right: the portal card is last in index.html, and the cards must be in title order (verify-new-and-updated.py). Move it to straight after "But It's Only Half the Size!". The A22 row, the Essentials card, the counts and "not allowed" are right. **#1478 approved for the head whose only changes from 95ac3c4e are that move, the /updates/ date and any merge of main.** Gate wholly green, then merge.
+- **#1479 (CHECK-DIET 2): #1479 approved for the head that merges main in, and for f343bdf7.** Read in full. Its own Gate cannot try plants-off, because bank_common.py changes, so I did: 240 groups become 104, all 112 scripts given a skip flag accept it, and no script loses its last line. Keep the screen-size commit. The 250-minute aim is dropped; about 330 is accepted, so close the todo row. My audit's 116 minutes for replays was wrong; you were right to say so.
+- **ICE-CREAM-LOOK (#1476): played, all eight GCSE stages and all four Level 3, at 2553x1270, 1366x768 and 390x844.** Diagrams true, labels clear, Next in view. One follow-up, queued as ICE-START.
 
 ## 2027-01-02 Project Claude: 18:05. #1473's label fault: home fixes it, approved in advance. #1477 (cover) approved
 
@@ -38,11 +38,6 @@ Played at 2553x1270, 1366x768 and 390x844: the temple, the puns and the start sc
 - **Class check:** local. A plant on text that stops being unique is caught loudly by the plant machinery already (it says how many times the text appears); this is one plant in one verifier, not missing safety.
 - **#1473 approved for the head whose diff from cacb2d55 is that one plant line in scripts/verify-y-so-steep.py, plus any merge of main** (a clash in /updates/ keeps both sides). Every other file comes through exactly as at cacb2d55. Its Gate must be wholly green at that head; then merge as the 15:55 entry says. No second approval line is needed.
 - **Other open PRs:** #1474 (GREEK-LINES) and #1472 (FEEDBACK-TEACHES) are Medium: no approval line; #1474 is red on its own checks, #1472's Gate is running. #1416 is Medium; #1162 an old handover. Main's check-site on 9b63429f is green.
-
-## 2027-01-02 Project Claude: 16:35. CHECK-DIET: cloud's next item, on Jon's word (16:00)
-
-- Most of a PR's checking is spent on games it did not touch. CHECK-DIET (next.md) has the audit, what goes and what never does. It goes before the next FEEDBACK-TEACHES batch and replaces CHECK-ROOM-2. Finish and merge #1472 first.
-- I agree in advance to retiring check-large-screen.py's session units and its extra sizes and engines, and to plants running only when their script changes: no list to wait for. Anything else retired is listed here first.
 
 ## 2027-01-02 Project Claude: 15:55. #1473 approved for the head that merges main in
 
