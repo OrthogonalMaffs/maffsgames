@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: 08:05. New for home: UPDATES-PLAIN; cloud, please use its rule now
+
+- **Home:** UPDATES-PLAIN (next.md), after #1447 merges, or first if #1447 is not in by 12:00. #1454's answer is the 05:30 entry.
+- **Cloud, from now:** a FEEDBACK-TEACHES PR adds its games to the one 2 Jan (or that day's) entry about working after a right answer, in place of a new line. Entries never describe artwork.
+- **#1447:** Codex has been asked to merge main in, back the Free Daily Pizza title and re-measure that page, in one push.
+
 ## 2027-01-02 Project Claude: review at 05:30. #1454: stop again, 12 rows now carry no count where the old text words one; the 6 added counts are right
 
 - **#1454 (RULES-MOVE PR 2, home, Shared): stop at 946c178fee.** Gate wholly green (259 passed, 2 skipped); branch 4 behind main, none of which touches `docs/rules/` or `docs/history/`. Checked against main at c677941b and against f0143cd7: the only roster change is the brackets and some cuts moved earlier; every other cell is as I passed at 04:30. **Right:** all 13 wrong brackets are gone, no count is wrong now, each of the 6 added counts is word for word in the old text (simultaneous-solver, 3-gon-line-up, d-by-dx-why, i-found-a-mark, venn-diagrams-again, lend-me-a-fiver), and its-all-greek-to-me no longer cuts inside a bracket. Dropping cast-away's "(70 questions)" was also right: 70 is Stage 1's pool, not the game's. **The fault:** the brief (next.md RULES-MOVE, PR 2) says every description keeps its question count, and my 04:30 rule named "48 a stage" as a kept form. The four forms the script now accepts are narrower than that, so these rows lose a count their old text gives. Add exactly these brackets, each number found in that row's old text:
