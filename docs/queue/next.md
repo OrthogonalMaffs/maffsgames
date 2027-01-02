@@ -6,6 +6,21 @@ Each item is a title line, then a plain-English brief of about ten lines (what t
 
 A lane takes the first item for its lane and, in the same direct commit, moves it under "## In progress (<lane>)". It deletes the item from this file when its PR merges.
 
+## UPDATES-PLAIN: What's changed says what changed, never what the artwork looks like (lane: home; tier: Shared; one small PR; Project Claude, 2 Jan 2027)
+
+Why: Jon, 1 Jan, 20:24, on the Prime or Composite entry: "not really the wording we should use". Yes to this wording and rule, 2 Jan, 07:58. Cause: the rule asks for plain words but not whose point of view, so each look PR described its own scenery.
+When: after #1447 merges, because it adds lines to the same list. If #1447 is not in by 12:00 on 2 Jan, go first, and #1447 takes main in.
+1. **/updates/, January, Changed.** Replace every 1 Jan entry about a game's look (the thirteen now there, and #1447's four) with the two below, game names linked, in this order. Keep the 1 Jan entries that are not about a look.
+   - "**1 Jan 2027: A new look for these games.** Each one is now set somewhere that suits it. The questions and scoring are the same, and the Aa button still gives you the plain version: Prime or Composite, Factor Race, Some Thingies, Whose Side Are You On?, Maths Court, Bearing Blitz, Decimal Detective, Four Quadrant Explorer, 3-gon Line-up, It's Just Base 60, Bruv, Maffs It, Then Plot It, Bruv, Screening Room, It's on Sale!, The Bracket Factor and Seven Bridges." Add #1447's four games if they are live.
+   - "**1 Jan 2027:** Every run of Seven Bridges now ends with Euler's original puzzle, the seven bridges of Königsberg. Once you've answered a puzzle, the map turns into a graph, so you can see the maths behind it."
+2. **Fixed:** "**1 Jan 2027:** In Maths Court, the "Exit game" button is easier to read."
+3. **2 Jan, Changed.** One entry in place of the separate ones about working after a right answer: "**2 Jan 2027:** These games now show you the working after a right answer too, and wait until you press Next:" and then every such game, linked. Keep Probability Pioneer's own entry, and Tax Theft's second sentence as its own entry. A later PR of the same kind on the same day adds its games to this entry.
+4. **Some Thingies, 2 Jan:** "**2 Jan 2027:** In Some Thingies, the pictures in Stage 4 are bigger on a big screen."
+5. **The rule.** In AGENTS.md's existing /updates/ bullet (not a new one): say what changed for the person playing or teaching, in one or two sentences; never describe the artwork; the same kind of change on the same day shares one entry. Reason in canon §12. Keep AGENTS.md under its warning size.
+6. **docs/rules/project-claude.md, Design:** it still says games above GCSE are dark and the portal is white and navy. Make both match canon §7.5: one cream palette for every game (Jon, 11 Dec 2026), and the front pages from site.css.
+Limits: no other month, no game page. Every claim in an entry stays true of the live game.
+Done when: check-updates-months.py and check-context-size.py pass, and every game named links to its page.
+
 ## OVERNIGHT: work a cloud session may do while no one is awake (kept by Project Claude; Jon, 22 Dec 2026, 11:20)
 
 A scheduled cloud session ("MaffsGames overnight lane", 00:41 and 03:41 UK, from 23 Dec 2026) works down this list. A daytime lane may take these too; whoever starts an item first owns it.
