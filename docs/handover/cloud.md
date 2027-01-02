@@ -74,6 +74,18 @@ Close-out: #1448 (PROCESS-JAN 4) merged as dbeea08, route merge-pr --await-appro
 
 Gingham, bunting, a napkin for the question and working, and the student's number line iced on a cake (page CSS and inline SVG only; MaffsInequalityLine is unchanged, so no Shared part). Filled end: a cherry with a stalk; not included: a ring of icing. After a marked cake line, right or wrong, the plain exam line is drawn under it. Worked examples and Stages 5 and 6 keep the ordinary line and graph. Aa is plain. Bunting is left off screens 760 px tall or less. Owed: Project Claude plays all six stages.
 
+## 2027-01-01 (cloud): PROCESS-JAN 4, times warn and never turn a run red (Shared: Gate files)
+
+Also fixed: merge-pr.py named the oldest green run it looked at as the one judged (seen on #1446); the decision was right.
+Close-out: #1446 (BIGGER-BIT-REPLAY item 6) merged as b19baa7, route merge-pr --await-approval (approved at cf7329b).
+
+ci-groups.py: a line over the per-line limit and a group over budget (past 100% included) warn in --check,
+--check-measured, --worst-case and the timings job, which writes the pack and lists them; only the job timeout and the
+matrix cap fail; the setup-only exit 2 is gone. Pinned KaTeX and fonts changed upstream warn on every run; whoever sees
+the warning adds one ASSET-DRIFT todo row (the workflow writes none). Owed to home: canon §7.8.1 still says these fail.
+Close-out: #1442 (PROCESS-JAN 1-3) merged as 6d8299d, route merge-pr --await-approval (approved at 9f2fd50).
+
+
 ## 2027-01-01 (cloud): CHECK-ROOM, the full check set down from 256 jobs to 232 (Shared: Gate files)
 
 Main 6d8299d went red in "CI timings and pack": the pack came to 258 groups, past GitHub's 256. check-large-screen.py was

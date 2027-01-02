@@ -345,22 +345,12 @@ jobs:
           for attempt in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
             # Record the run into the 5-run history, repack from the medians, and write the timings and the pack
-            # only if that pack passes --check; otherwise nothing is written and the job fails (CI-TIMINGS-MEDIAN),
-            # unless the pack passes at the previous median setup: then only a slower setup refused it, and the job
-            # warns and commits nothing (exit status 2; PER-LINE-LIMIT, canon 7.8.1). Only the group rule (past 100%
-            # since MAIN-WARN; a group past 80% is a warning listed under over-budget in ci-pack.json) refuses a pack: a line over the per-line limit is a split candidate, printed as a warning and listed in
-            # ci-pack.json, and the pack commits (LINE-LIMIT-SCOPE, Jon's ruling 21 Oct 2026).
+            # (CI-TIMINGS-MEDIAN). A time never refuses a pack (PROCESS-JAN 4): a line over the per-line limit and a group
+            # over budget are warnings, listed in ci-pack.json under split-candidates and over-budget. Only a pack past
+            # GitHub's matrix cap writes nothing and fails the job.
             # The same commit removes from scripts/ci-warn-list.json every entry whose line passes the per-line limit now
             # (shrink-only; GATE-WARN-THEN-ENFORCE, Jon 27 Oct 2026): the list never falls behind the timings.
-            rc=0
-            python scripts/ci-groups.py --record-and-pack "$RUN_ID" --from-dir "$TIMING_DIR" > "$RUNNER_TEMP/pack.txt" 2>&1 || rc=$?
-            if [ "$rc" -eq 2 ]; then
-              cat "$RUNNER_TEMP/pack.txt" | tee -a "$GITHUB_STEP_SUMMARY"
-              git checkout -q -- scripts/ci-timings.json scripts/ci-pack.json scripts/ci-warn-list.json
-              echo "::warning::this run's slower setup alone refused the pack (it passes at the previous median setup); nothing was committed, and this is not a failure"
-              exit 0
-            fi
-            if [ "$rc" -ne 0 ]; then
+            if ! python scripts/ci-groups.py --record-and-pack "$RUN_ID" --from-dir "$TIMING_DIR" > "$RUNNER_TEMP/pack.txt" 2>&1; then
               cat "$RUNNER_TEMP/pack.txt" | tee -a "$GITHUB_STEP_SUMMARY"
               git checkout -q -- scripts/ci-timings.json scripts/ci-pack.json scripts/ci-warn-list.json
               echo "::error::the pack for this run's timings fails ci-groups.py --check; nothing was committed"
@@ -455,11 +445,11 @@ jobs:
   # (every PR: one KaTeX version, every Google family and weight a page asks for is held, each with a plant), the check-site.py
   # routes (every PR: a request that reaches the network anyway is counted and fails), and this job, which fetches every file a
   # CDN serves from the copies' own list (SHA256SUMS) and compares hashes. On the nightly full run (schedule and manual) a
-  # changed file FAILS, naming it and the one command that refreshes the copies; an upstream that cannot be reached is a WARN.
-  # On a pull request or a push it runs the same comparison with --warn-only, so a change to the copies shows the live result
-  # before it merges and an upstream's bad hour never blocks a PR. It runs on every event, so the Gate never sees it skipped.
+  # changed file is a WARNING, naming it and the one command that refreshes the copies, and gets one ASSET-DRIFT row in
+  # docs/todo.md; so is an upstream that cannot be reached. It never turns a run red (PROCESS-JAN 4). It runs on every
+  # event, so a change to the copies shows the live result before it merges and the Gate never sees it skipped.
   assets:
-    name: Pinned test assets (KaTeX and fonts against upstream; fails on the nightly run only)
+    name: Pinned test assets (KaTeX and fonts against upstream; warns)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -472,14 +462,7 @@ jobs:
         uses: actions/checkout@v4
         timeout-minutes: 2
       - name: Compare the pinned copies with the live files
-        env:
-          NIGHTLY: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'yes' || '' }}
-        run: |
-          if [ -n "$NIGHTLY" ]; then
-            python3 scripts/fonts/fetch-fonts.py --compare
-          else
-            python3 scripts/fonts/fetch-fonts.py --compare --warn-only
-          fi
+        run: python3 scripts/fonts/fetch-fonts.py --compare --warn-only
 
   # The site-wide jobs: their lines are listed here. The content groups run in the "content" job (at the end),
   # which shares this job's container and steps (the YAML anchors check-container and check-steps).
