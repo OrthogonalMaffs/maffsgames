@@ -572,6 +572,12 @@ def live_why(fails, browser, base, html, page_url):
             fails.append('%s: no "Re and Im aren’t r" line above the working: %r' % (where, t[:120]))
         if not any('6\\cos(45°) = 3\\sqrt{2}' in x for x in got['tex']) or not any('6\\sin(45°) = 3\\sqrt{2}' in x for x in got['tex']):
             fails.append('%s: the slip line does not give Re = 6 cos 45° = 3√2 and Im = 6 sin 45° = 3√2: %r' % (where, got['tex'][:3]))
+        # SR-36: a right pick shows the same working above Next.
+        right = page.evaluate('() => QUESTIONS.level4.find(x => x.id === 16).correctLatex')
+        got = page.evaluate(LIVE_JS, [16, right])
+        if got['cards'] != 1 or not got['before'] or got['errors'] or 'So the answer is' not in got['text']:
+            fails.append('Why in Chromium (%s, id 16 picked right): the working and Next are not shown (%d cards, %s)'
+                         % (level, got['cards'], got['before']))
         ctx.close()
     # The back link: in every screen, at every size, clear of the titles and headers; relabelled by site-nav.
     for w, h in ((320, 568), (390, 844), (1366, 768)):
@@ -630,6 +636,8 @@ def play(fails, html):
 
 # (the item the failure must name, what is planted, today's text, main's text before LISTED-HIGH).
 PLANTS = [
+    ('Why in Chromium (level4, id 16 picked right)', 'a right answer moves on by itself',
+     '  showWhy(q, val);\n', '  if(val === q.correctLatex) { MaffsLock.timer(go, 1200); return; }\n  showWhy(q, val);\n'),
     ('id 34 ', 's1-002: -5 + 12j called an impedance',
      'context:"Express this complex number in exponential form."', 'context:"Express this impedance in exponential form."'),
     ('id 19 ', 's1-002: an impedance with a negative real part',
