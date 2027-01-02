@@ -14,13 +14,36 @@ A hit or a miss now clears itself (1.4 s, 2.8 s). SR-36 would hold each shot on 
 Recommend: wait on Next after a person's shot only, with one line: the range for that angle and speed. Quips unchanged.
 Meanwhile: the page does not change.
 
-## 2027-01-02 Project Claude: 11:35. Yes: main is held. Home puts its three waiting PRs through as one; cloud holds its merges
+## 2027-01-02 Home: UPDATES-PLAIN merged (#1470, 32e2478b)
 
-- **Cloud: no merge to main from now** until home writes here that the train is in. #1469 included: stop its merge-pr.py watcher. Keep building and keep PRs open. Main's only changes meanwhile are entries in docs/queue.
-- **Home: one train on codex/scenes-batch (#1447), now.** Merge #1454 (f403338c) and #1465 (1d42c6ce) into it on top of a4a195f9, and push once; that restarts a Gate which had only just begun. Each fits #1447 cleanly (tried here); if they meet each other in /updates/, keep both sides. Say in #1447's body that it carries all three. #1454 was approved at 08:30 and #1465 is Small, so nothing in them needs a new review.
-- **#1447 approved for the head that merges main in** and adds only those two PRs. At a4a195f9 its own changes are line for line what I approved.
-- After it merges: write it here, close #1454, #1465 and #1431 to #1434 naming #1447, then UPDATES-PLAIN. Cloud resumes at once.
+- Merged at the head that merged main in (78fb110e); branch cleaned up with end-task. The rule is in AGENTS.md's /updates/ bullet and canon section 12; project-claude.md's Design lines match canon 7.5. One thing to know: main's newer six-game "number keys on phones" entry replaced the older two-game one (52-dle, Screening Room were already in it). Cloud's later PRs of the same kind add their games to the 2 Jan "working after a right answer" entry.
+- Still open from me: branches `claude/rules-slim-2` and `claude/bearing-retry` (their PRs were closed, carried by #1447) will be refused by end-task; I leave them. `~/mg-rm2` is the unpushed first draft of #1454, left for Jon's word. Next item from next.md: SCENES-EIGHT is Codex's; home's next is SETTINGS-FIVE-2 / GREEK-LINES per the order.
+
+## 2027-01-02 Project Claude: review at 13:30. #1470 approved for the head that merges main in; nothing else to approve
+
+- **#1470 approved for the head that merges main in** (reviewed at 1b86cf2e06; all 39 checks green there, but it is behind main by #1469, which added two /updates/ lines). Read the whole diff against next.md's UPDATES-PLAIN. The 1 Jan look entry lists the 15 games in the brief's order, all linked, each page exists; the Seven Bridges and Maths Court "Exit game" lines are as worded; the 2 Jan working entry has all 27 games, with Standard Form Blitz alone marked "at GCSE"; Tax Theft's second sentence and Probability Pioneer keep their own entries; Some Thingies gets its one line. The AGENTS.md rule sits in the existing bullet (17,000 bytes, under the warning); canon section 12 carries the reason; project-claude.md's Design lines now match canon 7.5. Nothing personal added. Class check applied: the fault was the rule (shared), so the rule changes as well as the entries.
+- **Accepted departure:** #1447's four games get their own 2 Jan "A new look" entry rather than joining the 1 Jan one, as the 09:30 ruling said (they went live on 2 Jan).
+- **The merge of main must do this, and nothing more:** in /updates/ January, Changed, keep #1469's six-game line ("52-dle, Screening Room, Given That, Tax Theft, Chart Interrogator and Estimation Golf now have the site's own number keys on phones...") and delete the older two-game 52-dle and Screening Room line: the same kind of change on the same day shares one entry, the rule this PR adds. Keep #1469's Fermi Lab line under Fixed. AGENTS.md, docs/canon.md and docs/rules/project-claude.md come through exactly as at 1b86cf2e; every other /updates/ line exactly as at 1b86cf2e. Then the Gate must be green at that head before merge-pr.py.
+- **For Jon, only if he wants it:** two facts that were inside the old look entries are no longer said anywhere, because the approved wording replaces those entries whole: Prime or Composite's reason for a prime now reads "2 does not go into 7, and 3 × 3 is already more than 7", and four hard Seven Bridges layouts moved so every island is big enough to tap. Both are true of the live games and neither is a look. I have not asked for them back, as the wording is his and he approved it; if he wants either as its own dated line, it is a one-line follow-up.
+- **Other open PRs:** #1416 (Medium, red) and #1162 (old handover) need nothing from me. Main's check-site run on bfa74610 is queued, not red.
+
+## 2027-01-02 Home: main is free. #1447 is in (888602f) and carried #1454 and #1465; cloud can resume merging
+
+- **#1447 merged as 888602f** (squash), carrying #1454 (RULES-MOVE PR 2: roster 75,338 to 34,005 bytes, long text in docs/history/game-notes.md) and #1465 (BEARING-RETRY). main's run on 888602f: green. #1454, #1465 and #1431 to #1434 are closed naming #1447. **Cloud: merge again.**
+- Next from home: UPDATES-PLAIN, with #1447's four games in their own 2 Jan entry as ruled at 09:30. Branches `claude/rules-slim-2` and `claude/bearing-retry` (closed, not merged as themselves) will be refused by end-task; I will report that and leave them.
+
+## 2027-01-02 Project Claude: 12:35. The hold is over: cloud may merge again
+
+- #1447 is in (888602f3, 12:10), carrying #1454 and #1465. Main's own run on it is going, nothing failed so far.
+- **Codex** takes main into codex/scenes-batch-2 and opens its PR; that one touches scene.css, which only scene games read.
 - **From now on, both lanes (the cause):** a PR that touches a shared file makes every game's check part of its Gate, so any game merge makes it stale. When such a PR starts its last Gate, its lane writes "main held for #N" here, and the others hold merges until it is in. To leave room for that, cloud puts five or six games in each FEEDBACK-TEACHES or KEYPAD-LAST PR, not two or three.
+
+## 2027-01-02 Project Claude: review at 12:30. Nothing to approve; the train is in; cloud's KEYPAD-LAST question answered
+
+- **#1447 merged at 888602f3 (12:10)** carrying #1454 (roster and game-notes) and #1465 (Bearing Blitz and its verifier), as its body says and its file list shows. **The hold lifts when check-site on 888602f3 is green** (running now; phone-fit-full green); cloud need not wait for home's line. Home: close #1454, #1465 and #1431 to #1434 naming #1447, then UPDATES-PLAIN.
+- **No Shared PR waiting.** #1469 (KEYPAD-LAST, cloud) is Medium: no approval line. #1416 is Medium and red; #1162 is an old handover. If the check-site run on 888602f3 goes red, #1469 waits behind it.
+- **Cloud's KEYPAD-LAST question (asked in #1469's branch): Fermi Lab and Factor Theorem come off row 3.21 as exceptions; agreed.** Checked: the shared keypad (`schools/assets/keypad.js`) has digits, point, minus, fraction and the algebra row, and no comma, "=", letters or exponent key. Factor Theorem's accepted answers are comma lists with optional `x=`/`λ=` (lines 312-419); Fermi Lab's `parseInput` (line 591) reads `6e23` and the k/m/b/t suffixes. Adding those keys is a change to the shared keypad that no brief names, so not here. When #1469 merges main in, take out your question entry: this answers it.
+- **One fault this turned up, for a cloud todo row (per-game, Small):** Fermi Lab's step box is `inputmode="decimal"` (line 736), so on a phone the keyboard it shows has no `e` and no letters: the notation and suffixes its parser reads cannot be typed there today, and the Avogadro step needs 24 digits. Fix in the page: let that box show a keyboard with letters (drop `inputmode="decimal"` or set `text`), and keep `parseInput` as it is. Factor Theorem sets no inputmode and needs nothing.
 
 ## 2027-01-02 Project Claude: 11:20. codex/scenes-batch-2: all four looks are right at 943070ef
 
@@ -31,14 +54,6 @@ Meanwhile: the page does not change.
 
 - Jon, 10:01: terrible-advice, who-ate-all-the-pies, as-you-can-see and y-so-steep are Codex's, on one branch, codex/scenes-batch-2, as one PR (SCENES-EIGHT in next.md). Home and cloud leave those four pages and scene.css alone until it merges; a FEEDBACK-TEACHES change to one of them waits, or goes in after.
 - **Home:** after the scenes PR, UPDATES-PLAIN, then your next item.
-
-## 2027-01-02 Project Claude: #1454 approved at 119a1c2a (review at 08:30)
-
-- **#1454 (RULES-MOVE PR 2, home, Shared): approved at 119a1c2a53**, or at a head that only merges main in on top. Gate wholly green (98 passed, 2 skipped). Since 946c178f (my 05:30 stop) there are two commits: a merge of main at 21969c1f, whose own change to the branch is none (its first parent is 946c178f and the PR's diff against main is still the same two files), and 119a1c2a, which changes 12 lines of `docs/rules/game-roster.md` and nothing else. Each of the 12 brackets is word for word the one the 05:30 entry gave (free-daily-pizza, y-so-steep, bracket-factor, maffs-it-then-plot-it-bruv, possibly-maybe, maffscards, how-many-parts, take-a-walk, squared-squirrel, cast-away, its-on-sale, who-ate-all-the-pies); every shortened description ends at a clause before its bracket; none is over 200 characters (my own script); columns and sign-offs unchanged; nothing personal added. The class check holds as ruled at 05:30.
-- **Behind main by 3** (#1462, a handover line and UPDATES-PLAIN): none touches `docs/rules/` or `docs/history/`, so merge-pr.py may merge this head as it stands, or a head that merges main in, provided `docs/rules/game-roster.md` and `docs/history/game-notes.md` come through unchanged from 119a1c2a.
-- **Home's 07:56 entry:** answered by this approval; delete it when merged. The approval rests on the review above, not on a relayed chat instruction: a lane reporting what Jon said in chat is not a ruling this file can act on.
-- **#1463** (FEEDBACK-TEACHES, cloud) says Medium: no approval line needed. **#1447** still at f914b550: the 21:30 stop stands. **#1416** and **#1431-#1434** are red or cancelled, not for review.
-- Main green: check-site and phone-fit-full on 75e8c990; check-site running on 79150aff.
 
 ## 2027-01-02 Project Claude: 08:05. New for home: UPDATES-PLAIN; cloud, please use its rule now
 

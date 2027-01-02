@@ -1708,6 +1708,8 @@ its mounts are separate (§7.1: the results screen) and are not touched by this.
 
 A listed game without its own start art carries its cover immediately before its start-note mount, after its title, picker and Start control (Jon, 12 Dec 2026, 09:09: a cover above Start pushed Start below the fold), written by `scripts/apply-start-art.py` and held by its check. A phone cap or hide is a `data-start-art` in the script's `CAPS`, never the game's CSS (`CAPS` is empty since 12 Dec 2026: a cover below Start cannot push it). A game whose mount does not sit below its Start control is in the script's `PARKED` until its page has a start container that wraps both. On a laptop (1366 × 768, 1280 × 720) the picture must not push Start below the fold: `measure-phone-fit.py --laptop` measures Start twice on the start screen, as served and with the picture hidden (the selector comes from `apply-start-art.py`), and the entry `<size> start` fails only when Start is above the fold without the picture and below it with it. Below the fold either way is a tall start screen: listed in the report's "Tall start screens on a laptop" section, never judged, and owned by the todo row SLIM-START.
 
+Start pictures are shown whole, never cropped, and shrink to fit the existing height caps (Jon, 1 Jan 2027).
+
 ### 7.5.5 The answer count: "N questions answered since September" (Jon, 22-23 Oct 2026; contract ANSWER-COUNTS)
 
 A figure on a page is a claim, so this one comes from one generated source and is never typed by hand (checked). The
@@ -3906,6 +3908,10 @@ Jon, 13:56: "an unlisted game is showing on the what's changed, we have not anno
 ## UPDATES-DATE: an /updates/ line carries the date its PR merges (22 Dec 2026)
 
 Jon, 21 Dec 2026, 17:12. Three PRs written on 20 Dec (#1197, #1198, #1200) merged after midnight, so their lines said 20 Dec and the day's changes looked like yesterday's; Project Claude corrected the dates by hand. AGENTS.md now says the merging agent sets the line's date to the UK date of the merge before running merge-pr.py, keeping the month section right (check-updates-months.py already fails a line outside its month). No check was added for "a line dated before the PR's first commit": the merge day is in the future when the checks run, and CI's shallow checkout holds no reliable first-commit date, so a check could only guess; the rule is a habit, like the other dated lines. Listing a game on a later day than its look sign-off is the same rule (BRACKET-LIST, #1216: "Look signed off 2026-12-20" stays, "Listed" takes the merge day).
+
+## UPDATES-PLAIN: What's changed says what changed, never what the artwork looks like (2 Jan 2027)
+
+Jon, 1 Jan 2027, 20:24, on the Prime or Composite entry: "not really the wording we should use". The rule asked for plain words but not for whose point of view, so each look PR described its own scenery (a glowing sign, a brick wall, a kerb and a skateboard). The reader of /updates/ is a student or a teacher, so an entry says what is different for them: the questions and scoring are the same, the Aa button still gives the plain version, a game waits for Next. It does not describe the artwork. One or two sentences. The same kind of change on the same day shares one entry and a later PR of that kind adds its games to it (a new look; the working after a right answer). Wording and rule approved by Jon, 2 Jan 2027, 07:58. The thirteen 1 Jan look entries became one, a 2 Jan entry covers the four games of #1447, and the working-after-a-right-answer lines became one 2 Jan entry.
 
 ## NIGHT-FLAKE: one rerun of a red full run on main when nothing it checks has changed (Jon, 23 Dec 2026)
 

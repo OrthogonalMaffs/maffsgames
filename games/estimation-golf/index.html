@@ -120,8 +120,8 @@ h1 {
 .start-screen[hidden], .game-wrap[hidden] { display: none; }
 .start-lede { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin: 4px 0 12px; }
 .start-btn { background: var(--gold); color: var(--text); border: 1px solid var(--gold); border-radius: 8px; padding: 12px 28px; font-size: 1rem; font-weight: 700; font-family: inherit; cursor: pointer; }
-.start-art { display: block; width: 100%; max-width: 100%; height: auto; margin: 14px auto 8px; border-radius: 14px; }
-@media (max-height: 600px) { .start-art { max-height: 120px; object-fit: cover; object-position: center; } }
+.start-art { display: block; width: auto; max-width: 100%; height: auto; margin: 14px auto 8px; border-radius: 14px;justify-self:center;align-self:center}
+@media (max-height: 600px) { .start-art { max-height: 120px } }
 
 /* ── MAIN LAYOUT ── */
 .game-wrap {
@@ -563,6 +563,8 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="../../schools/assets/firebase-leaderboard.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
 <script src="../../schools/assets/answer.js"></script>
+<script src="../../schools/assets/scroll.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game.
 {
   "ready": "document.getElementById('holeCard').style.display !== 'none' && !!currentQ",
@@ -669,6 +671,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
         <input type="text" inputmode="decimal" id="answerInput" aria-label="Your estimate" aria-describedby="questionText" placeholder="Your estimate..." autocomplete="off">
         <button class="submit-btn" id="submitBtn" onclick="submitAnswer()">Swing ⛳</button>
       </div>
+      <div id="keypadWrap"><div id="keypad"></div></div>
       <div style="display:flex;gap:8px;margin-bottom:4px">
         <button class="hint-btn" id="hintBtn" onclick="showHint()">💡 Hint (−1 stroke)</button>
       </div>
@@ -969,6 +972,7 @@ function loadHole() {
   document.getElementById('answerInput').disabled = false;
   MaffsAnswer.unitAfter(document.getElementById('answerInput'), currentQ.unit === 'p' ? 'p' : '', 'pence');   // pence: '[ ] p' (MONEY-UNITS)
   document.getElementById('submitBtn').disabled = false;
+  document.getElementById('keypadWrap').hidden = false;
   document.getElementById('resultPanel').classList.remove('show');
   document.getElementById('holeCard').classList.remove('maffs-fb-open');
   document.getElementById('answerInput').focus();
@@ -1002,6 +1006,7 @@ function submitAnswer() {
   document.getElementById('answerInput').disabled = true;
   document.getElementById('submitBtn').disabled = true;
   document.getElementById('hintBtn').disabled = true;
+  document.getElementById('keypadWrap').hidden = true;   // swung: the keys are put away
 
   const answer = currentQ.answer;
   const pct = Math.abs((guess - answer) / answer) * 100;
@@ -1140,6 +1145,8 @@ const showSummary = MaffsLock.finishOnce(function () {
 });
 
 // Enter key submits
+// The one phone keypad (MaffsKeypad, canon 4.4): drawn on touch screens only.
+MaffsKeypad.mount(document.getElementById('keypad'), {targets: [document.getElementById('answerInput')], keepInView: document.querySelector('.input-row')});
 document.getElementById('answerInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') submitAnswer();
 });

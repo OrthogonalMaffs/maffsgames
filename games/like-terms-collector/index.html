@@ -129,9 +129,9 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .reveal-card{transition:none !important}
 }
 /* Jon's start-screen illustration (assets/start.webp, contract ESSENTIALS-ART): the card's width and corners. */
-.start-art{display:block;width:100%;max-width:620px;height:auto;margin:.4rem auto .7rem;border-radius:14px}
-/* Short screens (600 px tall or less): the picture capped at 120 px, cropped from the centre (Jon, 2 Nov 2026). */
-@media (max-height:600px){.start-art{max-height:120px;object-fit:cover;object-position:center}}
+.start-art{display:block;width:auto;max-width:min(100%, 620px);height:auto;margin:.4rem auto .7rem;border-radius:14px;justify-self:center;align-self:center}
+/* Short screens (600 px tall or less): the picture capped at 120 px (Jon, 2 Nov 2026). */
+@media (max-height:600px){.start-art{max-height:120px}}
 @media(max-width:480px){
 /* One header row in play (EXIT-CONTROL): the exit button, the back link, Aa, the stage and the score; the title is on the start screen.
    It wraps rather than overflows (decimal-detective's rule). */

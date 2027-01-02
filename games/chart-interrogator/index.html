@@ -153,6 +153,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
 <script src="../../schools/assets/answer.js"></script>
+<script src="../../schools/assets/scroll.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. The game logs only right answers (a wrong reading gets a hint and another try), so mark_any: every answer is the right one. Phase 1 types the expected value (or picks the expected option); phase 2 sets every dropdown and box to its key and submits. repeat presses Check and the options of the answered question again.
 {
   "mark_any": true,
@@ -956,10 +958,18 @@ function showCurrentQuestion(){
     MaffsLock.fresh(aq);   // a new question: a double Enter or double-click on the last one cannot answer it
 
     var inp=document.getElementById('qInput');
+    if(inp)mountPad([inp],aq.querySelector('.q-card'),inp.parentNode);
     if(inp&&moneyReading())MaffsAnswer.moneyInput(inp,'£');   // a reading in pounds: the £ inside its box (MONEY-ANSWERS)
     if(inp&&thousandsReading()){MaffsAnswer.moneyInput(inp,'£');MaffsAnswer.unitAfter(inp,'k','thousand pounds');}   // in £k: '£ [ ] k' (MONEY-UNITS)
     if(inp){inp.focus();inp.addEventListener('keydown',function(e){if(e.key==='Enter')submitPhase1();});}
   }
+}
+
+// The one phone keypad (MaffsKeypad, canon 4.4): drawn on touch screens only, under the question's feedback.
+function mountPad(targets,box,keep){
+  var pad=document.createElement('div');
+  box.appendChild(pad);
+  MaffsKeypad.mount(pad,{targets:targets,keepInView:keep});
 }
 
 function submitPhase1(){
@@ -1035,6 +1045,8 @@ function showPhase2(){
   html+='<div class="q-feedback" id="p2Feedback" aria-live="polite"></div></div>';
   aq.innerHTML=html;
   MaffsLock.fresh(aq);
+  var typed=[].slice.call(aq.querySelectorAll('.scaffold-text input'));
+  if(typed.length){mountPad(typed,aq.querySelector('.scaffold'),typed[0].parentNode);aq.querySelector('.scaffold').lastChild.id='p2Pad';}
 
   phase2Dropdowns=document.querySelectorAll('.scaffold-text select');
   phase2Dropdowns.forEach(function(sel,i){sel.setAttribute('aria-label','Comparison choice '+(i+1));});   // a number each, for a screen reader
@@ -1235,6 +1247,7 @@ function submitPhase2(){
 
   if(allCorrect){
     clearInterval(timerInterval);
+    var pad=document.getElementById('p2Pad');if(pad)pad.remove();   // marked: the keys are put away
     fb.textContent='All correct! See the model answer below.';fb.className='q-feedback correct';
     showModelAnswer();
     // The comparison is one question (Jon, 13 Nov 2026): right first time = every part right on the first submission.

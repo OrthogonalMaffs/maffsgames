@@ -171,11 +171,11 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
   body.playing .header h1{padding:0 2.7rem}
 }
 /* Jon's start-screen illustration (assets/start.webp, contract ESSENTIALS-ART): the card's width and corners. */
-.start-art{display:block;width:100%;max-width:620px;height:auto;margin:.4rem auto .7rem;border-radius:14px}
+.start-art{display:block;width:auto;max-width:min(100%, 620px);height:auto;margin:.4rem auto .7rem;border-radius:14px;justify-self:center;align-self:center}
 @media (max-height:600px){
   #feedback{display:flex;flex-direction:column}
-  /* Short screens (600 px tall or less): the picture capped at 120 px, cropped from the centre (Jon, 2 Nov 2026). */
-  .start-art{max-height:120px;object-fit:cover;object-position:center}
+  /* Short screens (600 px tall or less): the picture capped at 120 px (Jon, 2 Nov 2026). */
+  .start-art{max-height:120px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>

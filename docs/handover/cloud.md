@@ -68,11 +68,28 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
-## 2027-01-02 (cloud): FEEDBACK-TEACHES, It's Just Base 60
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, five games
 
-FEEDBACK-TEACHES claim 2027-01-02 12:00: its-just-base-60-bruv.
+FEEDBACK-TEACHES claim 2027-01-02 12:00: its-just-base-60-bruv, partial-fractions-duel, truth-will-set-you-free, gradient-hunter, factor-theorem.
 
-- A right answer shows the cuckoo's line and the working and waits on Next (it moved on after 3 s). The fit measure, the verifier and a new plant follow.
+- Base 60 and Partial Fractions: a right answer shows the working and waits on Next. Partial Fractions' working is new (50 items), in a panel that opens where it fits; large-screen re-measured.
+- Truth Table: after the expression, a row where a wrong option fails. Gradient Hunter: which way and how much for each step. Factor Theorem: working for the 19 single-answer items and 10 test questions.
+- Each verifier checks the new text, with a planted fault. Trig Wars is a question in decisions.md.
+- Close-out: #1469 (KEYPAD-LAST, five games) merged as bfa7461, route merge-pr; main GREEN, run 53303096442.
+
+## 2027-01-02 (cloud): KEYPAD-LAST, Fermi Lab's keyboard; train in
+
+- Project Claude 12:30: Fermi Lab and Factor Theorem come off row 3.21 as exceptions. Fermi Lab's step box was `inputmode="decimal"`, so its own suffixes could not be typed on a phone; now `text`. #1469 carries five games.
+
+## 2027-01-02 (cloud): KEYPAD-LAST, Chart Interrogator and Estimation Golf; merges held
+
+- Both mount MaffsKeypad and were driven by touch at 390x844 and 320x568; no new phone-fit entry. They ride in #1469 (four games, one merge).
+- Main is held (Project Claude, 2 Jan 11:35): #1469 waits until home writes that #1447 is in. From then, five or six games a PR.
+
+## 2027-01-02 (cloud): KEYPAD-LAST, Given That and Tax Theft
+
+- Close-out: #1468 (52-dle and Screening Room keypads) merged as 08f98b0, route merge-pr.
+- Given That mounts MaffsKeypad with its fraction key; Tax Theft connects the calculator's answer mode (it loaded keypad.js and never used it). Both driven by touch at 390x844 and 320x568, and measured normal and Aa: no new phone-fit entry.
 
 ## 2027-01-02 (cloud): KEYPAD-LAST, 52-dle and Screening Room
 
@@ -141,54 +158,4 @@ FEEDBACK-TEACHES claim 2027-01-02 06:55: force-resolver, moments-master, formula
 - Close-out: #1458 (Differentiation Duel, Dimension Checker, Complex Converter) merged as 7945f0f, route merge-pr.
 - Equatle ticked off and Wrong on the Internet left for its bank of lines (Project Claude's ruling, 2 Jan 04:30).
 - Set aside: force-resolver and moments-master (many items hold no working beyond the answer; new reason lines are content, their own PR).
-
-## 2027-01-02 (cloud): FEEDBACK-TEACHES, Differentiation Duel, Dimension Checker, Complex Converter
-
-FEEDBACK-TEACHES claim 2027-01-02 06:30: chart-interrogator, complex-converter, differentiation-duel, dimension-checker.
-
-- Close-out: #1457 (Characteristic Quest, Eigenvalue Extractor, Better Value) merged as b658bf1, route merge-pr.
-- A right answer shows the same working as a wrong one and waits on Next; each verifier checks it, with a plant. Complex Converter: Form Roulette only (Triples is a timed matching game; Argand Sniper already waits).
-- Set aside: chart-interrogator (a right reading needs new reason lines; its own PR).
-
-## 2027-01-02 (cloud): FEEDBACK-TEACHES, Characteristic Quest, Eigenvalue Extractor, Better Value
-
-FEEDBACK-TEACHES claim 2027-01-02 05:40: bearing-blitz, better-value, characteristic-quest, eigenvalue-extractor.
-
-- Close-out: #1456 (Word Problem Decoder, Eigenvector Engine, Squared Squirrel, Proof Builder) merged as c677941, route merge-pr.
-- A right answer shows the same working as a wrong one and waits on Next; each verifier checks it, with a plant. Bearing Blitz already shows its reason: ticked off.
-- Set aside: binomial-blaster (the bank holds no working; needs a computed reason for each question type, its own PR).
-
-## 2027-01-02 (cloud): FEEDBACK-TEACHES, Word Problem Decoder, Eigenvector Engine, Squared Squirrel, Proof Builder
-
-FEEDBACK-TEACHES claim 2027-01-02 03:10: word-problem-decoder, proof-builder, squared-squirrel, eigenvector-engine.
-
-- Done: a right answer shows the same why as a wrong one and waits on Next. Squirrel's nine fixed Stage 1 readings each hold a one-line reason. Each verifier checks it, with a plant.
-- Close-out: #1455 (Probability Pioneer) merged as 7608a8d, route merge-pr.
-- Proof Builder: counter-examples show their steps, a right proof order shows the proof (and its note where it has one), each right induction step shows its steps; all wait on Next. The reading time at an induction step is taken out of the score's clock.
-
-## 2027-01-02 (cloud): FEEDBACK-TEACHES, Probability Pioneer (and Spot the Muppet ticked off)
-
-FEEDBACK-TEACHES claim 2027-01-02 02:50: wrong-on-the-internet, equatle, spot-the-muppet, probability-pioneer.
-
-- Probability Pioneer: each Stage 1 label now gives the count ("6 of the 6 faces are below 7"); its verifier holds the count to the item's `p`, with a plant. Stages 2 and 3 already gave reasons.
-- Spot the Muppet already passes: the working shows after marking, right or wrong, and Next waits.
-- Wrong on the Internet and Equatle: asked in decisions.md, not changed.
-- Close-out: #1453 (Tax Theft, Quadratic Factoriser) merged as f5a2a00, route merge-pr.
-
-## 2027-01-02 (cloud): FEEDBACK-TEACHES, Tax Theft and Quadratic Factoriser
-
-FEEDBACK-TEACHES claim 2027-01-02 00:45: tax-theft, quadratic-factoriser.
-
-Close-out: #1451 (POSSIBLY-DAFT) merged as d17a099, route merge-pr, judged main run 53230521057.
-
-- Tax Theft: a right step shows its sum and waits on Next; a wrong step shows the hint, then the sum without its result, brought on screen. Its verifier recomputes both on all 20 salaries, with a wrong-figure plant.
-- Quadratic Factoriser: a right answer in all three levels (and the last guided step) shows its check or working and waits on Next; "1x" is now "x" in its brackets. Its verifier recomputes the line on every pooled item, with three plants.
-- #1366 already covered Unit Converter, Percentage Flip and Seven Bridges. Still set aside: trig-wars, standard-form-blitz, its-just-base-60-bruv.
-- Noticed, not changed: Tax Theft sends one `question_answered` per try, not one per step (ruling of 13-14 Nov 2026); a wrong guided step in Higher Quadratic Factoriser names no mistake.
-
-## 2027-01-02 (cloud): POSSIBLY-DAFT, sillier questions and more of them in Possibly, Maybe (Medium; unlisted)
-
-Close-out: #1449 (BIGGER-BIT-LOOK) merged as 86e8432, route merge-pr, judged main run 53218625949.
-
-The thirteen questions verbatim (one box: fraction, decimal or %), Pythagoras's three lines after their own questions only, the next-baby event replaced, a pool of at least 40 a stage with no round repeating the last, an unnamed wrong answer told the answer and that question's reason, drawings for dice, coin, card, bag and wheel, and the cage look. The keypad has no % key (shared file; the brief is Medium): a percentage can be typed on a keyboard, and 0 or 0/8 on the pad. `verify-chart-drawings.py` plant anchor updated with the wedge class. Owed: Project Claude plays all five stages.
 

@@ -213,9 +213,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Jon's start-screen illustration (assets/start.webp, contract SUMS-IN-DISGUISE-ART): the card's width and corners. */
-.start-art{display:block;width:100%;max-width:600px;height:auto;margin:.4rem auto .7rem;border-radius:14px}
-/* Short screens (600 px tall or less): the picture capped at 120 px, cropped from the centre (Jon, 2 Nov 2026). */
-@media (max-height:600px){.start-art{max-height:120px;object-fit:cover;object-position:center}}
+.start-art{display:block;width:auto;max-width:min(100%, 600px);height:auto;margin:.4rem auto .7rem;border-radius:14px;justify-self:center;align-self:center}
+/* Short screens (600 px tall or less): the picture capped at 120 px (Jon, 2 Nov 2026). */
+@media (max-height:600px){.start-art{max-height:120px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>

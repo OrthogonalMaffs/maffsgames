@@ -266,7 +266,7 @@ Angle Ace (a "not settled" page) passes (2 Jan 2027).
 
 Linear Equation Solver (a "not settled" page) passes (2 Jan 2027).
 
-It's Just Base 60, Bruv passes (2 Jan 2027). Trig Wars waits for an answer in decisions.md.
+It's Just Base 60, Bruv, Partial Fractions Duel, Truth Table, Gradient Hunter and Factor Theorem pass (2 Jan 2027). Trig Wars waits for an answer in decisions.md.
 
 **Move on by themselves (38), to take after the 57, in the same batches:** bearing-blitz, better-value, binomial-blaster, characteristic-quest, chart-interrogator, complex-converter, differentiation-duel, dimension-checker, eigenvalue-extractor, eigenvector-engine, force-resolver, formula-plug-in, formula-unlocked, higher-power, i-found-a-mark, index-laws, integration-duel, its-just-base-60-bruv, log-laws, matrix-crunch, moments-master, partial-fractions-duel, prime-factorisation, proportion-blaster, quadratic-factoriser, scale-factor-scaling, shape-shifter, split-it, squared-squirrel, standard-form-blitz, take-a-walk, tax-theft, trig-identity-duel, trig-wars, trig-worms, whose-side-are-you-on, word-problem-decoder, wrong-on-the-internet.
 
