@@ -61,7 +61,7 @@ An ID named in an entry and not listed in this file (TYPE-READY, SETTINGS-FIVE, 
 ## CLOUD ORDER (Project Claude, 2 Jan 2027, 15:50)
 
 FEEDBACK-TEACHES batches, then CHECK-ROOM-2, NUMBER-TOPUPS, EXIT-CONTROL, SCREEN-READER.
-**CHECK-ROOM-2** (Shared, one PR, after the next FEEDBACK-TEACHES batch): the full pack is back at 239 groups, from 232 on 1 January, and about 70 games have still to join the big-screen layer, each with its own browser sessions. Bring it to 215 or fewer by CHECK-ROOM's rules (nothing that checks a question's maths, an answer key, privacy or personal details gets weaker; anything retired outright is listed in decisions.md first), and say what one more layer game costs. Owed from PROCESS-JAN (finished, #1442, #1445, #1448): its first week's figures in the handover on 8 January.
+**CHECK-ROOM-2** (Shared, one PR, after the next FEEDBACK-TEACHES batch): the full pack is back at 239 groups, from 232 on 1 January, and 32 games are still on NOT_YET for the big-screen layer, each with its own browser sessions. Bring it to 215 or fewer by CHECK-ROOM's rules (nothing that checks a question's maths, an answer key, privacy or personal details gets weaker; anything retired outright is listed in decisions.md first), and say what one more layer game costs. Owed from PROCESS-JAN (finished, #1442, #1445, #1448): its first week's figures in the handover on 8 January.
 
 ## In progress (cloud)
 
