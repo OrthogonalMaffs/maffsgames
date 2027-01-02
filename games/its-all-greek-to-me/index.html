@@ -596,8 +596,8 @@ body:not(.accessible) .lb-link a{display:inline-block;padding:.3rem .8rem;color:
     }).join('') + '</div>';
     Array.prototype.forEach.call(work.querySelectorAll('.opt'), function (b) { b.addEventListener('click', function () { submitPick(b.dataset.val); }); });
   }
-  var FIND_TEX = { s: 's', r: 'r', th: '\\theta', A: 'A', v: 'v', f: 'f', lam: '\\lambda', rho: '\\rho', m: 'm', V: 'V', P: 'P', h: 'h', R: 'R', L: 'L', sig: '\\sigma', F: 'F', E: 'E', eps: '\\varepsilon',
-    C: 'C', d: 'd', tau: '\\tau', w: '\\omega', a: 'a', al: '\\alpha', t: 't', dL: '\\Delta L', dT: '\\Delta T', N: 'N', Vv: 'V', Phi: '\\Phi', B: 'B', IC: 'I_C', b: '\\beta', gam: '\\gamma', mu: '\\mu', Out: '\\text{output}', eta: '\\eta' };
+  // Written by tools/its-all-greek-to-me/bank.py from its own symbol table (--write); never edited by hand.
+  var FIND_TEX = {"s":"s","r":"r","th":"\\theta","A":"A","v":"v","f":"f","lam":"\\lambda","rho":"\\rho","m":"m","V":"V","P":"P","g":"g","h":"h","R":"R","L":"L","sig":"\\sigma","F":"F","E":"E","eps":"\\varepsilon","C":"C","d":"d","tau":"\\tau","w":"\\omega","a":"a","w0":"\\omega_0","al":"\\alpha","t":"t","dL":"\\Delta L","L0":"L_0","dT":"\\Delta T","N":"N","N0":"N_0","Vv":"V","V0":"V_0","Phi":"\\Phi","B":"B","IC":"I_C","IB":"I_B","b":"\\beta","G":"G","gam":"\\gamma","mu":"\\mu","R0":"R","eta":"\\eta","Out":"\\text{output}","In":"\\text{input}"};
   function subjectTex(t) { return FIND_TEX[Q.find] + ' = ' + t; }
 
   function typedControl(mount) {
@@ -734,17 +734,19 @@ body:not(.accessible) .lb-link a{display:inline-block;padding:.3rem .8rem;color:
   })();
 
   window.GREEK = {
-    SLUG: SLUG, LINES: LINES, FORMULAS: FORMULAS, LETTERS: LETTERS,
+    SLUG: SLUG, LINES: LINES, FORMULAS: FORMULAS, LETTERS: LETTERS, FIND_TEX: FIND_TEX,
     bank: function () { return JSON.parse(JSON.stringify(BANK)); },
     ui: {
       state: function () { return state; },
       stage: function () { return stage; },
       question: function () { return Q ? JSON.parse(JSON.stringify(Q)) : null; },
       marks: function () { return marks; },
+      // A new round of puns (none told yet), for the verifier; starting a stage does the same.
+      fresh: function () { said = {}; },
       deck: function () { return deck.map(function (q) { return q.id; }); },
       // Straight to the first question, past the worked example (the verifier and the lock check).
       start: function (n) { startStage(n); while (state === 'worked') $('stepBtn').click(); },
-      load: function (id) { MaffsLock.newSession(); said = {}; var q = BANK.filter(function (x) { return x.id === id; })[0]; stage = q.stage; deck = [q]; qi = 0; marks = 0; rightQ = 0; started = performance.now(); show('game'); calculator(stage !== 2); nextQuestion(); },
+      load: function (id) { MaffsLock.newSession(); var q = BANK.filter(function (x) { return x.id === id; })[0]; stage = q.stage; deck = [q]; qi = 0; marks = 0; rightQ = 0; started = performance.now(); show('game'); calculator(stage !== 2); nextQuestion(); },
       answer: function (right) {
         if (state !== 'asking') return;
         if (Q.stage === 2) { submitPick(right ? 'right' : 'w1'); return; }

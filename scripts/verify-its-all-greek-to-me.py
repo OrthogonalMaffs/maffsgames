@@ -196,6 +196,11 @@ def check_bank(html, out):
             out.append('stage %d: %d items, under %d' % (st, len(by[st]), least))
     if len(set(q['id'] for q in B_)) != len(B_):
         out.append('an id is used twice')
+    m_ = re.search(r'var FIND_TEX = (\{.*?\});\n', html)
+    symbols = json.loads(m_.group(1)) if m_ else {}
+    for q in B_:
+        if not symbols.get(q.get('find')):
+            out.append('%s: find %r has no symbol in the page\'s table, so the question would read "undefined ="' % (q['id'], q.get('find')))
     if len(set(q['prompt'] for q in B_)) != len(B_):
         out.append('a question is asked twice')
     # SR-37: a pressure question has an A-Level form at g = 9.8; every form is recomputed with its own g
@@ -575,12 +580,33 @@ def check_lines(out, src, B_):
                     q = next((x for x in B_ if x['f'] == key and x['stage'] == stage), None)
                     if not q:
                         continue
+                    pg.evaluate('GREEK.ui.fresh()')
                     pg.evaluate('(i) => GREEK.ui.load(i)', q['id'])
                     pg.evaluate('GREEK.ui.answer(true)')
                     shown = pg.evaluate('[...document.querySelectorAll("#feedback .pun")].map(p => p.textContent)')
                     want = ['\u201c%s\u201d' % t_ for t_ in PUNS.get(key, [])]
                     if len(shown) > 1 or (shown and shown[0] not in want) or (not shown and want):
                         out.append('%s stage %d: the pun shown is %r, not one of %r' % (key, stage, shown, want))
+            # the word "undefined" is never on screen, before or after an answer, on any item
+            for q in B_:
+                pg.evaluate('(i) => GREEK.ui.load(i)', q['id'])
+                before = 'undefined' in pg.evaluate('document.body.innerText')
+                pg.evaluate('GREEK.ui.answer(false)')
+                if before or 'undefined' in pg.evaluate('document.body.innerText'):
+                    out.append('%s: the word "undefined" is on the screen' % q['id'])
+            # the same pun is never told twice in one round: certain, not drawn (a shared pun, and a formula with one pun, asked twice)
+            for pair in (('arc', 'sector'), ('capac', 'capac'), ('density', 'pressure')):
+                firsts = [next(x for x in B_ if x['f'] == k_ and x['stage'] == 1 and x is not None) for k_ in pair]
+                if pair[0] == pair[1]:
+                    firsts = [x for x in B_ if x['f'] == pair[0] and x['stage'] == 1][:2]
+                pg.evaluate('GREEK.ui.fresh()')
+                got = []
+                for x in firsts:
+                    pg.evaluate('(i) => GREEK.ui.load(i)', x['id'])
+                    pg.evaluate('GREEK.ui.answer(true)')
+                    got.append(len(pg.evaluate('[...document.querySelectorAll("#feedback .pun")]')))
+                if got != [1, 0]:
+                    out.append('%s told twice in one round: puns shown %s, not [1, 0] (told twice)' % (pair, got))
             # a round: never the same pun twice, never two under one question
             pg.set_viewport_size({'width': 1366, 'height': 1400})
             seen = []
@@ -631,6 +657,7 @@ PLANTS = [
     ('a slip equal to the answer', r'"val":"w1","tex":"\\dfrac{r}{s}"', r'"val":"w1","tex":"\\dfrac{s}{r}"', 'equals the answer'),
     ('a substituted line with a number wrong', r'"sub":"f = \\dfrac{2400}{3}"', r'"sub":"f = \\dfrac{2400}{2}"', 'substituted line'),
     ('a working with no substituted line', r'"sub":"f = \\dfrac{2400}{3}"', '"sub":null', 'no substituted line'),
+    ('a symbol missing from the page\'s table', r',"In":"\\text{input}"', '', 'has no symbol in the page'),
     ('an answer 0.1 out', '"answer":21.2,', '"answer":21.3,', 'recomputed 21.2'),
 ]
 
@@ -681,7 +708,7 @@ def main():
     twice = html.replace('said[text] = true;', 'said[text] = false;', 1)
     got = []
     check_lines(got, twice, bank_items)
-    hit = any('told twice' in g_ for g_ in got)
+    hit = any('(told twice)' in g_ for g_ in got)
     print('  self-test %-34s %s' % ('a pun told twice in a round', 'caught' if hit else '*** MISSED ***'))
     if not hit:
         out.append('self-test: a pun told twice was not caught')

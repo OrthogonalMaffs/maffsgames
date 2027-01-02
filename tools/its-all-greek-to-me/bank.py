@@ -441,7 +441,12 @@ if __name__ == '__main__':
         s = s[:a] + '\n' + text + s[b:]
         a = s.index('var BANK_ALEVEL = {') + len('var BANK_ALEVEL = {')
         b = s.index('\n  };', a)
-        open(PAGE, 'w', encoding='utf-8').write(s[:a] + '\n' + al_text + s[b:])
+        s = s[:a] + '\n' + al_text + s[b:]
+        # the symbol each `find` is shown as: this file's own table, never a second copy kept by hand
+        a = s.index('var FIND_TEX = ') + len('var FIND_TEX = ')
+        b = s.index(';\n', a)
+        s = s[:a] + json.dumps(T, ensure_ascii=False, separators=(',', ':')) + s[b:]
+        open(PAGE, 'w', encoding='utf-8').write(s)
         print('wrote', len(items))
     else:
         print(text)
