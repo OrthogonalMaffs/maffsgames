@@ -21,6 +21,7 @@
 <script src="../../schools/assets/answer-count.js" defer></script>
 <script src="../../schools/assets/mathtext.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
+<script src="../../schools/assets/announce.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game.
 {}
@@ -202,7 +203,7 @@ function updateTimer(){const el=document.getElementById('timer');const tick=()=>
 // Answer once (canon 7.6.0): MaffsLock disables every option on the first answer, so Enter, Tab+Enter or a second
 // click can never mark it again.
 function handleAnswer(btn){if(!MaffsLock.lock(document.getElementById('options')))return;const q=currentQ,s=(Date.now()-qStart)/1000,ok=btn.dataset.val===q.c;document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===q.c)b.classList.add('correct')});mfg('question_answered',{game_slug:'eigenvector-engine',level:resolvedLevel,correct:ok,question_index:total,question_text:JSON.stringify(q.m)+' | '+q.lam});if(ok){btn.classList.add('correct');const m=1/(1+T_K*Math.log(1+s));score+=Math.max(1,Math.round(BASE*m));correctN++;updateHUD();showExplain(q,true)}else{btn.classList.add('wrong');/* AA-PHONE-FOLD-ADOPT (fold.css): the options neither chosen nor right go on a short screen or in Aa on a phone */document.querySelectorAll('.opt-btn').forEach(b=>{if(b!==btn&&b.dataset.val!==q.c)b.classList.add('maffs-spare')});document.getElementById('options').classList.add('maffs-fb-open');updateHUD();showExplain(q)}}
-function showExplain(q,ok){const sol=document.getElementById('solution');let html='<h3>Worked solution</h3>';html+='<div class="maffs-fb-more" id="workSteps">';(q.s||[]).forEach(st=>{html+='<div class="step">'+MaffsText.html(st)+'</div>'});html+='</div>';if(q.mc&&!ok)html+='<div class="misconception">⚠ '+q.mc+'</div>';html+='<div class="maffs-fb-row"><button type="button" class="maffs-fb-more-btn" aria-expanded="false" aria-controls="workSteps">Working</button><div id="nextMount"></div></div>';sol.innerHTML=html;sol.className='solution show';
+function showExplain(q,ok){MaffsSay(ok?'Correct. The worked solution is below.':'Not quite. The worked solution is below.');const sol=document.getElementById('solution');let html='<h3>Worked solution</h3>';html+='<div class="maffs-fb-more" id="workSteps">';(q.s||[]).forEach(st=>{html+='<div class="step">'+MaffsText.html(st)+'</div>'});html+='</div>';if(q.mc&&!ok)html+='<div class="misconception">⚠ '+q.mc+'</div>';html+='<div class="maffs-fb-row"><button type="button" class="maffs-fb-more-btn" aria-expanded="false" aria-controls="workSteps">Working</button><div id="nextMount"></div></div>';sol.innerHTML=html;sol.className='solution show';
   // The advance after a wrong answer goes through MaffsNext (canon 7.6), which moves on once however it is
   // triggered: a plain onclick here let a double click skip the next question unseen.
   MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:closeSol,label:ok?'Next →':'Got it — next',floorMs:ok?600:undefined})}

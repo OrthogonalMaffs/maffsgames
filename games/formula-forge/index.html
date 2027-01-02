@@ -111,6 +111,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="../../schools/assets/firebase-leaderboard.js"></script>
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
+<script src="../../schools/assets/announce.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
 <script src="../../schools/assets/mathtext.js"></script>
 <!-- The on-screen calculator with its scientific keys (canon §4.4 "scientific"; Jon's tagging ruling, 10 Oct 2026);
@@ -551,7 +552,7 @@ function handleAnswer(btn){
   showExplain(q,ok);
 }
 
-function showExplain(q,ok){
+function showExplain(q,ok){MaffsSay(ok?'Correct. The worked solution is below.':'Not quite. The worked solution is below.');
   const sol=document.getElementById('solution');
   let html='<h3>Worked solution</h3>';
   (q.steps||[]).forEach(st=>{html+='<div class="step">'+rkStr(st)+'</div>'});
