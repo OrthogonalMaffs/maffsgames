@@ -102,7 +102,7 @@ SOME-THINGIES-FACTS (Jon, 26 Nov 2026), Stage 4, at 320 x 568, 375 x 667 and 128
             after a right answer react-right and the smile, after a wrong one react-wrong and the puzzled mouth.
   Picture   none before marking or on the next question. After marking, where it shows: the plates and the thingies
             on each counted from the DOM against this script's own (a x b: a plates of b; ? x b = product: product / b
-            plates of b), each plate one colour in the fixed order, every thingy one size from 10 to 18 px and inside
+            plates of b), each plate one colour in the fixed order, every thingy one size from 10 px up to what the window's width allows (18 px on a phone, 44 px at most) and inside
             its plate, the picture between the options and the working, never wider than its card, carrying the
             reaction; shrunk only as far as the room needs (one pixel more, set here, must not fit). Where it does
             not show: a stand-in the size of the picture at 10 px (built here from the CSS's proportions) put in its
@@ -1266,7 +1266,9 @@ def check_crowd(pw, base, html, look, size, mode, out, info):
             # Short enough that the crowd as it is ends 40 px past the new fold (or 200 px shorter, if that is shorter),
             # and HOST_MAX px more: the character beside the question gives way first (SOME-THINGIES-HOST), which can
             # free up to that much before the crowd has to shrink.
-            page.set_viewport_size({'width': size[0], 'height': int(min(size[1] - 200, size[1] - (a['fold'] - a['end']) - 40 - HOST_MAX))})
+            # PICNIC-PARK: the Stage 4 picture (up to 44 px plates) gives way before the crowd does, and can free its own height, so that too.
+            pic_h = page.evaluate("(() => { const p = document.getElementById('pic'); return p ? p.getBoundingClientRect().height : 0; })()")
+            page.set_viewport_size({'width': size[0], 'height': int(min(size[1] - 200, size[1] - (a['fold'] - a['end']) - 40 - HOST_MAX - pic_h))})
             b = view()
             ok = crowd_judge('%s at 300, the window shorter' % tag, b, 300, look, out, seen)
             if ok and not b['w'] < a['w']:
@@ -1347,7 +1349,8 @@ FACT_JS = r"""async (plays) => { const all = []; let count = 0;
   const over = () => !nb || nb.getBoundingClientRect().bottom + scrollY > fold() + 0.5 || (hasCrowd && end() > fold() + 0.5);
   if (o.after.pic.plates.length) {
     // Shrunk: one pixel more must not fit.
-    if (o.after.pic.wmin < 17.99) { const was = p.style.getPropertyValue('--ps'); p.style.setProperty('--ps', (Math.round(o.after.pic.wmin) + 1) + 'px'); o.after.biggerFits = !over(); p.style.setProperty('--ps', was); }
+    o.after.cap = Math.max(18, Math.min(44, Math.round(innerWidth * 0.029)));
+    if (o.after.pic.wmin < o.after.cap - 0.01) { const was = p.style.getPropertyValue('--ps'); p.style.setProperty('--ps', (Math.round(o.after.pic.wmin) + 1) + 'px'); o.after.biggerFits = !over(); p.style.setProperty('--ps', was); }
   } else {
     const cols = n <= 5 ? n : Math.ceil(n / 2), rows = n <= 5 ? 1 : 2, s = 10;
     const box = document.createElement('div');
@@ -1417,8 +1420,10 @@ def fact_judge(tag, q, right, at, crowd, o, pro, out):
             out.append('%s: the plates are not one colour each in the fixed order (%s)' % (tag, pic_['ks']))
         elif pic_['wmax'] - pic_['wmin'] > 0.01 or pic_['hmax'] - pic_['hmin'] > 0.01 or abs(pic_['wmin'] - pic_['hmin']) > 0.01:
             out.append('%s: the picture\'s thingies are not one size (%.1f to %.1f px wide, %.1f to %.1f px tall)' % (tag, pic_['wmin'], pic_['wmax'], pic_['hmin'], pic_['hmax']))
-        elif pic_['wmin'] < 10 - 0.01 or pic_['wmax'] > 18.01:
-            out.append('%s: the picture\'s thingies are %.1f px, outside 10 to 18 px' % (tag, pic_['wmin']))
+        elif pic_['wmin'] < 10 - 0.01 or pic_['wmax'] > 44.01:
+            out.append('%s: the picture\'s thingies are %.1f px, outside 10 to 44 px' % (tag, pic_['wmin']))
+        elif pic_['wmax'] > o['after']['cap'] + 0.01:
+            out.append('%s: the picture\'s thingies are %.1f px, more than the window\'s width allows (%d px)' % (tag, pic_['wmin'], o['after']['cap']))
         elif not pic_['inside']:
             out.append('%s: a thingy is drawn outside its plate at %.0f px' % (tag, pic_['wmin']))
         elif pic_['wider']:
@@ -2179,7 +2184,13 @@ PLANTS = [
      'facts kids 375x667 normal', r'after marking the picture draws \d+ plates of \[\d+\] \(\d+ thingies\), expected \d+ plates of \d+'),
     ('the picture never shrunk or dropped',
      edit("p.style.setProperty('--ps', sz + 'px'); if (!over()) return; }", "p.style.setProperty('--ps', sz + 'px'); return; }"),
-     'facts grown 320x568 normal', r'Next ends at \d+ px, below the fold at \d+ px \(picture shown at 18 px\)'),
+     'facts grown 320x568 normal', r'Next ends at \d+ px, below the fold at \d+ px \(picture shown at \d+ px\)'),
+    ('the plates held at 18 px however wide the window',
+     edit("function factFull() { return Math.max(18, Math.min(44, Math.round(window.innerWidth * 0.029))); }", "function factFull() { return 18; }"),
+     'facts grown 1280x720 Aa', r'the picture is \d+ px though \d+ px fits: shrunk further than the room needs'),
+    ('the plates bigger than the window allows',
+     edit("function factFull() { return Math.max(18, Math.min(44, Math.round(window.innerWidth * 0.029))); }", "function factFull() { return 44; }"),
+     'facts grown 375x667 normal', r'more than the window.s width allows'),
     ('the thingy beside the question left without its reaction',
      edit("['pic', 'sargeMini', 'host'].forEach(function (id) { $(id).classList.add(right ? 'react-right' : 'react-wrong'); });",
           "['pic'].forEach(function (id) { $(id).classList.add(right ? 'react-right' : 'react-wrong'); });"),
