@@ -73,6 +73,23 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 FEEDBACK-TEACHES claim 2027-01-02 07:45: standard-form-blitz.
 
 - GCSE: a right answer shows the working and waits on Next; the verifier checks it, with a plant. A-Level holds no working, so it is unchanged and a reason line is owed.
+- Close-out: #1462 (Whose Side Are You On?) merged as 75e8c99, route merge-pr.
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Whose Side Are You On?
+
+FEEDBACK-TEACHES claim 2027-01-02 07:20: whose-side-are-you-on.
+
+- A right answer waits on Next (600 ms floor) instead of the 2.0 s hold (Jon, 6 Nov): the brief of 4 Dec says right answers wait.
+- The verifier's hold check now checks the wait; its hold plants are replaced by one that restores an advance by itself; the second-tap check now presses every side still drawn as a target.
+- Close-out: #1461 (Take a Walk, Trig Worms, Prime Sprint) merged as 21969c1, route merge-pr.
+
+## 2027-01-02 (cloud): FEEDBACK-TEACHES, Take a Walk, Trig Worms, Prime Sprint
+
+FEEDBACK-TEACHES claim 2027-01-02 08:00: take-a-walk, trig-worms, prime-factorisation.
+
+- A right answer keeps its working (Take a Walk now shows it after a right answer too) until Next; each verifier checks it, with a plant.
+- Shape Shifter, Higher Power and I Found a Mark already wait on Next with a reason: ticked off.
+- Close-out: #1460 (Log Laws, Matrix Crunch, Scale Factor Scaling) merged as 6656066, route merge-pr, main run 53263986973 green.
 
 ## 2027-01-02 (cloud): FEEDBACK-TEACHES, Log Laws, Matrix Crunch, Scale Factor Scaling
 
