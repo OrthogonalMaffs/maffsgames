@@ -3,6 +3,12 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by POSSIBLY-DAFT, 2 Jan 2027
+
+PROBE-DATA-OPT as it read before this move (the `possibly-maybe` entry is off; the rest of the row is still open):
+
+22. **PROBE-DATA-OPT** (PHONE-FIT-RED follow-up): the phone-fit checker should see `[data-opt]` delegated buttons, with `possibly-maybe`'s unmeasurable entry coming off; the sideways check should run on every game, unmeasurable ones included; diagnose "asking only" on `bracket-factor`, `y-so-steep`, `i-found-a-mark` and `who-ate-all-the-pies` (`y-so-steep` and `i-found-a-mark` have no `[data-opt]`). Owner: home lane.
+
 ## Moved by NUMBER-TOPUPS (characteristic-quest), 30 Dec 2026
 
 | LEDGER-B4-CHARACTERISTIC-QUEST | **B4 ledger debt, `characteristic-quest`: 2 levels below the 40-question minimum** (further 26, level4 26). | cloud lane |
