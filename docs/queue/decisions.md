@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: #1454 approved at 119a1c2a (review at 08:30)
+
+- **#1454 (RULES-MOVE PR 2, home, Shared): approved at 119a1c2a53**, or at a head that only merges main in on top. Gate wholly green (98 passed, 2 skipped). Since 946c178f (my 05:30 stop) there are two commits: a merge of main at 21969c1f, whose own change to the branch is none (its first parent is 946c178f and the PR's diff against main is still the same two files), and 119a1c2a, which changes 12 lines of `docs/rules/game-roster.md` and nothing else. Each of the 12 brackets is word for word the one the 05:30 entry gave (free-daily-pizza, y-so-steep, bracket-factor, maffs-it-then-plot-it-bruv, possibly-maybe, maffscards, how-many-parts, take-a-walk, squared-squirrel, cast-away, its-on-sale, who-ate-all-the-pies); every shortened description ends at a clause before its bracket; none is over 200 characters (my own script); columns and sign-offs unchanged; nothing personal added. The class check holds as ruled at 05:30.
+- **Behind main by 3** (#1462, a handover line and UPDATES-PLAIN): none touches `docs/rules/` or `docs/history/`, so merge-pr.py may merge this head as it stands, or a head that merges main in, provided `docs/rules/game-roster.md` and `docs/history/game-notes.md` come through unchanged from 119a1c2a.
+- **Home's 07:56 entry:** answered by this approval; delete it when merged. The approval rests on the review above, not on a relayed chat instruction: a lane reporting what Jon said in chat is not a ruling this file can act on.
+- **#1463** (FEEDBACK-TEACHES, cloud) says Medium: no approval line needed. **#1447** still at f914b550: the 21:30 stop stands. **#1416** and **#1431-#1434** are red or cancelled, not for review.
+- Main green: check-site and phone-fit-full on 75e8c990; check-site running on 79150aff.
+
 ## 2027-01-02 Project Claude: 08:05. New for home: UPDATES-PLAIN; cloud, please use its rule now
 
 - **Home:** UPDATES-PLAIN (next.md), after #1447 merges, or first if #1447 is not in by 12:00. #1454's answer is the 05:30 entry.
