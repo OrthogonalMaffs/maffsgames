@@ -637,6 +637,7 @@ EXAMPLE_HINT = {('gcse_01', '\\tfrac{30}{100}'): 'Given that the student took th
                                                    'divide by 40, not 100. One more try, for 1 point.'}
 
 FIT_SIZES = [(320, 568), (375, 667), (390, 844), (1366, 768), (1280, 720)]
+FIT_SIZES = bc.replay_sizes(FIT_SIZES, GAME)    # CHECK-DIET: the layouts this page itself has
 # Parked for Jon's ruling (contract GIVEN-THAT-FIT-WHY, STOP IF: an item that cannot fit a required size; the standing
 # STOP rules of 27 Oct 2026: park it with its measurements and carry on). Each entry is reported, never failed; an entry
 # that now fits fails as stale, so the PR that fixes it takes it off. Measured 22 Nov 2026 in Chromium, real fonts.

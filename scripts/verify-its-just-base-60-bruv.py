@@ -113,6 +113,7 @@ STAGE_NAMES = ['Sixty, Not a Hundred', 'Twelve or Twenty-Four', 'How Long, Bruv?
 PER = 10
 FOOTER = 40
 SIZES = [(375, 667), (390, 844), (1280, 720), (1366, 768)]
+SIZES = bc.replay_sizes(SIZES, GAME)    # CHECK-DIET: the layouts this page itself has
 EVENTS = {'game_started', 'question_answered', 'game_completed'}
 ART = os.path.join(ROOT, 'games', SLUG, 'assets', 'start.webp')
 ART_TAG = {'src': 'assets/start.webp', 'width': '1600', 'height': '873'}

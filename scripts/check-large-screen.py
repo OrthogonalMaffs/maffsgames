@@ -53,7 +53,7 @@ read it; no browser unit plays a NOT_YET page.
 IN THE BROWSER (CHECK-DIET, Jon 2 Jan 2027). At 2560x1310 (a real 1440p browser window), normal and in Aa, each page is
 played with the game's own lock-hint (canon 7.6.0; ROUTES below for what a hint does not say), a wrong answer, on a seed
 the measurement never used: the start screen, the first question and Next. One unit a page and ROUTES variant:
-  "<slug> chromium"            every MIGRATED page;
+  "<slug> chromium"            every MIGRATED page, and its zoom at 1366x650 read as 1 (loaded, not played);
   "<slug> firefox" / "webkit"  the POINTER_VERIFIED pages only.
 Aa is entered as a student enters it (the page's own Aa toggle pressed once after it loads, <body> then carrying class
 "accessible"; ROUTES' "aa" for a toggle that is not #a11yToggle; a page that shows its toggle only once play begins has it
@@ -1534,6 +1534,23 @@ async def check_page(browser, base, root, rel, engine, size, whole, shots=None, 
     return j.fails, j.report
 
 
+LAPTOP = (1366, 650)
+
+
+async def laptop_zoom(browser, base, rel, variant=None, layer_body=None):
+    """[failures]: a laptop stays unzoomed. The page loaded at LAPTOP and its zoom read, nothing played (Project Claude's
+    condition on CHECK-DIET, 2 Jan 2027: no other check reads it since the flat sizes left this one)."""
+    ctx, page = await open_page(browser, base, rel, LAPTOP, CHECK_SEED, layer_body=layer_body, variant=variant)
+    try:
+        zoom = (await page.evaluate(SCREEN_JS, None))["zoom"]
+    finally:
+        await ctx.close()
+    if zoom is not None and near(zoom, 1, 0.001):
+        return []
+    return ["%s%s at %dx%d: the zoom is %r; a laptop is left unzoomed (1)"
+            % (rel, "~" + variant if variant else "", LAPTOP[0], LAPTOP[1], zoom)]
+
+
 # The browser units, "<slug> <engine>" (CHECK-DIET, Jon 2 Jan 2027): the page at 2560x1310, normal and in Aa, start screen,
 # first question and Next after a wrong answer, and the zoom it expects. Whole sessions and the other sizes went: in a week
 # of runs they found two Next buttons a few px low in 232 machine minutes; measure-large-screen.py plays whole sessions
@@ -1767,6 +1784,13 @@ async def run_units(units, shots=None):
                 with shard_unit:
                     size = unit_size(rel, variant)
                     jobs = [(parts[1], size, False, False), (parts[1], size, False, True)]
+                    if parts[1] == "chromium":
+                        b = await browser_for("chromium")
+                        if b is not None:
+                            try:
+                                fails.extend(await laptop_zoom(b, base, rel, variant))
+                            except Exception as e:  # noqa: BLE001
+                                fails.append("%s: the laptop zoom could not be read: %s" % (uid, str(e).split("\n")[0][:200]))
                     for engine, size, whole, aa in jobs:
                         b = await browser_for(engine)
                         if b is None:
@@ -2002,6 +2026,22 @@ async def run_plants(engine="chromium"):
                 print("  %-78s %s" % (name, "caught: " + hit[0][:110] if hit else "*** MISSED ***"))
                 if not hit:
                     bad.append("plant not caught: " + name)
+            # a laptop zoomed: the layer's width floor and its smallest zoom gone
+            name = "a laptop zoomed (the layer's 1500 px floor and its minimum gone)"
+            try:
+                body = pc.apply_plant(src, "var MIN_W = 1500, EFF_W = 1280, EFF_H = 720, MAX_Z = 1.6, MIN_Z = 1.1,",
+                                      "var MIN_W = 1000, EFF_W = 1100, EFF_H = 500, MAX_Z = 1.6, MIN_Z = 1.05,", name=name)
+                hit = []
+                for page_rel in MIGRATED:
+                    hit = await laptop_zoom(browser, base, page_rel, layer_body=body)
+                    if hit:
+                        break
+                print("  %-78s %s" % (name, "caught: " + hit[0][:110] if hit else "*** MISSED ***"))
+                if not hit:
+                    bad.append("plant not caught: " + name)
+            except pc.StalePlant as e:
+                bad.append(str(e))
+                print("  %-78s *** %s ***" % (name, e))
             # a MIGRATED page without the layer, in the browser: the tag removed from the served page
             rel = MIGRATED[1]
             html = pc.apply_plant(read(BASE / rel), TAG_RE.search(read(BASE / rel)).group(0), "", name="the tag removed from the served page")

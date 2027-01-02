@@ -78,6 +78,7 @@ GEN_SRC = 'percentages-money-generator.js'
 SEEDS = 40
 RUNS = 40                              # seeded runs a stage (contract ITS-ON-SALE-FIXES, step 8)
 SIZES = [(390, 844), (375, 667), (360, 640), (320, 568), (1280, 720), (1366, 768)]
+SIZES = bc.replay_sizes(SIZES, GAME)    # CHECK-DIET: the layouts this page itself has
 FULL = {(390, 844)}                    # the sizes at which a whole stage is played; the others play the first questions
 BOARD = {n: 'stage-%d' % n for n in range(1, 6)}
 # The calculator by stage (contract ITS-ON-SALE-FIXES, Jon, 1 Dec 2026), typed here: stages 1-4 non-calculator, stage 5 scientific.

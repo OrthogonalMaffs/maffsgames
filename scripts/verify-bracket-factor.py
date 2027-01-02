@@ -66,6 +66,7 @@ CASE_COUNTS = {0: 45, 1: 45, 2: 72}
 CASE_SUB = {0: 'pos', 1: 'neg', 2: 'mix'}
 SIGN_WORDS = ['Both positive', 'Both negative', 'One of each']
 SIZES = [(375, 667), (360, 640), (320, 568), (1280, 720), (1366, 768)]
+SIZES = bc.replay_sizes(SIZES, GAME)    # CHECK-DIET: the layouts this page itself has
 MARKS = {1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 2}
 SHAPES = {   # the box layouts the contract asks for, written out: □ a number box, ± with a sign toggle
     'lin2': '□x±□', 'lin2neg': '±□x±□', 'quad3': '□x²±□x±□', 'quad3lead1': 'x²±□x±□',

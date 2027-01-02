@@ -706,16 +706,86 @@ def play_games(changed, texts=None, index=None):
     return sorted(out), "the games the change touches"
 
 
+# ---------------------------------------------------------------- whose plants run (CHECK-DIET PR 2)
+def imports_of(script, cache=None):
+    """The scripts/*.py a script imports, transitively, itself included: plain imports, and any "name.py" it names in a
+    string (how importlib loads a hyphenated module). Over-counts, which only runs more plants."""
+    cache = {} if cache is None else cache
+    seen, todo = set(), [script]
+    while todo:
+        path = todo.pop()
+        if path in seen or not exists(path):
+            continue
+        seen.add(path)
+        if path not in cache:
+            with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+                tree = ast.parse(f.read())
+            names = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    names |= {a.name.split(".")[0] + ".py" for a in node.names}
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    names.add(node.module.split(".")[0] + ".py")
+                elif isinstance(node, ast.Constant) and isinstance(node.value, str) \
+                        and re.fullmatch(r"(?:scripts/)?[A-Za-z0-9_-]+\.py", node.value):
+                    names.add(node.value.split("/")[-1])
+            cache[path] = {"scripts/" + n for n in names}
+        todo.extend(cache[path])
+    return seen
+
+
+def plant_scripts(changed, scripts=None):
+    """The file names of the scripts whose plants run: each that changed, or imports (transitively) a script that did."""
+    changed = {p.replace("\\", "/").strip() for p in changed}
+    changed = {p for p in changed if p.startswith("scripts/") and p.endswith(".py")}
+    if not changed:
+        return []
+    if scripts is None:
+        scripts = ["scripts/" + n for n in os.listdir(os.path.join(ROOT, "scripts")) if n.endswith(".py")]
+    cache = {}
+    return sorted(s.split("/")[-1] for s in scripts if imports_of(s, cache) & changed)
+
+
 def narrow(changed, texts):
-    """The change as select() should read it: data/large-screen.json with only per-game entries changed stands for those
-    games' pages (CHECK-DIET), so one game's new measure does not select every verifier that reaches the file."""
-    if PLAY_DATA not in [p.replace("\\", "/").strip() for p in changed]:
-        return changed
-    got = data_games(*texts(PLAY_DATA))
-    if got is None:
-        return changed
-    out = [p for p in changed if p.replace("\\", "/").strip() != PLAY_DATA]
-    return out + ["games/%s/index.html" % g for g in sorted(got) if "games/%s/index.html" % g not in out]
+    """The change as select() should read it (CHECK-DIET): a per-game data file stands for its games' pages, so one
+    game's new measure or roster row does not select every verifier that reaches the file. Unreadable, or changed
+    outside its per-game part: left as it is, and selected as itself."""
+    paths = [p.replace("\\", "/").strip() for p in changed]
+    out = list(paths)
+    for path, reader in ((PLAY_DATA, data_games), (ROSTER_MD, roster_games_changed)):
+        got = reader(*texts(path)) if path in paths else None
+        if got is None:
+            continue
+        out.remove(path)
+        pages = ["games/%s/index.html" % g for g in sorted(got)]
+        out += [q for q in pages if q not in out and (path != ROSTER_MD or exists(q))]   # a withdrawn row has no page
+    return out
+
+
+def add_roster_readers(changed, narrowed, dmap, picked, slugs=None):
+    """A roster change narrowed to its rows' games still runs every check that reads the roster whole: each one that
+    depends on it and is not one game's verifier (scripts/verify-<slug>.py)."""
+    if ROSTER_MD not in changed or ROSTER_MD in narrowed:
+        return picked
+    slugs = game_slugs() if slugs is None else slugs
+    for script, info in dmap.items():
+        m = VERIFIER.match(script)
+        if info["selective"] and not (m and m.group(1) in slugs) and in_deps(ROSTER_MD, info["deps"]):
+            picked.setdefault(script, []).append(ROSTER_MD)
+    return picked
+
+
+def file_texts(base):
+    """texts(path) for play_games(): the file at `base` and in the tree."""
+    def texts(path):
+        got = subprocess.run(["git", "show", "%s:%s" % (base, path)], cwd=ROOT, capture_output=True)
+        try:
+            with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+                head = f.read()
+        except OSError:
+            head = None
+        return (got.stdout.decode("utf-8", "replace") if got.returncode == 0 else None), head
+    return texts
 
 
 def play_proofs(check):
@@ -752,23 +822,27 @@ def play_proofs(check):
                              ("the roster unreadable", ROSTER_MD, (None, roster))):
         got = play_games([path], lambda p: pair, index)[0]
         check("play checks: %s plays every game" % name, got is None, str(got))
+    got = plant_scripts(["games/a/index.html", "docs/todo.md"])
+    check("plants: a game or doc change runs no script's plants", got == [], str(got[:3]))
+    got = plant_scripts(["scripts/verify-angle-ace.py"])
+    check("plants: a changed verifier runs its own", "verify-angle-ace.py" in got, str(got[:4]))
+    got = plant_scripts(["scripts/plant_common.py"])
+    check("plants: a changed module runs every script that imports it", "verify-angle-ace.py" in got and len(got) > 50, str(len(got)))
     got = narrow(["docs/x.md", PLAY_DATA], lambda p: texts[p])
     check("selection reads a per-game data change as those games' pages", got == ["docs/x.md", "games/c/index.html"], str(got))
+    real_rows = {ROSTER_MD: ("| 1 | N | `angle-ace` | a |", "| 1 | N | `angle-ace` | b |")}
+    got = narrow([ROSTER_MD], lambda p: real_rows[p])
+    check("selection reads a roster row change as that game's page", got == ["games/angle-ace/index.html"], str(got))
+    fake = {"scripts/verify-a.py": {"selective": True, "deps": {ROSTER_MD}},
+            "scripts/verify-b.py": {"selective": True, "deps": {ROSTER_MD}},
+            "scripts/check-x.py": {"selective": True, "deps": {ROSTER_MD}},
+            "scripts/check-y.py": {"selective": True, "deps": set()}}
+    got = sorted(add_roster_readers([ROSTER_MD], ["games/a/index.html"], fake, {}, slugs={"a", "b"}))
+    check("a roster change keeps the checks that read it whole, not other games' verifiers", got == ["scripts/check-x.py"], str(got))
+    got = add_roster_readers([ROSTER_MD], [ROSTER_MD], fake, {}, slugs={"a"})
+    check("a roster change that could not be narrowed adds nothing itself", got == {}, str(got))
     got = narrow([PLAY_DATA], lambda p: (None, None))
     check("an unreadable data change is selected as itself", got == [PLAY_DATA], str(got))
-
-
-def file_texts(base):
-    """texts(path) for play_games(): the file at `base` and in the tree."""
-    def texts(path):
-        got = subprocess.run(["git", "show", "%s:%s" % (base, path)], cwd=ROOT, capture_output=True)
-        try:
-            with open(os.path.join(ROOT, path), encoding="utf-8") as f:
-                head = f.read()
-        except OSError:
-            head = None
-        return (got.stdout.decode("utf-8", "replace") if got.returncode == 0 else None), head
-    return texts
 
 
 def select(changed, dmap=None):
@@ -1273,8 +1347,10 @@ def main(argv=None):
             print("   deps:  %s" % ", ".join(sorted(d for d in i["deps"] if d != s)))
         return 0
     games, games_why = None, "full run"
+    plants = None                           # every script's plants (the changed files could not be read)
     if a.all:
         run_all, reasons, picked = True, ["full run requested"], {}
+        plants = []                         # the nightly and a manual run: no plant has a change to prove
     elif a.push is not None:
         base, how = push_base(a.push)
         if base is None:
@@ -1294,16 +1370,22 @@ def main(argv=None):
                 for c in changed[:40]:
                     print("  " + c)
                 texts = file_texts(base)
-                run_all, reasons, picked = select(narrow(changed, texts), dmap)
+                narrowed = narrow(changed, texts)
+                run_all, reasons, picked = select(narrowed, dmap)
+                picked = add_roster_readers(changed, narrowed, dmap, picked)
                 games, games_why = play_games(changed, texts)
+                plants = plant_scripts(changed)
     else:
         changed = a.files if a.files is not None else changed_since(a.changed_from or "origin/main")
         print("changed: %d file(s)" % len(changed))
         for c in changed[:40]:
             print("  " + c)
         texts = file_texts(diff_base(a.changed_from or "origin/main")[0] if a.files is None else "origin/main")
-        run_all, reasons, picked = select(narrow(changed, texts), dmap)
+        narrowed = narrow(changed, texts)
+        run_all, reasons, picked = select(narrowed, dmap)
+        picked = add_roster_readers(changed, narrowed, dmap, picked)
         games, games_why = play_games(changed, texts)
+        plants = plant_scripts(changed)
     if run_all:
         games, games_why = None, "everything runs"
     # a game the play checks must play selects them, whatever their own "# ci-deps:" line says
@@ -1316,6 +1398,8 @@ def main(argv=None):
         print(r)
     played = "all" if games is None else ",".join(games) or "none"
     print("games the play checks play: %s (%s)" % (played if games is None else len(games), games_why))
+    planted = "all" if plants is None else ",".join(plants) or "none"
+    print("scripts whose plants run: %s" % (planted if plants is None else len(plants)))
     print("verifiers selected: %s" % ("ALL (%d)" % len(selected) if run_all else len(selected)))
     for s in selected:
         print("  %s%s" % (s, "" if run_all else "  <- " + ", ".join(picked[s][:3])))
@@ -1324,6 +1408,7 @@ def main(argv=None):
             f.write("run_all=%s\n" % ("true" if run_all else "false"))
             f.write("selected=%s\n" % json.dumps(selected))
             f.write("games=%s\n" % played)
+            f.write("plants=%s\n" % planted)
     return 0
 
 
