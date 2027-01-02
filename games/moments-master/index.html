@@ -70,7 +70,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
 /* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
 @media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
-.worked{margin:.25rem 0;line-height:1.55;overflow-wrap:anywhere}.worked .wl{position:relative;overflow-x:auto;overflow-y:hidden}.worked .katex{font-size:1em!important}
+.worked{margin:0;line-height:1.35;overflow-wrap:anywhere}.worked .wl{position:relative;overflow-x:auto;overflow-y:hidden}.worked .katex{font-size:1em!important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -254,7 +254,7 @@ function handle(btn,q){if(!MaffsLock.lock(document.getElementById('options')))re
 function showAnswer(q,ok){
   // The shared phone fold (fold.css): on a short or Aa phone the options that are neither chosen nor the answer go.
   const box=document.getElementById('options');box.classList.add('maffs-fb-open');
-  box.querySelectorAll('.opt-btn:not(.correct):not(.wrong)').forEach(b=>b.classList.add('maffs-spare'));const fb=document.getElementById('fb');fb.innerHTML='<div>Answer: <span class="fb-key"></span></div>'+(q.q?'<div class="fb-work"></div>':'');const k=fb.querySelector('.fb-key');if(q.correct.includes('\\')||q.correct.includes('^')||q.correct.includes('{')){rk(k,q.correct)}else{k.textContent=q.correct}if(q.q)rk(fb.querySelector('.fb-work'),q.q);const w=document.createElement('div');w.className='worked';q.w.forEach(l=>{const d=document.createElement('div');d.className='wl';d.innerHTML=MaffsText.html(l);w.appendChild(d)});fb.appendChild(w);fb.classList.add('show');MaffsNext.wrong({mount:fb,onAdvance:adv,floorMs:ok?600:undefined})}
+  box.querySelectorAll('.opt-btn:not(.correct):not(.wrong)').forEach(b=>b.classList.add('maffs-spare'));const fb=document.getElementById('fb');fb.innerHTML='<div>Answer: <span class="fb-key"></span></div>';const k=fb.querySelector('.fb-key');if(q.correct.includes('\\')||q.correct.includes('^')||q.correct.includes('{')){rk(k,q.correct)}else{k.textContent=q.correct}const w=document.createElement('div');w.className='worked';q.w.forEach(l=>{const d=document.createElement('div');d.className='wl';d.innerHTML=MaffsText.html(l);w.appendChild(d)});fb.appendChild(w);fb.classList.add('show');MaffsNext.wrong({mount:fb,onAdvance:adv,floorMs:ok?600:undefined})}
 function pip(c){const ps=document.querySelectorAll('.pip');if(ps[qIdx]){ps[qIdx].classList.remove('current');ps[qIdx].classList.add(c)}}
 function adv(){qIdx++;if(qIdx>=totalQ){end();return}document.querySelectorAll('.pip')[qIdx]?.classList.add('current');showQ()}
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
