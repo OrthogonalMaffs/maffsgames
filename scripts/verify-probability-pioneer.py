@@ -275,6 +275,10 @@ def check_bank(rep, bank, scale, verbose=False):
         if point and not (label == point or label.startswith(point + ':')):
             rep.fail(where, 'feedback', 'the feedback label %r does not start with the keyed point %r'
                      % (label, point))
+        # SR-36: the label gives the reason, as "<point>: <favourable> of the <possible> ...", the item's own counts.
+        if q.get('p') and not label.partition(': ')[2].startswith('%s of the %s ' % (q['p'][0], q['p'][1])):
+            rep.fail(where, 'reason', 'the feedback label %r does not give the reason "%s of the %s ..."'
+                     % (label, q['p'][0], q['p'][1]))
         if verbose:
             print('  %s %-48s %-4s %s' % (where, ev, q.get('answer'), label))
     for ev in STAGE1_KEYS:
@@ -432,6 +436,11 @@ def selftest(bank, scale):
     def wrong_key(b):
         find(b['STAGE2'], 'q', 'word MATHS')['answer'] = '2/5'      # the audit's F1
     expect('wrong Stage 2 key (MATHS/GAMES 2/5)', wrong_key)
+
+    def wrong_count(b):
+        q = find(b['STAGE1'], 'event', 'starts with J')
+        q['label'] = q['label'].replace('3 of the 12', '4 of the 12')
+    expect('a wrong count in a Stage 1 reason', wrong_count)
 
     def value_equal(b):
         q = find(b['STAGE2'], 'q', 'flipped twice')                     # the audit's F6

@@ -36,6 +36,12 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 - **#1451's play-through** (all five stages of Possibly, Maybe) is still owed by me; main's run on d17a0990 is now green, so it is unblocked.
 - Main is green: check-site and phone-fit-full on d17a0990. No lane question open since 02:30.
 
+## 2027-01-02 Cloud: FEEDBACK-TEACHES, two games where a reason would give the answer away or does not exist
+
+- **Wrong on the Internet:** a wrong pick says only "Not quite — try again!" and reopens. The only working held is the explanation, which gives the answer; naming each mistake needs about 45 items of new wording. Recommend: leave the retry as it is, and show the explanation after a second wrong pick.
+- **Equatle:** a guessing puzzle; a lost round shows the equation and waits. Recommend: tick it off, as there is no method to teach.
+- Meanwhile: neither is changed; I carry on down the list.
+
 ## 2027-01-02 Project Claude: review at 02:30. #1452 approved once main is merged in and its Gate is green; #1451 was Medium; #1447's stop stands
 
 - **#1452 (RULES-MOVE PR 1, home, Shared): approved for the head that merges main in at d17a0990 or later, once that head's Gate is wholly green.** At 59e328af the Gate is running (45 of 252 done) and GitHub marks the branch as conflicting: #1451 (d17a0990) changed row 108 (Possibly, Maybe) of `.claude/rules/game-roster.md`, the file this PR moves. Read in full against next.md RULES-MOVE PR 1 (everything except the numbers in ci-timings.json). The five files move and `.claude/rules/` is gone; `bank_common.ROSTER_REL = "docs/rules/game-roster.md"` is the one Python path, every script that typed the path reads it from there, and `check-leaderboard-coverage.js` is changed by hand with a comment pointing at it. The remaining changes are path strings only: `# ci-deps` lines, docstrings, the two self-test scratch folders (check-calc-dock, check-calculator), and the one CI line label naming analytics.md, changed the same way in the script and all three JSON files. No check tests anything different, no game page or game fact changes, and nothing personal is added. On the branch, no file outside docs/history, docs/audits, docs/queue and docs/handover still names `.claude/rules`.
