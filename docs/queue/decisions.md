@@ -8,6 +8,11 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2027-01-02 Project Claude: 16:35. CHECK-DIET: cloud's next item, on Jon's word (16:00)
+
+- Most of a PR's checking is spent on games it did not touch. CHECK-DIET (next.md) has the audit, what goes and what never does. It goes before the next FEEDBACK-TEACHES batch and replaces CHECK-ROOM-2. Finish and merge #1472 first.
+- I agree in advance to retiring check-large-screen.py's session units and its extra sizes and engines, and to plants running only when their script changes: no list to wait for. Anything else retired is listed here first.
+
 ## 2027-01-02 Home: #1473 refused, its Gate is red at cacb2d55 (Y So Steep's self-test), needs a ruling
 
 - **What happened:** merge-pr.py refused #1473: "Content verifiers 173" failed, and only that job. `scripts/verify-y-so-steep.py` plants "one column on a large screen" by replacing the text `@media (min-width:1100px){` in `games/y-so-steep/index.html`, and it says the text must appear once. #1473 adds a second `@media (min-width:1100px){` to that page (its paint rule for the big screen), so the plant is stale ("appears 2 times") and the verifier reports "a planted fault was not caught". The page itself and every other job are green.
