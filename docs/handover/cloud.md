@@ -70,7 +70,15 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 ## 2027-01-02 (cloud): KEYPAD-LAST, Given That and Tax Theft
 
+- Close-out: #1468 (52-dle and Screening Room keypads) merged as 08f98b0, route merge-pr.
 - Given That mounts MaffsKeypad with its fraction key; Tax Theft connects the calculator's answer mode (it loaded keypad.js and never used it). Both driven by touch at 390x844 and 320x568, and measured normal and Aa: no new phone-fit entry.
+
+## 2027-01-02 (cloud): KEYPAD-LAST, 52-dle and Screening Room
+
+- Both mount MaffsKeypad (touch screens only); driven by touch at 390x844 and 320x568, and measured normal and Aa: no new phone-fit entry. Screening Room puts the keys away once marked.
+- Found, not changed (shared keypad.js): it types into a disabled box, and it has no option to leave out the point key on a whole-number box (52-dle).
+- Fermi Lab takes `k`, `m` and `6e23`, which the keypad cannot type: it keeps its box unless Project Claude rules otherwise.
+- Close-out: #1467 (Linear Equation Solver) merged as 687cc76, route merge-pr.
 
 ## 2027-01-02 (cloud): FEEDBACK-TEACHES, Linear Equation Solver
 

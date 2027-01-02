@@ -5474,4 +5474,8 @@ Done 29 Dec 2026 (cloud): every workflow checkout has a step limit (2 minutes; 1
 ## Listed 31 Dec 2026 (contract RTFQ-LIST; Jon's lines and start picture were already in)
 
 | RTFQ-LIST | **RTFQ: Read The Full Question (`rtfq`), merged unlisted** (contract RTFQ, `docs/history/contracts/2026-12-29-rtfq.md`). Live by URL only: `/games/rtfq/`. Owed by Jon: play all four stages, the listing decision, the lines (`LINES` is empty) and any start picture. |
+
+### 3.21 (part, 2 Jan 2027)
+
+- `52dle` and `screening-room` moved onto `MaffsKeypad` (KEYPAD-LAST, cloud).
 - `given-that` (with its fraction key) and `tax-theft` (the calculator's answer mode: its keypad file was loaded but never connected) moved too (KEYPAD-LAST, cloud, 2 Jan 2027).

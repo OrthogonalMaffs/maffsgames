@@ -231,6 +231,7 @@ body:not(.accessible) .stage-exit-row a.back-link,body:not(.accessible) .stage-e
 <script src="../../schools/assets/next-control.js"></script>
 <script src="../../schools/assets/scroll.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. A question is a gut check (phase 1), the icon array (phase 2, Continue) and a typed answer (phase 3); "answer" plays all three: i = 0 the keyed band and the key, i >= 1 the next band and the key plus one unit (both wrong).
 {
   "start": "startGame()",
@@ -355,6 +356,7 @@ body:not(.accessible) .stage-exit-row a.back-link,body:not(.accessible) .stage-e
           <button class="calc-submit" id="calcSubmit" onclick="handleCalc()">Submit</button>
         </div>
         <div class="calc-hint" id="calcMsg" role="status" style="display:none"></div>
+        <div id="keypadWrap"><div id="keypad"></div></div>
         <div class="calc-result" id="calcResult">
           <div class="calc-result-title" id="calcResultTitle"></div>
           <div class="calc-explanation" id="calcExplanation"></div>
@@ -921,6 +923,7 @@ function showPhase3() {
   document.getElementById('calcInput').value = '';
   document.getElementById('calcInput').disabled = false;
   document.getElementById('calcSubmit').disabled = false;
+  document.getElementById('keypadWrap').hidden = false;
   document.getElementById('calcResult').className = 'calc-result';
   document.getElementById('calcResult').style.display = 'none';
   document.getElementById('nextQuestionBtn').style.display = 'none';
@@ -937,6 +940,9 @@ function showPhase3() {
   MaffsLock.fresh(document.getElementById('gameScreen'));
   document.getElementById('calcInput').focus({ preventScroll: true });   // lock-ok: focus only
 }
+
+// The one phone keypad (MaffsKeypad, canon 4.4): drawn on touch screens only; put away once the answer is marked.
+MaffsKeypad.mount(document.getElementById('keypad'), {targets: [document.getElementById('calcInput')], keepInView: document.querySelector('.calc-input-row')});
 
 // Handle Enter key on input
 document.getElementById('calcInput').addEventListener('keydown', function(e) {
@@ -992,6 +998,7 @@ function handleCalc() {
   msg.style.display = 'none';
   input.disabled = true;
   document.getElementById('calcSubmit').disabled = true;
+  document.getElementById('keypadWrap').hidden = true;
   showCalcResult(r.result === 'correct', q);
 }
 

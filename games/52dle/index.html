@@ -138,6 +138,7 @@ body.accessible p,body.accessible .fb-line,body.accessible .dyk,body.accessible 
 <script src="../../schools/assets/answer-lock.js"></script>
 <script src="../../schools/assets/scroll.js"></script>
 <script src="../../schools/assets/answer.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
 <script src="../../schools/assets/uk-day.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. One mark (question_answered) per number, when it is found or missed. 'answer' with i = 0 guesses the number right; with i >= 1 it guesses wrong six times, so the number is missed and the page waits on Next (MaffsNext.wrong).
 {
@@ -195,6 +196,7 @@ body.accessible p,body.accessible .fb-line,body.accessible .dyk,body.accessible 
           <input id="guess" type="text" inputmode="numeric" aria-label="Your guess, a whole number" placeholder="Your guess" autocomplete="off">
           <button class="btn solid" type="submit" id="guessBtn">Guess</button>
         </form>
+        <div id="keypad"></div>
         <div class="clue-row" style="margin-top:.4rem">
           <button class="btn" type="button" id="clueBtn">Next clue (−20)</button>
           <span class="worth">Worth <b id="worth">100</b></span>
@@ -1520,6 +1522,8 @@ var LADDERS = {
     render();
     saveDaily();
   }
+  // The one phone keypad (MaffsKeypad, canon 4.4): drawn on touch screens only, inside the answer block.
+  MaffsKeypad.mount($('keypad'), { targets: [$('guess')], keepInView: $('guessRow') });
   // A guess: a whole number from 1 to the level's top, marked by MaffsAnswer.exact on the raw text (canon 7.1.3: 23.9
   // is never 23). Anything else is not a guess and costs nothing.
   function onGuess() {
