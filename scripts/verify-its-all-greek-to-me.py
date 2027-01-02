@@ -690,7 +690,9 @@ def main():
     check_lines(out, html, bank_items)
     got = check_deck(html, bank_items)
     out.extend(got)
-    plant = html.replace('var plain = picked.filter(function (q) { return !converts(q); }).slice(0, 2);', 'var plain = picked.slice(0, 2);', 1)
+    # the rule removed, and the deck opening on its unit changes wherever it has any (certain, not a lucky draw)
+    plant = html.replace('var plain = picked.filter(function (q) { return !converts(q); }).slice(0, 2);',
+                         'return picked.slice().sort(function (a, b) { return converts(b) - converts(a); });', 1)
     if plant == html:
         out.append('self-test: stale plant (the deck rule)')
     else:
