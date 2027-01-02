@@ -267,7 +267,8 @@ MARK_JS = r"""(i) => {
     target.click();
     const sol = document.getElementById('solution');
     out.push({k: k, n: btns.length, shown: shown, cls: target.className, keycls: btns.find(b => b.dataset.val === item.c).className,
-              score: score, sol: sol.classList.contains('show'), steps: sol.querySelectorAll('.step').length, next: sol.querySelectorAll('button').length});
+              score: score, sol: sol.classList.contains('show'), steps: sol.querySelectorAll('.step').length, next: sol.querySelectorAll('button').length,
+              waits: !!sol.querySelector('.maffs-next'), warns: !!sol.querySelector('.misconception')});
     MaffsLock.clearTimers();
   }
   return out; }"""
@@ -321,7 +322,9 @@ def play(fails, html):
                         fails.append('render: %s: the matrix shows as %r' % (where, r['shown']))
                         break
                     if r['k'] == 0:
-                        ok = r['n'] == 4 and 'correct' in r['cls'].split() and r['score'] > 0 and not r['sol']
+                        # SR-36: a right answer shows every worked step and waits on Next, without the wrong-answer warning.
+                        ok = (r['n'] == 4 and 'correct' in r['cls'].split() and r['score'] > 0 and r['sol'] and r['waits']
+                              and r['steps'] == len(q.get('s') or []) and r['steps'] > 0 and not r['warns'])
                     else:
                         ok = ('wrong' in r['cls'].split() and 'correct' in r['keycls'].split() and r['score'] == 0 and r['sol']
                               and r['steps'] == len(q.get('s') or []) and r['next'] >= 1)
@@ -339,6 +342,7 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('a right answer moves on by itself', 'marking:', [('updateHUD();showExplain(q,true)}else{', 'updateHUD();MaffsLock.timer(nextQ,1000)}else{')]),
     ('a bank below forty', 'count:', [('const QS=[\n{m:', 'const QS=[];const UNUSED=[\n{m:')]),
     ('the HUD Time back', 'hud:', [('<div class="hud-item"><div class="hud-label">Score</div>', '<div class="hud-item"><div class="hud-label">Time</div><div class="hud-val" id="timer">0</div></div><div class="hud-item"><div class="hud-label">Score</div>')]),
     ('a wrong key (trace sign flipped)', 'key:', [("{m:[[2,1],[0,3]],c:'\\\\lambda^2 - 5\\\\lambda + 6 = 0',d:['\\\\lambda^2 - 5\\\\lambda + 3 = 0','\\\\lambda^2 + 5\\\\lambda + 6 = 0'",
