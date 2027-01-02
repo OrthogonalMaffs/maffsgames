@@ -74,6 +74,7 @@ body.accessible{letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.a
 <script src="../../schools/assets/firebase-leaderboard.js"></script>
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
+<script src="../../schools/assets/announce.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. i = 0 picks the first option; i >= 1 the first that is not the key.
 {
@@ -224,7 +225,7 @@ function handleAnswer(btn){if(!MaffsLock.lock(document.getElementById('options')
 document.querySelectorAll('.opt-btn').forEach(b=>{if(b!==btn&&b.dataset.val!==q.c)b.classList.add('maffs-spare')});document.getElementById('options').classList.add('maffs-fb-open')}mfg('question_answered',{game_slug:'scale-factor-scaling',level:level,correct:ok,question_index:total,question_text:(q.sec||'')+' | '+q.p});}
 // An option that is a whole-number fraction a/b shows as KaTeX; units (cm², m³) and ratios (4:25) stay text (canon 7.1.1).
 function optLabel(b,v){const m=/^(\d+)\/(\d+)$/.exec(v);if(m&&typeof katex!=='undefined')b.innerHTML=katex.renderToString('\\dfrac{'+m[1]+'}{'+m[2]+'}',{throwOnError:false});else b.textContent=v}
-function showExplain(q,ok){const sol=document.getElementById('solution');let html='<h3>Worked solution</h3>';(q.s||[]).forEach(st=>{html+='<div class="step">'+MaffsText.html(st)+'</div>'});if(q.mc&&!ok)html+='<div class="misconception">⚠ '+MaffsText.html(q.mc)+'</div>';sol.innerHTML=html;sol.className='solution show';
+function showExplain(q,ok){MaffsSay(ok?'Correct. The worked solution is below.':'Not quite. The worked solution is below.');const sol=document.getElementById('solution');let html='<h3>Worked solution</h3>';(q.s||[]).forEach(st=>{html+='<div class="step">'+MaffsText.html(st)+'</div>'});if(q.mc&&!ok)html+='<div class="misconception">⚠ '+MaffsText.html(q.mc)+'</div>';sol.innerHTML=html;sol.className='solution show';
   // A wrong answer waits on Next under the worked solution (canon 7.6): one advance however it is pressed
   MaffsNext.wrong({mount:sol,label:ok?'Next →':'Got it — next',floorMs:ok?600:undefined,onAdvance:()=>{sol.className='solution';nextQ()}})}
 function updateHUD(){document.getElementById('score').textContent=score;document.getElementById('correctCount').textContent=correctN}

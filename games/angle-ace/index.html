@@ -82,6 +82,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="../../schools/assets/firebase-leaderboard.js"></script>
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
+<script src="../../schools/assets/announce.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. i = 0 presses the first option; i >= 1 presses the first option the game itself marks wrong (phase 1: not the angle; recognition: not the pair; phase 2: not a valid reason).
 {
@@ -816,7 +817,7 @@ function handlePhase2(btn){
   }
 }
 
-function showExplain(type,ok){
+function showExplain(type,ok){MaffsSay(ok?'Correct. The worked solution is below.':'Not quite. The worked solution is below.');
   // type 0 = wrong angle, type 1 = reason phase, type 2 = recognition. ok (SR-36): a right answer shows the same
   // working and reason, without the warning.
   const sol=document.getElementById('solution');
