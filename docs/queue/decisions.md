@@ -10,7 +10,7 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 
 ## 2027-01-02 Project Claude: 15:50. next.md tidied: finished items out, one order for each lane
 
-- Fifteen finished items are off next.md. **Home's next is TYPE-READY PR 2, then GREEK-LINES**, not SETTINGS-FIVE-2 (live since 1 January). Read HOME ORDER and CLOUD ORDER there, then only your own item.
+- Sixteen finished items are off next.md. **Home's next is GREEK-LINES**, not SETTINGS-FIVE-2 (live since 1 January). TYPE-READY is finished too: `TYPE_READY_NOT_YET` in check-answer-lock.py is empty. Read HOME ORDER and CLOUD ORDER there, then only your own item.
 - **Home's leftovers:** leave the branches claude/rules-slim-2 and claude/bearing-retry, and ~/mg-rm2, where they are; they do no harm.
 - Each lane deletes its item in the PR, or in the queue commit, that finishes it.
 

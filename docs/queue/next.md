@@ -15,16 +15,6 @@ First (Jon, 29 Dec 2026): if a cloud session is already working, the run stops a
 
 ## In progress (home)
 
-## TYPE-READY: when it is time to type, the cursor is already in the box (lane: home; tier: Shared for PR 1, Medium for PR 2; before CALC-SKILLS-2; Project Claude, 31 Dec 2026)
-
-Why: Jon, playing RTFQ (listed), 31 Dec, 16:20: "having to click into the answer box for part 2 of a question is not required. this should automatically happen"; the same in But What If He Walked ON the Bus? at 16:04. On a computer, a typed step appears and nothing is focused, so the student has to click before typing.
-Class: each game does this itself or forgets to. Pages that take a typed answer and have no focus() call: rtfq, walked-on-the-bus, its-all-greek-to-me, quadratic-factoriser, fermi-lab, gradient-hunter, growth-and-decay, stat-attack. Others have one call and may miss a later step. So the rule goes in the shared code.
-PR 1 (Shared): MaffsKeypad.mount(), which MaffsCalc also uses, puts the cursor in its first target once the step is on screen, only with a mouse or trackpad (on touch it stays as now: read-only, never focused, no system keyboard). preventScroll, so the page never jumps. Not if the box is hidden, disabled or already answered, and never taken from a box the student is already typing in. The Enter or click that opened the step must not mark it. RTFQ's second step is right in all four stages, its fraction boxes and Stage 4's calculator included.
-PR 2 (Medium): the pages above that do not use the shared keypad, and any page the check finds.
-Check (in PR 1): the answer-lock driver already plays every game; where a step is waiting for typing on a mouse device, document.activeElement is one of its boxes. A warn list for PR 2's pages that only shrinks; a plant.
-Limits: no marking, wording or layout changes. A box that is optional, or a table where the student chooses the box, is not focused for them.
-Done when: both are merged and the warn list is gone; an /updates/ line for the listed games.
-
 ## CALC-SKILLS-2: Calculator Skills for the fx-83GT PLUS / 85GT PLUS and the fx-83GT X / 85GT X (lane: home; tier: Medium, one PR a pair; after TYPE-READY, before more driver gaps; Project Claude, 31 Dec 2026)
 
 Why: a big build Jon asked for (20 Dec 2026) and phase 2 of docs/todo.md's CALC-SKILLS row. /calculator-skills/ is live but unlisted, and has only the CW pair, whose calculator is at college until term starts. Jon has the fx-85GT PLUS at home and has bought an fx-85GT X, so these are the ones he can check now.
@@ -50,7 +40,7 @@ Done when: each has "#N look approved" from Project Claude and is merged in a ba
 
 Priority: as FEEDBACK-TEACHES. What: two half-finished rollouts done together, one visit per game: GAME-WIDTH below (43 pages have no `data-game-width` on 28 Dec) and docs/todo.md row LARGE-SCREEN-ROLLOUT (24 of the 123 game folders load large-screen.js). It replaces the rest of GAME-WIDTH's PR 2 onward; GAME-WIDTH's rules and its list of surveyed exceptions still bind.
 - First PR: the list. For each game: width yes or no, layer yes or no, and why not (pointer-placed pages stay held under LARGE-SCREEN-POINTER; retired, withdrawn and forwarding pages are out). Order by answers since September, most played first.
-- **take-a-walk, expectation-station and who-ate-all-the-pies lead the next batch** (Project Claude, 1 Jan 2027, 20:40): with their new scenes, at Jon's full screen (2553x1270) the game is a small card in a very large field, because none of the three has the layer. After codex/scenes-batch and codex/scenes-batch-2 have merged.
+- **take-a-walk, expectation-station, who-ate-all-the-pies and possibly-maybe lead the next batch** (Project Claude, 1 Jan 2027, 20:40): with their new scenes, at Jon's full screen (2553x1270) the game is a small card in a very large field, because none of the four has the layer. After codex/scenes-batch and codex/scenes-batch-2 have merged.
 - Then batches. Skip a game named in an open FEEDBACK-TEACHES claim or PR; come back to it after that merges, so it is measured once.
 - Ruling on the row's open point: a measurement is current only for the layout it measured. A PR that changes a page's layout re-measures that page in the same PR.
 - Both needs measured (normal and Aa), every stage that starts, by measure-large-screen.py; never typed by hand.
@@ -65,8 +55,8 @@ Left on their own width so far (surveyed exceptions, 24 Dec 2026): Given That (i
 
 ## HOME ORDER (Project Claude, 2 Jan 2027, 15:50)
 
-1. TYPE-READY PR 2. 2. GREEK-LINES. 3. ICE-CREAM-LOOK. 4. BIG-SCREENS, the three games it names first, once codex/scenes-batch-2 has merged. CALC-SKILLS-2 has only the PLUS pair left, which waits for Casio's guide from Jon.
-An ID named in an entry and not listed in this file (SETTINGS-FIVE, SCENES-THREE, BUS-REPLAY and so on) is finished; its text is in this file's history at 9b63429f.
+1. GREEK-LINES. 2. ICE-CREAM-LOOK. 3. BIG-SCREENS, the four games it names first, once codex/scenes-batch-2 has merged. CALC-SKILLS-2 has only the PLUS pair left, which waits for Casio's guide from Jon.
+An ID named in an entry and not listed in this file (TYPE-READY, SETTINGS-FIVE, SCENES-THREE, BUS-REPLAY and so on) is finished; its text is in this file's history at 9b63429f.
 
 ## CLOUD ORDER (Project Claude, 2 Jan 2027, 15:50)
 
