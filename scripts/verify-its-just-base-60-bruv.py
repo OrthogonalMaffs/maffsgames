@@ -1307,7 +1307,7 @@ ART_LINE = ('    <img class="start-art" src="assets/start.webp" width="1600" hei
 PLANTS = [
     ('a right answer moving on by itself', [("cuckoo('right');\n      fb.innerHTML = rightHtml(said);",
                                             "cuckoo('right');\n      fb.innerHTML = rightHtml(said);\n      MaffsLock.timer(advance, 3000);")],
-     'play', r'a right answer does not wait on Next'),
+     'play 375x667', r'a right answer does not wait on Next'),
     ('a wrong answer', [('"prompt":"A film lasts 135 minutes. How long is that in hours and minutes?","answer":"2 h 15 min"',
                          '"prompt":"A film lasts 135 minutes. How long is that in hours and minutes?","answer":"2 h 5 min"')],
      'bank', r"s1a-135: answer '2 h 5 min', recomputed '2 h 15 min'"),
