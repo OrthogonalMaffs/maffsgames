@@ -372,16 +372,16 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 //  QUESTION BANKS
 // ============================================================
 const STAGE1 = [
-  {event:"You will roll a number less than 7 on a standard dice", p:[6,6], answer:1, label:"Certain"},
-  {event:"You will roll a 7 on a standard dice", p:[0,6], answer:0, label:"Impossible"},
+  {event:"You will roll a number less than 7 on a standard dice", p:[6,6], answer:1, label:"Certain: 6 of the 6 faces are below 7"},
+  {event:"You will roll a 7 on a standard dice", p:[0,6], answer:0, label:"Impossible: 0 of the 6 faces is a 7"},
   {event:"You pick a card that is not a heart from a standard pack", p:[39,52], answer:0.75, label:"Likely: 39 of the 52 cards are not hearts, more than half but not all"},
-  {event:"You will flip heads on a fair coin", p:[1,2], answer:0.5, label:"Even Chance"},
-  {event:"A randomly chosen month starts with J", p:[3,12], answer:0.25, label:"Unlikely"},
-  {event:"You pick a red card from a standard pack", p:[26,52], answer:0.5, label:"Even Chance"},
-  {event:"You roll an even number on a dice", p:[3,6], answer:0.5, label:"Even Chance"},
+  {event:"You will flip heads on a fair coin", p:[1,2], answer:0.5, label:"Even Chance: 1 of the 2 sides is heads"},
+  {event:"A randomly chosen month starts with J", p:[3,12], answer:0.25, label:"Unlikely: 3 of the 12 months start with J (January, June and July)"},
+  {event:"You pick a red card from a standard pack", p:[26,52], answer:0.5, label:"Even Chance: 26 of the 52 cards are red, exactly half"},
+  {event:"You roll an even number on a dice", p:[3,6], answer:0.5, label:"Even Chance: 3 of the 6 faces are even, exactly half"},
   {event:"You flip two fair coins and get two heads", p:[1,4], answer:0.25, label:"Unlikely: 1 of the 4 equally likely outcomes"},
   {event:"You roll a number greater than 2 on a dice", p:[4,6], answer:0.75, label:"Likely: 4 of the 6 faces, more than half but not all"},
-  {event:"A randomly chosen month has fewer than 32 days", p:[12,12], answer:1, label:"Certain"}
+  {event:"A randomly chosen month has fewer than 32 days", p:[12,12], answer:1, label:"Certain: 12 of the 12 months have fewer than 32 days"}
 ];
 
 const STAGE2 = [

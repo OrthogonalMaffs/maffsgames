@@ -154,6 +154,17 @@ def play_bank(fails, page, name, bank):
     return taps
 
 
+def check_right(fails, page, name):
+    """SR-36: the finished product stays up until Next."""
+    page.evaluate('() => { startGame(); }')
+    page.evaluate('() => { let n = currentTarget; for (let p = 2; n > 1; p++) while (n % p === 0) { pressPrime(p); n /= p; } }')
+    page.wait_for_timeout(2000)
+    got = page.evaluate('() => [qNum, document.getElementById("feedback").textContent,'
+                        ' !!document.querySelector("#nextMount .maffs-next")]')
+    if got[0] != 0 or ' = ' not in got[1] or not got[2]:
+        fails.append('%s: a finished number does not stay up and wait for Next: [question, line, Next] %s' % (name, got))
+
+
 def play(fails, html):
     from playwright.sync_api import sync_playwright
     proc, base = bc.start_stub_server()
@@ -184,6 +195,7 @@ def play(fails, html):
                 for d in page.evaluate(DEAL_JS):
                     if len(d) != SESSION or len(set(d)) != SESSION or not set(d) <= set(bank):
                         fails.append('%s: a session is not %d different targets from the bank: %r' % (name, SESSION, d))
+                check_right(fails, page, name)
                 stats['taps'] += play_bank(fails, page, name, bank)
                 stats[name] = len(bank)
                 if errors:
@@ -196,6 +208,8 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('a finished number that moves on by itself', 'wait for Next',
+     [("    MaffsNext.wrong({ mount: document.getElementById('nextMount'), floorMs: 600,", "    MaffsLock.timer(function() { qNum++; loadQ(); }, 1500);\n    MaffsNext.wrong({ mount: document.getElementById('nextMount'), floorMs: 600,")]),
     ('a target no button can finish (34 = 2 x 17)', 'no button offers',
      [('var NUMBERS_YEAR6 = [12,18,20,24,', 'var NUMBERS_YEAR6 = [12,18,34,24,')]),
     ('a tap accepted that the remainder cannot take', 'model',

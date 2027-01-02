@@ -231,6 +231,14 @@ SWEEP_JS = r"""() => {
         if (sol.querySelector('.next-btn')) out.push([i, pick, 'a hand-rolled Next button (canon 7.6: MaffsNext)']);
         if (window.MaffsNext) MaffsNext.clear(sol);
         sol.className = 'solution';
+      } else {
+        // SR-36: a right answer shows every worked step and waits on Next, without the wrong-answer warning.
+        const sol = document.getElementById('solution');
+        if (!sol.classList.contains('show') || !(q.s || []).length || sol.querySelectorAll('.step').length !== q.s.length
+            || !sol.querySelector('.maffs-next') || sol.querySelector('.misconception'))
+          out.push([i, pick, 'a right answer does not show its working and Next']);
+        if (window.MaffsNext) MaffsNext.clear(sol);
+        sol.className = 'solution';
       }
     }
   });
@@ -277,6 +285,7 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('item 1 ', 'a right answer moves on by itself', "updateHUD();showExplain(q,true)}else{", "updateHUD();MaffsLock.timer(nextQ,1000)}else{"),
     ('hud:', 's1-004: the HUD Time back', '<div class="hud-item"><div class="hud-label">Score</div>',
      '<div class="hud-item"><div class="hud-label">Time</div><div class="hud-val" id="timer">0</div></div><div class="hud-item"><div class="hud-label">Score</div>'),
     ('item 1 ', 's1-003: [MLT⁻²] unspaced', "c:'No: [M L T⁻²] ≠ [M L T⁻¹]'", "c:'No — [MLT⁻²] ≠ [MLT⁻¹]'"),

@@ -591,6 +591,65 @@ def reasons_back_plant(data):
     return old
 
 
+RIGHT_LAWS_JS = """() => { mode = 'laws'; const out = [];
+  QUESTIONS.forEach((q, i) => {
+    startGame(); questions = [q, q]; qNum = 0; nextQ(); MaffsLock.clearTimers();
+    const b = [...document.querySelectorAll('#choices .choice')].find(x => x.dataset.val === q.correct);
+    b.click();
+    const ex = document.getElementById('explanation');
+    if (!ex.textContent.trim() || !ex.parentNode.querySelector('.maffs-next')) out.push('laws question ' + (i + 1));
+  });
+  return out; }"""
+
+
+def right_screens(html):
+    """SR-36: in both modes a right answer keeps its working on screen and waits on Next."""
+    from playwright.sync_api import sync_playwright
+    fails = []
+    proc, base = bc.start_stub_server()
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            ctx = browser.new_context(viewport={'width': 390, 'height': 844})
+            ctx.add_init_script(bc.NO_LOCK_FRESH_INIT)
+            bc.offline(ctx, base)
+            ctx.route(lambda u: bc.is_font_cdn(u), bc.serve_real_font)
+            page_url = re.compile(r'/games/%s/(\?[^/]*)?$' % SLUG)
+            ctx.route(lambda u: bool(page_url.search(u)), lambda r: r.fulfill(
+                status=200, content_type='text/html; charset=utf-8', body=html))
+            page = ctx.new_page()
+            page.goto(base + '/games/%s/?cb=right' % SLUG, wait_until='load', timeout=20000)
+            page.wait_for_function('typeof LL_SOLVE !== "undefined" && typeof katex !== "undefined"', timeout=15000)
+            for w in page.evaluate(RIGHT_LAWS_JS):
+                fails.append('right: %s: a right answer does not show its explanation and Next' % w)
+            # Solve: one item played to its right answer with the moves the item itself allows.
+            page.evaluate("() => { mode = 'solve'; startSolve(); }")
+            data = page.evaluate('() => { const i = LL_SOLVE.state().item; for (const f of LL_SOLVE.families)'
+                                 ' for (const it of f.items) if (it.id === i) return JSON.parse(JSON.stringify(it)); }')
+            for _ in range(8):
+                st = page.evaluate('() => LL_SOLVE.state().state')
+                if data['states'][st].get('kind') in ('final', 'choose'):
+                    break
+                page.click('#solveMoves .move-btn[data-move="%s"]' % next(iter(data['go'][str(st)] if isinstance(data['go'], dict) else data['go'][st])))
+            if data['states'][st].get('kind') == 'choose':
+                keep = data['states'][st]['choose']['keep']
+                page.evaluate('(k) => [...document.querySelectorAll("#solveChooseGrid .choose-btn")]'
+                              '.find(b => Number(b.dataset.val) === k).click()', keep)
+            else:
+                page.fill('#solveInput', '%.3g' % float(data['answer']), force=True)
+                page.click('#solveCheck')
+            page.wait_for_timeout(2300)
+            got = page.evaluate('() => [LL_SOLVE.state().index, !!document.querySelector("#solveBox .maffs-next"),'
+                                ' document.querySelectorAll("#solveLines li").length]')
+            if got[0] != 1 or not got[1] or got[2] < 2:
+                fails.append('right: solve: a right answer does not keep its working and wait on Next (%s)' % got)
+            browser.close()
+    finally:
+        proc.terminate()
+        proc.wait()
+    return fails
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--require-katex", action="store_true",
@@ -687,6 +746,16 @@ def main():
             fail("KaTeX: " + b)
         if not katex_bad:
             print("KaTeX: every Solve string parses.")
+
+    html = open(os.path.join(ROOT, "games", SLUG, "index.html"), encoding="utf-8").read()
+    for w in right_screens(html):
+        fail(w)
+    planted = html.replace("  MaffsNext.wrong({mount:document.getElementById('explanation').parentNode,",
+                           "  if(correct){ MaffsLock.timer(nextQ,2000); return; }\n  MaffsNext.wrong({mount:document.getElementById('explanation').parentNode,")
+    if planted == html or not right_screens(planted):
+        fail("self-test: a right answer that moves on by itself was not caught")
+    else:
+        print("self-test: a right answer that moves on by itself is caught.")
 
     print()
     if _FAILURES:

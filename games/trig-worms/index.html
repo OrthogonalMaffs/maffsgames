@@ -630,13 +630,10 @@ function animateShot(hit,cb){
   let t=0;
   const step=()=>{
     t+=0.04;
-    // A hit needs no reading time; a miss does -- the working is on screen and the
-    // student has to see WHY the right answer is right before the next question.
     if(t>=1.2){
-      // A hit moves on briskly. A miss waits for the student -- the working is on
-      // screen and they decide when they have read it (canon 7.6).
-      if(hit){ MaffsLock.timer(cb,400); }
-      else { MaffsNext.wrong({mount: document.getElementById('expText').parentNode, onAdvance: cb}); }
+      // SR-36 (FEEDBACK-TEACHES): hit or miss, the working is on screen and the student decides when they have
+      // read it (canon 7.6); a hit's floor is short.
+      MaffsNext.wrong({mount: document.getElementById('expText').parentNode, onAdvance: cb, floorMs: hit ? 600 : undefined});
       return;
     }
     drawScene(currentQ,Math.min(t,1),hit&&t>0.9,!hit&&t>0.9);

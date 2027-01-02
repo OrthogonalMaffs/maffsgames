@@ -49,6 +49,9 @@ KATEX_DIR = None
 FRESH = 0.6          # past MaffsLock's fresh window on a new question
 
 STATE = "() => [score, totalAnswered, lives]"
+RIGHT_JS = """() => { const s = document.getElementById('solution');
+  return s.classList.contains('show') && s.querySelectorAll('.step').length === (currentQ.steps || []).length
+    && !!(currentQ.steps || []).length && !!s.querySelector('.maffs-next') && !s.querySelector('.misconception'); }"""
 # Put a question of the wanted kind next, at the wanted stage, and show it.
 SETUP = """([st, sing]) => { startGame(); stage = st; updateStage(); buildPool();
   const all = [...QUESTIONS[level].det, ...QUESTIONS[level].inv, ...QUESTIONS[level].cramer];
@@ -97,6 +100,9 @@ def play(fails, html):
                 s0 = page.evaluate(STATE)
                 opts.nth(vals.index(key)).click()
                 s1 = page.evaluate(STATE)
+                # SR-36: a right answer shows its working and waits on Next, without the wrong-answer warning.
+                if not page.evaluate(RIGHT_JS):
+                    fails.append('right (%s): a right answer does not show its working and Next' % level)
                 for _ in range(3):
                     page.keyboard.press('Enter')
                 time.sleep(0.2)
@@ -127,7 +133,10 @@ def play(fails, html):
                 page.locator('#flagBtn').click()
                 for _ in range(3):
                     page.keyboard.press('Enter')
-                time.sleep(1.6)                               # the game moves on 1.2 s after a right flag
+                time.sleep(1.6)
+                if page.evaluate(STATE)[1] != s0[1] or not page.evaluate(RIGHT_JS):
+                    fails.append('right (%s): a right flag does not show its working and wait on Next' % level)
+                page.locator('#solution .maffs-next').click()
                 s1 = page.evaluate(STATE)
                 if s1[0] - s0[0] != 25 or s1[1] - s0[1] != 1 or s1[2] != s0[2]:
                     fails.append('t6-002 (%s): a singular question flagged then Enter x3: [score, question, lives] '
@@ -284,6 +293,7 @@ BANK_PLANTS = [
 
 
 PLANTS = [
+    ('right (', 'a right answer moves on by itself', [("    showSolution('right');\n  } else {\n    btn", "    MaffsLock.timer(nextQ,1000);\n  } else {\n    btn")]),
     ('hud:', 's1-008: the HUD Time back', [('<div class="hud-item"><div class="hud-label">Score</div>', '<div class="hud-item"><div class="hud-label">Time</div><div class="hud-val" id="timer">0</div></div><div class="hud-item"><div class="hud-label">Score</div>')]),
     ('t6-001', 't6-001: options with no lock (CSS class only)',
      [('function handleAnswer(btn){\n  if(!answerLock())return;\n', 'function handleAnswer(btn){\n')]),
