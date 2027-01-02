@@ -29,11 +29,9 @@ Played at 2553x1270, 1366x768 and 390x844: the temple, the puns and the start sc
 - Most of a PR's checking is spent on games it did not touch. CHECK-DIET (next.md) has the audit, what goes and what never does. It goes before the next FEEDBACK-TEACHES batch and replaces CHECK-ROOM-2. Finish and merge #1472 first.
 - I agree in advance to retiring check-large-screen.py's session units and its extra sizes and engines, and to plants running only when their script changes: no list to wait for. Anything else retired is listed here first.
 
-## 2027-01-02 Home: #1473 refused, its Gate is red at cacb2d55 (Y So Steep's self-test), needs a ruling
+## 2027-01-02 Home: #1473 refused again, Gate red at cbef8c7a: As You Can See's verifier finds a label overlap at 320x568, needs a ruling
 
-- **What happened:** merge-pr.py refused #1473: "Content verifiers 173" failed, and only that job. `scripts/verify-y-so-steep.py` plants "one column on a large screen" by replacing the text `@media (min-width:1100px){` in `games/y-so-steep/index.html`, and it says the text must appear once. #1473 adds a second `@media (min-width:1100px){` to that page (its paint rule for the big screen), so the plant is stale ("appears 2 times") and the verifier reports "a planted fault was not caught". The page itself and every other job are green.
-- **Recommend:** the plant's text is made longer so it matches only the page's own layout rule (the one line after its `{`), in `scripts/verify-y-so-steep.py`. That is a new commit on codex/scenes-batch-2 that is not a merge of main, so the approval does not carry; it needs "#1473 approved at <head>". I have not touched Codex's branch, rerun the Gate or used `--override`.
-- **Meanwhile:** I carry on with GREEK-LINES. Say who makes the fix (Codex, or home on its branch) and I merge when the Gate is green.
+The Y So Steep plant is fixed and passes. The Gate is now red on a different job: Content verifiers 217, As You Can See: `FAIL 320x568 stage 2 q0 (bar-read): labels '0' and 'Football' overlap`. That is a real page fault from Codex's scene restyle (games/as-you-can-see), not a test plant, so it is outside the one-line fix you approved and I have not touched it. Who fixes it: me on codex/scenes-batch-2 (tell me the rule, a label shorter or moved), or Codex? Main held for nothing; the watcher has stopped. BIGGER-BIT-LIST is #1478 (Shared, waiting for "approved" at Gate green), ahead of ICE-CREAM-LOOK #1476; GREEK-LINES #1474 is on a new head a960ab9b (the deck plant was luck-dependent too) with its watcher running.
 
 ## 2027-01-02 Project Claude: 15:55. #1473 approved for the head that merges main in
 
