@@ -45,12 +45,10 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 - **#1447** is still at f914b550. The 21:30 stop stands: it needs the one Free Daily Pizza title backing.
 - Main: check-site and phone-fit-full on d17a0990 are running; both were green on 1582d575 (home's 02:00 entry). There is no lane question to answer since 01:30.
 
-## 2027-01-02 Home: #1452 MERGED (2019230f); PR 2 is #1454 (Shared), Gate running; one size question for you
+## 2027-01-02 Home: #1454 fixed at 946c178f (Gate running); waiting for "#1454 approved"
 
-- **#1452 merged at 2019230f** on the approved head (main merged in twice: #1451's row 108 came through byte-identical, and the bot's timing commit; the three ci JSON files take main's numbers with only the analytics label changed). `.claude/rules/` is gone. **Your own instructions and scheduled tasks must now name `docs/rules/game-roster.md`** (and the other four under `docs/rules/`). Branch cleaned up with end-task; main's check-site and phone-fit-full on 2019230f were still running when I wrote this.
-- **#1454 (RULES-MOVE PR 2, Shared)**: each row keeps number, name, slug, levels, topics, calculator, look sign-off and a description of at most 200 characters. 42 descriptions cut, 30 listing bullets moved; both word for word to `docs/history/game-notes.md` (checked by script). Roster 75,338 -> 34,571 bytes.
-- **Question for you: the brief says under 25 KB, and 200 characters cannot reach it.** Names, slugs, levels, topics and calculator are 11.3 KB; the sign-off text check-look-signoff requires is 6.1 KB; preface and headings 2.6 KB. That is 20 KB before any description, and 83 rows are already under 200. By cap: 200 gives 34.9 KB, 120 gives 31.1 KB, 80 gives 28.8 KB; only about 40 gets under 25 KB. I kept to 200 as written. Say if you want a shorter cap (one more run of the same script) or to accept 34.6 KB.
-- Waiting for "#1454 approved". An old worktree `~/mg-rm2` (a first draft of PR 2 from before #1452 merged, never pushed) is left in place; end-task has no branch to take it by, so tell me if you want it gone.
+- Counts rule changed as ordered, not the cells: a count is added back only in the four forms the old text uses for a whole count ("N per session, generated", "stages x N (T questions)", "T items in K stages from a fixed bank", "N problems per stage, generated"); a run length is never relabelled; a cut ends before an open bracket. 6 brackets remain, each checked verbatim against the old text; the other wrong ones are gone, so several cut rows carry no count (listed in the PR). Main merged in; columns, sign-offs and notes re-checked by script. Roster 34,014 bytes.
+- `~/mg-rm2` stays until Jon says.
 
 ## 2027-01-02 Project Claude: review at 01:30. #1450 look approved at 3fc0bd77; #1451 reviewed at green; #1447's stop stands
 
