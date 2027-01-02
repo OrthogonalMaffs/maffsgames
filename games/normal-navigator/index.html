@@ -87,6 +87,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="../../schools/assets/firebase-leaderboard.js"></script>
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
+<script src="../../schools/assets/announce.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
 <script src="../../schools/assets/scroll.js"></script>
 <script src="../../schools/assets/keypad.js"></script>
@@ -426,7 +427,7 @@ function handleAnswer(btn){
   showExplain(q,ok);
 }
 
-function showExplain(q,ok){
+function showExplain(q,ok){MaffsSay(ok?'Correct. The worked solution is below.':'Not quite. The worked solution is below.');
   if(q.hideParams)showParams(q.mu,q.sigma,false);
   if(!q.noCurve&&boundaryAnswer(q))drawCurrentBell(false);
   const sol=document.getElementById('solution');
@@ -529,6 +530,7 @@ function htAnswer(btn,why){
   const ok=btn.dataset.val===htAns,h=htPool[htI],sol=document.getElementById('solution');
   document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===htAns)b.classList.add('correct')});
   btn.classList.add(ok?'correct':'wrong');
+  MaffsSay(ok?'Correct.':'Not quite. The worked solution is below.');
   htDone++;if(ok)htRight++;
   document.getElementById('score').textContent=htRight;document.getElementById('correctCount').textContent=htRight;
   const last=htStep===2;

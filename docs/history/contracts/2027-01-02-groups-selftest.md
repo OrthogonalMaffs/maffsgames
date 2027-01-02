@@ -13,3 +13,6 @@ DO NOT TOUCH: budgets, timings, the pack, any other assertion, any check's behav
 SUCCESS CONDITION: `ci-groups.py --selftest` passes on main's present timings; the PR's Plan is green.
 
 STOP IF: the self-test fails for a second reason.
+
+## Close-out
+Merged 2 Jan 2027 as 5dd1b2e (#1480, "#1480 approved" 20:30) with `merge-pr.py --await-approval`.
