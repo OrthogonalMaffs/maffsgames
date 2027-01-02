@@ -64,6 +64,9 @@ from urllib.parse import urlparse, urlsplit
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bank_common as bc  # noqa: E402  (roster level table; no esprima needed to import it)
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ci_shards  # noqa: E402  (which games a change's tier 3 plays: CHECK-DIET)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALLOWLIST_PATH = os.path.join(ROOT, "scripts", "checker-allowlist.json")
 LIVE_ORIGIN = "https://maffsgames.co.uk"
@@ -3631,7 +3634,12 @@ def main():
 
     if args.tier == "3":
         # Sharded like tier 1 (contract KATEX-ERRORS: tier 3 in CI, in four jobs): page k to shard (k mod n) + 1.
-        pages = shard_pages(build_page_list(args.only), shard)
+        pages = build_page_list(args.only)
+        games = ci_shards.selected_games()          # CHECK-DIET: on a PR and a push to main, the games the change touches
+        if games is not None:
+            pages = [p for p in pages if p[0] in {"game:" + g for g in games}]
+            print("tier 3 plays the games this change touches: %s" % (", ".join(sorted(games)) or "none"))
+        pages = shard_pages(pages, shard)
         if shard:
             print("tier 3 shard %d/%d: %d games" % (shard[0], shard[1], sum(1 for l, _r, _q in pages if l.startswith("game:"))))
         t3_results, t3_blocked, t3_escaped = asyncio.run(
